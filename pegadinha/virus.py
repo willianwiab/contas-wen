@@ -23,8 +23,17 @@ import os
 import sys
 import time
 import shutil
+import webbrowser
 
 COFRE = ".pegadinha_cofre_oculto"
+
+# ID do video do Crash Bandicoot "WOAH" meme.
+# O link /embed com loop=1 faz o video repetir sozinho (ficar em loop).
+VIDEO_ID = "u29WUpWLZJk"
+VIDEO_LOOP_URL = (
+    f"https://www.youtube.com/embed/{VIDEO_ID}"
+    f"?autoplay=1&loop=1&playlist={VIDEO_ID}"
+)
 
 
 def dramatizar(texto, delay=0.03):
@@ -75,33 +84,51 @@ def pegadinha(pasta):
         print("Cancelado. Nada foi tocado.")
         return
 
-    print()
-    dramatizar(">>> INICIANDO PROTOCOLO DE EXCLUSAO... (brincadeira)")
-    time.sleep(0.4)
-    for i in (3, 2, 1):
-        dramatizar(f">>> APAGANDO TUDO EM {i}... (na verdade so movendo)")
+    # A partir daqui, QUALQUER Ctrl+C devolve os arquivos automaticamente.
+    # Assim o loop nunca prende ninguem e nada fica perdido.
+    try:
+        print()
+        dramatizar(">>> INICIANDO PROTOCOLO DE EXCLUSAO... (brincadeira)")
         time.sleep(0.4)
+        for i in (3, 2, 1):
+            dramatizar(f">>> APAGANDO TUDO EM {i}... (na verdade so movendo)")
+            time.sleep(0.4)
 
-    cofre = os.path.join(pasta, COFRE)
-    os.makedirs(cofre, exist_ok=True)
+        cofre = os.path.join(pasta, COFRE)
+        os.makedirs(cofre, exist_ok=True)
 
-    for n in itens:
-        dramatizar(f"    [x] {n} ... APAGADO! (mentira, ta no cofre)", delay=0.01)
-        shutil.move(os.path.join(pasta, n), os.path.join(cofre, n))
-        time.sleep(0.15)
+        for n in itens:
+            dramatizar(f"    [x] {n} ... APAGADO! (mentira, ta no cofre)", delay=0.01)
+            shutil.move(os.path.join(pasta, n), os.path.join(cofre, n))
+            time.sleep(0.15)
 
-    print()
-    dramatizar("  !!! SEUS ARQUIVOS FORAM SEQUESTRADOS !!!", delay=0.02)
-    dramatizar('  SE VOCE TIRAR ESSE VIDEO, VOCE VAI PERDER OS ARQUIVOS!', delay=0.02)
-    dramatizar("  ELES FORAM MOVIDOS PARA UM LUGAR QUE SO EU SEI...", delay=0.02)
-    time.sleep(0.6)
+        print()
+        dramatizar("  !!! SEUS ARQUIVOS FORAM SEQUESTRADOS !!!", delay=0.02)
+        dramatizar('  SE VOCE TIRAR ESSE VIDEO, VOCE VAI PERDER OS ARQUIVOS!', delay=0.02)
+        dramatizar("  ELES FORAM MOVIDOS PARA UM LUGAR QUE SO EU SEI...", delay=0.02)
+        time.sleep(0.6)
 
-    print("\n" + "=" * 55)
+        # Abre o video do WOAH em loop no navegador
+        try:
+            webbrowser.open(VIDEO_LOOP_URL)
+        except Exception:
+            pass
+
+        # Loop: fica repetindo "WOAH" ate apertar Ctrl+C
+        print("\n  (aperte Ctrl+C quando quiser parar e devolver os arquivos)\n")
+        while True:
+            dramatizar("  W O A H !", delay=0.04)
+            time.sleep(0.3)
+    except KeyboardInterrupt:
+        pass
+
+    print("\n\n" + "=" * 55)
     print("  (...psiu: e so PEGADINHA. Nada foi apagado de verdade.")
     print("   Seus arquivos estao inteiros, so escondidos.)")
-    print("  Para devolver tudo, rode:")
-    print("      python3 virus.py <a_mesma_pasta> --desfazer")
     print("=" * 55)
+
+    # Devolve tudo automaticamente ao sair (mesmo se apertou Ctrl+C antes)
+    desfazer(pasta)
 
 
 def main():
