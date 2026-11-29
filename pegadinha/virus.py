@@ -90,9 +90,15 @@ def pegadinha(pasta):
         shutil.move(os.path.join(pasta, n), os.path.join(cofre, n))
         time.sleep(0.15)
 
+    print()
+    dramatizar("  !!! SEUS ARQUIVOS FORAM SEQUESTRADOS !!!", delay=0.02)
+    dramatizar('  SE VOCE TIRAR ESSE VIDEO, VOCE VAI PERDER OS ARQUIVOS!', delay=0.02)
+    dramatizar("  ELES FORAM MOVIDOS PARA UM LUGAR QUE SO EU SEI...", delay=0.02)
+    time.sleep(0.6)
+
     print("\n" + "=" * 55)
-    print("  HAHA, PEGADINHA! Seus arquivos estao INTEIROS,")
-    print("  so bem escondidos num cantinho secreto. ;)")
+    print("  (...psiu: e so PEGADINHA. Nada foi apagado de verdade.")
+    print("   Seus arquivos estao inteiros, so escondidos.)")
     print("  Para devolver tudo, rode:")
     print("      python3 virus.py <a_mesma_pasta> --desfazer")
     print("=" * 55)
