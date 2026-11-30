@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Palavra Secreta</title>
+<style>
+  :root {
+    --bg: #0b0d12;
+    --card: #161a22;
+    --txt: #f5f6fa;
+    --muted: #9aa0ab;
+    --accent: #a855f7;
+    --ok: #22c55e;
+    --err: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { min-height: 100%; }
+  body {
+    background: radial-gradient(1200px 600px at 50% -10%, #1b1430, var(--bg));
+    color: var(--txt);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 20px; text-align: center;
+    padding: calc(env(safe-area-inset-top) + 28px) 20px calc(env(safe-area-inset-bottom) + 28px);
+  }
+  .tela { display: none; flex-direction: column; align-items: center; gap: 18px; width: 100%; max-width: 420px; }
+  .tela.on { display: flex; }
+
+  .cadeado { font-size: 56px; filter: drop-shadow(0 6px 18px rgba(168,85,247,.4)); }
+  h1 { font-size: 1.5rem; font-weight: 800; line-height: 1.2; }
+  p.dica { color: var(--muted); font-size: .9rem; }
+
+  input[type=text] {
+    width: 100%; font-size: 1.1rem; text-align: center;
+    padding: 14px 16px; border-radius: 14px; border: 2px solid #2a2f3a;
+    background: var(--card); color: var(--txt); outline: none;
+  }
+  input[type=text]:focus { border-color: var(--accent); }
+
+  button.btn {
+    border: none; cursor: pointer; width: 100%;
+    background: var(--accent); color: #fff; font-size: 1.1rem; font-weight: 800;
+    padding: 15px; border-radius: 14px; transition: transform .1s, filter .1s;
+  }
+  button.btn:active { transform: scale(.98); filter: brightness(1.08); }
+
+  .aviso { min-height: 24px; font-weight: 700; font-size: .95rem; }
+  .aviso.erro { color: var(--err); }
+  .aviso.ok { color: var(--ok); }
+
+  .shake { animation: shake .4s; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-6px)} 80%{transform:translateX(6px)} }
+
+  /* fase 2: contador */
+  .contador { font-size: clamp(34px, 11vw, 56px); font-weight: 800; font-variant-numeric: tabular-nums; }
+  .de { color: var(--muted); font-size: 1rem; font-weight: 600; margin-top: -6px; }
+  .barra { width: 100%; height: 12px; background: #2a2f3a; border-radius: 10px; overflow: hidden; }
+  .barra > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), #ec4899); transition: width .2s; }
+  .taunt { color: var(--accent); font-weight: 700; min-height: 22px; font-size: .95rem; }
+</style>
+</head>
+<body>
+
+  <!-- Fase 1: adivinhar a palavra -->
+  <div class="tela on" id="fase1">
+    <div class="cadeado">🔒</div>
+    <h1>Qual é a palavra secreta?</h1>
+    <p class="dica">Dica: a gente aprende isso quando é pequeno pra pedir as coisas. 😇</p>
+    <input type="text" id="resposta" placeholder="Digite aqui..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <button class="btn" id="tentar">Responder</button>
+    <div class="aviso" id="aviso1"></div>
+  </div>
+
+  <!-- Fase 2: escrever 1 milhão de vezes -->
+  <div class="tela" id="fase2">
+    <div class="cadeado">😈</div>
+    <h1>Acertou! Agora escreve<br>"por favor" 1.000.000 de vezes</h1>
+    <div class="contador" id="contador">0</div>
+    <div class="de">de 1.000.000</div>
+    <div class="barra"><i id="progresso"></i></div>
+    <input type="text" id="porfavor" placeholder='escreve "por favor"...' autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <button class="btn" id="enviar">Enviar</button>
+    <div class="taunt" id="taunt">Boa sorte. 🙃</div>
+  </div>
+
+<script>
+  var SECRETA = 'por favor';
+  var META = 1000000;
+
+  function norm(s) {
+    return (s || '').toLowerCase().trim().replace(/\s+/g, ' ');
+  }
+
+  // ===== Fase 1 =====
+  var resposta = document.getElementById('resposta');
+  var aviso1 = document.getElementById('aviso1');
+  var fase1 = document.getElementById('fase1');
+  var fase2 = document.getElementById('fase2');
+
+  function tentar() {
+    if (norm(resposta.value) === SECRETA) {
+      aviso1.textContent = '';
+      fase1.classList.remove('on');
+      fase2.classList.add('on');
+      setTimeout(function () { porfavor.focus(); }, 100);
+    } else {
+      aviso1.textContent = '❌ Errado! A palavra secreta não é essa. Tenta de novo.';
+      aviso1.className = 'aviso erro';
+      fase1.classList.remove('shake'); void fase1.offsetWidth; fase1.classList.add('shake');
+      resposta.value = '';
+      resposta.focus();
+    }
+  }
+  document.getElementById('tentar').addEventListener('click', tentar);
+  resposta.addEventListener('keydown', function (e) { if (e.key === 'Enter') tentar(); });
+
+  // ===== Fase 2 =====
+  var porfavor = document.getElementById('porfavor');
+  var contadorEl = document.getElementById('contador');
+  var progressoEl = document.getElementById('progresso');
+  var tauntEl = document.getElementById('taunt');
+  var conta = 0;
+
+  var zoacoes = [
+    'Só faltam mais um pouquinho... 💀',
+    'Isso, continua! 😏',
+    'Nem começou direito. 🐌',
+    'A pessoa que inventou isso te ama. 💜',
+    'Você REALMENTE vai fazer isso?',
+    'Respira e continua. 😮‍💨',
+    'Tá indo bem... brincadeira. 🤡',
+    'Mais ' + 'só' + ' 999 mil e pouco. 😈'
+  ];
+
+  function fmt(n) { return n.toLocaleString('pt-BR'); }
+
+  function enviar() {
+    if (norm(porfavor.value) === SECRETA) {
+      conta++;
+      contadorEl.textContent = fmt(conta);
+      var pct = Math.min(100, (conta / META) * 100);
+      progressoEl.style.width = pct + '%';
+      tauntEl.textContent = zoacoes[conta % zoacoes.length];
+      porfavor.value = '';
+      porfavor.focus();
+      if (conta >= META) {
+        document.getElementById('fase2').innerHTML =
+          '<div class="cadeado">🏆</div><h1>VOCÊ CONSEGUIU!</h1>' +
+          '<p class="dica">Um milhão de vezes. Você é uma lenda (e tem muito tempo livre). 😂</p>';
+      }
+    } else {
+      tauntEl.textContent = 'Tem que ser exatamente "por favor"! 😤';
+      porfavor.focus();
+    }
+  }
+  document.getElementById('enviar').addEventListener('click', enviar);
+  porfavor.addEventListener('keydown', function (e) { if (e.key === 'Enter') enviar(); });
+
+  resposta.focus();
+</script>
+</body>
+</html>
