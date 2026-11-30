@@ -77,6 +77,22 @@
     height: 100%;
     border: 0;
   }
+
+  /* ===== Easter egg ultra raro (1 em 1 milhão) ===== */
+  #egg {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    display: none;
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+  #egg img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
 </style>
 </head>
 <body>
@@ -117,7 +133,27 @@
     <iframe id="yt" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
   </div>
 
+  <div id="egg">
+    <img id="eggimg" alt="">
+  </div>
+
 <script>
+  // ===== Easter egg ultra raro: 0,0001% (1 em 1.000.000) =====
+  (function () {
+    var imgs = ['messi.jpg', 'passaro.jpg'];
+    var sorteou = Math.random() < 0.000001; // 0,0001%
+
+    // Para testar sem depender da sorte: adicione ?egg no fim do endereço
+    if (location.search.indexOf('egg') !== -1) sorteou = true;
+
+    if (sorteou) {
+      var escolhida = imgs[Math.floor(Math.random() * imgs.length)];
+      document.getElementById('eggimg').src = escolhida;
+      document.getElementById('egg').style.display = 'flex';
+      document.getElementById('calc').style.display = 'none';
+    }
+  })();
+
   // ===== Pegadinha: dezembro =====
   (function () {
     var hoje = new Date();
