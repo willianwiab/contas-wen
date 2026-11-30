@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Calculadora</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #1b1e26;
+    --txt: #f5f6fa;
+    --muted: #9aa0ab;
+    --op: #ff9f0a;
+    --key: #2a2e38;
+    --key2: #3a3f4b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--txt);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 14px);
+    max-width: 480px;
+    margin: 0 auto;
+    overflow: hidden;
+  }
+
+  /* ===== Calculadora ===== */
+  #calc { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+  .display {
+    text-align: right;
+    padding: 24px 10px;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 6px;
+    word-break: break-all;
+  }
+  .display .sub { color: var(--muted); font-size: clamp(18px, 5vw, 26px); min-height: 26px; font-weight: 300; }
+  .display .main { font-size: clamp(44px, 16vw, 80px); font-weight: 300; line-height: 1; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  button.k {
+    border: none;
+    border-radius: 50%;
+    aspect-ratio: 1 / 1;
+    font-size: clamp(22px, 7vw, 32px);
+    font-weight: 400;
+    background: var(--key);
+    color: var(--txt);
+    cursor: pointer;
+    transition: filter .1s;
+    user-select: none;
+  }
+  button.k:active { filter: brightness(1.4); }
+  button.k.fn { background: var(--key2); color: var(--txt); }
+  button.k.op { background: var(--op); color: #fff; }
+  button.k.op.active { background: #fff; color: var(--op); }
+  button.k.zero { aspect-ratio: auto; border-radius: 40px; grid-column: span 2; text-align: left; padding-left: 28px; }
+
+  /* ===== Surpresa ===== */
+  #surprise {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    display: none;
+    z-index: 999;
+  }
+  #surprise iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+</style>
+</head>
+<body>
+
+  <div id="calc">
+    <div class="display">
+      <div class="sub" id="sub"></div>
+      <div class="main" id="main">0</div>
+    </div>
+    <div class="grid">
+      <button class="k fn" data-act="clear">AC</button>
+      <button class="k fn" data-act="sign">+/−</button>
+      <button class="k fn" data-act="percent">%</button>
+      <button class="k op" data-op="/">÷</button>
+
+      <button class="k" data-num="7">7</button>
+      <button class="k" data-num="8">8</button>
+      <button class="k" data-num="9">9</button>
+      <button class="k op" data-op="*">×</button>
+
+      <button class="k" data-num="4">4</button>
+      <button class="k" data-num="5">5</button>
+      <button class="k" data-num="6">6</button>
+      <button class="k op" data-op="-">−</button>
+
+      <button class="k" data-num="1">1</button>
+      <button class="k" data-num="2">2</button>
+      <button class="k" data-num="3">3</button>
+      <button class="k op" data-op="+">+</button>
+
+      <button class="k zero" data-num="0">0</button>
+      <button class="k" data-num=".">,</button>
+      <button class="k op" data-act="equals">=</button>
+    </div>
+  </div>
+
+  <div id="surprise">
+    <iframe id="yt" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
+  </div>
+
+<script>
+  // ===== Pegadinha: dezembro =====
+  (function () {
+    var hoje = new Date();
+    var mes = hoje.getMonth();   // 11 = dezembro
+    var dia = hoje.getDate();
+
+    var vid = null;
+    if (mes === 11 && dia === 25)      vid = 'xcPBqmwqQEo'; // no dia 25
+    else if (mes === 11 && dia > 25)   vid = 'crbMsh_AAC0'; // depois do dia 25 (26 a 31)
+
+    // Para testar sem esperar:
+    //   ?teste   -> força o vídeo do dia 25
+    //   ?teste2  -> força o vídeo de depois do dia 25
+    if (location.search.indexOf('teste2') !== -1) vid = 'crbMsh_AAC0';
+    else if (location.search.indexOf('teste') !== -1) vid = 'xcPBqmwqQEo';
+
+    if (vid) {
+      var src = 'https://www.youtube.com/embed/' + vid +
+                '?autoplay=1&loop=1&playlist=' + vid + '&playsinline=1&rel=0';
+      document.getElementById('yt').src = src;
+      document.getElementById('surprise').style.display = 'block';
+      document.getElementById('calc').style.display = 'none';
+    }
+  })();
+
+  // ===== Calculadora funcional =====
+  var main = document.getElementById('main');
+  var sub = document.getElementById('sub');
+  var atual = '0', anterior = null, op = null, resetar = false;
+
+  function fmt(n) {
+    if (n === '' || n === null) return '';
+    var s = String(n);
+    return s.replace('.', ',');
+  }
+  function render() {
+    main.textContent = fmt(atual);
+    if (anterior !== null && op) {
+      var simbolo = { '+': '+', '-': '−', '*': '×', '/': '÷' }[op];
+      sub.textContent = fmt(anterior) + ' ' + simbolo;
+    } else {
+      sub.textContent = '';
+    }
+  }
+  function calcular() {
+    var a = parseFloat(anterior), b = parseFloat(atual), r = 0;
+    if (op === '+') r = a + b;
+    if (op === '-') r = a - b;
+    if (op === '*') r = a * b;
+    if (op === '/') r = b === 0 ? 0 : a / b;
+    r = Math.round(r * 1e10) / 1e10;
+    return String(r);
+  }
+
+  document.querySelectorAll('button.k').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var num = btn.dataset.num, o = btn.dataset.op, act = btn.dataset.act;
+
+      if (num !== undefined) {
+        if (resetar) { atual = '0'; resetar = false; }
+        if (num === '.') { if (atual.indexOf('.') === -1) atual += '.'; }
+        else { atual = (atual === '0') ? num : atual + num; }
+      }
+      else if (o) {
+        if (anterior !== null && op && !resetar) { atual = calcular(); }
+        anterior = atual; op = o; resetar = true;
+        document.querySelectorAll('.op').forEach(function (e) { e.classList.remove('active'); });
+        btn.classList.add('active');
+      }
+      else if (act === 'equals') {
+        if (op && anterior !== null) {
+          atual = calcular(); anterior = null; op = null; resetar = true;
+          document.querySelectorAll('.op').forEach(function (e) { e.classList.remove('active'); });
+        }
+      }
+      else if (act === 'clear') {
+        atual = '0'; anterior = null; op = null; resetar = false;
+        document.querySelectorAll('.op').forEach(function (e) { e.classList.remove('active'); });
+      }
+      else if (act === 'sign') { atual = String(parseFloat(atual) * -1); }
+      else if (act === 'percent') { atual = String(parseFloat(atual) / 100); }
+
+      render();
+    });
+  });
+  render();
+</script>
+</body>
+</html>
