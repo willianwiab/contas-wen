@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Conversor</title>
+<style>
+  /* Conversor de medidas — layout: topo com abas, cartão central com de/para e resultado grande. */
+  :root {
+    --bg: #0e1016;
+    --card: #1a1e28;
+    --card2: #232836;
+    --txt: #f3f5f9;
+    --muted: #949bab;
+    --accent: #38bdf8;
+    --accent2: #0ea5e9;
+    --linha: #2b3242;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { min-height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--txt);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+    gap: 18px;
+    padding: calc(env(safe-area-inset-top) + 22px) 16px calc(env(safe-area-inset-bottom) + 22px);
+    max-width: 480px; margin: 0 auto;
+  }
+  header { text-align: center; }
+  header h1 { font-size: 1.4rem; font-weight: 800; }
+  header p { color: var(--muted); font-size: .85rem; margin-top: 3px; }
+
+  .abas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; }
+  .aba {
+    border: none; cursor: pointer; background: var(--card); color: var(--muted);
+    padding: 11px 4px; border-radius: 12px; font-size: .82rem; font-weight: 700;
+    display: flex; flex-direction: column; align-items: center; gap: 3px; transition: .15s;
+  }
+  .aba .ic { font-size: 1.1rem; }
+  .aba.on { background: var(--accent); color: #05202e; }
+
+  .card {
+    width: 100%; background: var(--card); border-radius: 18px; padding: 18px;
+    display: flex; flex-direction: column; gap: 14px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.35);
+  }
+
+  .linha-campo { display: flex; flex-direction: column; gap: 6px; }
+  .linha-campo label { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; }
+
+  input[type=number] {
+    width: 100%; font-size: 1.9rem; font-weight: 700; font-variant-numeric: tabular-nums;
+    padding: 12px 14px; border-radius: 12px; border: 2px solid var(--linha);
+    background: var(--card2); color: var(--txt); outline: none;
+  }
+  input[type=number]:focus { border-color: var(--accent); }
+
+  select {
+    width: 100%; font-size: 1rem; font-weight: 600;
+    padding: 12px 14px; border-radius: 12px; border: 2px solid var(--linha);
+    background: var(--card2); color: var(--txt); outline: none;
+  }
+  select:focus { border-color: var(--accent); }
+
+  .troca { display: flex; justify-content: center; }
+  .troca button {
+    border: none; cursor: pointer; width: 46px; height: 46px; border-radius: 50%;
+    background: var(--card2); color: var(--accent); font-size: 1.3rem; transition: .15s;
+  }
+  .troca button:active { transform: rotate(180deg); }
+
+  .resultado {
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: #04212e; border-radius: 14px; padding: 16px; text-align: center;
+  }
+  .resultado .num { font-size: clamp(26px, 9vw, 40px); font-weight: 800; font-variant-numeric: tabular-nums; word-break: break-all; }
+  .resultado .txt { font-size: .85rem; font-weight: 700; opacity: .8; margin-top: 2px; }
+
+  .cotacao { display: none; flex-direction: column; gap: 8px; background: var(--card2); border-radius: 12px; padding: 12px; }
+  .cotacao.on { display: flex; }
+  .cotacao h3 { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .cot-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: .9rem; }
+  .cot-item input { width: 110px; font-size: 1rem; padding: 8px 10px; border-radius: 10px; border: 2px solid var(--linha); background: var(--card); color: var(--txt); text-align: right; }
+
+  .baixar {
+    display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+    background: var(--card); color: var(--accent); font-weight: 800; font-size: 1rem;
+    padding: 13px 26px; border-radius: 50px; border: 2px solid var(--accent);
+  }
+  .baixar:active { filter: brightness(1.1); }
+  .dica-baixar { color: var(--muted); font-size: .78rem; text-align: center; max-width: 340px; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+  <header>
+    <h1>🔁 Conversor</h1>
+    <p>Comprimento · Peso · Temperatura · Dinheiro</p>
+  </header>
+
+  <div class="abas" id="abas">
+    <button class="aba on" data-cat="comprimento"><span class="ic">📏</span>Comprim.</button>
+    <button class="aba" data-cat="peso"><span class="ic">⚖️</span>Peso</button>
+    <button class="aba" data-cat="temperatura"><span class="ic">🌡️</span>Temp.</button>
+    <button class="aba" data-cat="dinheiro"><span class="ic">💰</span>Dinheiro</button>
+  </div>
+
+  <div class="card">
+    <div class="linha-campo">
+      <label>Valor</label>
+      <input type="number" id="valor" value="1" inputmode="decimal">
+    </div>
+
+    <div class="linha-campo">
+      <label>De</label>
+      <select id="de"></select>
+    </div>
+
+    <div class="troca"><button id="trocar" title="Inverter">⇅</button></div>
+
+    <div class="linha-campo">
+      <label>Para</label>
+      <select id="para"></select>
+    </div>
+
+    <div class="resultado">
+      <div class="num" id="resNum">—</div>
+      <div class="txt" id="resTxt"></div>
+    </div>
+
+    <div class="cotacao" id="cotacao">
+      <h3>Cotação do dia (você ajusta)</h3>
+      <div class="cot-item"><span>US$ 1 = R$</span><input type="number" id="rateUSD" value="5.30" inputmode="decimal"></div>
+      <div class="cot-item"><span>€ 1 = R$</span><input type="number" id="rateEUR" value="5.80" inputmode="decimal"></div>
+    </div>
+  </div>
+
+  <a class="baixar" href="index.html" download="Conversor.html">⬇️ Baixar conversor</a>
+  <p class="dica-baixar">Depois de baixar, abra o arquivo e toque em "Adicionar à tela de início" pra virar um app. Funciona sem internet (menos a cotação, que você digita).</p>
+
+<script>
+  // ===== Dados das categorias =====
+  // Para comprimento e peso: fator para a unidade base (metro / kg).
+  var CATS = {
+    comprimento: {
+      base: 'm',
+      unidades: {
+        'Quilômetro (km)': 1000,
+        'Metro (m)': 1,
+        'Centímetro (cm)': 0.01,
+        'Milímetro (mm)': 0.001,
+        'Milha (mi)': 1609.344,
+        'Pé (ft)': 0.3048,
+        'Polegada (in)': 0.0254
+      }
+    },
+    peso: {
+      base: 'kg',
+      unidades: {
+        'Tonelada (t)': 1000,
+        'Quilograma (kg)': 1,
+        'Grama (g)': 0.001,
+        'Miligrama (mg)': 0.000001,
+        'Libra (lb)': 0.45359237,
+        'Onça (oz)': 0.0283495231
+      }
+    },
+    temperatura: {
+      especial: true,
+      unidades: { 'Celsius (°C)': 'C', 'Fahrenheit (°F)': 'F', 'Kelvin (K)': 'K' }
+    },
+    dinheiro: {
+      base: 'BRL',
+      dinheiro: true,
+      // fator em reais; USD/EUR vêm dos campos de cotação
+      unidades: { 'Real (R$)': 1, 'Dólar (US$)': null, 'Euro (€)': null }
+    }
+  };
+
+  var catAtual = 'comprimento';
+  var valorEl = document.getElementById('valor');
+  var deEl = document.getElementById('de');
+  var paraEl = document.getElementById('para');
+  var resNum = document.getElementById('resNum');
+  var resTxt = document.getElementById('resTxt');
+  var cotacao = document.getElementById('cotacao');
+  var rateUSD = document.getElementById('rateUSD');
+  var rateEUR = document.getElementById('rateEUR');
+
+  function nomesUnidades(cat) { return Object.keys(CATS[cat].unidades); }
+
+  function preencherSelects(cat, deIdx, paraIdx) {
+    var nomes = nomesUnidades(cat);
+    deEl.innerHTML = '';
+    paraEl.innerHTML = '';
+    nomes.forEach(function (n, i) {
+      var o1 = document.createElement('option'); o1.value = i; o1.textContent = n; deEl.appendChild(o1);
+      var o2 = document.createElement('option'); o2.value = i; o2.textContent = n; paraEl.appendChild(o2);
+    });
+    deEl.value = (deIdx != null ? deIdx : 0);
+    paraEl.value = (paraIdx != null ? paraIdx : (nomes.length > 1 ? 1 : 0));
+  }
+
+  function fatorDinheiro(nome) {
+    if (nome.indexOf('Dólar') !== -1) return parseFloat(rateUSD.value) || 0;
+    if (nome.indexOf('Euro') !== -1) return parseFloat(rateEUR.value) || 0;
+    return 1; // Real
+  }
+
+  function formatar(n) {
+    if (!isFinite(n)) return '—';
+    var abs = Math.abs(n);
+    var casas = abs !== 0 && abs < 1 ? 6 : (abs < 1000 ? 4 : 2);
+    var s = n.toLocaleString('pt-BR', { maximumFractionDigits: casas });
+    return s;
+  }
+
+  function converter() {
+    var cat = CATS[catAtual];
+    var nomes = nomesUnidades(catAtual);
+    var nomeDe = nomes[parseInt(deEl.value, 10)];
+    var nomePara = nomes[parseInt(paraEl.value, 10)];
+    var x = parseFloat(valorEl.value);
+    if (isNaN(x)) { resNum.textContent = '—'; resTxt.textContent = ''; return; }
+
+    var r;
+    if (cat.especial) {
+      // temperatura
+      var simbDe = cat.unidades[nomeDe], simbPara = cat.unidades[nomePara];
+      var c; // para Celsius
+      if (simbDe === 'C') c = x;
+      else if (simbDe === 'F') c = (x - 32) * 5 / 9;
+      else c = x - 273.15; // K
+      if (simbPara === 'C') r = c;
+      else if (simbPara === 'F') r = c * 9 / 5 + 32;
+      else r = c + 273.15;
+    } else if (cat.dinheiro) {
+      var fDe = fatorDinheiro(nomeDe), fPara = fatorDinheiro(nomePara);
+      var emReais = x * fDe;
+      r = fPara === 0 ? NaN : emReais / fPara;
+    } else {
+      var fatorDe = cat.unidades[nomeDe], fatorPara = cat.unidades[nomePara];
+      var emBase = x * fatorDe;
+      r = emBase / fatorPara;
+    }
+
+    resNum.textContent = formatar(r);
+    resTxt.textContent = formatar(x) + ' ' + curto(nomeDe) + ' = ' + formatar(r) + ' ' + curto(nomePara);
+  }
+
+  function curto(nome) {
+    var m = nome.match(/\(([^)]+)\)/);
+    return m ? m[1] : nome;
+  }
+
+  // ===== Abas =====
+  document.querySelectorAll('.aba').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.aba').forEach(function (b) { b.classList.remove('on'); });
+      btn.classList.add('on');
+      catAtual = btn.dataset.cat;
+      preencherSelects(catAtual);
+      cotacao.classList.toggle('on', catAtual === 'dinheiro');
+      converter();
+    });
+  });
+
+  document.getElementById('trocar').addEventListener('click', function () {
+    var a = deEl.value; deEl.value = paraEl.value; paraEl.value = a;
+    converter();
+  });
+
+  [valorEl, deEl, paraEl, rateUSD, rateEUR].forEach(function (el) {
+    el.addEventListener('input', converter);
+    el.addEventListener('change', converter);
+  });
+
+  // início
+  preencherSelects('comprimento');
+  converter();
+</script>
+</body>
+</html>
