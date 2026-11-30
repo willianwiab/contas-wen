@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Baixar Calculadora</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --card: #1b1e26;
+    --txt: #f5f6fa;
+    --muted: #9aa0ab;
+    --op: #ff9f0a;
+    --ok: #22c55e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { min-height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--txt);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    text-align: center;
+    padding: calc(env(safe-area-inset-top) + 32px) 20px calc(env(safe-area-inset-bottom) + 32px);
+  }
+  .icone {
+    width: 92px; height: 92px; border-radius: 22px;
+    background: #2a2e38; display: flex; align-items: center; justify-content: center;
+    font-size: 48px; box-shadow: 0 8px 30px rgba(0,0,0,.4);
+  }
+  h1 { font-size: 1.6rem; font-weight: 700; }
+  p.sub { color: var(--muted); font-size: .95rem; max-width: 340px; line-height: 1.5; }
+  button#baixar {
+    border: none; cursor: pointer;
+    background: var(--op); color: #1a1205;
+    font-size: 1.2rem; font-weight: 800;
+    padding: 18px 40px; border-radius: 50px;
+    box-shadow: 0 8px 24px rgba(255,159,10,.35);
+    transition: transform .1s, filter .1s;
+    display: inline-flex; align-items: center; gap: 10px;
+  }
+  button#baixar:active { transform: scale(.97); filter: brightness(1.05); }
+  button#baixar.feito { background: var(--ok); color: #05210f; box-shadow: 0 8px 24px rgba(34,197,94,.35); }
+  .passos {
+    background: var(--card); border-radius: 16px; padding: 18px 20px;
+    max-width: 360px; text-align: left; font-size: .9rem; line-height: 1.6;
+  }
+  .passos b { color: var(--txt); }
+  .passos ol { margin: 8px 0 0 18px; color: var(--muted); }
+  .link-direto { color: var(--muted); font-size: .82rem; }
+  .link-direto a { color: var(--op); }
+</style>
+</head>
+<body>
+
+  <div class="icone">🧮</div>
+  <h1>Calculadora</h1>
+  <p class="sub">Toque no botão para baixar a calculadora no seu celular. Ela funciona sem internet depois de baixada.</p>
+
+  <button id="baixar">⬇️ Baixar Calculadora</button>
+
+  <div class="passos">
+    <b>Depois de baixar, no celular:</b>
+    <ol>
+      <li>Abra o arquivo <b>Calculadora.html</b> na pasta <b>Downloads</b>.</li>
+      <li>Ele abre no navegador.</li>
+      <li>No menu do navegador, toque em <b>"Adicionar à tela de início"</b> para virar um ícone de app.</li>
+    </ol>
+  </div>
+
+  <p class="link-direto">Ou só testar agora: <a href="../calculadora-surpresa/">abrir a calculadora</a></p>
+
+<script>
+  // O arquivo que será baixado (calculadora completa e autossuficiente).
+  var CALC = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Calculadora</title>
+<style>
+  :root { --bg:#0f1115; --txt:#f5f6fa; --muted:#9aa0ab; --op:#ff9f0a; --key:#2a2e38; --key2:#3a3f4b; }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; }
+  body { background:var(--bg); color:var(--txt); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; display:flex; flex-direction:column; justify-content:flex-end; padding:env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 14px); max-width:480px; margin:0 auto; overflow:hidden; }
+  #calc { display:flex; flex-direction:column; gap:12px; width:100%; }
+  .display { text-align:right; padding:24px 10px; min-height:120px; display:flex; flex-direction:column; justify-content:flex-end; gap:6px; word-break:break-all; }
+  .display .sub { color:var(--muted); font-size:clamp(18px,5vw,26px); min-height:26px; font-weight:300; }
+  .display .main { font-size:clamp(44px,16vw,80px); font-weight:300; line-height:1; }
+  .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  button.k { border:none; border-radius:50%; aspect-ratio:1/1; font-size:clamp(22px,7vw,32px); font-weight:400; background:var(--key); color:var(--txt); cursor:pointer; transition:filter .1s; user-select:none; }
+  button.k:active { filter:brightness(1.4); }
+  button.k.fn { background:var(--key2); }
+  button.k.op { background:var(--op); color:#fff; }
+  button.k.op.active { background:#fff; color:var(--op); }
+  button.k.zero { aspect-ratio:auto; border-radius:40px; grid-column:span 2; text-align:left; padding-left:28px; }
+</style>
+</head>
+<body>
+  <div id="calc">
+    <div class="display"><div class="sub" id="sub"></div><div class="main" id="main">0</div></div>
+    <div class="grid">
+      <button class="k fn" data-act="clear">AC</button>
+      <button class="k fn" data-act="sign">+/−</button>
+      <button class="k fn" data-act="percent">%</button>
+      <button class="k op" data-op="/">÷</button>
+      <button class="k" data-num="7">7</button>
+      <button class="k" data-num="8">8</button>
+      <button class="k" data-num="9">9</button>
+      <button class="k op" data-op="*">×</button>
+      <button class="k" data-num="4">4</button>
+      <button class="k" data-num="5">5</button>
+      <button class="k" data-num="6">6</button>
+      <button class="k op" data-op="-">−</button>
+      <button class="k" data-num="1">1</button>
+      <button class="k" data-num="2">2</button>
+      <button class="k" data-num="3">3</button>
+      <button class="k op" data-op="+">+</button>
+      <button class="k zero" data-num="0">0</button>
+      <button class="k" data-num=".">,</button>
+      <button class="k op" data-act="equals">=</button>
+    </div>
+  </div>
+<script>
+  var main=document.getElementById('main'),sub=document.getElementById('sub');
+  var atual='0',anterior=null,op=null,resetar=false;
+  function fmt(n){ if(n===''||n===null)return ''; return String(n).replace('.',','); }
+  function render(){ main.textContent=fmt(atual); if(anterior!==null&&op){ var s={'+':'+','-':'−','*':'×','/':'÷'}[op]; sub.textContent=fmt(anterior)+' '+s; } else { sub.textContent=''; } }
+  function calcular(){ var a=parseFloat(anterior),b=parseFloat(atual),r=0; if(op==='+')r=a+b; if(op==='-')r=a-b; if(op==='*')r=a*b; if(op==='/')r=b===0?0:a/b; r=Math.round(r*1e10)/1e10; return String(r); }
+  document.querySelectorAll('button.k').forEach(function(btn){ btn.addEventListener('click',function(){
+    var num=btn.dataset.num,o=btn.dataset.op,act=btn.dataset.act;
+    if(num!==undefined){ if(resetar){atual='0';resetar=false;} if(num==='.'){ if(atual.indexOf('.')===-1)atual+='.'; } else { atual=(atual==='0')?num:atual+num; } }
+    else if(o){ if(anterior!==null&&op&&!resetar){atual=calcular();} anterior=atual;op=o;resetar=true; document.querySelectorAll('.op').forEach(function(e){e.classList.remove('active');}); btn.classList.add('active'); }
+    else if(act==='equals'){ if(op&&anterior!==null){ atual=calcular();anterior=null;op=null;resetar=true; document.querySelectorAll('.op').forEach(function(e){e.classList.remove('active');}); } }
+    else if(act==='clear'){ atual='0';anterior=null;op=null;resetar=false; document.querySelectorAll('.op').forEach(function(e){e.classList.remove('active');}); }
+    else if(act==='sign'){ atual=String(parseFloat(atual)*-1); }
+    else if(act==='percent'){ atual=String(parseFloat(atual)/100); }
+    render();
+  }); });
+  render();
+<\/script>
+</body>
+</html>`;
+
+  document.getElementById('baixar').addEventListener('click', function () {
+    var btn = this;
+    try {
+      var blob = new Blob([CALC], { type: 'text/html' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'Calculadora.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      btn.textContent = '✅ Baixado!';
+      btn.classList.add('feito');
+      setTimeout(function () { btn.textContent = '⬇️ Baixar Calculadora'; btn.classList.remove('feito'); }, 2500);
+    } catch (e) {
+      // Fallback: abre o conteúdo numa nova aba para salvar manualmente
+      var w = window.open();
+      if (w) { w.document.write(CALC); w.document.close(); }
+    }
+  });
+</script>
+</body>
+</html>
