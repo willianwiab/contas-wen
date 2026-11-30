@@ -77,7 +77,7 @@
     <div class="cadeado">😈</div>
     <h1>Acertou! Agora escreve<br>"por favor" 1.000 vezes</h1>
     <div class="contador" id="contador">0</div>
-    <div class="de">de 1.000</div>
+    <div class="de" id="de">de 1.000</div>
     <div class="barra"><i id="progresso"></i></div>
     <input type="text" id="porfavor" placeholder='escreve "por favor"...' autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
     <button class="btn" id="enviar">Enviar</button>
@@ -120,10 +120,11 @@
   var contadorEl = document.getElementById('contador');
   var progressoEl = document.getElementById('progresso');
   var tauntEl = document.getElementById('taunt');
+  var deEl = document.getElementById('de');
   var conta = 0;
+  var metaAtual = META; // 1.000, mas nunca acaba de verdade 😈
 
   var zoacoes = [
-    'Só faltam mais um pouquinho... 💀',
     'Isso, continua! 😏',
     'Nem começou direito. 🐌',
     'A pessoa que inventou isso te ama. 💜',
@@ -133,22 +134,35 @@
     'Força, falta pouco! 😈'
   ];
 
+  // Mensagens quando a pessoa acha que acabou
+  var trollacoes = [
+    'KKKK achou que ia acabar? Agora mais 1.000! 😈',
+    'Mentira, não acabou. Mais 1.000! 🤣',
+    'Quase! (brincadeira) Mais 1.000 vezes! 😏',
+    'Opa, deu bug... mais 1.000, vai! 🐛',
+    'Você é forte. Mas não o suficiente. Mais 1.000! 💪'
+  ];
+
   function fmt(n) { return n.toLocaleString('pt-BR'); }
 
   function enviar() {
     if (norm(porfavor.value) === SECRETA) {
       conta++;
       contadorEl.textContent = fmt(conta);
-      var pct = Math.min(100, (conta / META) * 100);
-      progressoEl.style.width = pct + '%';
-      tauntEl.textContent = zoacoes[conta % zoacoes.length];
       porfavor.value = '';
       porfavor.focus();
-      if (conta >= META) {
-        document.getElementById('fase2').innerHTML =
-          '<div class="cadeado">🏆</div><h1>VOCÊ CONSEGUIU!</h1>' +
-          '<p class="dica">Mil vezes! Você é uma lenda (e tem muita paciência). 😂</p>';
+
+      if (conta >= metaAtual) {
+        // "acabou"... mas não acaba nunca: sobe a meta e zoa
+        metaAtual += 1000;
+        deEl.textContent = 'de ' + fmt(metaAtual);
+        tauntEl.textContent = trollacoes[(conta / 1000 - 1) % trollacoes.length];
+      } else {
+        tauntEl.textContent = zoacoes[conta % zoacoes.length];
       }
+
+      var pct = Math.min(100, (conta / metaAtual) * 100);
+      progressoEl.style.width = pct + '%';
     } else {
       tauntEl.textContent = 'Tem que ser exatamente "por favor"! 😤';
       porfavor.focus();
