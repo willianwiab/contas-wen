@@ -19,14 +19,13 @@ O site tem **abas** embaixo: 🎙️ Gravar · 🎭 Vozes · ✂️ Editar · �
    - 🎤 **Eco ao vivo**: fala e escuta na hora com eco, robô, caverna, telefone, alienígena ou megafone (use fone de ouvido)
    - 🔀 **Embaralhar**: mistura pedacinhos do áudio (tamanho configurável, pode inverter alguns)
    - ❤️ **Vozes favoritas** pra achar rápido
-   - 🎹 Teclado com 5 músicas (Brilha brilha, Parabéns, Ode à alegria, Frei Martinho, Maria tinha um carneirinho) e ⏺️ gravar o que tocou (vira áudio salvo)
+   - 🎹 Teclado com 18 músicas antigas, que são de todo mundo (Brilha brilha, Parabéns, Ode à alegria, Frei Martinho, Maria tinha um carneirinho, Bate o sino, Noite feliz, Rema rema, A ponte de Londres, Seu Lobato tinha um sítio, Ó Susana, Canção de ninar de Brahms, Para Elisa, La cucaracha, Yankee Doodle, A dona aranha, Cânone de Pachelbel e Marcha nupcial) e ⏺️ gravar o que tocou (vira áudio salvo)
    - 🖼️ **Capa** dos áudios salvos: figura e cor
    - 🔂 **Repetir sem parar** (botão ao lado da barrinha)
    - ✂️ **Cortar**: escolha um pedaço com Começo/Fim pra ouvir, ficar só com ele, ou deixar **só aquele pedaço ao contrário**; tem ↩️ Desfazer
    - 🎹 **Teclado de voz**: 8 teclas brancas + 5 pretas tocam a sua voz em notas (A S D F G H J K no computador), com grosso/fino e a música “Brilha, brilha, estrelinha”
    - 🧩 **Juntar**: gruda dois áudios salvos, um depois do outro
    - 🎛️ **Mesa de efeitos** com 16 controles: tom, velocidade, eco, salão, robô, grave, agudo, distorção, tremor, coral, 8 bits, chiado, uá-uá, sussurro, metal e picotado, que somam com a voz escolhida
-   - 🎰 **Fábrica de vozes malucas (1000 vozes!)**: 40 personagens (robô, fantasma, dragão, sereia, DJ…) × 25 jeitos de falar (maluco, gelado, elétrico, sonolento, cósmico, enferrujado…). O nome combina com o som, tipo "Robô Gelado" ou "Fada Enferrujada", e cada número tem o seu tempero, então nem duas soam iguais. Tem ⬅️ ➡️, 🎲 e dá pra digitar o número (1 a 1000).
    - 🎛️ **Misturar até 3 jeitos**: liga o "Misturar" na aba Vozes e toca em até 3 jeitos (ex.: Vaca + Ovelha + Galinha); um efeito vai em cima do outro. As favoritas e os áudios salvos lembram a mistura.
    - 📊 **Top 5**: os jeitos que você mais usa aparecem no começo da aba Vozes.
    - 🏆 **116 medalhas** (aba Medalhas): por usar jeitos, completar grupos (Bichos, Música…), gravar, misturar, salvar, tocar no teclado, usar o papagaio, gravar de noite, combinações secretas… Ficam salvas no aparelho.
