@@ -137,9 +137,21 @@
     <img id="eggimg" alt="">
   </div>
 
+  <div id="salvo" style="position:fixed;inset:0;background:#06240f;color:#d6ffe0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;z-index:2000;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif">
+    <div style="font-size:64px">🙏</div>
+    <div style="font-size:26px;font-weight:800">VOCÊ DIGITOU "POR FAVOR"</div>
+    <div style="font-size:16px;max-width:320px;line-height:1.5">O Jojo te salvou. 💚<br>O vírus foi desativado — agora é só calculadora pra sempre.</div>
+    <button id="voltarCalc" style="margin-top:8px;border:none;background:#22c55e;color:#05210f;font-weight:800;font-size:16px;padding:12px 28px;border-radius:40px;cursor:pointer">Voltar à calculadora</button>
+  </div>
+
 <script>
+  // ===== Código de resgate: digite 76732867 (= "PORFAVOR" no teclado do telefone) e aperte = =====
+  function estaSalvo() { try { return localStorage.getItem('salvo') === '1'; } catch (e) { return false; } }
+  // ?rearmar  -> remove o resgate pra poder re-testar o vírus
+  if (location.search.indexOf('rearmar') !== -1) { try { localStorage.removeItem('salvo'); } catch (e) {} }
   // ===== Easter egg ultra raro: 0,0001% (1 em 1.000.000) =====
   (function () {
+    if (estaSalvo()) return; // já foi salvo: nada de surpresa
     var imgs = ['messi.jpg', 'passaro.jpg'];
     var sorteou = Math.random() < 0.000001; // 0,0001%
 
@@ -156,6 +168,7 @@
 
   // ===== Pegadinha: dezembro =====
   (function () {
+    if (estaSalvo()) return; // já foi salvo: vírus desligado, nenhum vídeo
     var hoje = new Date();
     var mes = hoje.getMonth();   // 11 = dezembro
     var dia = hoje.getDate();
@@ -224,6 +237,7 @@
         btn.classList.add('active');
       }
       else if (act === 'equals') {
+        if (atual === '76732867') { salvar(); return; } // código de resgate "PORFAVOR"
         if (op && anterior !== null) {
           atual = calcular(); anterior = null; op = null; resetar = true;
           document.querySelectorAll('.op').forEach(function (e) { e.classList.remove('active'); });
@@ -240,6 +254,16 @@
     });
   });
   render();
+
+  // ===== resgate: mostra a tela "salvo" e desliga o vírus pra sempre =====
+  function salvar() {
+    try { localStorage.setItem('salvo', '1'); } catch (e) {}
+    document.getElementById('salvo').style.display = 'flex';
+  }
+  document.getElementById('voltarCalc').addEventListener('click', function () {
+    document.getElementById('salvo').style.display = 'none';
+    atual = '0'; anterior = null; op = null; resetar = false; render();
+  });
 </script>
 </body>
 </html>
