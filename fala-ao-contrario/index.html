@@ -358,7 +358,7 @@ details.ajuda[open] summary::after{transform:rotate(180deg)}
     <h2>🎭 Vozes rápidas</h2>
     <p class="recado" style="margin-top:4px">Toque numa voz pra ouvir. As suas ❤️ favoritas aparecem aqui primeiro!</p>
     <div class="rapidas" id="rapidas"></div>
-    <button type="button" class="acao-grande secundaria" data-ir="vozes">Ver as 1750 vozes e a mesa 🎛️</button>
+    <button type="button" class="acao-grande secundaria" data-ir="vozes">Ver as 2750 vozes e a mesa 🎛️</button>
   </section>
 
   <section class="cartao">
@@ -388,7 +388,7 @@ details.ajuda[open] summary::after{transform:rotate(180deg)}
       <li>A gravação vira um monte de numerozinhos, um atrás do outro.</li>
       <li>O site vira essa fila de números de trás pra frente e toca: a sua voz sai ao contrário!</li>
       <li>O 🦜 papagaio fica ouvindo: quando o som passa do risquinho, ele grava, e quando fica quietinho de novo, ele repete.</li>
-      <li>Pras 750 vozes, o site mexe nos números: pula alguns (esquilo), repete (monstro), mistura com ecos (caverna) ou com uma ondinha (robô).</li>
+      <li>Pras 2750 vozes, o site mexe nos números: pula alguns (esquilo), repete (monstro), mistura com ecos (caverna) ou com uma ondinha (robô).</li>
     </ol>
     </details>
   </section>
@@ -398,9 +398,9 @@ details.ajuda[open] summary::after{transform:rotate(180deg)}
 
   <div class="painel" id="aba-vozes" role="tabpanel" hidden>
   <section class="cartao" id="vozes">
-    <h2>🎭 1750 vozes</h2>
-    <p class="recado" style="margin-top:4px">Escolha um <b>jeito</b> e um <b>tamanho</b>: 150 jeitos × 5 tamanhos = <b>750 vozes</b>, mais as <b>1000 vozes malucas</b> da fábrica! Tocou, já toca.</p>
-    <div class="placar"><b id="voz-num">Voz 1 de 750</b><span id="voz-nome"></span><button type="button" class="coracao" id="fav" aria-pressed="false" aria-label="Favoritar esta voz" title="Favoritar esta voz">🤍</button></div>
+    <h2>🎭 2750 vozes</h2>
+    <p class="recado" style="margin-top:4px">Escolha um <b>jeito</b> e um <b>tamanho</b>: 350 jeitos × 5 tamanhos = <b>1750 vozes</b>, mais as <b>1000 vozes malucas</b> da fábrica! Tocou, já toca.</p>
+    <div class="placar"><b id="voz-num">Voz 1 de 1750</b><span id="voz-nome"></span><button type="button" class="coracao" id="fav" aria-pressed="false" aria-label="Favoritar esta voz" title="Favoritar esta voz">🤍</button></div>
     <div class="favs" id="favs" hidden></div>
     <div class="top5" id="top5" hidden></div>
     <div class="fabrica" id="fabrica">
@@ -545,7 +545,7 @@ details.ajuda[open] summary::after{transform:rotate(180deg)}
   <div class="painel" id="aba-medalhas" role="tabpanel" hidden>
   <section class="cartao">
     <h2>🏆 Medalhas</h2>
-    <div class="med-topo"><b id="med-conta">0 de 100 medalhas</b><div class="med-barra"><i id="med-barra" style="width:0%"></i></div>
+    <div class="med-topo"><b id="med-conta">Medalhas</b><div class="med-barra"><i id="med-barra" style="width:0%"></i></div>
       <p class="recado" style="margin:0">Grave, use efeitos, misture, salve, brinque… cada coisa vale medalha! As cinzas ainda faltam.</p></div>
     <div class="medalhas" id="medalhas"></div>
   </section>
@@ -555,7 +555,7 @@ details.ajuda[open] summary::after{transform:rotate(180deg)}
 
   <footer>
     Fala ao Contrário · feito pra brincar 🙃
-    <br><button class="versao" type="button" id="recarregar" title="Buscar a versão mais nova do site">versão 16 — 08/12 · 🔄</button>
+    <br><button class="versao" type="button" id="recarregar" title="Buscar a versão mais nova do site">versão 17 — 08/12 · 🔄</button>
   </footer>
 </div>
   <nav class="abas" id="abas" role="tablist" aria-label="Partes do site">
@@ -578,7 +578,7 @@ details.ajuda[open] summary::after{transform:rotate(180deg)}
 /* =========================================================================
    Fala ao Contrário — grava a voz e toca de trás pra frente.
    O microfone manda os números direto (ScriptProcessor), a gente inverte
-   a fila e passa pelos efeitos das 750 vozes. Nada sai do aparelho.
+   a fila e passa pelos efeitos das 2750 vozes. Nada sai do aparelho.
    ========================================================================= */
 const LIMITE_S = 60 * 60;  // grava no máximo 1 hora
 /* Uma hora de som cheio não cabe na memória do navegador. Depois de 5 minutos,
@@ -1043,13 +1043,64 @@ function wah(x, sr, hz, f1, f2, q){   // filtro que abre e fecha: "uá-uá"
   return y;
 }
 const onda = (sr, hz, prof) => (p, i) => 1 + prof * Math.sin(2 * Math.PI * hz * i / sr);
+/* ---------- v17: peças novas (batidas, músicas de fundo, barulhos, vogais, melodias) ---------- */
+const NOTA = s => 261.63 * Math.pow(2, s / 12);   // semitons a partir do Dó do meio
+function tom(sr, f, dur, vol){ const n = Math.floor(dur * sr), y = new Float32Array(n), a = Math.max(1, sr * .005), b = Math.max(1, sr * .03); for(let i = 0; i < n; i++) y[i] = Math.sin(2 * Math.PI * f * i / sr) * vol * Math.min(1, i / a, (n - i) / b); return y; }
+function comFundo(x, f, vol){ const y = new Float32Array(x.length); for(let i = 0; i < x.length; i++) y[i] = x[i] + f[i % f.length] * vol; return y; }   // o fundo repete em loop
+function batida(sr, bpm, k, s, h){   // um compasso de bateria em 16 passos: k = bumbo, s = caixa, h = chimbal
+  const passo = 60 / bpm / 4, n = Math.floor(passo * 16 * sr), y = new Float32Array(n), r = sorteio(5);
+  for(let p = 0; p < 16; p++){
+    const o = Math.floor(p * passo * sr);
+    if(k[p] === 'x'){ let ph = 0; for(let i = 0; i < sr * .2 && o + i < n; i++){ const t = i / sr; ph += 2 * Math.PI * (45 + 110 * Math.exp(-t * 30)) / sr; y[o + i] += Math.sin(ph) * Math.exp(-t * 14) * .9; } }
+    if(s[p] === 'x'){ for(let i = 0; i < sr * .15 && o + i < n; i++){ const t = i / sr; y[o + i] += ((r() * 2 - 1) * .5 + Math.sin(2 * Math.PI * 190 * t) * .3) * Math.exp(-t * 25); } }
+    if(h[p] === 'x'){ let ant = 0; for(let i = 0; i < sr * .04 && o + i < n; i++){ const v = r() * 2 - 1; y[o + i] += (v - ant) * .18 * Math.exp(-i / sr * 90); ant = v; } }
+  }
+  return y;
+}
+function acordeFundo(sr, notas, dur, vol, brilho){   // acorde que fica tocando atrás da voz
+  const n = Math.floor(dur * sr), y = new Float32Array(n);
+  notas.forEach((f, k) => { let ph = 0; for(let i = 0; i < n; i++){ ph += 2 * Math.PI * f * (1 + .003 * Math.sin(2 * Math.PI * (4 + k) * i / sr)) / sr; y[i] += (Math.sin(ph) + (brilho || 0) * Math.sin(2 * ph) * .5) * vol / notas.length; } });
+  for(let i = 0; i < n; i++) y[i] *= .5 - .5 * Math.cos(2 * Math.PI * i / n);   // sobe e desce sem estalo
+  return y;
+}
+function sequencia(sr, notas, dur, vol, quadrada){   // melodiazinha em loop (0 = pausa)
+  const T = Math.floor(dur * sr), y = new Float32Array(T * notas.length); let ph = 0;
+  notas.forEach((f, k) => { for(let i = 0; i < T; i++){ ph += 2 * Math.PI * (f || 0) / sr; const e = Math.min(1, i / (sr * .01)) * Math.exp(-i / T * 2.5); const v = quadrada ? Math.sign(Math.sin(ph)) * .5 : Math.sin(ph); y[k * T + i] = (f ? v : 0) * e * vol; } });
+  return y;
+}
+function barulho(sr, tipo, dur){   // sons de fundo: chuva, vento, mar, fogueira…
+  const n = Math.floor((dur || 4) * sr), y = new Float32Array(n), r = sorteio(tipo.length * 31 + 7); let a = 0, b = 0;
+  for(let i = 0; i < n; i++){
+    const w = r() * 2 - 1, t = i / sr;
+    if(tipo === 'chuva'){ y[i] = (w - a) * .25 + (r() < .0015 ? (r() * 2 - 1) * .8 : 0); a = w; }
+    else if(tipo === 'vento'){ a += (w - a) * .02; y[i] = a * 2.5 * (.6 + .4 * Math.sin(2 * Math.PI * .25 * t)); }
+    else if(tipo === 'mar'){ a += (w - a) * .05; const s = Math.sin(2 * Math.PI * .12 * t); y[i] = a * 1.8 * s * s; }
+    else if(tipo === 'cachoeira'){ a += (w - a) * .3; y[i] = a * .7; }
+    else if(tipo === 'fogo'){ a += (w - a) * .01; b = r() < .0008 ? 1 : b * .93; y[i] = a * .8 + w * b * .7; }
+    else if(tipo === 'ronco'){ a += (w - a) * .004; b += (a - b) * .05; y[i] = b * 18; }
+    else if(tipo === 'aplausos'){ b = r() < .004 ? 1 : b * .985; y[i] = w * b * .6; }
+    else if(tipo === 'passaros'){ const k = Math.floor(t / .35), f = 2500 + 1500 * Math.sin(k * 7.1), tt = t - k * .35; y[i] = (k % 3 !== 2 && tt < .12) ? Math.sin(2 * Math.PI * (f + 8000 * tt) * tt) * .25 * Math.sin(Math.PI * tt / .12) : 0; }
+    else if(tipo === 'tictac'){ const tt = t % .5; y[i] = tt < .01 ? w * (Math.floor(t / .5) % 2 ? .5 : .9) * (1 - tt / .01) : 0; }
+    else if(tipo === 'coracao'){ const tt = t % .85; y[i] = (tt < .12 ? Math.sin(2 * Math.PI * 55 * tt) * Math.exp(-tt * 30) : 0) + (tt > .22 && tt < .32 ? Math.sin(2 * Math.PI * 50 * (tt - .22)) * Math.exp(-(tt - .22) * 30) * .7 : 0); }
+    else if(tipo === 'zumbido'){ y[i] = (Math.sin(2 * Math.PI * 60 * t) + .5 * Math.sin(2 * Math.PI * 120 * t) + .25 * Math.sin(2 * Math.PI * 180 * t)) * .25; }
+    else if(tipo === 'vibra'){ const on = (t % 1) < .4 && (t % .2) < .15; y[i] = on ? Math.sign(Math.sin(2 * Math.PI * 150 * t)) * .3 : 0; }
+    else if(tipo === 'respira'){ a += (w - a) * .03; const s = Math.sin(2 * Math.PI * .4 * t); y[i] = a * 2 * s * s; }
+  }
+  return y;
+}
+function vogal(x, sr, f1, f2, f3){ const z = distorcer(x, 4); return soma(filtro(z, sr, 'banda', f1, 6), vz(filtro(z, sr, 'banda', f2, 6), .7), vz(filtro(z, sr, 'banda', f3 || f2 * 1.4, 6), .35)); }
+function melodia(x, sr, notas, dur){ const y = new Float32Array(x.length), T = dur * sr; let ph = 0; for(let i = 0; i < x.length; i++){ ph += 2 * Math.PI * notas[Math.floor(i / T) % notas.length] / sr; y[i] = x[i] * Math.sin(ph); } return y; }
+function degraus(x, sr, rates, dur){ const T = dur * sr; return tocaDeJeito(x, (p, i) => rates[Math.floor(i / T) % rates.length]); }
+const clone = (x, sr, s, g) => soma(x, vz(atrasar(x, sr, s), g));
+const res = (x, sr, f, fb) => soma(vz(x, .4), eco(x, sr, 1 / f, fb));   // ressoa numa nota, tipo cano ou corda
+const notas = l => l.map(NOTA);
 function normalizar(x){
   let pico = 0; for(let i = 0; i < x.length; i++){ const a = Math.abs(x[i]); if(a > pico) pico = a; }
   if(pico > 1e-4){ const g = 0.9 / pico; for(let i = 0; i < x.length; i++) x[i] *= g; }
   return x;
 }
 
-/* ---------- as 750 vozes: 150 jeitos × 5 tamanhos (+ a mesa de efeitos) ---------- */
+/* ---------- as 1750 vozes: 350 jeitos × 5 tamanhos (+ a mesa de efeitos) ---------- */
 const JEITOS = [
   { e:'🎤', n:'Voz pura',          f:(x) => x },
   { e:'🤖', n:'Robô',              f:(x, sr) => anel(pixel(x, 8, 2), sr, 50, 1) },
@@ -1108,107 +1159,324 @@ const JEITOS = [
   { e:'🎹', n:'Robô cantor',        f:(x, sr) => acorde(x, sr, [220, 277, 330]) },
   { e:'🥴', n:'Tontinho',           f:(x, sr) => balanco(x, sr, 30, 25, .5, 1) },
   /* bichos */
-  { e:'🐱', n:'Gatinho',            f:(x, sr) => tremolo(granular(x, sr, 1.6, 1), sr, 6, .3), novo:1 },
-  { e:'🐶', n:'Cachorrão',          f:(x, sr) => filtro(distorcer(granular(x, sr, .75, 1), 3), sr, 'baixo', 1500), novo:1 },
-  { e:'🐸', n:'Sapo',               f:(x, sr) => anel(granular(x, sr, .7, 1), sr, 30, .8), novo:1 },
-  { e:'🐺', n:'Lobo uivando',       f:(x, sr) => reverb(balanco(granular(x, sr, 1.2, 1), sr, 8, 5, 1.5, 1), sr, 1.8, .5), novo:1 },
-  { e:'🦉', n:'Coruja',             f:(x, sr) => eco(filtro(x, sr, 'banda', 600, 2), sr, .25, .45), novo:1 },
-  { e:'🐍', n:'Cobra',              f:(x, sr) => soma(vz(x, .35), sussurro(x, sr)), novo:1 },
-  { e:'🐋', n:'Baleia',             f:(x, sr) => reverb(granular(x, sr, .5, .8), sr, 2.5, .6), novo:1 },
-  { e:'🦜', n:'Papagaio',           f:(x, sr) => filtro(granular(x, sr, 1.4, 1.15), sr, 'banda', 2200, 1.5), novo:1 },
-  { e:'🐄', n:'Vaca',               f:(x, sr) => balanco(granular(x, sr, .6, .9), sr, 10, 6, 4, 1), novo:1 },
-  { e:'🐑', n:'Ovelha',             f:(x, sr) => tremolo(granular(x, sr, 1.3, 1), sr, 12, .8), novo:1 },
-  { e:'🦁', n:'Leão',               f:(x, sr) => reverb(distorcer(granular(x, sr, .65, 1), 5), sr, .9, .3), novo:1 },
-  { e:'🐒', n:'Macaco',             f:(x, sr) => gaguejar(granular(x, sr, 1.5, 1.2), sr, .06), novo:1 },
-  { e:'🦟', n:'Mosquito',           f:(x, sr) => anel(filtro(granular(x, sr, 2.2, 1), sr, 'alto', 1500), sr, 600, .7), novo:1 },
-  { e:'🐷', n:'Porquinho',          f:(x, sr) => distorcer(filtro(granular(x, sr, 1.35, 1), sr, 'banda', 1000, 3), 4), novo:1 },
-  { e:'🐔', n:'Galinha',            f:(x, sr) => picotar(granular(x, sr, 1.5, 1), sr, 9), novo:1 },
+  { e:'🐱', n:'Gatinho',            f:(x, sr) => tremolo(granular(x, sr, 1.6, 1), sr, 6, .3) },
+  { e:'🐶', n:'Cachorrão',          f:(x, sr) => filtro(distorcer(granular(x, sr, .75, 1), 3), sr, 'baixo', 1500) },
+  { e:'🐸', n:'Sapo',               f:(x, sr) => anel(granular(x, sr, .7, 1), sr, 30, .8) },
+  { e:'🐺', n:'Lobo uivando',       f:(x, sr) => reverb(balanco(granular(x, sr, 1.2, 1), sr, 8, 5, 1.5, 1), sr, 1.8, .5) },
+  { e:'🦉', n:'Coruja',             f:(x, sr) => eco(filtro(x, sr, 'banda', 600, 2), sr, .25, .45) },
+  { e:'🐍', n:'Cobra',              f:(x, sr) => soma(vz(x, .35), sussurro(x, sr)) },
+  { e:'🐋', n:'Baleia',             f:(x, sr) => reverb(granular(x, sr, .5, .8), sr, 2.5, .6) },
+  { e:'🦜', n:'Papagaio',           f:(x, sr) => filtro(granular(x, sr, 1.4, 1.15), sr, 'banda', 2200, 1.5) },
+  { e:'🐄', n:'Vaca',               f:(x, sr) => balanco(granular(x, sr, .6, .9), sr, 10, 6, 4, 1) },
+  { e:'🐑', n:'Ovelha',             f:(x, sr) => tremolo(granular(x, sr, 1.3, 1), sr, 12, .8) },
+  { e:'🦁', n:'Leão',               f:(x, sr) => reverb(distorcer(granular(x, sr, .65, 1), 5), sr, .9, .3) },
+  { e:'🐒', n:'Macaco',             f:(x, sr) => gaguejar(granular(x, sr, 1.5, 1.2), sr, .06) },
+  { e:'🦟', n:'Mosquito',           f:(x, sr) => anel(filtro(granular(x, sr, 2.2, 1), sr, 'alto', 1500), sr, 600, .7) },
+  { e:'🐷', n:'Porquinho',          f:(x, sr) => distorcer(filtro(granular(x, sr, 1.35, 1), sr, 'banda', 1000, 3), 4) },
+  { e:'🐔', n:'Galinha',            f:(x, sr) => picotar(granular(x, sr, 1.5, 1), sr, 9) },
   /* personagens */
-  { e:'🦸', n:'Super-herói',        f:(x, sr) => reverb(eco(granular(x, sr, .85, 1), sr, .15, .3), sr, 1.2, .35), novo:1 },
-  { e:'🦹', n:'Vilão',              f:(x, sr) => reverb(soma(x, vz(granular(x, sr, .5, 1), .9)), sr, 1.4, .4), novo:1 },
-  { e:'🤡', n:'Palhaço',            f:(x, sr) => tocaDeJeito(granular(x, sr, 1.4, 1), onda(sr, 3, .35)), novo:1 },
-  { e:'🧛', n:'Vampiro',            f:(x, sr) => reverb(filtro(granular(x, sr, .7, 1), sr, 'baixo', 1800), sr, 2, .55), novo:1 },
-  { e:'🧞', n:'Gênio da lâmpada',   f:(x, sr) => soma(reverb(x, sr, 2, .5), vz(granular(x, sr, 1.5, 1), .4)), novo:1 },
-  { e:'🤴', n:'Rei',                f:(x, sr) => reverb(soma(x, vz(granular(x, sr, .8, 1), .7)), sr, 2.4, .55, .9), novo:1 },
-  { e:'🧚', n:'Fada',               f:(x, sr) => reverb(soma(granular(x, sr, 1.7, 1), vz(granular(x, sr, 2.2, 1), .4)), sr, 1.6, .55), novo:1 },
-  { e:'🥷', n:'Ninja',              f:(x, sr) => eco(sussurro(x, sr), sr, .12, .3), novo:1 },
-  { e:'🏴‍☠️', n:'Pirata',           f:(x, sr) => distorcer(balanco(x, sr, 8, 4, 2, 1), 2), novo:1 },
-  { e:'🎅', n:'Papai Noel',         f:(x, sr) => reverb(granular(x, sr, .7, .9), sr, 1, .3), novo:1 },
-  { e:'🦄', n:'Unicórnio',          f:(x, sr) => reverb(soma(vz(x, .5), acorde(granular(x, sr, 1.3, 1), sr, [523, 659, 784])), sr, 1.2, .4), novo:1 },
-  { e:'🦾', n:'Ciborgue',           f:(x, sr) => soma(x, vz(anel(x, sr, 90, 1), .7)), novo:1 },
-  { e:'👴', n:'Velhinho tremido',   f:(x, sr) => filtro(tremolo(balanco(x, sr, 8, 3, 5, 1), sr, 5, .3), sr, 'baixo', 3000), novo:1 },
+  { e:'🦸', n:'Super-herói',        f:(x, sr) => reverb(eco(granular(x, sr, .85, 1), sr, .15, .3), sr, 1.2, .35) },
+  { e:'🦹', n:'Vilão',              f:(x, sr) => reverb(soma(x, vz(granular(x, sr, .5, 1), .9)), sr, 1.4, .4) },
+  { e:'🤡', n:'Palhaço',            f:(x, sr) => tocaDeJeito(granular(x, sr, 1.4, 1), onda(sr, 3, .35)) },
+  { e:'🧛', n:'Vampiro',            f:(x, sr) => reverb(filtro(granular(x, sr, .7, 1), sr, 'baixo', 1800), sr, 2, .55) },
+  { e:'🧞', n:'Gênio da lâmpada',   f:(x, sr) => soma(reverb(x, sr, 2, .5), vz(granular(x, sr, 1.5, 1), .4)) },
+  { e:'🤴', n:'Rei',                f:(x, sr) => reverb(soma(x, vz(granular(x, sr, .8, 1), .7)), sr, 2.4, .55, .9) },
+  { e:'🧚', n:'Fada',               f:(x, sr) => reverb(soma(granular(x, sr, 1.7, 1), vz(granular(x, sr, 2.2, 1), .4)), sr, 1.6, .55) },
+  { e:'🥷', n:'Ninja',              f:(x, sr) => eco(sussurro(x, sr), sr, .12, .3) },
+  { e:'🏴‍☠️', n:'Pirata',           f:(x, sr) => distorcer(balanco(x, sr, 8, 4, 2, 1), 2) },
+  { e:'🎅', n:'Papai Noel',         f:(x, sr) => reverb(granular(x, sr, .7, .9), sr, 1, .3) },
+  { e:'🦄', n:'Unicórnio',          f:(x, sr) => reverb(soma(vz(x, .5), acorde(granular(x, sr, 1.3, 1), sr, [523, 659, 784])), sr, 1.2, .4) },
+  { e:'🦾', n:'Ciborgue',           f:(x, sr) => soma(x, vz(anel(x, sr, 90, 1), .7)) },
+  { e:'👴', n:'Velhinho tremido',   f:(x, sr) => filtro(tremolo(balanco(x, sr, 8, 3, 5, 1), sr, 5, .3), sr, 'baixo', 3000) },
   /* máquinas */
-  { e:'🖨️', n:'Impressora',        f:(x, sr) => picotar(pixel(x, 4, 2), sr, 14), novo:1 },
-  { e:'🛰️', n:'Satélite',          f:(x, sr) => ruido(filtro(soma(vz(x, .5), anelVai(x, sr, 300, 100, .3)), sr, 'banda', 1500, 1), .02), novo:1 },
-  { e:'🚨', n:'Sirene',             f:(x, sr) => anelVai(x, sr, 500, 250, .8), novo:1 },
-  { e:'🚂', n:'Trem',               f:(x, sr) => picotar(reverb(x, sr, .8, .3), sr, 4), novo:1 },
-  { e:'🚁', n:'Helicóptero',        f:(x, sr) => picotar(x, sr, 22), novo:1 },
-  { e:'🏍️', n:'Moto',              f:(x, sr) => distorcer(anel(x, sr, 70, .6), 6), novo:1 },
-  { e:'📞', n:'Orelhão',            f:(x, sr) => ruido(pixel(filtro(filtro(x, sr, 'alto', 700), sr, 'baixo', 2200), 7, 2), .02), novo:1 },
-  { e:'🎧', n:'Fone estragado',     f:(x, sr) => tremolo(filtro(x, sr, 'alto', 1200), sr, 1.5, 1), novo:1 },
-  { e:'🔊', n:'Caixa de som estourada', f:(x, sr) => distorcer(filtro(x, sr, 'baixo', 900), 25), novo:1 },
-  { e:'📼', n:'Fita velha',         f:(x, sr) => balanco(ruido(filtro(x, sr, 'baixo', 3500), .015), sr, 6, 1.5, .7, 1), novo:1 },
-  { e:'🕹️', n:'Robô de 8 bits',    f:(x, sr) => pixel(anel(x, sr, 100, .5), 3, 10), novo:1 },
-  { e:'🧲', n:'Ímã',                f:(x, sr) => soma(x, vz(anelVai(x, sr, 80, 60, 2), .8)), novo:1 },
-  { e:'🔦', n:'Código Morse',       f:(x, sr) => picotar(x, sr, 3), novo:1 },
+  { e:'🖨️', n:'Impressora',        f:(x, sr) => picotar(pixel(x, 4, 2), sr, 14) },
+  { e:'🛰️', n:'Satélite',          f:(x, sr) => ruido(filtro(soma(vz(x, .5), anelVai(x, sr, 300, 100, .3)), sr, 'banda', 1500, 1), .02) },
+  { e:'🚨', n:'Sirene',             f:(x, sr) => anelVai(x, sr, 500, 250, .8) },
+  { e:'🚂', n:'Trem',               f:(x, sr) => picotar(reverb(x, sr, .8, .3), sr, 4) },
+  { e:'🚁', n:'Helicóptero',        f:(x, sr) => picotar(x, sr, 22) },
+  { e:'🏍️', n:'Moto',              f:(x, sr) => distorcer(anel(x, sr, 70, .6), 6) },
+  { e:'📞', n:'Orelhão',            f:(x, sr) => ruido(pixel(filtro(filtro(x, sr, 'alto', 700), sr, 'baixo', 2200), 7, 2), .02) },
+  { e:'🎧', n:'Fone estragado',     f:(x, sr) => tremolo(filtro(x, sr, 'alto', 1200), sr, 1.5, 1) },
+  { e:'🔊', n:'Caixa de som estourada', f:(x, sr) => distorcer(filtro(x, sr, 'baixo', 900), 25) },
+  { e:'📼', n:'Fita velha',         f:(x, sr) => balanco(ruido(filtro(x, sr, 'baixo', 3500), .015), sr, 6, 1.5, .7, 1) },
+  { e:'🕹️', n:'Robô de 8 bits',    f:(x, sr) => pixel(anel(x, sr, 100, .5), 3, 10) },
+  { e:'🧲', n:'Ímã',                f:(x, sr) => soma(x, vz(anelVai(x, sr, 80, 60, 2), .8)) },
+  { e:'🔦', n:'Código Morse',       f:(x, sr) => picotar(x, sr, 3) },
   /* lugares e natureza */
-  { e:'🌋', n:'Vulcão',             f:(x, sr) => reverb(distorcer(filtro(granular(x, sr, .55, 1), sr, 'baixo', 600), 4), sr, 1.5, .45), novo:1 },
-  { e:'⛈️', n:'Tempestade',        f:(x, sr) => filtro(ruido(reverb(x, sr, 1.5, .4), .05), sr, 'baixo', 4000), novo:1 },
-  { e:'🌊', n:'Onda do mar',        f:(x, sr) => tremolo(reverb(x, sr, 1.2, .4), sr, .5, .8), novo:1 },
-  { e:'🏜️', n:'Deserto',           f:(x, sr) => eco(filtro(x, sr, 'alto', 600), sr, .5, .35), novo:1 },
-  { e:'🧊', n:'Iglu',               f:(x, sr) => reverb(filtro(x, sr, 'alto', 1500), sr, .4, .5, .75), novo:1 },
-  { e:'🌌', n:'Espaço sideral',     f:(x, sr) => reverb(balanco(granular(x, sr, .9, .85), sr, 5, 4, .2, .7), sr, 3, .7, .92), novo:1 },
-  { e:'🪐', n:'Outro planeta',      f:(x, sr) => soma(vz(x, .4), anelVai(granular(x, sr, 1.2, 1), sr, 150, 120, .6)), novo:1 },
-  { e:'🕳️', n:'Buraco negro',      f:(x, sr) => reverb(granular(x, sr, .45, .7), sr, 3, .75, .93), novo:1 },
-  { e:'🏰', n:'Castelo',            f:(x, sr) => reverb(eco(x, sr, .3, .4), sr, 2.5, .6, .9), novo:1 },
-  { e:'🛁', n:'Banheira',           f:(x, sr) => reverb(filtro(x, sr, 'baixo', 2500), sr, .3, .6, .7), novo:1 },
-  { e:'🗄️', n:'Dentro do armário', f:(x, sr) => filtro(reverb(x, sr, .2, .5, .6), sr, 'baixo', 900), novo:1 },
-  { e:'🎢', n:'Montanha-russa',     f:(x, sr) => tocaDeJeito(x, onda(sr, .7, .5)), novo:1 },
-  { e:'🎡', n:'Roda-gigante',       f:(x, sr) => balanco(x, sr, 20, 18, .25, 1), novo:1 },
-  { e:'🚽', n:'Falando na privada', f:(x, sr) => balanco(reverb(filtro(x, sr, 'baixo', 1200), sr, .5, .5), sr, 8, 6, 2, 1), novo:1 },
-  { e:'🌬️', n:'Ventania',          f:(x, sr) => tremolo(soma(vz(x, .7), sussurro(x, sr)), sr, .8, .5), novo:1 },
+  { e:'🌋', n:'Vulcão',             f:(x, sr) => reverb(distorcer(filtro(granular(x, sr, .55, 1), sr, 'baixo', 600), 4), sr, 1.5, .45) },
+  { e:'⛈️', n:'Tempestade',        f:(x, sr) => filtro(ruido(reverb(x, sr, 1.5, .4), .05), sr, 'baixo', 4000) },
+  { e:'🌊', n:'Onda do mar',        f:(x, sr) => tremolo(reverb(x, sr, 1.2, .4), sr, .5, .8) },
+  { e:'🏜️', n:'Deserto',           f:(x, sr) => eco(filtro(x, sr, 'alto', 600), sr, .5, .35) },
+  { e:'🧊', n:'Iglu',               f:(x, sr) => reverb(filtro(x, sr, 'alto', 1500), sr, .4, .5, .75) },
+  { e:'🌌', n:'Espaço sideral',     f:(x, sr) => reverb(balanco(granular(x, sr, .9, .85), sr, 5, 4, .2, .7), sr, 3, .7, .92) },
+  { e:'🪐', n:'Outro planeta',      f:(x, sr) => soma(vz(x, .4), anelVai(granular(x, sr, 1.2, 1), sr, 150, 120, .6)) },
+  { e:'🕳️', n:'Buraco negro',      f:(x, sr) => reverb(granular(x, sr, .45, .7), sr, 3, .75, .93) },
+  { e:'🏰', n:'Castelo',            f:(x, sr) => reverb(eco(x, sr, .3, .4), sr, 2.5, .6, .9) },
+  { e:'🛁', n:'Banheira',           f:(x, sr) => reverb(filtro(x, sr, 'baixo', 2500), sr, .3, .6, .7) },
+  { e:'🗄️', n:'Dentro do armário', f:(x, sr) => filtro(reverb(x, sr, .2, .5, .6), sr, 'baixo', 900) },
+  { e:'🎢', n:'Montanha-russa',     f:(x, sr) => tocaDeJeito(x, onda(sr, .7, .5)) },
+  { e:'🎡', n:'Roda-gigante',       f:(x, sr) => balanco(x, sr, 20, 18, .25, 1) },
+  { e:'🚽', n:'Falando na privada', f:(x, sr) => balanco(reverb(filtro(x, sr, 'baixo', 1200), sr, .5, .5), sr, 8, 6, 2, 1) },
+  { e:'🌬️', n:'Ventania',          f:(x, sr) => tremolo(soma(vz(x, .7), sussurro(x, sr)), sr, .8, .5) },
   /* comidas e caretas */
-  { e:'🍕', n:'Boca cheia',         f:(x, sr) => distorcer(filtro(x, sr, 'baixo', 700), 2), novo:1 },
-  { e:'🍬', n:'Bala de goma',       f:(x, sr) => balanco(granular(x, sr, 1.3, 1), sr, 6, 5, 3, 1), novo:1 },
-  { e:'🥤', n:'Canudo',             f:(x, sr) => eco(filtro(x, sr, 'banda', 900, 6), sr, .01, .6), novo:1 },
-  { e:'🎈', n:'Balão murchando',    f:(x) => tocaDeJeito(x, (p) => 1.8 - 1.2 * p / x.length), novo:1 },
-  { e:'🫧', n:'Bolhas',             f:(x, sr) => tremolo(filtro(x, sr, 'banda', 1200, 1), sr, 20, .9), novo:1 },
-  { e:'🍿', n:'Pipoca',             f:(x, sr) => soluco(x, sr, .45), novo:1 },
-  { e:'🧃', n:'Suco acabando',      f:(x, sr) => picotar(filtro(x, sr, 'banda', 600, 4), sr, 7), novo:1 },
-  { e:'🌶️', n:'Pimenta',           f:(x, sr) => distorcer(granular(x, sr, 1.15, 1.1), 9), novo:1 },
-  { e:'🍦', n:'Picolé',             f:(x, sr) => pixel(granular(x, sr, 1.25, 1), 6, 2), novo:1 },
-  { e:'😴', n:'Com sono',           f:(x, sr) => filtro(granular(x, sr, .85, .7), sr, 'baixo', 2000), novo:1 },
-  { e:'🤧', n:'Resfriado',          f:(x, sr) => distorcer(filtro(filtro(x, sr, 'baixo', 1600), sr, 'alto', 250), 1.5), novo:1 },
-  { e:'😂', n:'Rindo',              f:(x, sr) => tremolo(granular(x, sr, 1.1, 1), sr, 7, .9), novo:1 },
-  { e:'😱', n:'Gritando',           f:(x, sr) => reverb(distorcer(granular(x, sr, 1.2, 1), 12), sr, .6, .2), novo:1 },
-  { e:'🤫', n:'Sussurro',           f:(x, sr) => sussurro(x, sr), novo:1 },
-  { e:'🥱', n:'Bocejo',             f:(x, sr) => filtro(tocaDeJeito(x, (p) => 1.15 - .6 * p / x.length), sr, 'baixo', 2500), novo:1 },
+  { e:'🍕', n:'Boca cheia',         f:(x, sr) => distorcer(filtro(x, sr, 'baixo', 700), 2) },
+  { e:'🍬', n:'Bala de goma',       f:(x, sr) => balanco(granular(x, sr, 1.3, 1), sr, 6, 5, 3, 1) },
+  { e:'🥤', n:'Canudo',             f:(x, sr) => eco(filtro(x, sr, 'banda', 900, 6), sr, .01, .6) },
+  { e:'🎈', n:'Balão murchando',    f:(x) => tocaDeJeito(x, (p) => 1.8 - 1.2 * p / x.length) },
+  { e:'🫧', n:'Bolhas',             f:(x, sr) => tremolo(filtro(x, sr, 'banda', 1200, 1), sr, 20, .9) },
+  { e:'🍿', n:'Pipoca',             f:(x, sr) => soluco(x, sr, .45) },
+  { e:'🧃', n:'Suco acabando',      f:(x, sr) => picotar(filtro(x, sr, 'banda', 600, 4), sr, 7) },
+  { e:'🌶️', n:'Pimenta',           f:(x, sr) => distorcer(granular(x, sr, 1.15, 1.1), 9) },
+  { e:'🍦', n:'Picolé',             f:(x, sr) => pixel(granular(x, sr, 1.25, 1), 6, 2) },
+  { e:'😴', n:'Com sono',           f:(x, sr) => filtro(granular(x, sr, .85, .7), sr, 'baixo', 2000) },
+  { e:'🤧', n:'Resfriado',          f:(x, sr) => distorcer(filtro(filtro(x, sr, 'baixo', 1600), sr, 'alto', 250), 1.5) },
+  { e:'😂', n:'Rindo',              f:(x, sr) => tremolo(granular(x, sr, 1.1, 1), sr, 7, .9) },
+  { e:'😱', n:'Gritando',           f:(x, sr) => reverb(distorcer(granular(x, sr, 1.2, 1), 12), sr, .6, .2) },
+  { e:'🤫', n:'Sussurro',           f:(x, sr) => sussurro(x, sr) },
+  { e:'🥱', n:'Bocejo',             f:(x, sr) => filtro(tocaDeJeito(x, (p) => 1.15 - .6 * p / x.length), sr, 'baixo', 2500) },
   /* música */
-  { e:'🎺', n:'Trompete',           f:(x, sr) => filtro(distorcer(x, 4), sr, 'banda', 1100, 1.5), novo:1 },
-  { e:'🥁', n:'Bateria',            f:(x, sr) => soma(vz(x, .5), picotar(filtro(x, sr, 'baixo', 400), sr, 8)), novo:1 },
-  { e:'🎻', n:'Violino',            f:(x, sr) => balanco(filtro(x, sr, 'alto', 700), sr, 5, 1, 6, 1), novo:1 },
-  { e:'🪗', n:'Sanfona',            f:(x, sr) => tremolo(soma(x, granular(x, sr, 1.5, 1)), sr, 5, .5), novo:1 },
-  { e:'👼', n:'Coral de anjos',     f:(x, sr) => reverb(soma(x, granular(x, sr, 1.5, 1), granular(x, sr, 2, 1)), sr, 2.2, .6), novo:1 },
-  { e:'🎷', n:'Saxofone',           f:(x, sr) => balanco(distorcer(filtro(x, sr, 'banda', 700, 1.2), 3), sr, 5, 1.5, 5, 1), novo:1 },
-  { e:'🪕', n:'Banjo',              f:(x, sr) => filtro(eco(x, sr, 1 / 220, .7), sr, 'alto', 800), novo:1 },
-  { e:'🛎️', n:'Sininho',            f:(x, sr) => soma(eco(x, sr, 1 / 1320, .9), eco(x, sr, 1 / 1760, .88)), novo:1 },
-  { e:'🧢', n:'Rapper',             f:(x, sr) => eco(distorcer(x, 2.5), sr, .125, .25), novo:1 },
-  { e:'💃', n:'Remix',              f:(x, sr) => picotar(gaguejar(x, sr, .12), sr, 4), novo:1 },
-  { e:'🪩', n:'DJ com eco',         f:(x, sr) => eco(arranhar(x, sr), sr, .25, .4), novo:1 },
-  { e:'⛪', n:'Órgão',              f:(x, sr) => reverb(acorde(x, sr, [131, 165, 196, 262]), sr, 1.5, .4), novo:1 },
-  { e:'🪘', n:'Tambor',             f:(x, sr) => filtro(eco(x, sr, 1 / 80, .85), sr, 'baixo', 500), novo:1 },
-  { e:'📯', n:'Corneta',            f:(x, sr) => distorcer(anel(filtro(x, sr, 'banda', 900, 2), sr, 350, .5), 3), novo:1 },
-  { e:'🗣️', n:'Locutor de rádio',  f:(x, sr) => distorcer(soma(x, vz(filtro(x, sr, 'baixo', 250), 1.2)), 1.5), novo:1 },
-  { e:'🎸', n:'Guitarra uá-uá',     f:(x, sr) => wah(distorcer(x, 6), sr, 2, 400, 2200, 3), novo:1 },
+  { e:'🎺', n:'Trompete',           f:(x, sr) => filtro(distorcer(x, 4), sr, 'banda', 1100, 1.5) },
+  { e:'🥁', n:'Bateria',            f:(x, sr) => soma(vz(x, .5), picotar(filtro(x, sr, 'baixo', 400), sr, 8)) },
+  { e:'🎻', n:'Violino',            f:(x, sr) => balanco(filtro(x, sr, 'alto', 700), sr, 5, 1, 6, 1) },
+  { e:'🪗', n:'Sanfona',            f:(x, sr) => tremolo(soma(x, granular(x, sr, 1.5, 1)), sr, 5, .5) },
+  { e:'👼', n:'Coral de anjos',     f:(x, sr) => reverb(soma(x, granular(x, sr, 1.5, 1), granular(x, sr, 2, 1)), sr, 2.2, .6) },
+  { e:'🎷', n:'Saxofone',           f:(x, sr) => balanco(distorcer(filtro(x, sr, 'banda', 700, 1.2), 3), sr, 5, 1.5, 5, 1) },
+  { e:'🪕', n:'Banjo',              f:(x, sr) => filtro(eco(x, sr, 1 / 220, .7), sr, 'alto', 800) },
+  { e:'🛎️', n:'Sininho',            f:(x, sr) => soma(eco(x, sr, 1 / 1320, .9), eco(x, sr, 1 / 1760, .88)) },
+  { e:'🧢', n:'Rapper',             f:(x, sr) => eco(distorcer(x, 2.5), sr, .125, .25) },
+  { e:'💃', n:'Remix',              f:(x, sr) => picotar(gaguejar(x, sr, .12), sr, 4) },
+  { e:'🪩', n:'DJ com eco',         f:(x, sr) => eco(arranhar(x, sr), sr, .25, .4) },
+  { e:'⛪', n:'Órgão',              f:(x, sr) => reverb(acorde(x, sr, [131, 165, 196, 262]), sr, 1.5, .4) },
+  { e:'🪘', n:'Tambor',             f:(x, sr) => filtro(eco(x, sr, 1 / 80, .85), sr, 'baixo', 500) },
+  { e:'📯', n:'Corneta',            f:(x, sr) => distorcer(anel(filtro(x, sr, 'banda', 900, 2), sr, 350, .5), 3) },
+  { e:'🗣️', n:'Locutor de rádio',  f:(x, sr) => distorcer(soma(x, vz(filtro(x, sr, 'baixo', 250), 1.2)), 1.5) },
+  { e:'🎸', n:'Guitarra uá-uá',     f:(x, sr) => wah(distorcer(x, 6), sr, 2, 400, 2200, 3) },
   /* esquisitos */
-  { e:'🔀', n:'Pedacinhos ao contrário', f:(x, sr) => trechosAoContrario(x, sr, .25), novo:1 },
-  { e:'🧩', n:'Quebra-cabeça',      f:(x, sr) => misturar(x, sr, .2), novo:1 },
-  { e:'🪞', n:'Espelho',            f:(x) => soma(x, inverter(x)), novo:1 },
-  { e:'🦥', n:'Bicho-preguiça',     f:(x, sr) => granular(x, sr, 1, .3), novo:1 },
-  { e:'⏩', n:'Turbo',              f:(x, sr) => granular(x, sr, 1, 2.6), novo:1 },
-  { e:'😵‍💫', n:'Hipnose',           f:(x, sr) => wah(balanco(x, sr, 12, 10, .4, .8), sr, .5, 300, 1800, 2), novo:1 },
-  { e:'📶', n:'Internet ruim',      f:(x, sr) => pixel(soluco(x, sr, .3), 6, 3), novo:1 },
+  { e:'🔀', n:'Pedacinhos ao contrário', f:(x, sr) => trechosAoContrario(x, sr, .25) },
+  { e:'🧩', n:'Quebra-cabeça',      f:(x, sr) => misturar(x, sr, .2) },
+  { e:'🪞', n:'Espelho',            f:(x) => soma(x, inverter(x)) },
+  { e:'🦥', n:'Bicho-preguiça',     f:(x, sr) => granular(x, sr, 1, .3) },
+  { e:'⏩', n:'Turbo',              f:(x, sr) => granular(x, sr, 1, 2.6) },
+  { e:'😵‍💫', n:'Hipnose',           f:(x, sr) => wah(balanco(x, sr, 12, 10, .4, .8), sr, .5, 300, 1800, 2) },
+  { e:'📶', n:'Internet ruim',      f:(x, sr) => pixel(soluco(x, sr, .3), 6, 3) },
 ];
+/* ---------- v17: mais 200 jeitos (com o grupo de cada um em c) ---------- */
+const MAIS_JEITOS = [
+  /* mais bichos */
+  { e:'🐹', n:'Hamster', c:'Mais bichos', f:(x, sr) => granular(x, sr, 2, 1.4) },
+  { e:'🐀', n:'Rato', c:'Mais bichos', f:(x, sr) => tremolo(filtro(granular(x, sr, 2.2, 1), sr, 'alto', 1200), sr, 12, .4) },
+  { e:'🕊️', n:'Pombo', c:'Mais bichos', f:(x, sr) => balanco(filtro(granular(x, sr, .85, 1), sr, 'banda', 600, 2), sr, 6, 3, 8, 1) },
+  { e:'🐴', n:'Cavalo', c:'Mais bichos', f:(x, sr) => tocaDeJeito(granular(x, sr, 1.25, 1), onda(sr, 9, .3)) },
+  { e:'🦗', n:'Grilo', c:'Mais bichos', f:(x, sr) => tremolo(anel(filtro(x, sr, 'alto', 1500), sr, 4200, 1), sr, 30, 1) },
+  { e:'🌞', n:'Cigarra', c:'Mais bichos', f:(x, sr) => soma(vz(x, .3), tremolo(anel(x, sr, 3500, 1), sr, 60, 1)) },
+  { e:'🐬', n:'Golfinho', c:'Mais bichos', f:(x, sr) => soma(vz(granular(x, sr, 2, 1), .5), anelVai(granular(x, sr, 2, 1), sr, 2000, 800, 4)) },
+  { e:'🦭', n:'Foca', c:'Mais bichos', f:(x, sr) => gaguejar(filtro(granular(x, sr, .9, 1), sr, 'banda', 700, 2), sr, .1) },
+  { e:'🦍', n:'Gorila', c:'Mais bichos', f:(x, sr) => picotar(distorcer(granular(x, sr, .55, 1), 4), sr, 6) },
+  { e:'🐘', n:'Elefante', c:'Mais bichos', f:(x, sr) => reverb(distorcer(filtro(granular(x, sr, 1.1, 1), sr, 'banda', 800, 3), 8), sr, .8, .3) },
+  { e:'🐓', n:'Galo', c:'Mais bichos', f:(x, sr) => filtro(distorcer(granular(x, sr, 1.4, 1.1), 6), sr, 'banda', 1400, 1.5) },
+  { e:'🐤', n:'Pintinho', c:'Mais bichos', f:(x, sr) => picotar(granular(x, sr, 2.1, 1.1), sr, 7) },
+  { e:'🦃', n:'Peru', c:'Mais bichos', f:(x, sr) => balanco(gaguejar(granular(x, sr, 1.2, 1), sr, .05), sr, 5, 3, 6, 1) },
+  { e:'🫏', n:'Burro', c:'Mais bichos', f:(x, sr) => degraus(x, sr, [1.5, .7], .35) },
+  { e:'🐆', n:'Hiena', c:'Mais bichos', f:(x, sr) => tremolo(granular(x, sr, 1.5, 1), sr, 10, 1) },
+  { e:'🐨', n:'Coala', c:'Mais bichos', f:(x, sr) => distorcer(filtro(granular(x, sr, .7, .9), sr, 'baixo', 700), 3) },
+  { e:'🐢', n:'Tartaruga', c:'Mais bichos', f:(x, sr) => filtro(tocaDeJeito(x, () => .6), sr, 'baixo', 2500) },
+  { e:'🦎', n:'Camaleão', c:'Mais bichos', f:(x, sr) => wah(granular(x, sr, 1.1, 1), sr, .7, 300, 2500, 2) },
+  { e:'🪲', n:'Besouro', c:'Mais bichos', f:(x, sr) => tremolo(anel(filtro(granular(x, sr, .8, 1), sr, 'baixo', 1500), sr, 110, .8), sr, 40, .6) },
+  { e:'🪶', n:'Pica-pau', c:'Mais bichos', f:(x, sr) => picotar(granular(x, sr, 1.3, 1), sr, 18) },
+  { e:'🐜', n:'Formiga', c:'Mais bichos', f:(x, sr) => filtro(granular(x, sr, 2.4, 1.2), sr, 'alto', 2000) },
+  { e:'🦖', n:'T-Rex', c:'Mais bichos', f:(x, sr) => reverb(distorcer(granular(x, sr, .42, .9), 8), sr, 1.5, .4) },
+  { e:'🐙', n:'Polvo', c:'Mais bichos', f:(x, sr) => balanco(filtro(x, sr, 'baixo', 800), sr, 15, 12, 1.5, 1) },
+  { e:'🦙', n:'Lhama', c:'Mais bichos', f:(x, sr) => filtro(tocaDeJeito(granular(x, sr, 1.2, 1), onda(sr, 3, .2)), sr, 'banda', 1100, 1) },
+  { e:'🐻‍❄️', n:'Urso polar', c:'Mais bichos', f:(x, sr) => reverb(pixel(filtro(granular(x, sr, .6, 1), sr, 'baixo', 1200), 7, 2), sr, .6, .3) },
+  /* mais personagens */
+  { e:'🧒', n:'Pirralho', c:'Mais personagens', f:(x, sr) => tremolo(granular(x, sr, 1.35, 1.15), sr, 8, .2) },
+  { e:'😈', n:'Supervilão', c:'Mais personagens', f:(x, sr) => reverb(distorcer(soma(granular(x, sr, .6, 1), vz(granular(x, sr, .45, 1), .6), vz(x, .3)), 2), sr, 2, .5) },
+  { e:'🤵', n:'Robô mordomo', c:'Mais personagens', f:(x, sr) => anel(granular(x, sr, .9, .85), sr, 140, .6) },
+  { e:'🍄', n:'Gnomo', c:'Mais personagens', f:(x, sr) => filtro(granular(x, sr, 1.45, 1), sr, 'banda', 1500, 1) },
+  { e:'🧌', n:'Ogro', c:'Mais personagens', f:(x, sr) => distorcer(filtro(granular(x, sr, .6, .85), sr, 'baixo', 900), 5) },
+  { e:'🧝', n:'Elfo', c:'Mais personagens', f:(x, sr) => reverb(balanco(granular(x, sr, 1.25, 1), sr, 4, 2, 5, .5), sr, 1, .35) },
+  { e:'🍀', n:'Duende', c:'Mais personagens', f:(x, sr) => tremolo(soma(granular(x, sr, 1.5, 1), vz(granular(x, sr, 1.8, 1), .5)), sr, 10, .4) },
+  { e:'🏔️', n:'Gigante de gelo', c:'Mais personagens', f:(x, sr) => reverb(pixel(granular(x, sr, .5, 1), 6, 2), sr, 2, .5) },
+  { e:'⛄', n:'Boneco de neve', c:'Mais personagens', f:(x, sr) => tremolo(filtro(granular(x, sr, 1.1, .9), sr, 'alto', 900), sr, 9, .3) },
+  { e:'💀', n:'Esqueleto', c:'Mais personagens', f:(x, sr) => picotar(filtro(granular(x, sr, 1.2, 1), sr, 'alto', 1200), sr, 14) },
+  { e:'🧻', n:'Múmia', c:'Mais personagens', f:(x, sr) => soma(filtro(balanco(granular(x, sr, .75, .8), sr, 10, 5, .7, 1), sr, 'baixo', 1400), vz(sussurro(x, sr), .6)) },
+  { e:'🧹', n:'Bruxinha', c:'Mais personagens', f:(x, sr) => reverb(balanco(granular(x, sr, 1.45, 1), sr, 6, 4, 7, 1), sr, .8, .3) },
+  { e:'🧪', n:'Monstro de laboratório', c:'Mais personagens', f:(x, sr) => anel(distorcer(granular(x, sr, .7, 1), 4), sr, 50, .5) },
+  { e:'🌕', n:'Lobisomem', c:'Mais personagens', f:(x, sr) => reverb(distorcer(balanco(granular(x, sr, .8, 1), sr, 8, 4, 2, 1), 4), sr, 1.2, .4) },
+  { e:'🟢', n:'Marciano', c:'Mais personagens', f:(x, sr) => eco(anel(granular(x, sr, 1.3, 1), sr, 700, .6), sr, .15, .3) },
+  { e:'🥼', n:'Cientista maluco', c:'Mais personagens', f:(x, sr) => tocaDeJeito(granular(x, sr, 1.2, 1), onda(sr, 5, .3)) },
+  { e:'⚽', n:'Narrador de futebol', c:'Mais personagens', f:(x, sr) => comFundo(eco(distorcer(filtro(x, sr, 'banda', 1500, .8), 3), sr, .3, .35), barulho(sr, 'aplausos'), .4) },
+  { e:'🎞️', n:'Narrador de trailer', c:'Mais personagens', f:(x, sr) => reverb(soma(granular(x, sr, .75, .85), vz(filtro(x, sr, 'baixo', 200), .8)), sr, 1.5, .35) },
+  { e:'🎤', n:'Repórter na rua', c:'Mais personagens', f:(x, sr) => comFundo(filtro(filtro(x, sr, 'alto', 200), sr, 'baixo', 4000), barulho(sr, 'vento'), .35) },
+  { e:'👨‍🏫', n:'Professor no microfone', c:'Mais personagens', f:(x, sr) => reverb(distorcer(filtro(x, sr, 'banda', 1300, .9), 2), sr, 1.1, .4) },
+  { e:'🕺', n:'Rei do rock', c:'Mais personagens', f:(x, sr) => eco(reverb(balanco(x, sr, 5, 1.5, 6, 1), sr, .8, .3), sr, .11, .3) },
+  { e:'🎙️', n:'Karaokê desafinado', c:'Mais personagens', f:(x, sr) => tocaDeJeito(reverb(x, sr, .8, .3), onda(sr, 2.3, .12)) },
+  { e:'🧸', n:'Mascote', c:'Mais personagens', f:(x, sr) => reverb(filtro(granular(x, sr, 1.15, 1), sr, 'baixo', 2200), sr, .15, .3, .5) },
+  { e:'🪆', n:'Boneco de ventríloquo', c:'Mais personagens', f:(x, sr) => picotar(filtro(granular(x, sr, 1.3, 1), sr, 'banda', 1600, 1.4), sr, 4) },
+  { e:'🦜', n:'Papagaio pirata', c:'Mais personagens', f:(x, sr) => distorcer(filtro(granular(x, sr, 1.55, 1.1), sr, 'banda', 2000, 2), 3) },
+  { e:'🕵️', n:'Detetive', c:'Mais personagens', f:(x, sr) => comFundo(reverb(ruido(filtro(granular(x, sr, .9, .95), sr, 'banda', 1000, .7), .012), sr, 1, .3), sequencia(sr, notas([-9, -6, -3, -6]), .6, .4), .3) },
+  { e:'🕶️', n:'Agente secreto', c:'Mais personagens', f:(x, sr) => soma(sussurro(x, sr), vz(filtro(x, sr, 'banda', 1500, 2), .5)) },
+  { e:'👨‍✈️', n:'Piloto de avião', c:'Mais personagens', f:(x, sr) => comFundo(juntar(tom(sr, NOTA(16), .35, .5), filtro(filtro(x, sr, 'alto', 400), sr, 'baixo', 3000)), barulho(sr, 'ronco'), .4) },
+  { e:'👩‍🚀', n:'Astronauta', c:'Mais personagens', f:(x, sr) => juntar(juntar(tom(sr, NOTA(19), .12, .5), ruido(filtro(x, sr, 'banda', 1500, 1), .03)), tom(sr, NOTA(24), .12, .5)) },
+  { e:'🧑‍🚒', n:'Bombeiro', c:'Mais personagens', f:(x, sr) => comFundo(distorcer(filtro(x, sr, 'banda', 1500, 1), 8), sequencia(sr, notas([7, 12]), .4, .5), .25) },
+  /* mais lugares */
+  { e:'🛣️', n:'Do outro lado da rua', c:'Mais lugares', f:(x, sr) => comFundo(reverb(filtro(x, sr, 'baixo', 1800), sr, 1, .6), barulho(sr, 'ronco'), .25) },
+  { e:'🚪', n:'No quarto ao lado', c:'Mais lugares', f:(x, sr) => filtro(reverb(x, sr, .4, .3), sr, 'baixo', 500) },
+  { e:'🛏️', n:'Debaixo da cama', c:'Mais lugares', f:(x, sr) => eco(filtro(reverb(x, sr, .15, .4, .5), sr, 'baixo', 1100), sr, .004, .5) },
+  { e:'🚙', n:'Dentro do carro', c:'Mais lugares', f:(x, sr) => comFundo(filtro(reverb(x, sr, .12, .35, .6), sr, 'baixo', 4000), barulho(sr, 'ronco'), .2) },
+  { e:'🛗', n:'No elevador', c:'Mais lugares', f:(x, sr) => comFundo(reverb(x, sr, .2, .4, .6), sequencia(sr, notas([12, 16, 19, 16]), .5, .5), .3) },
+  { e:'🏊', n:'Na piscina', c:'Mais lugares', f:(x, sr) => reverb(filtro(x, sr, 'alto', 200), sr, 1.4, .55, .8) },
+  { e:'🏀', n:'No ginásio', c:'Mais lugares', f:(x, sr) => reverb(eco(x, sr, .09, .35), sr, 1.8, .5, .88) },
+  { e:'🕍', n:'Capelinha', c:'Mais lugares', f:(x, sr) => reverb(filtro(x, sr, 'baixo', 3000), sr, 1.3, .5, .87) },
+  { e:'🎭', n:'No palco', c:'Mais lugares', f:(x, sr) => comFundo(reverb(soma(x, vz(filtro(x, sr, 'baixo', 200), .6)), sr, 1, .3), barulho(sr, 'aplausos'), .15) },
+  { e:'🎬', n:'No cinema', c:'Mais lugares', f:(x, sr) => eco(reverb(x, sr, 1.5, .35), sr, .03, .4) },
+  { e:'🚶', n:'No corredor', c:'Mais lugares', f:(x, sr) => eco(reverb(x, sr, .5, .3), sr, .07, .5) },
+  { e:'🅿️', n:'Na garagem', c:'Mais lugares', f:(x, sr) => reverb(eco(x, sr, .02, .6), sr, .9, .45, .8) },
+  { e:'🏟️', n:'Estádio vazio', c:'Mais lugares', f:(x, sr) => eco(eco(x, sr, .45, .4), sr, .8, .3) },
+  { e:'🔐', n:'Dentro do cofre', c:'Mais lugares', f:(x, sr) => filtro(eco(x, sr, .002, .85), sr, 'baixo', 1500) },
+  /* ambientes */
+  { e:'🌧️', n:'Na chuva', c:'Ambientes', f:(x, sr) => comFundo(x, barulho(sr, 'chuva'), .5) },
+  { e:'💨', n:'Vento forte', c:'Ambientes', f:(x, sr) => comFundo(x, barulho(sr, 'vento'), .6) },
+  { e:'🏖️', n:'Na praia', c:'Ambientes', f:(x, sr) => comFundo(x, barulho(sr, 'mar'), .6) },
+  { e:'💦', n:'Cachoeira', c:'Ambientes', f:(x, sr) => comFundo(reverb(x, sr, .6, .2), barulho(sr, 'cachoeira'), .45) },
+  { e:'🔥', n:'Fogueira', c:'Ambientes', f:(x, sr) => comFundo(x, barulho(sr, 'fogo'), .6) },
+  { e:'✈️', n:'Avião', c:'Ambientes', f:(x, sr) => comFundo(filtro(x, sr, 'banda', 1200, .7), barulho(sr, 'ronco'), .6) },
+  { e:'🚇', n:'Metrô', c:'Ambientes', f:(x, sr) => comFundo(reverb(x, sr, .7, .3), barulho(sr, 'ronco'), .5) },
+  { e:'🌳', n:'Floresta', c:'Ambientes', f:(x, sr) => comFundo(x, barulho(sr, 'passaros'), .6) },
+  { e:'👏', n:'Plateia aplaudindo', c:'Ambientes', f:(x, sr) => comFundo(reverb(x, sr, 1.2, .3), barulho(sr, 'aplausos'), .5) },
+  { e:'🏫', n:'Recreio da escola', c:'Ambientes', f:(x, sr) => soma(x, vz(granular(misturar(x, sr, .15), sr, 1.3, 1), .3), vz(granular(misturar(x, sr, .2), sr, .9, 1), .3)) },
+  { e:'⛈️', n:'Raios e trovões', c:'Ambientes', f:(x, sr) => comFundo(comFundo(x, barulho(sr, 'chuva'), .4), barulho(sr, 'ronco', 3), .9) },
+  { e:'🚗', n:'No trânsito', c:'Ambientes', f:(x, sr) => comFundo(comFundo(x, barulho(sr, 'ronco'), .5), sequencia(sr, [0, 0, 0, NOTA(5), NOTA(5), 0, 0, 0], .25, .5, true), .4) },
+  { e:'🏭', n:'Fábrica', c:'Ambientes', f:(x, sr) => comFundo(comFundo(x, barulho(sr, 'zumbido'), .4), batida(sr, 100, 'x.x.x.x.x.x.x.x.', '................', '................'), .3) },
+  { e:'🌙', n:'Noite no mato', c:'Ambientes', f:(x, sr) => comFundo(x, tremolo(tom(sr, 4200, 3, .3), sr, 30, 1), .5) },
+  /* batidas */
+  { e:'🔊', n:'Batida de funk', c:'Batidas', f:(x, sr) => comFundo(x, batida(sr, 130, 'x..x..x...x..x..', '....x.......x...', 'x.x.x.x.x.x.x.x.'), .45) },
+  { e:'🎸', n:'Batida de rock', c:'Batidas', f:(x, sr) => comFundo(x, batida(sr, 120, 'x.......x.x.....', '....x.......x...', 'x.x.x.x.x.x.x.x.'), .45) },
+  { e:'🎛️', n:'Eletrônica', c:'Batidas', f:(x, sr) => comFundo(x, batida(sr, 128, 'x...x...x...x...', '....x.......x...', '..x...x...x...x.'), .45) },
+  { e:'🧢', n:'Hip-hop', c:'Batidas', f:(x, sr) => comFundo(x, batida(sr, 90, 'x......x..x.....', '....x.......x...', 'x.x.x.x.x.x.x.x.'), .45) },
+  { e:'🪇', n:'Samba', c:'Batidas', f:(x, sr) => comFundo(x, batida(sr, 100, 'x..x..x.x..x..x.', '..x...x...x...x.', 'xxxxxxxxxxxxxxxx'), .4) },
+  { e:'🎺', n:'Marchinha', c:'Batidas', f:(x, sr) => comFundo(x, batida(sr, 110, 'x...x...x...x...', '..x...x...x...x.', '................'), .45) },
+  { e:'🪗', n:'Forró', c:'Batidas', f:(x, sr) => comFundo(x, batida(sr, 120, 'x..x...xx..x....', '....x.......x...', 'x.xxx.xxx.xxx.xx'), .45) },
+  { e:'🌴', n:'Reggae', c:'Batidas', f:(x, sr) => comFundo(x, batida(sr, 75, '........x.......', '........x.......', '..x...x...x...x.'), .5) },
+  { e:'🪩', n:'Disco music', c:'Batidas', f:(x, sr) => comFundo(reverb(x, sr, .5, .2), batida(sr, 120, 'x...x...x...x...', '....x.......x...', '..x...x...x...x.'), .45) },
+  { e:'🔉', n:'Dubstep', c:'Batidas', f:(x, sr) => comFundo(wah(x, sr, 4, 300, 1500, 3), batida(sr, 70, 'x.........x.....', '........x.......', 'x.x.x.x.x.x.x.x.'), .45) },
+  { e:'💎', n:'Trap', c:'Batidas', f:(x, sr) => comFundo(x, batida(sr, 140, 'x.....x...x.....', '........x.......', 'xxxxxxx.xxxxxxxx'), .45) },
+  { e:'🐌', n:'Batida lenta', c:'Batidas', f:(x, sr) => comFundo(x, batida(sr, 60, 'x.......x.......', '....x.......x...', 'x...x...x...x...'), .45) },
+  { e:'⚡', n:'Batida turbo', c:'Batidas', f:(x, sr) => comFundo(x, batida(sr, 180, 'x.x.x.x.x.x.x.x.', '....x.......x...', 'xxxxxxxxxxxxxxxx'), .4) },
+  { e:'🛡️', n:'Tambor de guerra', c:'Batidas', f:(x, sr) => comFundo(x, reverb(batida(sr, 90, 'x..xx..xx..xx..x', '................', '................'), sr, 1, .3), .5) },
+  { e:'👐', n:'Batida de palmas', c:'Batidas', f:(x, sr) => comFundo(x, batida(sr, 100, 'x.......x.......', '....x.......x.x.', '................'), .45) },
+  /* fundo musical */
+  { e:'😄', n:'Fundo feliz', c:'Fundo musical', f:(x, sr) => comFundo(x, acordeFundo(sr, notas([0, 4, 7]), 4, 1, .3), .35) },
+  { e:'😢', n:'Fundo triste', c:'Fundo musical', f:(x, sr) => comFundo(x, acordeFundo(sr, notas([-3, 0, 4]), 4, 1, .2), .35) },
+  { e:'😰', n:'Suspense', c:'Fundo musical', f:(x, sr) => comFundo(x, tremolo(acordeFundo(sr, notas([0, 1, 6]), 4, 1, .4), sr, 6, .6), .35) },
+  { e:'🧟‍♂️', n:'Terror', c:'Fundo musical', f:(x, sr) => comFundo(reverb(x, sr, 1.2, .35), acordeFundo(sr, notas([-12, -11, -6]), 4, 1, .5), .4) },
+  { e:'🔍', n:'Mistério', c:'Fundo musical', f:(x, sr) => comFundo(x, sequencia(sr, notas([0, 3, 6, 3]), .4, .5), .3) },
+  { e:'🦸‍♂️', n:'Tema de herói', c:'Fundo musical', f:(x, sr) => comFundo(reverb(x, sr, .7, .25), sequencia(sr, notas([0, 7, 12, 7]), .25, .5, true), .25) },
+  { e:'🌠', n:'Música espacial', c:'Fundo musical', f:(x, sr) => comFundo(reverb(x, sr, 1.5, .4), acordeFundo(sr, notas([0, 7, 14]), 6, 1, 0), .35) },
+  { e:'💭', n:'Sonhando', c:'Fundo musical', f:(x, sr) => comFundo(reverb(x, sr, 1.2, .5), sequencia(sr, notas([12, 16, 19, 24]), .3, .5), .25) },
+  { e:'🎉', n:'Festa', c:'Fundo musical', f:(x, sr) => comFundo(comFundo(x, batida(sr, 128, 'x...x...x...x...', '....x.......x...', '..x...x...x...x.'), .35), sequencia(sr, notas([12, 12, 16, 19, 16, 12, 7, 0]), .23, .5, true), .15) },
+  { e:'🎄', n:'Natal', c:'Fundo musical', f:(x, sr) => comFundo(x, sequencia(sr, [NOTA(28), NOTA(28), NOTA(28), 0, NOTA(28), NOTA(28), NOTA(28), 0, NOTA(28), NOTA(31), NOTA(24), NOTA(26), NOTA(28), 0, 0, 0], .2, .5), .3) },
+  { e:'🤠', n:'Faroeste', c:'Fundo musical', f:(x, sr) => comFundo(eco(x, sr, .35, .35), sequencia(sr, notas([-5, 0, 2, 0, -5, 0, 4, 2]), .3, .5), .3) },
+  { e:'🏯', n:'Oriental', c:'Fundo musical', f:(x, sr) => comFundo(x, sequencia(sr, notas([12, 14, 16, 19, 21, 19, 16, 14]), .25, .5), .3) },
+  /* robôs cantores */
+  { e:'🎼', n:'Escala subindo', c:'Robôs cantores', f:(x, sr) => melodia(x, sr, notas([0, 2, 4, 5, 7, 9, 11, 12]), .2) },
+  { e:'🎶', n:'Escala descendo', c:'Robôs cantores', f:(x, sr) => melodia(x, sr, notas([12, 11, 9, 7, 5, 4, 2, 0]), .2) },
+  { e:'🎹', n:'Arpejo', c:'Robôs cantores', f:(x, sr) => melodia(x, sr, notas([0, 4, 7, 12, 7, 4]), .12) },
+  { e:'🎂', n:'Robô canta parabéns', c:'Robôs cantores', f:(x, sr) => melodia(x, sr, notas([0, 0, 2, 0, 5, 4]), .3) },
+  { e:'⭐', n:'Robô canta brilha brilha', c:'Robôs cantores', f:(x, sr) => melodia(x, sr, notas([0, 0, 7, 7, 9, 9, 7]), .3) },
+  { e:'🚓', n:'Sirene musical', c:'Robôs cantores', f:(x, sr) => melodia(x, sr, notas([7, 12]), .4) },
+  { e:'🤘', n:'Acorde de rock', c:'Robôs cantores', f:(x, sr) => distorcer(acorde(x, sr, notas([-12, -5, 0])), 4) },
+  { e:'😔', n:'Acorde triste', c:'Robôs cantores', f:(x, sr) => acorde(x, sr, notas([-3, 0, 4])) },
+  { e:'😨', n:'Acorde de suspense', c:'Robôs cantores', f:(x, sr) => acorde(x, sr, notas([0, 3, 6, 9])) },
+  { e:'🦾', n:'Coral de robôs', c:'Robôs cantores', f:(x, sr) => soma(acorde(x, sr, [220, 277]), acorde(granular(x, sr, 1.5, 1), sr, [330, 440])) },
+  { e:'🦇', n:'Órgão sombrio', c:'Robôs cantores', f:(x, sr) => reverb(acorde(x, sr, notas([-15, -12, -8])), sr, 2, .5) },
+  { e:'👾', n:'Teclado 8 bits', c:'Robôs cantores', f:(x, sr) => pixel(normalizar(melodia(x, sr, notas([0, 4, 7, 4]), .15)), 4, 6) },
+  { e:'📡', n:'Theremin', c:'Robôs cantores', f:(x, sr) => anelVai(x, sr, 650, 30, 5.5) },
+  { e:'🎁', n:'Caixinha de música', c:'Robôs cantores', f:(x, sr) => reverb(melodia(granular(x, sr, 1.6, 1), sr, notas([12, 16, 19, 24, 19, 16]), .18), sr, .8, .3) },
+  /* bocas e vogais */
+  { e:'🅰️', n:'Só com A', c:'Bocas e vogais', f:(x, sr) => vogal(x, sr, 800, 1200, 2500) },
+  { e:'📧', n:'Só com E', c:'Bocas e vogais', f:(x, sr) => vogal(x, sr, 400, 2000, 2600) },
+  { e:'ℹ️', n:'Só com I', c:'Bocas e vogais', f:(x, sr) => vogal(x, sr, 300, 2300, 3000) },
+  { e:'⭕', n:'Só com O', c:'Bocas e vogais', f:(x, sr) => vogal(x, sr, 500, 900, 2400) },
+  { e:'🧲', n:'Só com U', c:'Bocas e vogais', f:(x, sr) => vogal(x, sr, 320, 800, 2300) },
+  { e:'🗣️', n:'Talkbox', c:'Bocas e vogais', f:(x, sr) => wah(vogal(x, sr, 600, 1400), sr, 1.5, 400, 1600, 4) },
+  { e:'🥫', n:'Boca de lata', c:'Bocas e vogais', f:(x, sr) => soma(eco(filtro(x, sr, 'banda', 1000, 3), sr, .003, .7), vz(x, .2)) },
+  { e:'👃', n:'Nariz entupido', c:'Bocas e vogais', f:(x, sr) => soma(filtro(x, sr, 'banda', 300, 4), vz(filtro(x, sr, 'banda', 2500, 4), .4)) },
+  { e:'😗', n:'Fanho', c:'Bocas e vogais', f:(x, sr) => soma(filtro(x, sr, 'banda', 1100, 8), vz(filtro(x, sr, 'banda', 2700, 8), .6)) },
+  { e:'🫁', n:'Voz de garganta', c:'Bocas e vogais', f:(x, sr) => distorcer(filtro(granular(x, sr, .8, 1), sr, 'banda', 450, 2), 6) },
+  /* coisas que ressoam */
+  { e:'🚰', n:'Cano', c:'Coisas que ressoam', f:(x, sr) => res(x, sr, 180, .85) },
+  { e:'🟦', n:'Tubo de PVC', c:'Coisas que ressoam', f:(x, sr) => filtro(res(x, sr, 320, .8), sr, 'baixo', 2500) },
+  { e:'➰', n:'Mola', c:'Coisas que ressoam', f:(x, sr) => balanco(soma(x, eco(x, sr, .03, .6), eco(x, sr, .047, .55)), sr, 3, 2, 12, .7) },
+  { e:'🎻', n:'Corda de violão', c:'Coisas que ressoam', f:(x, sr) => res(x, sr, NOTA(-5), .93) },
+  { e:'🍾', n:'Garrafa', c:'Coisas que ressoam', f:(x, sr) => filtro(res(x, sr, NOTA(7), .9), sr, 'banda', NOTA(7) * 2, 2) },
+  { e:'🥣', n:'Tigela que canta', c:'Coisas que ressoam', f:(x, sr) => reverb(soma(eco(x, sr, 1 / NOTA(5), .95), eco(x, sr, 1 / (NOTA(17) * 1.01), .93)), sr, 1, .3) },
+  { e:'🥛', n:'Copo de vidro', c:'Coisas que ressoam', f:(x, sr) => res(x, sr, NOTA(24), .92) },
+  { e:'🗑️', n:'Lata de lixo', c:'Coisas que ressoam', f:(x, sr) => soma(eco(x, sr, 1 / 233, .85), eco(x, sr, 1 / 377, .8), eco(x, sr, 1 / 610, .75)) },
+  { e:'🍳', n:'Panela', c:'Coisas que ressoam', f:(x, sr) => distorcer(soma(eco(x, sr, 1 / 440, .88), eco(x, sr, 1 / 701, .86)), 2) },
+  { e:'🔔', n:'Sino grande', c:'Coisas que ressoam', f:(x, sr) => reverb(soma(eco(x, sr, 1 / NOTA(-12), .95), eco(x, sr, 1 / NOTA(-5), .93)), sr, 1.5, .4) },
+  { e:'🥇', n:'Gongo', c:'Coisas que ressoam', f:(x, sr) => reverb(soma(vz(x, .3), eco(x, sr, 1 / 97, .96), eco(x, sr, 1 / 151, .95)), sr, 2, .4) },
+  { e:'🛝', n:'Escorregador', c:'Coisas que ressoam', f:(x, sr) => { const y = res(x, sr, 250, .85); return tocaDeJeito(y, (p) => 1.4 - .8 * p / y.length); } },
+  /* velocidades malucas */
+  { e:'📼', n:'Fita parando', c:'Velocidades malucas', f:(x) => tocaDeJeito(x, (p) => Math.max(.15, 1 - .85 * p / x.length)) },
+  { e:'⏯️', n:'Fita ligando', c:'Velocidades malucas', f:(x) => tocaDeJeito(x, (p) => .15 + .85 * Math.min(1, p / (x.length * .4))) },
+  { e:'🎞️', n:'Fita enroscada', c:'Velocidades malucas', f:(x, sr) => tocaDeJeito(x, onda(sr, 6, .25)) },
+  { e:'📈', n:'Escadinha subindo', c:'Velocidades malucas', f:(x, sr) => degraus(x, sr, [.7, .85, 1, 1.2, 1.45], .3) },
+  { e:'📉', n:'Escadinha descendo', c:'Velocidades malucas', f:(x, sr) => degraus(x, sr, [1.45, 1.2, 1, .85, .7], .3) },
+  { e:'⛰️', n:'Morro acima e abaixo', c:'Velocidades malucas', f:(x) => tocaDeJeito(x, (p) => .7 + .8 * Math.sin(Math.PI * Math.min(1, p / x.length))) },
+  { e:'↔️', n:'Vai e vem rápido', c:'Velocidades malucas', f:(x, sr) => tocaDeJeito(x, onda(sr, 8, .5)) },
+  { e:'🛑', n:'Freio de mão', c:'Velocidades malucas', f:(x) => tocaDeJeito(x, (p) => p < x.length * .6 ? 1.3 : .45) },
+  { e:'🐇', n:'Pulinhos', c:'Velocidades malucas', f:(x, sr) => degraus(x, sr, [1.6, .8], .12) },
+  { e:'🐌', n:'Câmera ultra lenta', c:'Velocidades malucas', f:(x) => tocaDeJeito(x, () => .35) },
+  { e:'😮‍💨', n:'Engasgo', c:'Velocidades malucas', f:(x, sr) => gaguejar(soluco(x, sr, .25), sr, .2) },
+  { e:'🔂', n:'Repeteco', c:'Velocidades malucas', f:(x, sr) => { const T = Math.min(x.length, Math.floor(sr * .4)), f = x.subarray(x.length - T); return juntar(juntar(juntar(x, f), f), f); } },
+  { e:'✂️', n:'Cortado no meio', c:'Velocidades malucas', f:(x) => juntar(x.subarray(x.length >> 1), x.subarray(0, x.length >> 1)) },
+  { e:'🪃', n:'Bumerangue duplo', c:'Velocidades malucas', f:(x) => juntar(juntar(x, inverter(x)), x) },
+  /* digital */
+  { e:'⚫', n:'1 bit', c:'Digital', f:(x) => pixel(normalizar(x.slice()), 1, 1) },
+  { e:'⚪', n:'2 bits', c:'Digital', f:(x) => pixel(normalizar(x.slice()), 2, 2) },
+  { e:'📻', n:'Rádio AM', c:'Digital', f:(x, sr) => tremolo(ruido(filtro(filtro(x, sr, 'alto', 300), sr, 'baixo', 2500), .03), sr, .3, .3) },
+  { e:'🎚️', n:'Rádio FM', c:'Digital', f:(x, sr) => ruido(distorcer(filtro(x, sr, 'alto', 100), 1.5), .008) },
+  { e:'📵', n:'Sem sinal', c:'Digital', f:(x, sr) => ruido(soluco(pixel(x, 5, 4), sr, .45), .02) },
+  { e:'💻', n:'Videochamada travando', c:'Digital', f:(x, sr) => gaguejar(pixel(x, 6, 3), sr, .15) },
+  { e:'🔧', n:'Robô quebrado', c:'Digital', f:(x, sr) => anel(misturar(x, sr, .1), sr, 60, 1) },
+  { e:'🌐', n:'Glitch', c:'Digital', f:(x, sr) => misturar(gaguejar(x, sr, .05), sr, .07) },
+  { e:'📠', n:'Modem', c:'Digital', f:(x, sr) => soma(vz(x, .5), anelVai(x, sr, 1500, 900, 9)) },
+  { e:'🛰️', n:'Satélite distante', c:'Digital', f:(x, sr) => eco(ruido(filtro(x, sr, 'banda', 1300, 1.5), .03), sr, .6, .3) },
+  { e:'🛒', n:'Alto-falante de mercado', c:'Digital', f:(x, sr) => juntar(juntar(tom(sr, NOTA(16), .3, .6), tom(sr, NOTA(12), .4, .6)), reverb(distorcer(filtro(x, sr, 'banda', 1800, 1.2), 4), sr, 1.2, .45)) },
+  { e:'📩', n:'Mensagem de voz', c:'Digital', f:(x, sr) => juntar(juntar(tom(sr, NOTA(19), .2, .5), filtro(filtro(x, sr, 'alto', 350), sr, 'baixo', 3400)), tom(sr, NOTA(12), .2, .5)) },
+  /* mais esquisitos */
+  { e:'🍮', n:'Gelatina', c:'Mais esquisitos', f:(x, sr) => balanco(x, sr, 8, 6, 9, 1) },
+  { e:'🪀', n:'Elástico', c:'Mais esquisitos', f:(x) => tocaDeJeito(x, (p) => .6 + .9 * Math.abs(Math.sin(3 * Math.PI * p / x.length))) },
+  { e:'🎈', n:'Gás hélio', c:'Mais esquisitos', f:(x, sr) => granular(x, sr, 2.3, 1) },
+  { e:'🫧', n:'Chiclete', c:'Mais esquisitos', f:(x, sr) => balanco(gaguejar(x, sr, .18), sr, 5, 4, 2, 1) },
+  { e:'🥤', n:'Liquidificador', c:'Mais esquisitos', f:(x, sr) => tremolo(distorcer(anel(x, sr, 90, 1), 5), sr, 45, .6) },
+  { e:'💇', n:'Secador de cabelo', c:'Mais esquisitos', f:(x, sr) => comFundo(filtro(x, sr, 'baixo', 2500), barulho(sr, 'cachoeira'), .7) },
+  { e:'🧺', n:'Máquina de lavar', c:'Mais esquisitos', f:(x, sr) => comFundo(balanco(x, sr, 10, 8, .8, 1), barulho(sr, 'ronco'), .5) },
+  { e:'🌀', n:'Ventilador de teto', c:'Mais esquisitos', f:(x, sr) => tremolo(x, sr, 3, .8) },
+  { e:'📦', n:'Micro-ondas', c:'Mais esquisitos', f:(x, sr) => juntar(comFundo(x, barulho(sr, 'zumbido'), .4), tom(sr, NOTA(24), .5, .5)) },
+  { e:'⚛️', n:'Pulo quântico', c:'Mais esquisitos', f:(x, sr) => degraus(x, sr, [1, 1.6, .7, 1.3, .8, 1.9], .15) },
+  { e:'🌌', n:'Teletransporte', c:'Mais esquisitos', f:(x, sr) => soma(x, vz(inverter(granular(x, sr, 2, 1.5)), .5)) },
+  { e:'⏳', n:'Viagem no tempo', c:'Mais esquisitos', f:(x) => inverter(tocaDeJeito(x, (p) => .5 + 1.2 * p / x.length)) },
+  { e:'🌀', n:'Portal', c:'Mais esquisitos', f:(x, sr) => reverb(wah(x, sr, .8, 200, 3000, 3), sr, 2, .6) },
+  { e:'👤', n:'Clone atrasado', c:'Mais esquisitos', f:(x, sr) => clone(x, sr, .35, .8) },
+  { e:'👥', n:'Dois clones', c:'Mais esquisitos', f:(x, sr) => clone(clone(x, sr, .25, .7), sr, .5, .5) },
+  { e:'🔁', n:'Eco do eco', c:'Mais esquisitos', f:(x, sr) => eco(eco(x, sr, .2, .4), sr, .55, .4) },
+  { e:'🎲', n:'Picotado aleatório', c:'Mais esquisitos', f:(x, sr) => soluco(misturar(x, sr, .12), sr, .2) },
+  { e:'🏃', n:'Rápido com eco', c:'Mais esquisitos', f:(x, sr) => eco(granular(x, sr, 1, 1.7), sr, .18, .45) },
+  { e:'🔈', n:'Super grave', c:'Mais esquisitos', f:(x, sr) => distorcer(filtro(filtro(x, sr, 'baixo', 200), sr, 'baixo', 200), 2) },
+  { e:'🔔', n:'Super agudo', c:'Mais esquisitos', f:(x, sr) => soma(filtro(filtro(x, sr, 'alto', 2500), sr, 'alto', 2500), vz(x, .03)) },
+  { e:'🐍', n:'Só os chiados', c:'Mais esquisitos', f:(x, sr) => soma(filtro(filtro(x, sr, 'alto', 3500), sr, 'alto', 3500), vz(sussurro(x, sr), .3)) },
+  { e:'🎧', n:'Vazando do fone', c:'Mais esquisitos', f:(x, sr) => reverb(filtro(filtro(x, sr, 'alto', 1500), sr, 'baixo', 5000), sr, .2, .2) },
+  { e:'📳', n:'Celular vibrando', c:'Mais esquisitos', f:(x, sr) => comFundo(x, barulho(sr, 'vibra'), .5) },
+  { e:'💓', n:'Coração batendo', c:'Mais esquisitos', f:(x, sr) => comFundo(x, barulho(sr, 'coracao'), .9) },
+  { e:'⏰', n:'Tic-tac', c:'Mais esquisitos', f:(x, sr) => comFundo(x, barulho(sr, 'tictac'), .6) },
+  { e:'🪖', n:'Vilão de capacete', c:'Mais esquisitos', f:(x, sr) => comFundo(filtro(granular(x, sr, .85, 1), sr, 'baixo', 2000), barulho(sr, 'respira'), .5) },
+  { e:'🗨️', n:'Fala e responde', c:'Mais esquisitos', f:(x) => juntar(x, vz(inverter(x), .7)) },
+  { e:'🔀', n:'Embaralhado ao contrário', c:'Mais esquisitos', f:(x, sr) => inverter(misturar(x, sr, .3)) },
+];
+MAIS_JEITOS.forEach(J => { J.novo = 1; });
+JEITOS.push(...MAIS_JEITOS);
 const TAMANHOS = [
   { e:'🙂', n:'Normal',  r:1 },
   { e:'👶', n:'Bebê',    r:1.3 },
@@ -1303,6 +1571,8 @@ function aplicarMaluca(n, x, sr){
 /* grupos dos jeitos, na ordem da lista */
 const GRUPOS = [['✨','Clássicos',56],['🐾','Bichos',15],['🦸','Personagens',13],['🚨','Máquinas',13],['🌋','Lugares',15],['😱','Caretas e comidas',15],['🎺','Música',16],['🤪','Esquisitos',7]];
 { let i = 0; GRUPOS.forEach((g, k) => { for(let n = 0; n < g[2]; n++, i++) if(JEITOS[i]) JEITOS[i].grupo = k; }); }
+{ const EMOJI_GRUPO = { 'Mais bichos':'🐾', 'Mais personagens':'🎭', 'Mais lugares':'🏠', 'Ambientes':'🌦️', 'Batidas':'🥁', 'Fundo musical':'🎼', 'Robôs cantores':'🎹', 'Bocas e vogais':'👄', 'Coisas que ressoam':'🔔', 'Velocidades malucas':'🏎️', 'Digital':'💾', 'Mais esquisitos':'🤪' };
+  JEITOS.forEach(J => { if(!J.c) return; let k = GRUPOS.findIndex(g => g[1] === J.c); if(k < 0){ k = GRUPOS.length; GRUPOS.push([EMOJI_GRUPO[J.c] || '✨', J.c, 0]); } GRUPOS[k][2]++; J.grupo = k; }); }
 let escolha = ler('aocontrario:voz', null);
 if(!escolha || !(escolha.j >= 0 && escolha.j < JEITOS.length) || !(escolha.t >= 0 && escolha.t < TAMANHOS.length)) escolha = { j:0, t:0, c:true };
 escolha.c = escolha.c !== false;
@@ -1448,6 +1718,16 @@ const MESA = [
   { k:'sala', e:'⛪', n:'Salão', min:0,  max:100, passo:5,  zero:0,   mostra:v => `${v}` },
   { k:'robo', e:'🤖', n:'Robô',       min:0,   max:100, passo:5,  zero:0,   mostra:v => `${v}` },
   { k:'grave', e:'🔊', n:'Grave',     min:0,   max:100, passo:5,  zero:0,   mostra:v => `${v}` },
+  { k:'agudo', e:'🔔', n:'Agudo',     min:0,   max:100, passo:5,  zero:0,   mostra:v => `${v}` },
+  { k:'dist',  e:'🎸', n:'Distorção', min:0,   max:100, passo:5,  zero:0,   mostra:v => `${v}` },
+  { k:'tremor', e:'🥶', n:'Tremor',   min:0,   max:100, passo:5,  zero:0,   mostra:v => `${v}` },
+  { k:'coral', e:'👯', n:'Coral',     min:0,   max:100, passo:5,  zero:0,   mostra:v => `${v}` },
+  { k:'bits',  e:'👾', n:'8 bits',    min:0,   max:100, passo:5,  zero:0,   mostra:v => `${v}` },
+  { k:'chiado', e:'📺', n:'Chiado',   min:0,   max:100, passo:5,  zero:0,   mostra:v => `${v}` },
+  { k:'uaua',  e:'🎺', n:'Uá-uá',     min:0,   max:100, passo:5,  zero:0,   mostra:v => `${v}` },
+  { k:'sussu', e:'🤫', n:'Sussurro',  min:0,   max:100, passo:5,  zero:0,   mostra:v => `${v}` },
+  { k:'metal', e:'🥫', n:'Metal',     min:0,   max:100, passo:5,  zero:0,   mostra:v => `${v}` },
+  { k:'pico',  e:'✂️', n:'Picotado',  min:0,   max:100, passo:5,  zero:0,   mostra:v => `${v}` },
 ];
 function mesaLimpa(){ const m = {}; MESA.forEach(M => m[M.k] = M.zero); return m; }
 function arrumarMesa(m){ const l = mesaLimpa(); if(m && typeof m === 'object') MESA.forEach(M => { const v = +m[M.k]; if(isFinite(v)) l[M.k] = Math.max(M.min, Math.min(M.max, v)); }); return l; }
@@ -1470,7 +1750,17 @@ mostrarMesa();
 function aplicarMesa(x){
   if(mesa.tom || mesa.vel !== 100) x = granular(x, taxa, Math.pow(2, mesa.tom / 12), mesa.vel / 100);
   if(mesa.grave) x = soma(x, filtro(x, taxa, 'baixo', 180).map(v => v * mesa.grave / 25));
+  if(mesa.agudo) x = soma(x, vz(filtro(x, taxa, 'alto', 3000), mesa.agudo / 25));
   if(mesa.robo) x = anel(x, taxa, 60, mesa.robo / 100);
+  if(mesa.metal) x = soma(x, vz(eco(x, taxa, 1 / 300, .85), mesa.metal / 100));
+  if(mesa.coral) x = soma(x, vz(balanco(x, taxa, 22, 6, .7, 1), mesa.coral / 100), vz(balanco(x, taxa, 31, 8, 1.1, 1), mesa.coral / 150));
+  if(mesa.uaua) x = soma(vz(x, 1 - mesa.uaua / 100), vz(wah(x, taxa, 1.5, 300, 2500, 3), mesa.uaua / 100 * 1.5));
+  if(mesa.sussu) x = soma(vz(x, 1 - mesa.sussu / 100), vz(sussurro(x, taxa), mesa.sussu / 100 * 1.5));
+  if(mesa.dist) x = distorcer(normalizar(x), 1 + mesa.dist / 8);
+  if(mesa.bits) x = pixel(normalizar(x), Math.max(2, 8 - Math.round(mesa.bits / 100 * 6)), 1 + Math.round(mesa.bits / 25));
+  if(mesa.tremor) x = tremolo(x, taxa, 7, mesa.tremor / 100);
+  if(mesa.pico) x = soma(vz(x, 1 - mesa.pico / 100), vz(picotar(x, taxa, 8), mesa.pico / 100));
+  if(mesa.chiado) x = ruido(normalizar(x), mesa.chiado / 100 * .08);
   if(mesa.eco) x = eco(x, taxa, .25, mesa.eco / 100 * .65);
   if(mesa.sala) x = reverb(x, taxa, 1.4, mesa.sala / 100 * .7);
   return x;
@@ -2301,8 +2591,8 @@ function serie(id, e, metas, valor, nome, desc){ metas.forEach(m => MEDALHAS.pus
 const seg = n => n < 60 ? `${n} segundos` : n < 3600 ? `${n / 60} minuto${n > 60 ? 's' : ''}` : '1 hora';
 const vezes = n => n === 1 ? '1 vez' : `${n} vezes`;
 const distintos = () => Object.keys(stats.jeitos).filter(j => JEITOS[j]).length;
-serie('jeitos', '🎭', [1, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 120, 140, 150], distintos,
-  m => m === 1 ? 'Primeira voz' : m === 150 ? 'Mestre das 150 vozes' : `${m} jeitos`, m => `Usar ${m} jeito${m > 1 ? 's' : ''} diferente${m > 1 ? 's' : ''}`);
+serie('jeitos', '🎭', [1, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 120, 140, 150, 200, 250, 300, 350], distintos,
+  m => m === 1 ? 'Primeira voz' : m === 350 ? 'Mestre das 350 vozes' : `${m} jeitos`, m => `Usar ${m} jeito${m > 1 ? 's' : ''} diferente${m > 1 ? 's' : ''}`);
 serie('grav', '🎙️', [1, 5, 10, 25, 50, 100], () => num('gravacoes'), m => m === 1 ? 'Primeira gravação' : `${m} gravações`, m => `Gravar ${vezes(m)}`);
 serie('total', '⏱️', [10, 60, 300, 600, 1800, 3600], () => num('segGravados'), m => `${seg(m)} no total`, m => `Somar ${seg(m)} gravando`);
 serie('maior', '📏', [5, 30, 60, 600, 3600], () => num('maiorGravacao'), m => m === 3600 ? 'Maratona de 1 hora' : `Falou ${seg(m)}`, m => `Uma gravação de ${seg(m)}`);
@@ -2340,7 +2630,7 @@ MEDALHAS.push({ id:'banda', e:'🎺', n:'Banda completa', d:'Misturar Trompete +
 MEDALHAS.push({ id:'privada', e:'🚽', n:'Falou na privada', d:'Usar Falando na privada', meta:1, valor:() => usou('Falando na privada') ? 1 : 0 });
 MEDALHAS.push({ id:'buraco', e:'🕳️', n:'Engolido!', d:'Buraco negro com tamanho Monstro', meta:1, valor:() => num('buracoMonstro') });
 MEDALHAS.push({ id:'espelho', e:'🪞', n:'Ao contrário do contrário', d:'Usar o Espelho', meta:1, valor:() => usou('Espelho') ? 1 : 0 });
-if(MEDALHAS.length !== 100) console.warn('Medalhas:', MEDALHAS.length);
+
 
 const brinde = document.getElementById('brinde'); let filaBrinde = [], brindeTimer = 0;
 function mostrarBrinde(){
