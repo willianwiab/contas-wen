@@ -13,7 +13,7 @@
    isso apaga o cache antigo e obriga o app a baixar tudo de novo.
    ============================================================ */
 
-const VERSAO = 'jojo-v34';
+const VERSAO = 'jojo-v35';
 const CACHE = `jogos-do-jojo-${VERSAO}`;
 
 /* Tudo o que o app precisa para abrir offline.
@@ -78,6 +78,10 @@ self.addEventListener('fetch', (evento) => {
   // Só cuidamos de GET no mesmo domínio. Os jogos do JoJo ficam em outro
   // endereço, então passam direto para a rede, sem interferência.
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+
+  // Vídeos vão direto para a rede: o navegador pede pedaços (Range)
+  // e esses pedaços não podem ser guardados no cache.
+  if (req.headers.has('range') || /\.mp4(\?|$)/i.test(req.url)) return;
 
   const ehDado = req.url.includes('/data/') && req.url.endsWith('.json');
 

@@ -113,6 +113,17 @@
 
   /* Trailer do YouTube (aceita link normal, youtu.be ou embed) */
   function secaoTrailer(j) {
+    /* Vídeo guardado no próprio site (campo "video", arquivo .mp4) */
+    if (j.video && j.video.trim() !== '') {
+      return secao(
+        '🎬',
+        'Vídeo',
+        `<video src="${ROOT + j.video}" ${j.videoCapa ? `poster="${ROOT + j.videoCapa}"` : ''}
+           controls playsinline preload="metadata"
+           style="display:block;width:100%;max-width:420px;max-height:80vh;margin:0 auto;border-radius:14px;background:#000;"></video>
+         ${j.videoTitulo ? `<p style="text-align:center;margin-top:10px;"><strong>${esc(j.videoTitulo)}</strong></p>` : ''}`
+      );
+    }
     if (!j.trailer || j.trailer.trim() === '') return '';
     const idVideo = extrairIdYouTube(j.trailer);
     if (!idVideo) return '';
