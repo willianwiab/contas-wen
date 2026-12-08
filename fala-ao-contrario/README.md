@@ -26,6 +26,11 @@ O site tem **abas** embaixo: 🎙️ Gravar · 🎭 Vozes · ✂️ Editar · �
    - 🎹 **Teclado de voz**: 8 teclas brancas + 5 pretas tocam a sua voz em notas (A S D F G H J K no computador), com grosso/fino e a música “Brilha, brilha, estrelinha”
    - 🧩 **Juntar**: gruda dois áudios salvos, um depois do outro
    - 🎛️ **Mesa de efeitos**: tom, velocidade, eco, salão, robô e grave, que somam com a voz escolhida
+   - 🎛️ **Misturar até 3 jeitos**: liga o "Misturar" na aba Vozes e toca em até 3 jeitos (ex.: Vaca + Ovelha + Galinha); um efeito vai em cima do outro. As favoritas e os áudios salvos lembram a mistura.
+   - 📊 **Top 5**: os jeitos que você mais usa aparecem no começo da aba Vozes.
+   - 🏆 **100 medalhas** (aba Medalhas): por usar jeitos, completar grupos (Bichos, Música…), gravar, misturar, salvar, tocar no teclado, usar o papagaio, gravar de noite, combinações secretas… Ficam salvas no aparelho.
+   - 🌈 **Fundo que dança**: bolhas que crescem quando a voz toca ou quando você fala.
+   - Os jeitos agora ficam separados em grupos (Clássicos, Bichos, Personagens, Máquinas, Lugares, Caretas e comidas, Música, Esquisitos).
    - 🎭 **750 vozes**: 150 jeitos × 5 tamanhos. Os 94 mais novos: bichos (gatinho, lobo uivando, baleia, mosquito…), personagens (vilão, fada, ninja, vampiro…), máquinas (sirene, helicóptero, fita velha…), lugares (vulcão, buraco negro, castelo…), caretas (sussurro, rindo, gritando…), música (trompete, coral de anjos, guitarra uá-uá…) e esquisitos (pedacinhos ao contrário, quebra-cabeça, espelho, internet ruim). Antes eram 56 jeitos (DJ arranhando, derretendo, vai e volta, multidão, harmonia, câmera lenta, robô cantor…) — antes 40 jeitos (robô, caverna, telefone, fantasma, pato, abelha, zumbi, gaguejando, disco voador, choque elétrico…) × 5 tamanhos (normal, bebê, esquilo, grandão, monstro). Tem ⬅️ ➡️ pra passar por todas e 🎲 surpresa.
 4. 🏆 **Desafio**: fale a palavra escrita ao contrário e toque 🔁. Se você falou direitinho, sai a palavra certa!
 

@@ -65,6 +65,36 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .gravar.gravando{animation:pulsa 1s ease-in-out infinite;background:radial-gradient(circle at 35% 30%, #ffb0a8, #b41f16)}
 @keyframes pulsa{50%{transform:scale(1.06)}}
 @media (prefers-reduced-motion: reduce){.gravar.gravando{animation:none}}
+/* ---------- v15: fundo que dança, misturar, medalhas ---------- */
+#fundo-vivo{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.efeitos .cat{grid-column:1 / -1;font:800 .95rem/1.2 'Baloo 2',cursive;color:var(--marca-escura);margin-top:6px;display:flex;align-items:center;gap:6px}
+.efeitos .cat::after{content:"";flex:1;height:2px;background:var(--borda);border-radius:2px}
+.efeitos button,.tamanhos button,.navega button,.acao-grande,.rapidas button{transition:transform .12s ease, box-shadow .12s ease}
+@media (hover:hover){.efeitos button:hover,.tamanhos button:hover,.navega button:hover,.rapidas button:hover{transform:translateY(-2px);box-shadow:0 4px 10px var(--sombra)}}
+.efeitos button:active,.tamanhos button:active,.navega button:active,.acao-grande:active{transform:scale(.95)}
+.efeitos button .ordem{position:absolute;top:3px;left:4px;font-size:.62rem;font-weight:800;background:var(--marca);color:#fff;border-radius:99px;min-width:16px;padding:1px 4px}
+.mistura-liga{display:flex;align-items:center;gap:8px;font-weight:700;margin:4px 0 8px;cursor:pointer}
+.mistura-liga input{width:20px;height:20px;accent-color:var(--marca)}
+.mistura{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px;font-weight:700;font-size:.9rem}
+.mistura span.pedaco{background:var(--creme3);border:2px solid var(--marca);border-radius:999px;padding:3px 10px}
+.top5{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;font-size:.88rem}
+.top5 > b{width:100%}
+.top5 button{font:inherit;border:2px solid var(--borda);background:var(--cartao2);color:var(--tinta);border-radius:999px;padding:4px 10px;cursor:pointer}
+.top5 button small{color:var(--tinta-fraca);font-weight:700;margin-left:4px}
+.med-topo{display:grid;gap:8px;margin:6px 0 14px}
+.med-barra{height:14px;border-radius:99px;background:var(--creme2);overflow:hidden;border:2px solid var(--borda)}
+.med-barra i{display:block;height:100%;background:linear-gradient(90deg,var(--verde),var(--marca));border-radius:99px;transition:width .4s}
+.medalhas{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.medalha{background:var(--cartao2);border:2px solid var(--borda);border-radius:16px;padding:10px 6px;text-align:center;display:grid;gap:2px;align-content:start;min-width:0}
+.medalha .m-e{font-size:1.9rem;line-height:1.1}
+.medalha b{font-size:.8rem;line-height:1.2;overflow-wrap:anywhere}
+.medalha small{font-size:.7rem;color:var(--tinta-fraca);line-height:1.2;overflow-wrap:anywhere}
+.medalha.bloq .m-e{filter:grayscale(1);opacity:.35}
+.medalha.bloq b{color:var(--tinta-fraca)}
+.medalha.ganhou{border-color:var(--verde);background:var(--creme2)}
+.brinde{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));cursor:pointer;transform:translateX(-50%);z-index:60;background:var(--cartao);color:var(--tinta);
+  border:3px solid var(--verde);border-radius:18px;padding:10px 16px;font-weight:800;box-shadow:0 10px 30px var(--sombra);max-width:calc(100% - 32px);text-align:center}
+@media (prefers-reduced-motion: no-preference){.brinde{animation:sobe .35s ease-out}@keyframes sobe{from{transform:translate(-50%,20px);opacity:0}}}
 .tempo{font-family:'Baloo 2',cursive;font-size:1.4rem;margin-top:12px;min-height:1.6em;color:var(--tinta-fraca)}
 canvas{width:100%;height:90px;display:block;margin-top:10px;border-radius:14px;background:var(--cartao2)}
 .botoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
@@ -205,7 +235,7 @@ header{margin-bottom:2px}
 .painel > * + *{margin-top:16px}
 .painel .cartao{margin-top:16px}
 .painel > .cartao:first-child,.painel > .palco:first-child{margin-top:0}
-.abas{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;
+.abas{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;
   background:var(--cartao);border-top:2px solid var(--borda);box-shadow:0 -6px 20px var(--sombra);
   padding:6px max(6px, calc((100vw - 580px) / 2)) calc(6px + env(safe-area-inset-bottom))}
 .abas button{font:inherit;font-size:.68rem;font-weight:700;border:0;background:none;color:var(--tinta-fraca);display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 6px;border-radius:14px;cursor:pointer;min-width:0}
@@ -249,6 +279,7 @@ details.ajuda[open] summary::after{transform:rotate(180deg)}
 </style>
 </head>
 <body>
+<canvas id="fundo-vivo" aria-hidden="true"></canvas>
 <div class="casca">
   <header>
     <h1 class="logo"><img src="icone-limpo.svg" alt="" /><span>Fala ao <span class="p">Contrário</span></span></h1>
@@ -362,7 +393,10 @@ details.ajuda[open] summary::after{transform:rotate(180deg)}
     <p class="recado" style="margin-top:4px">Escolha um <b>jeito</b> e um <b>tamanho</b>: 150 jeitos × 5 tamanhos = <b>750 vozes</b>! Tocou, já toca.</p>
     <div class="placar"><b id="voz-num">Voz 1 de 750</b><span id="voz-nome"></span><button type="button" class="coracao" id="fav" aria-pressed="false" aria-label="Favoritar esta voz" title="Favoritar esta voz">🤍</button></div>
     <div class="favs" id="favs" hidden></div>
+    <div class="top5" id="top5" hidden></div>
     <h3>Jeito</h3>
+    <label class="mistura-liga" for="misturar"><input type="checkbox" id="misturar" /> 🎛️ Misturar até 3 jeitos de uma vez</label>
+    <div class="mistura" id="mistura" hidden></div>
     <input type="search" class="procurar" id="procurar" placeholder="🔎 Procurar um jeito (robô, pato, DJ…)" aria-label="Procurar um jeito" />
     <div class="efeitos" id="efeitos"></div>
     <h3>Tamanho</h3>
@@ -487,11 +521,20 @@ details.ajuda[open] summary::after{transform:rotate(180deg)}
     </div>
   </section>
   </div>
+  <div class="painel" id="aba-medalhas" role="tabpanel" hidden>
+  <section class="cartao">
+    <h2>🏆 Medalhas</h2>
+    <div class="med-topo"><b id="med-conta">0 de 100 medalhas</b><div class="med-barra"><i id="med-barra" style="width:0%"></i></div>
+      <p class="recado" style="margin:0">Grave, use efeitos, misture, salve, brinque… cada coisa vale medalha! As cinzas ainda faltam.</p></div>
+    <div class="medalhas" id="medalhas"></div>
+  </section>
+  </div>
+
   </main>
 
   <footer>
     Fala ao Contrário · feito pra brincar 🙃
-    <br><button class="versao" type="button" id="recarregar" title="Buscar a versão mais nova do site">versão 14 — 08/12 · 🔄</button>
+    <br><button class="versao" type="button" id="recarregar" title="Buscar a versão mais nova do site">versão 15 — 08/12 · 🔄</button>
   </footer>
 </div>
   <nav class="abas" id="abas" role="tablist" aria-label="Partes do site">
@@ -501,7 +544,9 @@ details.ajuda[open] summary::after{transform:rotate(180deg)}
     <button type="button" role="tab" data-aba="teclado" aria-controls="aba-teclado"><i>🎹</i>Teclado</button>
     <button type="button" role="tab" data-aba="brincar" aria-controls="aba-brincar"><i>🦜</i>Brincar</button>
     <button type="button" role="tab" data-aba="salvos" aria-controls="aba-salvos"><i>⭐</i>Salvos</button>
+    <button type="button" role="tab" data-aba="medalhas" aria-controls="aba-medalhas"><i>🏆</i>Medalhas</button>
   </nav>
+  <div class="brinde" id="brinde" role="status" hidden></div>
   <div class="mini-player" id="mini-player" hidden>
     <button type="button" class="play" id="mini-pausar" aria-label="Tocar">▶️</button>
     <button type="button" class="mini-info" id="mini-info" title="Ir pra aba Gravar"><b id="mini-nome"></b><i><s id="mini-prog"></s></i></button>
@@ -697,6 +742,7 @@ function pedacoLeve(d, f){
   return y;
 }
 function guardarPedaco(d){
+  { let q = 0; for(let i = 0; i < d.length; i += 8) q += d[i] * d[i]; nivelMic = Math.sqrt(q / (d.length / 8)); }
   amostrasGravadas += d.length;
   if(fatorLeve === 1 && amostrasGravadas > taxa * LEVE_DEPOIS_S){
     fatorLeve = Math.max(1, Math.round(taxa / TAXA_LEVE));
@@ -740,7 +786,7 @@ function parar(){
   if(n < taxa * 0.3){ tempo.textContent = ''; avisar('Ficou curtinho demais! Segure um pouquinho mais antes de parar.', true); return; }
   if(pico < 0.002){ tempo.textContent = ''; avisar('O microfone não mandou som nenhum. Veja se ele não está no mudo e fale pertinho.', true); document.getElementById('ajuda').open = true; return; }
   voz = aumentarSeBaixo(aparar(tudo, taxa, pico), pico);
-  tempo.textContent = `✅ Gravou ${fmt(voz.length / taxa)}!`;
+  tempo.textContent = `✅ Gravou ${fmt(voz.length / taxa)}!`; anotar('gravou', voz.length / taxa);
   prontaPraTocar(pico < BAIXINHO ? '🔉 O microfone gravou baixinho, então eu aumentei o volume. Se ficar chiando, fale mais perto ou escolha outro microfone em ⚙️ Configurações de gravar.' : '');
 }
 function prontaPraTocar(aviso, doCorte){
@@ -772,6 +818,7 @@ campoArquivo.onchange = async () => {
   catch(e){ tempo.textContent = ''; avisar('Não consegui abrir esse arquivo. Tente outro áudio (mp3, m4a, wav, ogg…) ou um vídeo.', true); }
 };
 async function abrirAudio(dados, palavra, daGravacao){
+  if(!daGravacao) anotar('arquivo');
   avisar(''); pararSom();
   tempo.textContent = '⏳ Abrindo o áudio…';
   let C;
@@ -1149,17 +1196,38 @@ const TAMANHOS = [
   { e:'👹', n:'Monstro', r:.6 },
 ];
 const TOTAL = JEITOS.length * TAMANHOS.length;
+/* grupos dos jeitos, na ordem da lista */
+const GRUPOS = [['✨','Clássicos',56],['🐾','Bichos',15],['🦸','Personagens',13],['🚨','Máquinas',13],['🌋','Lugares',15],['😱','Caretas e comidas',15],['🎺','Música',16],['🤪','Esquisitos',7]];
+{ let i = 0; GRUPOS.forEach((g, k) => { for(let n = 0; n < g[2]; n++, i++) if(JEITOS[i]) JEITOS[i].grupo = k; }); }
 let escolha = ler('aocontrario:voz', null);
 if(!escolha || !(escolha.j >= 0 && escolha.j < JEITOS.length) || !(escolha.t >= 0 && escolha.t < TAMANHOS.length)) escolha = { j:0, t:0, c:true };
 escolha.c = escolha.c !== false;
+const mixValido = (m, j) => (Array.isArray(m) ? m : []).filter((x, i, a) => JEITOS[x] && x !== j && a.indexOf(x) === i).slice(0, 2);
+escolha.mix = mixValido(escolha.mix, escolha.j);
+let misturando = !!ler('aocontrario:misturar', false);
 
 const caixaJeitos = document.getElementById('efeitos'), caixaTamanhos = document.getElementById('tamanhos');
 JEITOS.forEach((J, i) => {
-  const b = document.createElement('button'); b.type = 'button';
+  if(i === 0 || JEITOS[i - 1].grupo !== J.grupo){ const g = GRUPOS[J.grupo]; const h = document.createElement('div'); h.className = 'cat'; h.textContent = `${g[0]} ${g[1]}`; caixaJeitos.appendChild(h); }
+  const b = document.createElement('button'); b.type = 'button'; b.dataset.j = i;
   b.innerHTML = `<i>${J.e}</i>${J.n}${J.novo ? '<span class="novo">novo</span>' : ''}`;
-  b.onclick = () => { escolha.j = i; tocarEscolha(); };
+  b.onclick = () => escolherJeito(i);
   caixaJeitos.appendChild(b);
 });
+const botoesJeito = [...caixaJeitos.querySelectorAll('button[data-j]')];
+function escolherJeito(i){
+  if(!misturando){ escolha.j = i; escolha.mix = []; tocarEscolha(); return; }
+  const todos = [escolha.j, ...escolha.mix];
+  if(todos.includes(i)){
+    if(todos.length === 1){ tocarEscolha(); return; }
+    const resto = todos.filter(x => x !== i); escolha.j = resto[0]; escolha.mix = resto.slice(1);
+  }else if(todos.length < 3){ escolha.mix = [...escolha.mix, i]; }
+  else { escolha.mix = [escolha.mix[0], i]; avisar('🎛️ Só cabem 3 jeitos: troquei o último.'); }
+  tocarEscolha();
+}
+const inMisturar = document.getElementById('misturar');
+inMisturar.checked = misturando;
+inMisturar.onchange = () => { misturando = inMisturar.checked; gravarLocal('aocontrario:misturar', misturando); if(!misturando && escolha.mix.length){ escolha.mix = []; tocarEscolha(); } else mostrarEscolha(); };
 TAMANHOS.forEach((T, i) => {
   const b = document.createElement('button'); b.type = 'button';
   b.innerHTML = `<i>${T.e}</i>${T.n}`;
@@ -1169,33 +1237,44 @@ TAMANHOS.forEach((T, i) => {
 const numero = () => escolha.j * TAMANHOS.length + escolha.t + 1;
 function nomeDaVoz(){
   const J = JEITOS[escolha.j], T = TAMANHOS[escolha.t];
-  return `${J.e} ${J.n} · ${T.e} ${T.n} · ${escolha.c ? '🔁 ao contrário' : '▶️ pra frente'}${typeof mesa !== 'undefined' && mesaMexida() ? ' · 🎛️ mesa' : ''}`;
+  return `${[escolha.j, ...escolha.mix].map(j => JEITOS[j].e + ' ' + JEITOS[j].n).join(' + ')} · ${T.e} ${T.n} · ${escolha.c ? '🔁 ao contrário' : '▶️ pra frente'}${typeof mesa !== 'undefined' && mesaMexida() ? ' · 🎛️ mesa' : ''}`;
 }
 function mostrarEscolha(){
   document.getElementById('voz-num').textContent = `Voz ${numero()} de ${TOTAL}`;
   document.getElementById('voz-nome').textContent = nomeDaVoz();
-  [...caixaJeitos.children].forEach((b, i) => b.setAttribute('aria-pressed', i === escolha.j));
+  const todos = [escolha.j, ...escolha.mix];
+  botoesJeito.forEach((b, i) => {
+    const k = todos.indexOf(i); b.setAttribute('aria-pressed', k >= 0);
+    let o = b.querySelector('.ordem'); if(misturando && todos.length > 1 && k >= 0){ if(!o){ o = document.createElement('span'); o.className = 'ordem'; b.appendChild(o); } o.textContent = k + 1; } else if(o) o.remove();
+  });
+  const cx = document.getElementById('mistura'); cx.hidden = !misturando;
+  if(misturando){ cx.textContent = ''; const l = document.createElement('span'); l.textContent = 'Mistura:'; cx.appendChild(l);
+    todos.forEach(j => { const p = document.createElement('span'); p.className = 'pedaco'; p.textContent = `${JEITOS[j].e} ${JEITOS[j].n}`; cx.appendChild(p); });
+    if(todos.length < 3){ const d = document.createElement('span'); d.textContent = '← toque em mais jeitos'; d.style.color = 'var(--tinta-fraca)'; cx.appendChild(d); } }
+  mostrarTop5();
   [...caixaTamanhos.children].forEach((b, i) => b.setAttribute('aria-pressed', i === escolha.t));
   document.getElementById('dir-contrario').setAttribute('aria-pressed', escolha.c);
   document.getElementById('dir-frente').setAttribute('aria-pressed', !escolha.c);
   gravarLocal('aocontrario:voz', escolha);
   mostrarFavs();
 }
-function irPara(n){ n = ((n - 1) % TOTAL + TOTAL) % TOTAL; escolha.j = Math.floor(n / TAMANHOS.length); escolha.t = n % TAMANHOS.length; tocarEscolha(); }
+function irPara(n){ n = ((n - 1) % TOTAL + TOTAL) % TOTAL; escolha.j = Math.floor(n / TAMANHOS.length); escolha.t = n % TAMANHOS.length; escolha.mix = []; tocarEscolha(); }
 document.getElementById('ant').onclick = () => irPara(numero() - 1);
 document.getElementById('prox').onclick = () => irPara(numero() + 1);
-document.getElementById('sorte').onclick = () => { let n; do{ n = 1 + Math.floor(Math.random() * TOTAL); }while(n === numero()); irPara(n); };
+document.getElementById('sorte').onclick = () => { anotar('surpresa'); let n; do{ n = 1 + Math.floor(Math.random() * TOTAL); }while(n === numero()); irPara(n); };
 document.getElementById('dir-contrario').onclick = () => { escolha.c = true; tocarEscolha(); };
 document.getElementById('dir-frente').onclick = () => { escolha.c = false; tocarEscolha(); };
 
 /* ---------- ❤️ vozes favoritas ---------- */
 let favs = (Array.isArray(ler('aocontrario:favs', [])) ? ler('aocontrario:favs', []) : []).filter(f => f && JEITOS[f.j] && TAMANHOS[f.t]);
-const ehFav = () => favs.some(f => f.j === escolha.j && f.t === escolha.t);
+favs.forEach(f => { f.mix = mixValido(f.mix, f.j); });
+const mesmaVoz = (f, e) => f.j === e.j && f.t === e.t && (f.mix || []).join() === (e.mix || []).join();
+const ehFav = () => favs.some(f => mesmaVoz(f, escolha));
 const btFav = document.getElementById('fav'), caixaFavs = document.getElementById('favs');
 btFav.onclick = () => {
-  if(ehFav()) favs = favs.filter(f => !(f.j === escolha.j && f.t === escolha.t));
-  else favs.push({ j:escolha.j, t:escolha.t });
-  gravarLocal('aocontrario:favs', favs); mostrarEscolha();
+  if(ehFav()) favs = favs.filter(f => !mesmaVoz(f, escolha));
+  else favs.push({ j:escolha.j, t:escolha.t, mix:escolha.mix.slice() });
+  gravarLocal('aocontrario:favs', favs); mostrarEscolha(); anotar('favs');
 };
 const RAPIDAS = [['Voz pura', 2], ['Voz pura', 4], ['Robô', 0], ['Fantasma', 0], ['Alienígena', 0], ['Caverna', 0], ['DJ arranhando', 0], ['Multidão', 0]]
   .map(([n, t]) => ({ j:JEITOS.findIndex(J => J.n === n), t })).filter(v => v.j >= 0);
@@ -1210,7 +1289,7 @@ function mostrarRapidas(){
     b.innerHTML = `<i>${J.n === 'Voz pura' && v.t ? T.e : J.e}</i>${rot}${v.fav ? '<span class="f">❤️</span>' : ''}`;
     b.setAttribute('aria-pressed', v.j === escolha.j && v.t === escolha.t);
     b.title = `${J.n} · ${T.n}`;
-    b.onclick = () => { escolha.j = v.j; escolha.t = v.t; tocarEscolha(); };
+    b.onclick = () => { escolha.j = v.j; escolha.t = v.t; escolha.mix = []; tocarEscolha(); };
     caixa.appendChild(b);
   });
 }
@@ -1221,9 +1300,9 @@ function mostrarFavs(){
   caixaFavs.hidden = !favs.length; caixaFavs.innerHTML = '<span>❤️ Favoritas:</span>';
   favs.forEach(v => {
     const b = document.createElement('button'); b.type = 'button';
-    b.textContent = `${JEITOS[v.j].e} ${JEITOS[v.j].n} ${TAMANHOS[v.t].e}`;
-    b.setAttribute('aria-pressed', v.j === escolha.j && v.t === escolha.t);
-    b.onclick = () => { escolha.j = v.j; escolha.t = v.t; tocarEscolha(); };
+    b.textContent = `${[v.j, ...(v.mix || [])].map(j => JEITOS[j].e).join('')} ${JEITOS[v.j].n}${v.mix && v.mix.length ? ' +' + v.mix.length : ''} ${TAMANHOS[v.t].e}`;
+    b.setAttribute('aria-pressed', mesmaVoz(v, escolha));
+    b.onclick = () => { escolha.j = v.j; escolha.t = v.t; escolha.mix = (v.mix || []).slice(); if(escolha.mix.length && !misturando){ misturando = inMisturar.checked = true; gravarLocal('aocontrario:misturar', true); } tocarEscolha(); };
     caixaFavs.appendChild(b);
   });
   mostrarRapidas();
@@ -1233,7 +1312,8 @@ function mostrarFavs(){
 const semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 document.getElementById('procurar').addEventListener('input', ev => {
   const q = semAcento(ev.target.value.trim());
-  [...caixaJeitos.children].forEach((b, i) => { b.hidden = !!q && !semAcento(JEITOS[i].n).includes(q); });
+  botoesJeito.forEach((b, i) => { b.hidden = !!q && !semAcento(JEITOS[i].n).includes(q); });
+  caixaJeitos.querySelectorAll('.cat').forEach(h => { h.hidden = !!q; });
 });
 
 /* ---------- mesa de efeitos: botões de arrastar que somam com a voz ---------- */
@@ -1277,7 +1357,9 @@ function render(fonte){
   let x = escolha.c ? inverter(v) : v.slice();
   const r = TAMANHOS[escolha.t].r;
   if(r !== 1) x = velocidade(x, r);
-  return aplicarVolume(normalizar(aplicarMesa(JEITOS[escolha.j].f(x, taxa))));
+  let y = JEITOS[escolha.j].f(x, taxa);
+  for(const m of escolha.mix || []) y = JEITOS[m].f(normalizar(y), taxa);   // misturar: um efeito em cima do outro
+  return aplicarVolume(normalizar(aplicarMesa(y)));
 }
 let vez = 0;
 function tocarEscolha(aviso){
@@ -1287,6 +1369,7 @@ function tocarEscolha(aviso){
     ultimo = render();
     desenharOnda(ultimo);
     tocarWav(paraWav(ultimo, taxa), true);
+    anotar('tocou');
     avisar(aviso || '');
   };
   if(voz.length / taxa < 60){ fazer(); return; }
@@ -1360,7 +1443,7 @@ barra.addEventListener('input', () => {
 barra.addEventListener('change', () => { arrastando = false; });
 
 /* ---------- abas ---------- */
-const ABAS = ['gravar', 'vozes', 'editar', 'teclado', 'brincar', 'salvos'];
+const ABAS = ['gravar', 'vozes', 'editar', 'teclado', 'brincar', 'salvos', 'medalhas'];
 let abaAtual = 'gravar';
 const miniPlayer = document.getElementById('mini-player'), miniPausar = document.getElementById('mini-pausar');
 const miniNome = document.getElementById('mini-nome'), miniProg = document.getElementById('mini-prog');
@@ -1416,7 +1499,7 @@ function baixar(){
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
-btBaixar.onclick = () => { if(!ultimo) return; baixar(); avisar('⬇️ Pronto! O arquivo foi pros downloads.'); };
+btBaixar.onclick = () => { if(!ultimo) return; baixar(); anotar('baixou'); avisar('⬇️ Pronto! O arquivo foi pros downloads.'); };
 
 /* ---------- compartilhar: abre a lista de apps do próprio celular ---------- */
 btCompartilhar.onclick = async () => {
@@ -1426,7 +1509,7 @@ btCompartilhar.onclick = async () => {
   if(arquivo && navigator.canShare && navigator.canShare({ files:[arquivo] })){
     try{
       await navigator.share({ files:[arquivo], title:'Minha voz ao contrário', text:`Escuta a minha voz: ${nomeDaVoz()} 🙃` });
-      avisar('📤 Compartilhou!');
+      avisar('📤 Compartilhou!'); anotar('compartilhou');
     }catch(e){
       if(e && e.name !== 'AbortError') avisar('Não deu pra compartilhar. Tente 💾 Baixar e mandar o arquivo.', true);
     }
@@ -1479,8 +1562,8 @@ btSalvar.onclick = async () => {
   if(!nome) return;
   try{
     if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-    abertoId = await mexer('readwrite', st => st.add({ nome, quando:Date.now(), taxa, dados:paraInt16(voz), escolha:{ ...escolha }, mesa:{ ...mesa }, capa:{ e:JEITOS[escolha.j].e, cor:CAPAS_COR[Math.floor(Math.random() * CAPAS_COR.length)] } }));
-    avisar(`⭐ Salvou “${nome}”! Ele está lá embaixo em Meus áudios salvos.`);
+    abertoId = await mexer('readwrite', st => st.add({ nome, quando:Date.now(), taxa, dados:paraInt16(voz), escolha:{ ...escolha, mix:escolha.mix.slice() }, mesa:{ ...mesa }, capa:{ e:JEITOS[escolha.j].e, cor:CAPAS_COR[Math.floor(Math.random() * CAPAS_COR.length)] } }));
+    avisar(`⭐ Salvou “${nome}”! Ele está lá embaixo em Meus áudios salvos.`); anotar('salvou');
     mostrarSalvos();
   }catch(e){
     avisar(e && e.name === 'QuotaExceededError' ? 'Acabou o espaço pra salvar. Apague uns áudios salvos e tente de novo.' : 'Não deu pra salvar aqui. Tente ⬇️ Baixar.', true);
@@ -1508,7 +1591,7 @@ async function mostrarSalvos(){
       if(gravando) parar();
       audio(); destravar();
       voz = deInt16(a.dados); taxa = a.taxa; abertoId = a.id;
-      if(a.escolha && JEITOS[a.escolha.j] && TAMANHOS[a.escolha.t]) escolha = { j:a.escolha.j, t:a.escolha.t, c:a.escolha.c !== false };
+      if(a.escolha && JEITOS[a.escolha.j] && TAMANHOS[a.escolha.t]){ escolha = { j:a.escolha.j, t:a.escolha.t, c:a.escolha.c !== false, mix:mixValido(a.escolha.mix, a.escolha.j) }; if(escolha.mix.length){ misturando = inMisturar.checked = true; } }
       mesa = arrumarMesa(a.mesa); gravarLocal('aocontrario:mesa', mesa); mostrarMesa();
       tempo.textContent = `⭐ ${a.nome} · ${fmt(voz.length / taxa)}`;
       prontaPraTocar();
@@ -1578,14 +1661,14 @@ document.getElementById('ouvir-pedaco').onclick = () => {
   audio(); avisar('👂 Tocando só o pedaço escolhido, com a voz escolhida.');
   tocarWav(paraWav(render(voz.subarray(p.a, p.b)), taxa), false);
 };
-document.getElementById('so-pedaco').onclick = () => {
+document.getElementById('so-pedaco').onclick = () => { anotar('cortou');
   if(!voz) return; const p = pedaco(); if(!p) return;
   vozAntes = voz; voz = voz.slice(p.a, p.b);
   document.getElementById('desfazer-corte').disabled = false;
   tempo.textContent = `✂️ Cortou! Ficou ${fmt(voz.length / taxa)}`;
   prontaPraTocar('✂️ Pronto! Agora o áudio é só aquele pedaço. Se não gostou, aperte ↩️ Desfazer.', true);
 };
-document.getElementById('pedaco-contrario').onclick = () => {
+document.getElementById('pedaco-contrario').onclick = () => { anotar('cortou');
   if(!voz) return; const p = pedaco(); if(!p) return;
   vozAntes = voz; voz = voz.slice();
   for(let i = p.a, j = p.b - 1; i < j; i++, j--){ const t = voz[i]; voz[i] = voz[j]; voz[j] = t; }
@@ -1608,7 +1691,7 @@ const embTam = document.getElementById('emb-tam'), embInv = document.getElementB
 const cfgEmb = Object.assign({ tam:'0.25', inv:false }, ler('aocontrario:embaralhar', {}));
 embTam.value = ['0.1', '0.25', '0.5', '1'].includes(String(cfgEmb.tam)) ? String(cfgEmb.tam) : '0.25'; embInv.checked = !!cfgEmb.inv;
 [embTam, embInv].forEach(el => el.addEventListener('change', () => gravarLocal('aocontrario:embaralhar', { tam:embTam.value, inv:embInv.checked })));
-document.getElementById('embaralhar').onclick = () => {
+document.getElementById('embaralhar').onclick = () => { anotar('embaralhou');
   if(!voz) return;
   const base = baseEmb && vozAntes === baseEmb ? baseEmb : voz;   // apertou de novo: embaralha o original de outro jeito
   const T = Math.max(64, Math.floor(+embTam.value * taxa)), partes = [];
@@ -1665,7 +1748,7 @@ function notaLiga(st, id){
   const s = c.createBufferSource(), g = c.createGain();
   s.buffer = pegarAmostra(); s.playbackRate.value = Math.pow(2, (st + 12 * oitava) / 12);
   s.connect(g); g.connect(c.destination); s.start();
-  soando.set(id, { s, g, st }); marcar(st, true);
+  soando.set(id, { s, g, st }); marcar(st, true); anotar('nota');
   if(gravTec){ const n = { s:st + 12 * oitava, a:performance.now() - gravTec.t0, b:null }; gravTec.notas.push(n); gravTec.abertas.set(id, n); }
   s.onended = () => { const v = soando.get(id); if(v && v.s === s){ soando.delete(id); marcar(st, false); } };
 }
@@ -1757,7 +1840,7 @@ btGravTec.onclick = async () => {
   const musica = normalizar(aparar(mix, taxa, pk || 1));
   const nome = `Música do teclado ${new Date().toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' })}`;
   try{
-    await mexer('readwrite', st => st.add({ nome, quando:Date.now(), taxa, dados:paraInt16(musica), escolha:{ j:0, t:0, c:false }, mesa:mesaLimpa(), capa:{ e:'🎹', cor:CAPAS_COR[0] } }));
+    await mexer('readwrite', st => st.add({ nome, quando:Date.now(), taxa, dados:paraInt16(musica), escolha:{ j:0, t:0, c:false, mix:[] }, mesa:mesaLimpa(), capa:{ e:'🎹', cor:CAPAS_COR[0] } }));
     tecRecado.textContent = `🎹 Virou áudio! Salvei como “${nome}” em ⭐ Meus áudios salvos. Aperte ▶️ lá pra usar com as vozes.`;
     mostrarSalvos();
   }catch(e){ tecRecado.textContent = '🎹 Virou áudio, mas não deu pra salvar aqui. Ouça agora!'; }
@@ -1778,7 +1861,7 @@ function encherJuntar(){
     else if(listaSalvos.length) sel.value = listaSalvos[k === 0 ? listaSalvos.length - 1 : 0].id;
   });
 }
-document.getElementById('juntar-bt').onclick = () => {
+document.getElementById('juntar-bt').onclick = () => { anotar('juntou');
   const a = listaSalvos.find(x => String(x.id) === document.getElementById('junta-1').value);
   const b = listaSalvos.find(x => String(x.id) === document.getElementById('junta-2').value);
   if(!a || !b) return;
@@ -1862,7 +1945,7 @@ function papagaioRepete(){
   if(ppModo.value === 'voz'){ const t0 = taxa; taxa = sr; try{ y = render(v); }finally{ taxa = t0; } }
   else y = aplicarVolume(normalizar(ppModo.value === 'contrario' ? inverter(v) : v.slice()));
   ppStatus(ppModo.value === 'contrario' ? '🦜 Repetindo ao contrário…' : '🦜 Repetindo…');
-  tocarWav(paraWav(y, sr), false);
+  tocarWav(paraWav(y, sr), false); anotar('papagaio');
   papa.timer = setTimeout(volta, y.length / sr * 1000 + 450);
 }
 function papagaioDesliga(){
@@ -1947,7 +2030,7 @@ vivoBt.onclick = async () => {
   if(c.state === 'suspended'){ try{ await c.resume(); }catch(e){} }
   try{ const f = ligarFonte(st); vivo = { stream:st, fonte:f.fonte, c:f.c, fecharFonte:f.fechar, nos:[] }; }
   catch(e){ st.getTracks().forEach(t => t.stop()); avisarVivo(`Não deu (${e && e.name})`); return; }
-  montarVivo();
+  montarVivo(); anotar('vivo');
   vivoBt.textContent = '⏹️ Desligar o eco ao vivo'; vivoBt.classList.add('ligado');
 };
 function avisarVivo(t){ vivoBt.textContent = t; setTimeout(() => { if(!vivo) vivoBt.textContent = '🎤 Ligar o eco ao vivo'; }, 3500); }
@@ -2037,6 +2120,186 @@ if('serviceWorker' in navigator){
     navigator.serviceWorker.register('./sw.js', { updateViaCache:'none' }).then(r => { setTimeout(() => r.update().catch(() => {}), 3000); }).catch(() => {});
   });
 }
+
+/* =========================================================================
+   🏆 Medalhas, 📊 Top 5 e 🌈 fundo que dança com a voz (v15)
+   ========================================================================= */
+var stats = null;   // var: mostrarEscolha() roda antes deste pedaço do código
+let nivelMic = 0;
+(() => {
+  let s = ler('aocontrario:stats', null);
+  if(!s || typeof s !== 'object') s = {};
+  if(!s.jeitos || typeof s.jeitos !== 'object') s.jeitos = {};
+  if(!s.tamanhos || typeof s.tamanhos !== 'object') s.tamanhos = {};
+  if(!Array.isArray(s.dias)) s.dias = [];
+  if(!s.ganhas || typeof s.ganhas !== 'object') s.ganhas = {};
+  stats = s;
+})();
+const num = k => +stats[k] || 0;
+const somar = (k, n) => { stats[k] = num(k) + (n == null ? 1 : n); };
+const usou = nome => { const j = JEITOS.findIndex(J => J.n === nome); return j >= 0 && !!stats.jeitos[j]; };
+const diaDeHoje = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+function anotar(ev, valor){
+  if(!stats) return;
+  const h = new Date().getHours(), dow = new Date().getDay();
+  if(ev === 'gravou'){
+    somar('gravacoes'); somar('segGravados', valor || 0); stats.maiorGravacao = Math.max(num('maiorGravacao'), valor || 0);
+    if(h >= 20 || h < 6) stats.noite = 1;
+    if(h >= 6 && h < 12) stats.manha = 1;
+    if(dow === 0 || dow === 6) stats.fimDeSemana = 1;
+  }else if(ev === 'tocou'){
+    somar('tocadas'); somar(escolha.c ? 'contrario' : 'frente');
+    [escolha.j, ...escolha.mix].forEach(j => { stats.jeitos[j] = (stats.jeitos[j] || 0) + 1; });
+    stats.tamanhos[escolha.t] = (stats.tamanhos[escolha.t] || 0) + 1;
+    if(escolha.mix.length) somar('misturas');
+    if(escolha.mix.length >= 2) somar('misturas3');
+    if(typeof mesaMexida === 'function' && mesaMexida()) somar('mesa');
+    if(volume >= 200) stats.vol200 = 1;
+    const nomes = [escolha.j, ...escolha.mix].map(j => JEITOS[j].n);
+    const tem = (...l) => l.every(n => nomes.includes(n));
+    if(tem('Vampiro', 'Castelo')) stats.vampCastelo = 1;
+    if(tem('Vaca', 'Ovelha', 'Galinha')) stats.fazenda = 1;
+    if(tem('Trompete', 'Bateria', 'Violino')) stats.banda = 1;
+    if(nomes.includes('Buraco negro') && TAMANHOS[escolha.t].n === 'Monstro') stats.buracoMonstro = 1;
+  }else if(ev === 'favs'){ stats.favsMax = Math.max(num('favsMax'), favs.length); }
+  else somar(ev);
+  gravarLocal('aocontrario:stats', stats);
+  checarMedalhas(false);
+}
+/* as 100 medalhas */
+const MEDALHAS = [];
+function serie(id, e, metas, valor, nome, desc){ metas.forEach(m => MEDALHAS.push({ id:id + m, e, n:nome(m), d:desc(m), meta:m, valor })); }
+const seg = n => n < 60 ? `${n} segundos` : n < 3600 ? `${n / 60} minuto${n > 60 ? 's' : ''}` : '1 hora';
+const vezes = n => n === 1 ? '1 vez' : `${n} vezes`;
+const distintos = () => Object.keys(stats.jeitos).filter(j => JEITOS[j]).length;
+serie('jeitos', '🎭', [1, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 120, 140, 150], distintos,
+  m => m === 1 ? 'Primeira voz' : m === 150 ? 'Mestre das 150 vozes' : `${m} jeitos`, m => `Usar ${m} jeito${m > 1 ? 's' : ''} diferente${m > 1 ? 's' : ''}`);
+serie('grav', '🎙️', [1, 5, 10, 25, 50, 100], () => num('gravacoes'), m => m === 1 ? 'Primeira gravação' : `${m} gravações`, m => `Gravar ${vezes(m)}`);
+serie('total', '⏱️', [10, 60, 300, 600, 1800, 3600], () => num('segGravados'), m => `${seg(m)} no total`, m => `Somar ${seg(m)} gravando`);
+serie('maior', '📏', [5, 30, 60, 600, 3600], () => num('maiorGravacao'), m => m === 3600 ? 'Maratona de 1 hora' : `Falou ${seg(m)}`, m => `Uma gravação de ${seg(m)}`);
+serie('toc', '🔊', [1, 50, 250, 1000], () => num('tocadas'), m => m === 1 ? 'Primeiro play' : `${m} plays`, m => `Tocar vozes ${vezes(m)}`);
+serie('contr', '🔁', [10, 100], () => num('contrario'), m => `${m}x ao contrário`, m => `Ouvir ao contrário ${vezes(m)}`);
+serie('frente', '▶️', [10, 100], () => num('frente'), m => `${m}x pra frente`, m => `Ouvir pra frente ${vezes(m)}`);
+TAMANHOS.forEach((T, t) => MEDALHAS.push({ id:'tam' + t, e:T.e, n:`Virou ${T.n.toLowerCase()}`, d:`Usar o tamanho ${T.n}`, meta:1, valor:() => stats.tamanhos[t] ? 1 : 0 }));
+GRUPOS.forEach((g, k) => {
+  const lista = JEITOS.map((J, j) => J.grupo === k ? j : -1).filter(j => j >= 0);
+  MEDALHAS.push({ id:'grupo' + k, e:g[0], n:`Todos: ${g[1]}`, d:`Usar os ${lista.length} jeitos de ${g[1]}`, meta:lista.length, valor:() => lista.filter(j => stats.jeitos[j]).length });
+});
+serie('mix', '🎛️', [1, 10, 50], () => num('misturas'), m => m === 1 ? 'Primeira mistura' : `${m} misturas`, m => `Tocar ${vezes(m)} uma mistura de jeitos`);
+serie('mix3', '🧪', [1, 10], () => num('misturas3'), m => m === 1 ? 'Cientista maluco' : '10 poções de 3', m => `Misturar 3 jeitos ${vezes(m)}`);
+serie('salvou', '⭐', [1, 5, 10, 25], () => num('salvou'), m => m === 1 ? 'Primeiro salvo' : `${m} salvos`, m => `Salvar ${m} áudio${m > 1 ? 's' : ''}`);
+serie('baixou', '⬇️', [1, 10], () => num('baixou'), m => m === 1 ? 'Primeiro download' : '10 downloads', m => `Baixar ${vezes(m)}`);
+serie('comp', '📤', [1, 5], () => num('compartilhou'), m => m === 1 ? 'Mandou pra alguém' : '5 compartilhadas', m => `Compartilhar ${vezes(m)}`);
+serie('fav', '❤️', [1, 5, 10, 25], () => num('favsMax'), m => m === 1 ? 'Primeira favorita' : `${m} favoritas`, m => `Ter ${m} voz${m > 1 ? 'es' : ''} favorita${m > 1 ? 's' : ''}`);
+serie('nota', '🎹', [10, 100], () => num('nota'), m => m === 10 ? 'Pianista' : 'Concerto', m => `Tocar ${m} notas no teclado de voz`);
+serie('papa', '🦜', [1, 10], () => num('papagaio'), m => m === 1 ? 'Amigo do papagaio' : 'Papagaio falante', m => `O papagaio repetir ${vezes(m)}`);
+serie('vivo', '🎤', [1, 10], () => num('vivo'), m => m === 1 ? 'Ao vivo!' : 'Estrela do eco', m => `Ligar o eco ao vivo ${vezes(m)}`);
+serie('emb', '🔀', [1, 10], () => num('embaralhou'), m => m === 1 ? 'Embaralhou' : 'Liquidificador', m => `Embaralhar ${vezes(m)}`);
+serie('cort', '✂️', [1, 10], () => num('cortou'), m => m === 1 ? 'Tesourinha' : 'Editor de vídeo', m => `Cortar ${vezes(m)}`);
+serie('junt', '🧩', [1, 5], () => num('juntou'), m => m === 1 ? 'Grudou' : 'Colagem', m => `Juntar áudios ${vezes(m)}`);
+serie('arq', '📂', [1, 10], () => num('arquivo'), m => m === 1 ? 'Trouxe um áudio' : 'Colecionador', m => `Abrir um áudio do aparelho ${vezes(m)}`);
+serie('dias', '📅', [2, 7, 30], () => stats.dias.length, m => `${m} dias`, m => `Usar o site em ${m} dias diferentes`);
+MEDALHAS.push({ id:'noite', e:'🌙', n:'Coruja da noite', d:'Gravar depois das 20h', meta:1, valor:() => num('noite') });
+MEDALHAS.push({ id:'manha', e:'🌅', n:'Madrugador', d:'Gravar de manhã', meta:1, valor:() => num('manha') });
+MEDALHAS.push({ id:'fds', e:'🎉', n:'Fim de semana', d:'Gravar no sábado ou domingo', meta:1, valor:() => num('fimDeSemana') });
+serie('sorte', '🎲', [1, 25], () => num('surpresa'), m => m === 1 ? 'Sortudo' : 'Viciado em surpresa', m => `Apertar 🎲 Surpresa ${vezes(m)}`);
+MEDALHAS.push({ id:'mesa', e:'🎚️', n:'Técnico de som', d:'Tocar com a mesa de efeitos mexida', meta:1, valor:() => num('mesa') ? 1 : 0 });
+MEDALHAS.push({ id:'vol', e:'📢', n:'Volume no talo', d:'Tocar com o volume em 200%', meta:1, valor:() => num('vol200') });
+MEDALHAS.push({ id:'vampc', e:'🧛', n:'Vampiro no castelo', d:'Misturar Vampiro + Castelo', meta:1, valor:() => num('vampCastelo') });
+MEDALHAS.push({ id:'fazenda', e:'🐄', n:'Fazendinha', d:'Misturar Vaca + Ovelha + Galinha', meta:1, valor:() => num('fazenda') });
+MEDALHAS.push({ id:'banda', e:'🎺', n:'Banda completa', d:'Misturar Trompete + Bateria + Violino', meta:1, valor:() => num('banda') });
+MEDALHAS.push({ id:'privada', e:'🚽', n:'Falou na privada', d:'Usar Falando na privada', meta:1, valor:() => usou('Falando na privada') ? 1 : 0 });
+MEDALHAS.push({ id:'buraco', e:'🕳️', n:'Engolido!', d:'Buraco negro com tamanho Monstro', meta:1, valor:() => num('buracoMonstro') });
+MEDALHAS.push({ id:'espelho', e:'🪞', n:'Ao contrário do contrário', d:'Usar o Espelho', meta:1, valor:() => usou('Espelho') ? 1 : 0 });
+if(MEDALHAS.length !== 100) console.warn('Medalhas:', MEDALHAS.length);
+
+const brinde = document.getElementById('brinde'); let filaBrinde = [], brindeTimer = 0;
+function mostrarBrinde(){
+  if(brindeTimer || !filaBrinde.length) return;
+  const m = filaBrinde.shift();
+  if(filaBrinde.length){ brinde.textContent = `🏅 ${filaBrinde.length + 1} medalhas novas! ${m.e}${filaBrinde.slice(0, 4).map(x => x.e).join('')} Toque pra ver`; filaBrinde = []; }
+  else brinde.textContent = `🏅 Medalha nova: ${m.e} ${m.n}!`;
+  brinde.hidden = false;
+  brindeTimer = setTimeout(() => { brinde.hidden = true; brindeTimer = 0; mostrarBrinde(); }, 2600);
+}
+brinde.onclick = () => irAba('medalhas');
+function checarMedalhas(calado){
+  let novas = 0;
+  MEDALHAS.forEach(m => { if(!stats.ganhas[m.id] && m.valor() >= m.meta){ stats.ganhas[m.id] = Date.now(); novas++; if(!calado) filaBrinde.push(m); } });
+  if(novas){ gravarLocal('aocontrario:stats', stats); if(!calado) mostrarBrinde(); }
+  if(!document.getElementById('aba-medalhas').hidden) mostrarMedalhas();
+}
+function mostrarMedalhas(){
+  const box = document.getElementById('medalhas'); box.textContent = '';
+  const ganhas = MEDALHAS.filter(m => stats.ganhas[m.id]).length;
+  document.getElementById('med-conta').textContent = `${ganhas} de ${MEDALHAS.length} medalhas`;
+  document.getElementById('med-barra').style.width = (ganhas / MEDALHAS.length * 100) + '%';
+  MEDALHAS.forEach(m => {
+    const ok = !!stats.ganhas[m.id], d = document.createElement('div');
+    d.className = 'medalha ' + (ok ? 'ganhou' : 'bloq');
+    const e = document.createElement('span'); e.className = 'm-e'; e.textContent = m.e; e.setAttribute('aria-hidden', 'true');
+    const n = document.createElement('b'); n.textContent = m.n;
+    const sm = document.createElement('small'); sm.textContent = ok ? '✅ ' + m.d : `${m.d} (${Math.min(Math.floor(m.valor()), m.meta)}/${m.meta})`;
+    d.append(e, n, sm); box.appendChild(d);
+  });
+}
+document.querySelector('.abas [data-aba="medalhas"]').addEventListener('click', mostrarMedalhas);
+if(!stats.dias.includes(diaDeHoje())){ stats.dias.push(diaDeHoje()); stats.dias = stats.dias.slice(-400); gravarLocal('aocontrario:stats', stats); }
+checarMedalhas(true);
+if(abaAtual === 'medalhas') mostrarMedalhas();
+
+/* 📊 os 5 jeitos que você mais usa */
+function mostrarTop5(){
+  const box = document.getElementById('top5'); if(!box || !stats) return;
+  const top = Object.entries(stats.jeitos).filter(([j]) => JEITOS[j]).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  box.hidden = !top.length; box.textContent = '';
+  if(!top.length) return;
+  const t = document.createElement('b'); t.textContent = '📊 Seus 5 jeitos mais usados:'; box.appendChild(t);
+  top.forEach(([j, n], k) => {
+    const b = document.createElement('button'); b.type = 'button';
+    b.textContent = `${['🥇','🥈','🥉','4️⃣','5️⃣'][k]} ${JEITOS[j].e} ${JEITOS[j].n}`;
+    const sm = document.createElement('small'); sm.textContent = `${n}x`; b.appendChild(sm);
+    b.onclick = () => { escolha.j = +j; escolha.mix = []; tocarEscolha(); };
+    box.appendChild(b);
+  });
+}
+mostrarTop5();
+
+/* 🌈 fundo com bolhas que crescem quando a voz toca ou quando você fala */
+(() => {
+  const cv = document.getElementById('fundo-vivo'), g = cv.getContext('2d'); if(!g) return;
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, cores = [], nivel = 0, ultimoCor = 0;
+  const bolhas = Array.from({ length:16 }, (_, i) => ({ x:Math.random(), y:Math.random(), r:.05 + Math.random() * .09, vx:(Math.random() - .5) * .00025, vy:(Math.random() - .5) * .00025, c:i % 4, f:Math.random() * 6.28 }));
+  function medir(){ W = cv.width = Math.round(innerWidth * .6); H = cv.height = Math.round(innerHeight * .6); }
+  function pegarCores(){ const e = getComputedStyle(document.documentElement); cores = ['--onda', '--onda2', '--marca', '--verde'].map(v => e.getPropertyValue(v).trim() || '#888'); }
+  function nivelAgora(){
+    if(typeof gravando !== 'undefined' && gravando) return Math.min(1, nivelMic * 4);
+    if(!player.paused && ehVoz && ultimo){
+      const c = Math.floor(player.currentTime * taxa); let q = 0, n = 0;
+      for(let i = Math.max(0, c - 1024); i < Math.min(ultimo.length, c + 1024); i += 4){ q += ultimo[i] * ultimo[i]; n++; }
+      return n ? Math.min(1, Math.sqrt(q / n) * 3) : 0;
+    }
+    return 0;
+  }
+  function desenhar(t){
+    if(t - ultimoCor > 1000){ pegarCores(); ultimoCor = t; }
+    nivel += (nivelAgora() - nivel) * .25;
+    g.clearRect(0, 0, W, H);
+    const m = Math.min(W, H);
+    bolhas.forEach(b => {
+      if(!calmo){ b.x += b.vx * (1 + nivel * 8); b.y += b.vy * (1 + nivel * 8); b.f += .02;
+        if(b.x < -.1) b.x = 1.1; if(b.x > 1.1) b.x = -.1; if(b.y < -.1) b.y = 1.1; if(b.y > 1.1) b.y = -.1; }
+      const r = m * b.r * (1 + nivel * 1.4 + .06 * Math.sin(b.f));
+      g.globalAlpha = .09 + nivel * .22; g.fillStyle = cores[b.c];
+      g.beginPath(); g.arc(b.x * W, b.y * H, r, 0, 6.2832); g.fill();
+    });
+    g.globalAlpha = 1;
+  }
+  function laco(t){ if(!document.hidden) desenhar(t); requestAnimationFrame(laco); }
+  medir(); pegarCores(); addEventListener('resize', medir);
+  if(calmo){ desenhar(0); setInterval(() => desenhar(performance.now()), 250); } else requestAnimationFrame(laco);
+})();
 </script>
 </body>
 </html>
