@@ -223,6 +223,119 @@ h1 {
   color: var(--ink);
 }
 
+/* Caça-emoji */
+.slot { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.rolos { display: flex; gap: 6px; padding: 6px; border-radius: 14px; background: var(--ink); }
+.rolos span {
+  width: 46px; height: 50px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: #fff;
+  font-size: 1.8rem;
+}
+.rolos span.roda { animation: roda .12s linear infinite; }
+@keyframes roda { 50% { transform: translateY(-5px) scaleY(.85); } }
+.rolos.ganhou span { animation: pula .6s; background: var(--yellow); }
+.pilula {
+  padding: 10px 18px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: var(--cyan);
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 1.15rem;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--ink);
+}
+.pilula:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.pilula:disabled { opacity: .5; cursor: wait; }
+.pilula:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+/* Estrelas e nível, no canto */
+.chip {
+  position: absolute;
+  z-index: 7;
+  top: 12px; left: 12px;
+  min-width: 96px;
+  padding: 6px 12px 8px;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 1.05rem;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--ink);
+}
+.chip small { display: block; font-family: var(--body); font-weight: 800; font-size: .7rem; }
+.chip .nv { display: block; height: 6px; margin-top: 4px; border-radius: 9px; background: #ddd; overflow: hidden; }
+.chip .nv i { display: block; height: 100%; background: var(--pink); }
+.chip.ganha { animation: pula .5s; }
+.chip:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+
+/* Aviso que sobe do rodapé (estrelas, conquistas) */
+.aviso {
+  position: fixed;
+  z-index: 8;
+  left: 50%; bottom: 18px;
+  max-width: 92vw;
+  padding: 10px 20px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-weight: 800;
+  box-shadow: 0 5px 0 var(--ink);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 150%);
+}
+.aviso.sobe { animation: aviso 3.2s ease-out; }
+@keyframes aviso {
+  0% { opacity: 0; transform: translate(-50%, 150%); }
+  10%, 85% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, 150%); }
+}
+
+/* Painel de conquistas */
+dialog {
+  width: min(92vw, 460px);
+  max-height: 86vh;
+  padding: 20px;
+  border: 4px solid var(--ink);
+  border-radius: 24px;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--body);
+  box-shadow: 0 10px 0 var(--ink);
+}
+dialog::backdrop { background: rgba(10, 4, 40, .7); }
+dialog h2 { margin: 0 0 4px; font-family: var(--display); font-weight: 400; font-size: 1.8rem; }
+dialog .resumo { margin: 0 0 14px; font-weight: 800; }
+dialog ul { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 8px; }
+dialog li { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 14px; background: #f1ecff; text-align: left; }
+dialog li b { display: block; }
+dialog li span { font-size: 1.8rem; }
+dialog li.falta { opacity: .45; filter: grayscale(1); }
+dialog .pilula { display: block; margin: 0 auto; }
+
+/* Modo disco (segredo: toque 5 vezes no título) */
+.discoluz {
+  position: fixed;
+  left: 50%; top: 50%;
+  width: 220vmax; height: 220vmax;
+  margin: -110vmax 0 0 -110vmax;
+  background: conic-gradient(#ff4d8d, #ffd23f, #8cff6b, #3ee6e0, #a66bff, #ff4d8d);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .5s;
+}
+.disco .discoluz { opacity: .45; animation: gira 2.5s linear infinite; }
+.disco .raios { animation-duration: 6s; }
+.disco h1 { animation-duration: .5s; }
+
 /* Bichos que atravessam a tela de vez em quando */
 .cometa { position: fixed; z-index: 3; left: 0; font-size: clamp(2.5rem, 7vw, 4.5rem); pointer-events: none; animation: voa 4s linear forwards; }
 @keyframes voa {
@@ -285,7 +398,7 @@ h1 {
 @keyframes flash { 0% { opacity: .85; } 100% { opacity: 0; } }
 
 /* Botões do canto */
-.botoes { position: fixed; z-index: 7; top: 12px; right: 12px; display: flex; gap: 8px; }
+.botoes { position: absolute; z-index: 7; top: 12px; right: 12px; display: flex; gap: 8px; }
 .botoes button {
   width: 46px; height: 46px;
   border: 3px solid var(--ink);
@@ -352,7 +465,7 @@ h1 {
   main {
     display: grid;
     grid-template-columns: auto minmax(320px, 470px);
-    grid-template-areas: "titulo titulo" "fala fala" "qr timer" "qr palpite" "qr ultimos" "tag .";
+    grid-template-areas: "titulo titulo" "fala fala" "qr timer" "qr palpite" "qr ultimos" "qr slot" "tag .";
     justify-content: center;
     align-content: center;
     justify-items: center;
@@ -364,12 +477,13 @@ h1 {
   .tag { grid-area: tag; }
   .timer { grid-area: timer; width: 100%; align-self: end; }
   .palpite { grid-area: palpite; width: 100%; }
-  .ultimos { grid-area: ultimos; align-self: start; }
+  .ultimos { grid-area: ultimos; }
+  .slot { grid-area: slot; align-self: start; }
 }
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .raios, .flutua span, h1, .moldura, .moldura::before, .moldura::after, .arco::before,
-  .novo, .mascote, .quase .timer b, .tag.pula, .treme .moldura, .card.pop { animation: none; }
+  .novo, .mascote, .rolos span.roda, .disco .discoluz, .quase .timer b, .tag.pula, .treme .moldura, .card.pop { animation: none; }
   .moldura::after { opacity: 0; }
   .flutua, .conta, .faixa, .flash { display: none; }
   .sub { transition: none; }
@@ -378,9 +492,13 @@ h1 {
 </head>
 <body>
 <div class="raios" aria-hidden="true"></div>
+<div class="discoluz" aria-hidden="true"></div>
 <div class="flutua" id="flutua" aria-hidden="true"></div>
 
+<button type="button" class="chip" id="chip" aria-label="Ver estrelas e conquistas"></button>
+
 <div class="botoes">
+  <button type="button" id="btnConq" aria-label="Conquistas" title="Conquistas">🏅</button>
   <button type="button" id="btnSom" aria-pressed="false" aria-label="Ligar o som" title="Som">🔇</button>
   <button type="button" id="btnTema" aria-label="Trocar as cores" title="Cores">🎨</button>
   <button type="button" id="btnTela" aria-label="Tela cheia" title="Tela cheia">📺</button>
@@ -412,7 +530,21 @@ h1 {
   </div>
 
   <div class="ultimos" id="ultimos" aria-label="Últimos vídeos sorteados"></div>
+
+  <div class="slot">
+    <div class="rolos" id="rolos" aria-live="polite"><span>🍿</span><span>🎬</span><span>⭐</span></div>
+    <button type="button" class="pilula" id="btnGira">🎰 Girar!</button>
+  </div>
 </main>
+
+<div class="aviso" id="aviso" role="status"></div>
+
+<dialog id="dlg" aria-labelledby="dlgT">
+  <h2 id="dlgT">🏅 Conquistas</h2>
+  <p class="resumo" id="resumo"></p>
+  <ul id="lista"></ul>
+  <button type="button" class="pilula" id="btnFecha">Fechar</button>
+</dialog>
 
 <div class="flash" id="flash" aria-hidden="true"></div>
 <div class="conta" id="conta" aria-hidden="true"></div>
@@ -2827,6 +2959,8 @@ btnSom.addEventListener("click", function () {
     var AC = window.AudioContext || window.webkitAudioContext;
     if (AC) { ac = ac || new AC(); ac.resume(); }
     bip(880, .12); bip(1320, .2, "square", .08, .1);
+    jogo.som = true;
+    confere();
   }
   btnSom.textContent = som ? "🔊" : "🔇";
   btnSom.setAttribute("aria-pressed", som);
@@ -2844,6 +2978,129 @@ function pega(chave) {
   try { return JSON.parse(localStorage.getItem("qrvideo-" + chave)); } catch (e) { return null; }
 }
 
+// ---------- Estrelas, níveis e conquistas ----------
+var jogo = pega("jogo") || {};
+["estrelas", "toques", "sorteios", "palpites", "jackpots", "dias"].forEach(function (k) { jogo[k] = jogo[k] || 0; });
+jogo.temas = jogo.temas || [];
+jogo.feitas = jogo.feitas || [];
+var NIVEIS = [
+  [0, "Novato"], [20, "Curioso"], [60, "Sortudo"], [150, "Craque"],
+  [300, "Mestre do QR"], [600, "Lenda"], [1000, "Rei do Sorteio"]
+];
+var CONQUISTAS = [
+  ["palpite", "🔮", "Vidente iniciante", "Dê o seu primeiro palpite", function () { return jogo.palpites >= 1; }],
+  ["mosca", "🎯", "Na mosca", "Acerte um palpite", function () { return placar.acertos >= 1; }],
+  ["fogo", "🔥", "Pegando fogo", "Acerte 3 palpites seguidos", function () { return placar.recorde >= 3; }],
+  ["confete", "🎊", "Chuva de confete", "Solte confete 100 vezes", function () { return jogo.toques >= 100; }],
+  ["plateia", "👀", "Plateia fiel", "Assista a 5 sorteios", function () { return jogo.sorteios >= 5; }],
+  ["artista", "🎨", "Artista", "Use todas as cores", function () { return jogo.temas.length >= TEMAS.length; }],
+  ["jackpot", "🎰", "Jackpot!", "Tire três iguais no caça-emoji", function () { return jogo.jackpots >= 1; }],
+  ["dj", "🔊", "DJ", "Ligue o som", function () { return !!jogo.som; }],
+  ["disco", "🪩", "Modo secreto", "Descubra o modo disco", function () { return !!jogo.disco; }],
+  ["semana", "📅", "Visita de sempre", "Volte 3 dias seguidos", function () { return jogo.dias >= 3; }],
+  ["mestre", "👑", "Mestre do QR", "Chegue a 300 estrelas", function () { return jogo.estrelas >= 300; }]
+];
+var chip = document.getElementById("chip");
+var aviso = document.getElementById("aviso");
+
+function nivelAtual() {
+  var n = 0;
+  NIVEIS.forEach(function (nv, k) { if (jogo.estrelas >= nv[0]) n = k; });
+  return n;
+}
+function pintaChip() {
+  var n = nivelAtual(), prox = NIVEIS[n + 1];
+  var pct = prox ? (jogo.estrelas - NIVEIS[n][0]) / (prox[0] - NIVEIS[n][0]) * 100 : 100;
+  chip.innerHTML = "⭐ " + jogo.estrelas + "<small>Nível " + (n + 1) + ": " + NIVEIS[n][1] +
+    '</small><span class="nv"><i style="width:' + pct + '%"></i></span>';
+}
+function avisa(texto) {
+  aviso.textContent = texto;
+  repete(aviso, "sobe");
+}
+function confere() {
+  CONQUISTAS.forEach(function (c) {
+    if (jogo.feitas.indexOf(c[0]) >= 0 || !c[4]()) return;
+    jogo.feitas.push(c[0]);
+    avisa("🏅 Conquista: " + c[1] + " " + c[2] + "!");
+    bip(784, .12, "square", .08); bip(1175, .3, "square", .08, .12);
+    estoura(innerWidth / 2, innerHeight - 60, 60, 1.2);
+  });
+  guarda("jogo", jogo);
+}
+function ganha(n, motivo) {
+  var antes = nivelAtual();
+  jogo.estrelas += n;
+  pintaChip();
+  repete(chip, "ganha");
+  if (nivelAtual() > antes) {
+    avisa("🆙 Subiu de nível: " + NIVEIS[nivelAtual()][1] + "!");
+    estoura(60, 40, 80, 1.3);
+  } else if (motivo) avisa("+" + n + " ⭐ " + motivo);
+  confere();
+}
+
+// Dias seguidos de visita
+(function () {
+  var d = new Date(), dia = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+  if (jogo.dia === dia) return;
+  var ontem = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
+  var o = ontem.getFullYear() + "-" + (ontem.getMonth() + 1) + "-" + ontem.getDate();
+  jogo.dias = jogo.dia === o ? jogo.dias + 1 : 1;
+  jogo.dia = dia;
+  guarda("jogo", jogo);
+})();
+
+// Painel de conquistas
+var dlg = document.getElementById("dlg");
+function abrePainel() {
+  var n = nivelAtual(), prox = NIVEIS[n + 1];
+  document.getElementById("resumo").textContent = "⭐ " + jogo.estrelas + " estrelas · Nível " + (n + 1) + ": " + NIVEIS[n][1] +
+    (prox ? " · faltam " + (prox[0] - jogo.estrelas) + " para " + prox[1] : "") + " · 📅 " + jogo.dias + (jogo.dias === 1 ? " dia" : " dias seguidos");
+  var lista = document.getElementById("lista");
+  lista.innerHTML = "";
+  CONQUISTAS.forEach(function (c) {
+    var tem = jogo.feitas.indexOf(c[0]) >= 0;
+    var li = document.createElement("li");
+    if (!tem) li.className = "falta";
+    var e = document.createElement("span"); e.textContent = tem ? c[1] : "🔒";
+    var t = document.createElement("div");
+    var b = document.createElement("b"); b.textContent = tem || c[0] !== "disco" ? c[2] : "???";
+    t.appendChild(b);
+    t.appendChild(document.createTextNode(tem || c[0] !== "disco" ? c[3] : "É segredo..."));
+    li.appendChild(e); li.appendChild(t);
+    lista.appendChild(li);
+  });
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+}
+chip.addEventListener("click", abrePainel);
+document.getElementById("btnConq").addEventListener("click", abrePainel);
+document.getElementById("btnFecha").addEventListener("click", function () { dlg.close ? dlg.close() : dlg.removeAttribute("open"); });
+
+// Modo disco: segredo ao tocar 5 vezes seguidas no título
+(function () {
+  var toques = 0, zera;
+  document.querySelector("h1").addEventListener("pointerdown", function () {
+    clearTimeout(zera);
+    zera = setTimeout(function () { toques = 0; }, 1500);
+    if (++toques < 5) return;
+    toques = 0;
+    var ligou = document.body.classList.toggle("disco");
+    if (ligou) { jogo.disco = true; avisa("🪩 Modo disco ligado!"); fogos(); confere(); }
+    else avisa("🪩 Modo disco desligado");
+  });
+})();
+
+// Musiquinha de fundo enquanto o som está ligado
+var MELODIA = [392, 523, 659, 523, 440, 587, 698, 587, 349, 440, 523, 440, 392, 494, 587, 784];
+var passo = 0;
+setInterval(function () {
+  if (!som || girando || document.hidden) return;
+  bip(MELODIA[passo % MELODIA.length] * (document.body.classList.contains("disco") ? 2 : 1), .16, "triangle", .035);
+  if (passo % 4 === 0) bip(MELODIA[passo % MELODIA.length] / 4, .3, "sine", .06);
+  passo++;
+}, 230);
+
 // ---------- Temas de cor ----------
 var TEMAS = ["", "oceano", "selva", "fogo", "doce"];
 var tema = Math.max(0, TEMAS.indexOf(pega("tema") || ""));
@@ -2857,6 +3114,8 @@ document.getElementById("btnTema").addEventListener("click", function () {
   pintaTema();
   guarda("tema", TEMAS[tema]);
   bip(600 + tema * 120, .1, "triangle", .08);
+  if (jogo.temas.indexOf(TEMAS[tema]) < 0) jogo.temas.push(TEMAS[tema]);
+  confere();
 });
 
 // ---------- Tela cheia ----------
@@ -2890,7 +3149,10 @@ var FRASES = [
   "Toque na tela pra soltar confete! 🎊",
   "Fique até o próximo sorteio! 🎲",
   "Dê seu palpite lá embaixo! 🔮",
-  "Aperte o 🎨 pra mudar as cores!"
+  "Aperte o 🎨 pra mudar as cores!",
+  "Gire o caça-emoji e ganhe estrelas! 🎰",
+  "Veja suas conquistas no 🏅",
+  "Dizem que o título guarda um segredo... 🤫"
 ];
 var frase = 0;
 setInterval(function () {
@@ -2956,9 +3218,12 @@ function fogos() {
 
 // Tocar em qualquer lugar da tela solta confete
 addEventListener("pointerdown", function (e) {
-  if (e.target.closest("button")) return;
+  if (e.target.closest("button, dialog")) return;
   estoura(e.clientX, e.clientY, 45, .9);
   bip(500 + Math.random() * 700, .08, "triangle", .07);
+  jogo.toques++;
+  if (jogo.toques % 10 === 0) ganha(1, "pelo confete");
+  else confere();
 });
 
 // ---------- Bichos que atravessam a tela ----------
@@ -3021,8 +3286,10 @@ function pintaJogo() {
     b.setAttribute("aria-pressed", k === palpite);
     b.setAttribute("aria-label", "Palpite: vídeo " + (k + 1));
     b.addEventListener("click", function () {
+      if (palpite === null) jogo.palpites++;
       palpite = k;
       guarda("palpite", { vez: vezAtual, n: k });
+      confere();
       bip(700, .08, "triangle", .08); bip(1000, .12, "triangle", .08, .08);
       pintaJogo();
     });
@@ -3039,6 +3306,51 @@ function pintaJogo() {
     bola.style.background = CORES[v % CORES.length];
     ultimos.appendChild(bola);
   }
+}
+
+// ---------- Caça-emoji ----------
+var rolos = document.getElementById("rolos");
+var btnGira = document.getElementById("btnGira");
+var FRUTAS = ["🍿", "🎬", "⭐", "🎲", "🚀", "🦄"];
+btnGira.addEventListener("click", function () {
+  btnGira.disabled = true;
+  rolos.classList.remove("ganhou");
+  var celulas = rolos.children, fim = [], parados = 0;
+  [].forEach.call(celulas, function (c, k) {
+    fim[k] = FRUTAS[Math.floor(Math.random() * FRUTAS.length)];
+    if (calmo) { c.textContent = fim[k]; return; }
+    c.classList.add("roda");
+    var troca = setInterval(function () {
+      c.textContent = FRUTAS[Math.floor(Math.random() * FRUTAS.length)];
+      bip(400 + k * 150, .03, "square", .03);
+    }, 70);
+    setTimeout(function () {
+      clearInterval(troca);
+      c.classList.remove("roda");
+      c.textContent = fim[k];
+      bip(500 + k * 200, .12, "square", .07);
+      if (++parados === 3) resultado();
+    }, 600 + k * 400);
+  });
+  if (calmo) resultado();
+  function resultado() {
+    btnGira.disabled = false;
+    if (fim[0] === fim[1] && fim[1] === fim[2]) {
+      jogo.jackpots++;
+      rolos.classList.add("ganhou");
+      fanfarra(); fogos();
+      ganha(15, "JACKPOT! 🎰");
+    } else if (fim[0] === fim[1] || fim[1] === fim[2] || fim[0] === fim[2]) {
+      ganha(2, "por um par");
+    }
+  }
+});
+
+// Depois de cada sorteio: estrelas por assistir e por acertar o palpite
+function premia(acertou) {
+  jogo.sorteios++;
+  if (acertou === true) ganha(10, "por acertar o palpite!");
+  else ganha(2, "por assistir ao sorteio");
 }
 
 // ---------- QR e sorteio ----------
@@ -3072,6 +3384,7 @@ function roleta(i) {
     fogos();
     girando = false;
     pintaJogo();
+    premia(acertou);
   }, 90);
 }
 
@@ -3086,7 +3399,7 @@ function atualiza() {
     var primeira = atual === -1;
     atual = i;
     if (primeira) { mostra(i); pintaJogo(); }
-    else if (calmo) { mostra(i); fechaPalpite(i); pintaJogo(); }
+    else if (calmo) { mostra(i); premia(fechaPalpite(i)); pintaJogo(); }
     else roleta(i);
   }
 
@@ -3106,7 +3419,7 @@ function atualiza() {
   }
   if (seg > 5) conta.textContent = "";
 
-  mascote.textContent = girando ? "🤪" : quase ? "😱" : passou < 9000 ? (acertouAgora ? "🤩" : "🥳") : "😎";
+  mascote.textContent = document.body.classList.contains("disco") && !quase ? "🕺" : girando ? "🤪" : quase ? "😱" : passou < 9000 ? (acertouAgora ? "🤩" : "🥳") : "😎";
 
   var d = new Date(agora);
   var meiaNoite = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
@@ -3114,7 +3427,9 @@ function atualiza() {
   hoje.textContent = "Sorteio " + (Math.floor((agora - meiaNoite) / TROCA_MS) % porDia + 1) + " de " + porDia + " de hoje";
 }
 
+pintaChip();
 atualiza();
+confere();
 setInterval(atualiza, 1000);
 </script>
 </body>
