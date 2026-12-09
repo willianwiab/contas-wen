@@ -31,8 +31,14 @@ body {
   font-weight: 600;
   color: var(--fg);
   background: radial-gradient(circle at 50% 45%, var(--bg2), var(--bg) 75%) fixed;
-  overflow: hidden;
+  overflow-x: hidden;
 }
+
+/* Temas de cor (botão 🎨) */
+:root[data-tema="oceano"] { --bg: #04264a; --bg2: #0b6fa8; --pink: #ff7a3d; --cyan: #7df9ff; --ink: #021830; --muted: #cfeaff; }
+:root[data-tema="selva"] { --bg: #0a3a1d; --bg2: #1f8a4c; --pink: #ff5c5c; --cyan: #c8ff5c; --ink: #04200f; --muted: #d6f5dd; }
+:root[data-tema="fogo"] { --bg: #450a0a; --bg2: #c2410c; --pink: #ff9d00; --cyan: #fff2a8; --ink: #2a0505; --muted: #ffe0cc; }
+:root[data-tema="doce"] { --bg: #6d1b60; --bg2: #ff6fb5; --pink: #7c4dff; --cyan: #b8fff3; --ink: #3a0b33; --muted: #ffe3f3; }
 
 /* Raios girando no fundo */
 .raios {
@@ -62,7 +68,8 @@ body {
 
 main {
   position: relative;
-  min-height: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -100,7 +107,7 @@ h1 {
 /* Moldura de luzinhas */
 .moldura {
   position: relative;
-  width: min(80vw, 50vh, 470px);
+  width: min(80vw, 42vh, 470px);
   padding: 22px;
   border-radius: 30px;
   background: var(--pink);
@@ -168,6 +175,60 @@ h1 {
   animation: selo 1.2s ease-in-out infinite;
 }
 @keyframes selo { 0%, 100% { transform: rotate(12deg) scale(1); } 50% { transform: rotate(18deg) scale(1.15); } }
+
+/* Mascote no canto da moldura */
+.mascote {
+  position: absolute;
+  z-index: 3;
+  left: -26px; bottom: -22px;
+  font-size: clamp(2.6rem, 8vw, 3.6rem);
+  line-height: 1;
+  filter: drop-shadow(0 4px 0 var(--ink));
+  animation: quica 1.1s ease-in-out infinite;
+}
+@keyframes quica { 50% { transform: translateY(-10px) rotate(-8deg); } }
+.quase .mascote { animation-duration: .35s; }
+
+/* Jogo do palpite */
+.palpite { width: min(92vw, 470px); }
+.palpite p { margin: 0 0 8px; font-weight: 800; font-size: clamp(.95rem, 2.5vw, 1.1rem); }
+.nums { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+.nums button {
+  width: 42px; height: 42px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 1.25rem;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--ink);
+  transition: transform .15s;
+}
+.nums button[aria-pressed="true"] { background: var(--yellow); transform: translateY(-5px) scale(1.15) rotate(-6deg); }
+.nums button:disabled { opacity: .35; cursor: not-allowed; }
+.nums button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.placar { margin: 10px 0 0 !important; color: var(--muted); font-size: clamp(.85rem, 2.2vw, 1rem) !important; }
+
+/* Bolinhas dos últimos sorteados */
+.ultimos { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--muted); font-weight: 800; font-size: clamp(.85rem, 2.2vw, 1rem); }
+.ultimos i {
+  width: 28px; height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  font-style: normal;
+  font-family: var(--display);
+  color: var(--ink);
+}
+
+/* Bichos que atravessam a tela de vez em quando */
+.cometa { position: fixed; z-index: 3; left: 0; font-size: clamp(2.5rem, 7vw, 4.5rem); pointer-events: none; animation: voa 4s linear forwards; }
+@keyframes voa {
+  from { transform: translateX(-20vw) translateY(0) rotate(0); }
+  to { transform: translateX(120vw) translateY(-30vh) rotate(20deg); }
+}
 
 /* Números gigantes da contagem final */
 .conta {
@@ -284,10 +345,31 @@ h1 {
 #confete { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
 @media (max-height: 620px) { .sub, .hoje { display: none; } }
+@media (max-width: 420px) { .nums button { width: 38px; height: 38px; } }
+@media (max-width: 899px) { main { padding-top: 70px; } }
+/* Tela larga: QR de um lado, contagem e jogo do outro */
+@media (min-width: 900px) {
+  main {
+    display: grid;
+    grid-template-columns: auto minmax(320px, 470px);
+    grid-template-areas: "titulo titulo" "fala fala" "qr timer" "qr palpite" "qr ultimos" "tag .";
+    justify-content: center;
+    align-content: center;
+    justify-items: center;
+    column-gap: clamp(40px, 6vw, 90px);
+  }
+  h1 { grid-area: titulo; }
+  .sub { grid-area: fala; }
+  .moldura { grid-area: qr; width: min(42vw, 58vh, 540px); }
+  .tag { grid-area: tag; }
+  .timer { grid-area: timer; width: 100%; align-self: end; }
+  .palpite { grid-area: palpite; width: 100%; }
+  .ultimos { grid-area: ultimos; align-self: start; }
+}
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .raios, .flutua span, h1, .moldura, .moldura::before, .moldura::after, .arco::before,
-  .novo, .quase .timer b, .tag.pula, .treme .moldura, .card.pop { animation: none; }
+  .novo, .mascote, .quase .timer b, .tag.pula, .treme .moldura, .card.pop { animation: none; }
   .moldura::after { opacity: 0; }
   .flutua, .conta, .faixa, .flash { display: none; }
   .sub { transition: none; }
@@ -300,6 +382,7 @@ h1 {
 
 <div class="botoes">
   <button type="button" id="btnSom" aria-pressed="false" aria-label="Ligar o som" title="Som">🔇</button>
+  <button type="button" id="btnTema" aria-label="Trocar as cores" title="Cores">🎨</button>
   <button type="button" id="btnTela" aria-label="Tela cheia" title="Tela cheia">📺</button>
 </div>
 
@@ -311,6 +394,7 @@ h1 {
     <div class="arco" aria-hidden="true"></div>
     <div class="card" id="card"></div>
     <span class="novo" id="novo" hidden>NOVO!</span>
+    <span class="mascote" id="mascote" aria-hidden="true">😎</span>
   </div>
 
   <span class="tag" id="tag"></span>
@@ -320,6 +404,14 @@ h1 {
     <div class="bar" aria-hidden="true"><i id="barra"></i></div>
     <p class="hoje" id="hoje"></p>
   </div>
+
+  <div class="palpite">
+    <p>🔮 Adivinhe: qual vai ser o próximo vídeo?</p>
+    <div class="nums" id="nums"></div>
+    <p class="placar" id="placar"></p>
+  </div>
+
+  <div class="ultimos" id="ultimos" aria-label="Últimos vídeos sorteados"></div>
 </main>
 
 <div class="flash" id="flash" aria-hidden="true"></div>
@@ -2741,6 +2833,32 @@ btnSom.addEventListener("click", function () {
   btnSom.setAttribute("aria-label", som ? "Desligar o som" : "Ligar o som");
 });
 
+// ---------- Coisas guardadas no aparelho ----------
+function guarda(chave, valor) {
+  try {
+    if (valor === null) localStorage.removeItem("qrvideo-" + chave);
+    else localStorage.setItem("qrvideo-" + chave, JSON.stringify(valor));
+  } catch (e) {}
+}
+function pega(chave) {
+  try { return JSON.parse(localStorage.getItem("qrvideo-" + chave)); } catch (e) { return null; }
+}
+
+// ---------- Temas de cor ----------
+var TEMAS = ["", "oceano", "selva", "fogo", "doce"];
+var tema = Math.max(0, TEMAS.indexOf(pega("tema") || ""));
+function pintaTema() {
+  if (TEMAS[tema]) document.documentElement.dataset.tema = TEMAS[tema];
+  else delete document.documentElement.dataset.tema;
+}
+pintaTema();
+document.getElementById("btnTema").addEventListener("click", function () {
+  tema = (tema + 1) % TEMAS.length;
+  pintaTema();
+  guarda("tema", TEMAS[tema]);
+  bip(600 + tema * 120, .1, "triangle", .08);
+});
+
 // ---------- Tela cheia ----------
 var btnTela = document.getElementById("btnTela");
 if (!document.documentElement.requestFullscreen) btnTela.hidden = true;
@@ -2770,7 +2888,9 @@ var FRASES = [
   "Troca a cada 5 minutos! ⏰",
   "Chama a galera pra ver! 📣",
   "Toque na tela pra soltar confete! 🎊",
-  "Fique até o próximo sorteio! 🎲"
+  "Fique até o próximo sorteio! 🎲",
+  "Dê seu palpite lá embaixo! 🔮",
+  "Aperte o 🎨 pra mudar as cores!"
 ];
 var frase = 0;
 setInterval(function () {
@@ -2841,6 +2961,86 @@ addEventListener("pointerdown", function (e) {
   bip(500 + Math.random() * 700, .08, "triangle", .07);
 });
 
+// ---------- Bichos que atravessam a tela ----------
+var BICHOS = ["🚀", "🛸", "🦄", "☄️", "🦖", "🐱", "🎈", "🐝"];
+setInterval(function () {
+  if (calmo || girando || document.hidden) return;
+  var b = document.createElement("span");
+  b.className = "cometa";
+  b.setAttribute("aria-hidden", "true");
+  b.textContent = BICHOS[Math.floor(Math.random() * BICHOS.length)];
+  b.style.top = (25 + Math.random() * 65) + "vh";
+  document.body.appendChild(b);
+  setTimeout(function () { b.remove(); }, 4200);
+}, 13000);
+
+// ---------- Jogo do palpite ----------
+var nums = document.getElementById("nums");
+var placarEl = document.getElementById("placar");
+var ultimos = document.getElementById("ultimos");
+var mascote = document.getElementById("mascote");
+var vezAtual = Math.floor(Date.now() / TROCA_MS);
+var placar = pega("placar") || { acertos: 0, seq: 0, recorde: 0 };
+var palpite = null;      // número do vídeo escolhido para o próximo sorteio
+var acertouAgora = false;
+
+function contaPalpite(acertou) {
+  if (acertou) {
+    placar.acertos++; placar.seq++;
+    placar.recorde = Math.max(placar.recorde, placar.seq);
+  } else placar.seq = 0;
+  guarda("placar", placar);
+}
+// Palpite guardado de antes: se o sorteio dele já passou, confere agora.
+(function () {
+  var g = pega("palpite");
+  if (!g) return;
+  if (g.vez === vezAtual) palpite = g.n;
+  else {
+    if (g.vez < vezAtual) contaPalpite(videoDaVez(g.vez + 1) === g.n);
+    guarda("palpite", null);
+  }
+})();
+
+// Fecha o palpite quando sai o vídeo i. Devolve true, false ou null (sem palpite).
+function fechaPalpite(i) {
+  var r = palpite === null ? null : palpite === i;
+  if (r !== null) contaPalpite(r);
+  palpite = null;
+  guarda("palpite", null);
+  return r;
+}
+
+function pintaJogo() {
+  nums.innerHTML = "";
+  VIDEOS.forEach(function (_, k) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = k + 1;
+    b.disabled = k === atual;   // o mesmo vídeo nunca sai duas vezes seguidas
+    b.setAttribute("aria-pressed", k === palpite);
+    b.setAttribute("aria-label", "Palpite: vídeo " + (k + 1));
+    b.addEventListener("click", function () {
+      palpite = k;
+      guarda("palpite", { vez: vezAtual, n: k });
+      bip(700, .08, "triangle", .08); bip(1000, .12, "triangle", .08, .08);
+      pintaJogo();
+    });
+    nums.appendChild(b);
+  });
+  placarEl.textContent = "⭐ " + placar.acertos + (placar.acertos === 1 ? " acerto" : " acertos") +
+    " · 🔥 sequência " + placar.seq + " · 🏆 recorde " + placar.recorde;
+
+  ultimos.innerHTML = "Últimos: ";
+  for (var k = 1; k <= 5; k++) {
+    var v = videoDaVez(vezAtual - k);
+    var bola = document.createElement("i");
+    bola.textContent = v + 1;
+    bola.style.background = CORES[v % CORES.length];
+    ultimos.appendChild(bola);
+  }
+}
+
 // ---------- QR e sorteio ----------
 function mostra(i) {
   card.innerHTML = desenhaQR(VIDEOS[i]);
@@ -2859,6 +3059,11 @@ function roleta(i) {
     clearInterval(gira);
     mostra(i);
     card.classList.remove("gira");
+    var acertou = fechaPalpite(i);
+    acertouAgora = acertou === true;
+    faixa.textContent = acertou === true ? "🎯 VOCÊ ACERTOU! 🎯" : "🎉 SAIU VÍDEO NOVO! 🎉";
+    if (acertou === false) fala.textContent = "Quase! Saiu o nº " + (i + 1) + ". Tenta de novo! 😜";
+    if (acertou === true) { fala.textContent = "Uau, você adivinhou! 🤩"; setTimeout(fogos, 1200); }
     repete(card, "pop");
     repete(tag, "pula");
     repete(flash, "vai");
@@ -2866,6 +3071,7 @@ function roleta(i) {
     fanfarra();
     fogos();
     girando = false;
+    pintaJogo();
   }, 90);
 }
 
@@ -2875,10 +3081,12 @@ function atualiza() {
   var passou = agora % TROCA_MS;
   var falta = TROCA_MS - passou;
 
+  vezAtual = Math.floor(agora / TROCA_MS);
   if (i !== atual) {
     var primeira = atual === -1;
     atual = i;
-    if (primeira || calmo) mostra(i);
+    if (primeira) { mostra(i); pintaJogo(); }
+    else if (calmo) { mostra(i); fechaPalpite(i); pintaJogo(); }
     else roleta(i);
   }
 
@@ -2897,6 +3105,8 @@ function atualiza() {
     repete(conta, "bate");
   }
   if (seg > 5) conta.textContent = "";
+
+  mascote.textContent = girando ? "🤪" : quase ? "😱" : passou < 9000 ? (acertouAgora ? "🤩" : "🥳") : "😎";
 
   var d = new Date(agora);
   var meiaNoite = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
