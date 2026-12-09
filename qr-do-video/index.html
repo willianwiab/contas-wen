@@ -88,9 +88,14 @@ h1 {
 .sub {
   margin: 0;
   max-width: 26em;
+  min-height: 1.4em;
   color: var(--muted);
-  font-size: clamp(.95rem, 2.5vw, 1.2rem);
+  font-weight: 800;
+  font-size: clamp(1rem, 2.7vw, 1.3rem);
+  transition: opacity .35s, transform .35s;
 }
+.sub.some { opacity: 0; transform: translateY(8px) scale(.95); }
+.hoje { margin: 8px 0 0; color: var(--muted); font-size: clamp(.8rem, 2.1vw, .95rem); }
 
 /* Moldura de luzinhas */
 .moldura {
@@ -100,12 +105,16 @@ h1 {
   border-radius: 30px;
   background: var(--pink);
   box-shadow: 0 10px 0 var(--ink), 0 0 60px rgba(255, 77, 141, .55);
-  perspective: 900px;
+  animation: brilho 2.4s ease-in-out infinite;
+}
+@keyframes brilho {
+  50% { box-shadow: 0 10px 0 var(--ink), 0 0 110px rgba(62, 230, 224, .75); }
 }
 .moldura::before, .moldura::after {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: 1;
   border-radius: inherit;
   background: radial-gradient(circle, #fff 3px, transparent 4px) 0 0 / 22px 22px round;
   animation: pisca 1s steps(1) infinite;
@@ -117,13 +126,118 @@ h1 {
 @keyframes pisca { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
 .card {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   padding: 12px;
   background: #fff;
   border-radius: 14px;
-  transition: transform .3s ease-in;
 }
-.card.troca { transform: rotateY(90deg) scale(.9); }
+.card.gira { animation: treme .12s linear infinite; filter: blur(1.2px) saturate(0); }
+.card.pop { animation: pop .7s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes pop { 0% { transform: scale(.6) rotate(-8deg); } 60% { transform: scale(1.1) rotate(2deg); } }
+@keyframes treme {
+  25% { transform: translate(-3px, 2px) rotate(-1deg); }
+  75% { transform: translate(3px, -2px) rotate(1deg); }
+}
+
+/* Arco-íris girando dentro da moldura */
+.arco { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; }
+.arco::before {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  background: conic-gradient(#ff4d8d, #ffd23f, #8cff6b, #3ee6e0, #a66bff, #ff4d8d);
+  animation: gira 5s linear infinite;
+}
+.quase .arco::before { animation-duration: 1s; }
+.quase .moldura::before, .quase .moldura::after { animation-duration: .3s; }
+.treme .moldura { animation: treme .14s linear infinite; }
+
+/* Selo de vídeo novo no canto da moldura */
+.novo {
+  position: absolute;
+  z-index: 3;
+  top: -22px; right: -26px;
+  width: 86px; height: 86px;
+  display: grid;
+  place-items: center;
+  font-family: var(--display);
+  font-size: 1.35rem;
+  color: var(--ink);
+  background: var(--yellow);
+  clip-path: polygon(50% 0, 61% 12%, 75% 7%, 79% 21%, 93% 25%, 88% 39%, 100% 50%, 88% 61%, 93% 75%, 79% 79%, 75% 93%, 61% 88%, 50% 100%, 39% 88%, 25% 93%, 21% 79%, 7% 75%, 12% 61%, 0 50%, 12% 39%, 7% 25%, 21% 21%, 25% 7%, 39% 12%);
+  animation: selo 1.2s ease-in-out infinite;
+}
+@keyframes selo { 0%, 100% { transform: rotate(12deg) scale(1); } 50% { transform: rotate(18deg) scale(1.15); } }
+
+/* Números gigantes da contagem final */
+.conta {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  font-family: var(--display);
+  font-size: min(70vw, 70vh);
+  line-height: 1;
+  color: var(--yellow);
+  -webkit-text-stroke: .03em var(--ink);
+  text-shadow: 0 .05em 0 var(--pink);
+  pointer-events: none;
+  opacity: 0;
+}
+.conta.bate { animation: bate .95s ease-out; }
+@keyframes bate {
+  0% { opacity: 0; transform: scale(2.2) rotate(-10deg); }
+  20% { opacity: .95; transform: scale(1) rotate(0); }
+  100% { opacity: 0; transform: scale(.7); }
+}
+
+/* Faixa que aparece quando sai o vídeo novo */
+.faixa {
+  position: fixed;
+  z-index: 6;
+  left: 50%; top: 9%;
+  padding: .15em .7em;
+  font-family: var(--display);
+  font-size: clamp(1.1rem, 5.6vw, 4.5rem);
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--cyan);
+  border: 5px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 0 8px 0 var(--ink);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-50%);
+}
+.faixa.entra { animation: faixa 2.6s ease-out; }
+@keyframes faixa {
+  0% { opacity: 0; transform: translateX(-50%) translateY(-150%) rotate(-12deg); }
+  12% { opacity: 1; transform: translateX(-50%) translateY(0) rotate(-4deg) scale(1.15); }
+  20%, 80% { opacity: 1; transform: translateX(-50%) rotate(-4deg) scale(1); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-60%) rotate(6deg) scale(.8); }
+}
+
+/* Clarão na hora da troca */
+.flash { position: fixed; inset: 0; z-index: 4; background: #fff; opacity: 0; pointer-events: none; }
+.flash.vai { animation: flash .6s ease-out; }
+@keyframes flash { 0% { opacity: .85; } 100% { opacity: 0; } }
+
+/* Botões do canto */
+.botoes { position: fixed; z-index: 7; top: 12px; right: 12px; display: flex; gap: 8px; }
+.botoes button {
+  width: 46px; height: 46px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--yellow);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--ink);
+}
+.botoes button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.botoes button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.botoes button[aria-pressed="false"] { background: #b9a9e8; }
 .card svg { display: block; width: 100%; height: auto; }
 
 .tag {
@@ -169,12 +283,14 @@ h1 {
 
 #confete { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
-@media (max-height: 620px) { .sub { display: none; } }
+@media (max-height: 620px) { .sub, .hoje { display: none; } }
+[hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  .raios, .flutua span, h1, .moldura::before, .moldura::after, .quase .timer b, .tag.pula { animation: none; }
+  .raios, .flutua span, h1, .moldura, .moldura::before, .moldura::after, .arco::before,
+  .novo, .quase .timer b, .tag.pula, .treme .moldura, .card.pop { animation: none; }
   .moldura::after { opacity: 0; }
-  .flutua { display: none; }
-  .card { transition: none; }
+  .flutua, .conta, .faixa, .flash { display: none; }
+  .sub { transition: none; }
 }
 </style>
 </head>
@@ -182,19 +298,33 @@ h1 {
 <div class="raios" aria-hidden="true"></div>
 <div class="flutua" id="flutua" aria-hidden="true"></div>
 
+<div class="botoes">
+  <button type="button" id="btnSom" aria-pressed="false" aria-label="Ligar o som" title="Som">🔇</button>
+  <button type="button" id="btnTela" aria-label="Tela cheia" title="Tela cheia">📺</button>
+</div>
+
 <main>
   <h1>QR do Vídeo</h1>
-  <p class="sub">Aponte a câmera do celular e descubra o vídeo sorteado. Troca a cada 5 minutos!</p>
+  <p class="sub" id="fala">Aponte a câmera do celular!</p>
 
-  <div class="moldura"><div class="card" id="card"></div></div>
+  <div class="moldura">
+    <div class="arco" aria-hidden="true"></div>
+    <div class="card" id="card"></div>
+    <span class="novo" id="novo" hidden>NOVO!</span>
+  </div>
 
   <span class="tag" id="tag"></span>
 
   <div class="timer">
     <p>Próximo sorteio em <b id="resta">5:00</b></p>
     <div class="bar" aria-hidden="true"><i id="barra"></i></div>
+    <p class="hoje" id="hoje"></p>
   </div>
 </main>
+
+<div class="flash" id="flash" aria-hidden="true"></div>
+<div class="conta" id="conta" aria-hidden="true"></div>
+<div class="faixa" id="faixa" aria-hidden="true">🎉 SAIU VÍDEO NOVO! 🎉</div>
 
 <canvas id="confete" aria-hidden="true"></canvas>
 
@@ -2565,90 +2695,213 @@ function videoDaVez(vez) {
 }
 
 var calmo = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var novo = document.getElementById("novo");
+var conta = document.getElementById("conta");
+var faixa = document.getElementById("faixa");
+var flash = document.getElementById("flash");
+var fala = document.getElementById("fala");
+var hoje = document.getElementById("hoje");
+var girando = false;
 
-// Figurinhas que sobem pelo fundo
+function repete(el, classe) {
+  el.classList.remove(classe);
+  void el.offsetWidth;
+  el.classList.add(classe);
+}
+
+// ---------- Som (só toca depois de ligar no botão) ----------
+var som = false, ac = null;
+var btnSom = document.getElementById("btnSom");
+function bip(freq, dur, tipo, vol, atraso) {
+  if (!som || !ac) return;
+  var t = ac.currentTime + (atraso || 0);
+  var o = ac.createOscillator(), g = ac.createGain();
+  o.type = tipo || "square";
+  o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(vol || .08, t);
+  g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(ac.destination);
+  o.start(t); o.stop(t + dur);
+}
+function fanfarra() {
+  [523, 659, 784, 1047, 784, 1047, 1319].forEach(function (f, k) {
+    bip(f, k === 6 ? .6 : .16, "square", .09, k * .12);
+    bip(f / 2, k === 6 ? .6 : .16, "triangle", .12, k * .12);
+  });
+}
+btnSom.addEventListener("click", function () {
+  som = !som;
+  if (som) {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) { ac = ac || new AC(); ac.resume(); }
+    bip(880, .12); bip(1320, .2, "square", .08, .1);
+  }
+  btnSom.textContent = som ? "🔊" : "🔇";
+  btnSom.setAttribute("aria-pressed", som);
+  btnSom.setAttribute("aria-label", som ? "Desligar o som" : "Ligar o som");
+});
+
+// ---------- Tela cheia ----------
+var btnTela = document.getElementById("btnTela");
+if (!document.documentElement.requestFullscreen) btnTela.hidden = true;
+btnTela.addEventListener("click", function () {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen();
+});
+
+// ---------- Figurinhas que sobem pelo fundo ----------
 (function () {
   var caixa = document.getElementById("flutua");
-  var figuras = ["▶️", "⭐", "🎬", "🍿", "🎲", "✨", "📱", "🎉"];
-  for (var k = 0; k < 14; k++) {
+  var figuras = ["▶️", "⭐", "🎬", "🍿", "🎲", "✨", "📱", "🎉", "🚀", "🌈"];
+  for (var k = 0; k < 18; k++) {
     var s = document.createElement("span");
     s.textContent = figuras[k % figuras.length];
-    s.style.left = (4 + (k * 37) % 92) + "%";
-    s.style.animationDuration = (14 + (k * 5) % 13) + "s";
+    s.style.left = (2 + (k * 37) % 94) + "%";
+    s.style.animationDuration = (12 + (k * 5) % 13) + "s";
     s.style.animationDelay = -((k * 7) % 20) + "s";
     caixa.appendChild(s);
   }
 })();
 
-// Chuva de confete na hora da troca
+// ---------- Frases que vão trocando ----------
+var FRASES = [
+  "Aponte a câmera do celular!",
+  "Qual vídeo será que saiu? 🤔",
+  "Troca a cada 5 minutos! ⏰",
+  "Chama a galera pra ver! 📣",
+  "Toque na tela pra soltar confete! 🎊",
+  "Fique até o próximo sorteio! 🎲"
+];
+var frase = 0;
+setInterval(function () {
+  if (calmo) return;
+  fala.classList.add("some");
+  setTimeout(function () {
+    frase = (frase + 1) % FRASES.length;
+    fala.textContent = FRASES[frase];
+    fala.classList.remove("some");
+  }, 350);
+}, 4500);
+
+// ---------- Confete e fogos ----------
 var tela = document.getElementById("confete");
 var ctx = tela.getContext("2d");
-function confete() {
+var pecas = [], rodando = false;
+var CORES = ["#ffd23f", "#ff4d8d", "#3ee6e0", "#ffffff", "#8cff6b", "#a66bff"];
+function ajusta() { tela.width = innerWidth; tela.height = innerHeight; }
+ajusta();
+addEventListener("resize", ajusta);
+
+function estoura(x, y, quantos, forca) {
   if (calmo) return;
-  var w = tela.width = innerWidth, h = tela.height = innerHeight;
-  var cores = ["#ffd23f", "#ff4d8d", "#3ee6e0", "#ffffff", "#8cff6b"];
-  var pecas = [];
-  for (var k = 0; k < 140; k++) {
-    var ang = Math.random() * Math.PI * 2, vel = 4 + Math.random() * 11;
+  for (var k = 0; k < quantos; k++) {
+    var ang = Math.random() * Math.PI * 2, vel = (2 + Math.random() * 9) * (forca || 1);
     pecas.push({
-      x: w / 2, y: h * .45,
-      vx: Math.cos(ang) * vel, vy: Math.sin(ang) * vel - 5,
-      t: 5 + Math.random() * 7, r: Math.random() * 6, vr: (Math.random() - .5) * .5,
-      c: cores[k % cores.length]
+      x: x, y: y,
+      vx: Math.cos(ang) * vel, vy: Math.sin(ang) * vel - 4,
+      t: 5 + Math.random() * 8, r: Math.random() * 6, vr: (Math.random() - .5) * .6,
+      c: CORES[Math.floor(Math.random() * CORES.length)],
+      bola: Math.random() < .3, vida: 1, gasta: .006 + Math.random() * .008
     });
   }
-  var inicio = performance.now();
-  (function quadro(agora) {
-    var vida = (agora - inicio) / 2800;
-    ctx.clearRect(0, 0, w, h);
-    if (vida >= 1) return;
-    ctx.globalAlpha = Math.min(1, (1 - vida) * 2);
-    pecas.forEach(function (p) {
-      p.vy += .28; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.rotate(p.r);
-      ctx.fillStyle = p.c;
-      ctx.fillRect(-p.t / 2, -p.t / 4, p.t, p.t / 2);
-      ctx.restore();
-    });
-    requestAnimationFrame(quadro);
-  })(inicio);
+  if (pecas.length > 900) pecas.splice(0, pecas.length - 900);
+  if (!rodando) { rodando = true; requestAnimationFrame(quadro); }
+}
+function quadro() {
+  ctx.clearRect(0, 0, tela.width, tela.height);
+  pecas = pecas.filter(function (p) { return p.vida > 0 && p.y < tela.height + 30; });
+  pecas.forEach(function (p) {
+    p.vy += .25; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.vida -= p.gasta;
+    ctx.globalAlpha = Math.max(0, Math.min(1, p.vida * 3));
+    ctx.fillStyle = p.c;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.r);
+    if (p.bola) { ctx.beginPath(); ctx.arc(0, 0, p.t / 2.5, 0, 7); ctx.fill(); }
+    else ctx.fillRect(-p.t / 2, -p.t / 4, p.t, p.t / 2);
+    ctx.restore();
+  });
+  if (pecas.length) requestAnimationFrame(quadro);
+  else { rodando = false; ctx.clearRect(0, 0, tela.width, tela.height); }
+}
+function fogos() {
+  estoura(innerWidth / 2, innerHeight * .45, 180, 1.5);
+  for (var k = 1; k <= 7; k++) {
+    setTimeout(function () {
+      estoura(innerWidth * (.1 + Math.random() * .8), innerHeight * (.12 + Math.random() * .5), 70, 1);
+      bip(180 + Math.random() * 200, .25, "sawtooth", .05);
+    }, k * 280);
+  }
 }
 
+// Tocar em qualquer lugar da tela solta confete
+addEventListener("pointerdown", function (e) {
+  if (e.target.closest("button")) return;
+  estoura(e.clientX, e.clientY, 45, .9);
+  bip(500 + Math.random() * 700, .08, "triangle", .07);
+});
+
+// ---------- QR e sorteio ----------
 function mostra(i) {
   card.innerHTML = desenhaQR(VIDEOS[i]);
   tag.textContent = "🎲 Vídeo nº " + (i + 1);
 }
 
+// Na troca o QR fica girando feito roleta entre os vídeos e então para no sorteado.
+function roleta(i) {
+  girando = true;
+  var voltas = 0;
+  card.classList.add("gira");
+  var gira = setInterval(function () {
+    mostra(Math.floor(Math.random() * VIDEOS.length));
+    bip(300 + voltas * 35, .05, "square", .05);
+    if (++voltas < 18) return;
+    clearInterval(gira);
+    mostra(i);
+    card.classList.remove("gira");
+    repete(card, "pop");
+    repete(tag, "pula");
+    repete(flash, "vai");
+    repete(faixa, "entra");
+    fanfarra();
+    fogos();
+    girando = false;
+  }, 90);
+}
+
 function atualiza() {
   var agora = Date.now();
   var i = videoDaVez(Math.floor(agora / TROCA_MS));
-  var falta = TROCA_MS - (agora % TROCA_MS);
+  var passou = agora % TROCA_MS;
+  var falta = TROCA_MS - passou;
 
   if (i !== atual) {
     var primeira = atual === -1;
     atual = i;
-    if (primeira || calmo) {
-      mostra(i);
-    } else {
-      // O cartão vira de lado, troca o QR e volta, com confete.
-      card.classList.add("troca");
-      setTimeout(function () {
-        mostra(i);
-        card.classList.remove("troca");
-        tag.classList.remove("pula");
-        void tag.offsetWidth;
-        tag.classList.add("pula");
-        confete();
-      }, 300);
-    }
+    if (primeira || calmo) mostra(i);
+    else roleta(i);
   }
 
   var seg = Math.ceil(falta / 1000);
   resta.textContent = Math.floor(seg / 60) + ":" + String(seg % 60).padStart(2, "0");
-  barra.style.width = (100 - (falta / TROCA_MS) * 100) + "%";
-  document.body.classList.toggle("quase", seg <= 10);
+  barra.style.width = (passou / TROCA_MS * 100) + "%";
+  novo.hidden = passou > 30000 || girando;
+
+  // Suspense: últimos 10 segundos com tique-taque, últimos 5 com números gigantes.
+  var quase = seg <= 10;
+  document.body.classList.toggle("quase", quase);
+  document.body.classList.toggle("treme", seg <= 3 && !calmo);
+  if (quase) bip(seg <= 3 ? 1200 : 800, .07, "square", .06);
+  if (seg <= 5 && !calmo && conta.textContent !== String(seg)) {
+    conta.textContent = seg;
+    repete(conta, "bate");
+  }
+  if (seg > 5) conta.textContent = "";
+
+  var d = new Date(agora);
+  var meiaNoite = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  var porDia = Math.round(86400000 / TROCA_MS);
+  hoje.textContent = "Sorteio " + (Math.floor((agora - meiaNoite) / TROCA_MS) % porDia + 1) + " de " + porDia + " de hoje";
 }
 
 atualiza();
