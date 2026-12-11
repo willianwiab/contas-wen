@@ -523,24 +523,24 @@ dialog .ficha { margin: 12px 0 0; font-size: .9rem; font-weight: 600; color: var
   padding: 14px 16px; border: 3px solid var(--ink); border-radius: 20px; background: linear-gradient(135deg, #fff1c9, var(--ouro)); box-shadow: 0 6px 0 var(--ink);
   font-family: var(--display); font-weight: 600; font-size: 1.1rem; text-align: center; animation: abre .35s cubic-bezier(.2, 1.5, .4, 1); overflow-wrap: anywhere; }
 
-/* ---------- Tela de carregamento ---------- */
-#carrega { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; padding: 24px; text-align: center; color: #fff;
-  background: radial-gradient(circle at 50% 30%, #5a44a0, #2b2140 70%); transition: opacity .45s, visibility .45s; animation: carregaSome .5s 10s forwards; }
+/* ---------- Tela de carregamento: uma cena de pôr do sol com gatos nos telhados ---------- */
+#carrega { position: fixed; inset: 0; z-index: 300; overflow: hidden; color: #fff; background: #4a1d5c; transition: opacity .6s, visibility .6s; animation: carregaSome .5s 12s forwards; }
 #carrega.sai { opacity: 0; visibility: hidden; }
 @keyframes carregaSome { to { opacity: 0; visibility: hidden; } }
-#carrega .cx { width: min(100%, 300px); }
-#carrega svg { width: 120px; height: 120px; animation: carregaPula .9s cubic-bezier(.3, 0, .4, 1) infinite alternate; filter: drop-shadow(0 8px 0 rgba(0, 0, 0, .25)); }
-@keyframes carregaPula { from { transform: translateY(0) rotate(-6deg); } to { transform: translateY(-22px) rotate(6deg); } }
-#carrega .nomeJogo { margin-top: 10px; font-family: var(--display); font-weight: 700; font-size: 3rem; line-height: 1; letter-spacing: -.02em; }
-#carrega .nomeJogo b { color: var(--ouro); }
-#carrega .patas { margin: 14px 0 10px; font-size: 1.4rem; letter-spacing: .4em; }
-#carrega .patas span { display: inline-block; opacity: .2; animation: carregaPata 1.2s infinite; }
-#carrega .patas span:nth-child(2) { animation-delay: .2s; } #carrega .patas span:nth-child(3) { animation-delay: .4s; } #carrega .patas span:nth-child(4) { animation-delay: .6s; }
-@keyframes carregaPata { 30% { opacity: 1; transform: translateY(-4px) rotate(-12deg); } 60% { opacity: .2; } }
-#carrega .barra { height: 16px; border: 3px solid #fff; border-radius: 999px; overflow: hidden; background: rgba(255, 255, 255, .12); }
-#carrega .barra i { display: block; height: 100%; width: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--ouro), #ff8f5c); transform-origin: left; animation: carregaEnche 1.6s cubic-bezier(.3, .6, .3, 1) both; }
+#carrega .cena { position: absolute; inset: 0; width: 100%; height: 100%; animation: carregaZoom 6s ease-out both; }
+@keyframes carregaZoom { from { transform: scale(1.12); } to { transform: scale(1); } }
+#carrega .olho { animation: carregaPisca 3.4s infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes carregaPisca { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+#carrega .vaga circle { animation: carregaVaga 2.6s ease-in-out infinite alternate; }
+#carrega .vaga circle:nth-child(2n) { animation-delay: -1.2s; } #carrega .vaga circle:nth-child(3n) { animation-delay: -2s; }
+@keyframes carregaVaga { from { opacity: .15; transform: translateY(0); } to { opacity: 1; transform: translateY(-10px); } }
+#carrega .topo { position: absolute; top: calc(18px + env(safe-area-inset-top)); left: 0; right: 0; text-align: center; font-family: var(--display); font-weight: 700; font-size: 2.6rem; letter-spacing: -.02em; color: #2b1438; text-shadow: 0 2px 0 rgba(255, 255, 255, .5); }
+#carrega .topo b { color: #fff; text-shadow: 0 2px 0 #2b1438; }
+#carrega .pe { position: absolute; left: 0; right: 0; bottom: calc(26px + env(safe-area-inset-bottom)); padding: 0 28px; text-align: center; }
+#carrega .pe p { margin: 0 0 14px; font-weight: 600; font-size: 1.12rem; line-height: 1.35; text-shadow: 0 2px 6px rgba(0, 0, 0, .6); }
+#carrega .barra { width: min(100%, 260px); height: 10px; margin: 0 auto; border-radius: 999px; overflow: hidden; background: rgba(255, 255, 255, .22); }
+#carrega .barra i { display: block; height: 100%; width: 100%; border-radius: 999px; background: linear-gradient(90deg, #ffd76a, #ff8f5c); transform-origin: left; animation: carregaEnche 2.8s cubic-bezier(.3, .6, .3, 1) both; }
 @keyframes carregaEnche { from { transform: scaleX(.04); } to { transform: scaleX(1); } }
-#carrega p { min-height: 2.6em; margin: 14px 0 0; font-weight: 600; color: #e6dcff; }
 :root[data-tema="ouro"] { --bg: #fff4c2; --pata: #ffe38a; --coral: #d99a00; --coral2: #ffc93c; --teal: #7b4dff; --ouro: #ffd700; }
 
 /* ---------- Coisas de mexer ---------- */
@@ -610,12 +610,50 @@ dialog h3 { letter-spacing: -.01em; }
 <body>
 <!-- Tela de carregamento -->
 <div id="carrega" role="status" aria-label="Carregando o MiauGo">
-  <div class="cx">
-    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 20V5l11 8a17 17 0 0 1 12 0l11-8v15a17 17 0 1 1-34 0z" fill="#ff6b4a" stroke="#2b2140" stroke-width="3" stroke-linejoin="round"/><circle cx="17" cy="24" r="3" fill="#2b2140"/><circle cx="31" cy="24" r="3" fill="#2b2140"/><path d="M21 31l3 2 3-2" fill="none" stroke="#2b2140" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <div class="nomeJogo">Miau<b>Go</b></div>
-    <div class="patas" aria-hidden="true"><span>🐾</span><span>🐾</span><span>🐾</span><span>🐾</span></div>
-    <div class="barra"><i></i></div>
+  <svg class="cena" viewBox="0 0 360 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="ceuG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset=".38" stop-color="#ff7a3d"/><stop offset=".7" stop-color="#c2415f"/><stop offset="1" stop-color="#4a1d5c"/></linearGradient>
+      <radialGradient id="solG"><stop offset="0" stop-color="#fffbe6"/><stop offset=".55" stop-color="#fff3b0"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient>
+      <linearGradient id="nevoaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a6b" stop-opacity="0"/><stop offset="1" stop-color="#ffb38a" stop-opacity=".55"/></linearGradient>
+      <linearGradient id="baseG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b0f2e" stop-opacity="0"/><stop offset="1" stop-color="#1b0f2e"/></linearGradient>
+      <g id="gatoS">
+        <path d="M38 58q20-1 17-20" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+        <path d="M8 62Q8 30 25 28q17 2 17 34z" fill="currentColor"/>
+        <circle cx="25" cy="20" r="12" fill="currentColor"/>
+        <path d="M14 16l1-15 9 9zM36 16l-1-15-9 9z" fill="currentColor"/>
+        <ellipse class="olho" cx="20.5" cy="19" rx="2.6" ry="3.4" fill="#ffe66b"/><ellipse class="olho" cx="29.5" cy="19" rx="2.6" ry="3.4" fill="#ffe66b"/>
+      </g>
+      <g id="noveloS"><circle r="14" fill="currentColor"/><path d="M-11-6q11 9 22 0M-13 2q13 9 26 0M-6-12q9 12 0 24M4-13q9 13-2 26" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/></g>
+    </defs>
+    <rect width="360" height="720" fill="url(#ceuG)"/>
+    <circle cx="238" cy="150" r="120" fill="url(#solG)"/><circle cx="238" cy="150" r="62" fill="#fffdf0"/>
+    <g fill="#fff" opacity=".28"><ellipse cx="70" cy="110" rx="70" ry="12"/><ellipse cx="300" cy="250" rx="80" ry="10"/><ellipse cx="120" cy="215" rx="55" ry="8"/></g>
+    <!-- cidade ao longe -->
+    <path d="M0 360h22v-40h30v25h24v-60h34v45h26v-30h30v50h28v-70h36v40h24v-22h30v45h26v-30h30v47V720H0z" fill="#a8345c" opacity=".75"/>
+    <!-- telhados do meio -->
+    <path d="M0 440l50-46 50 46h30v-34h14v34h40l56-52 56 52h64v280H0z" fill="#6a2458"/>
+    <g fill="#ffd76a" opacity=".85"><rect x="36" y="452" width="12" height="16" rx="2"/><rect x="58" y="452" width="12" height="16" rx="2"/><rect x="226" y="444" width="12" height="16" rx="2"/><rect x="300" y="470" width="12" height="16" rx="2"/></g>
+    <!-- gato grande no telhado, na frente do sol -->
+    <g color="#3a1746" transform="translate(190 262) scale(2.5)"><use href="#gatoS"/></g>
+    <g color="#4a1d5c" transform="translate(22 348) scale(1.05)"><use href="#gatoS"/></g>
+    <g color="#4a1d5c" transform="translate(338 402) scale(-.9 .9)"><use href="#gatoS"/></g>
+    <rect width="360" height="300" y="330" fill="url(#nevoaG)"/>
+    <!-- muro e cerca da frente -->
+    <path d="M0 560q90-26 180-8t180-10v178H0z" fill="#2b1438"/>
+    <g fill="#2b1438"><path d="M18 470l10-14 10 14v110H18zM58 484l10-14 10 14v96H58zM292 476l10-14 10 14v104h-20zM330 462l10-14 10 14v118h-20z"/><rect x="8" y="508" width="82" height="9" rx="3"/><rect x="282" y="512" width="78" height="9" rx="3"/></g>
+    <g color="#22102f" transform="translate(96 494) scale(1.7)"><use href="#gatoS"/></g>
+    <g color="#22102f" transform="translate(270 520) scale(-1.25 1.25)"><use href="#gatoS"/></g>
+    <g color="#ff6b4a" transform="translate(58 572)"><use href="#noveloS"/></g>
+    <g color="#12b5a6" transform="translate(206 590) scale(1.25)"><use href="#noveloS"/></g>
+    <g color="#7b4dff" transform="translate(318 566) scale(.85)"><use href="#noveloS"/></g>
+    <path d="M72 576q40 30 80 8t50 6" fill="none" stroke="#ff6b4a" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
+    <g class="vaga" fill="#fff6b0"><circle cx="40" cy="300" r="2.2"/><circle cx="130" cy="400" r="1.8"/><circle cx="310" cy="330" r="2"/><circle cx="250" cy="470" r="1.6"/><circle cx="170" cy="540" r="2"/><circle cx="80" cy="420" r="1.5"/><circle cx="330" cy="560" r="1.8"/></g>
+    <rect y="560" width="360" height="160" fill="url(#baseG)"/>
+  </svg>
+  <div class="topo">Miau<b>Go</b></div>
+  <div class="pe">
     <p id="carregaDica">Acordando os gatos…</p>
+    <div class="barra"><i></i></div>
   </div>
 </div>
 
@@ -983,15 +1021,19 @@ function ehCelular() {
   // iPad se apresenta como Mac; não conta como celular.
   return false;
 }
-// Tela de carregamento: mostra uma dica e some quando o jogo está pronto (no mínimo 1,6 s, para dar para ver).
+// Tela de carregamento: mostra uma dica e some quando o jogo está pronto (no mínimo 3 s, para dar para ver a cena e ler a dica).
 var carregaDesde = Date.now();
 (function () {
-  var dicas = ["Acordando os gatos…", "Enrolando os novelos…", "Enchendo o pote de ração…", "Dica: gato dormindo? Espere ele se mexer!", "Dica: gire a roleta todo dia na Mochila.",
-    "Dica: esfregue o dedo na foto para fazer carinho.", "Dica: foto, tela e pelúcia não valem!", "Dica: troque gatos com os amigos no Perfil.", "Contando as sardinhas…"];
+  var dicas = ["Aponte a câmera para um gato de verdade e segure firme antes de jogar o novelo.", "Gire a roleta todo dia na Mochila para ganhar prêmios.",
+    "Esfregue o dedo na foto do seu gato para fazer carinho e ganhar estrelas de amizade.", "Foto, tela e pelúcia não valem: só gato de verdade entra na Gatodex.",
+    "Adicione amigos pelo código de treinador e troque gatos com eles.", "O Novelo Mestre nunca falha. Guarde para um gato raro!",
+    "Compre enfeites na Loja e coloque nos seus gatos.", "Cada nível novo dá novelos, sardinhas e às vezes um presente especial."];
   $("carregaDica").textContent = dicas[Math.floor(Math.random() * dicas.length)];
 })();
+var filaCarrega = [], carregou = false;
+function aposCarregar(f) { if (carregou) f(); else filaCarrega.push(f); }
 function tiraCarrega() {
-  setTimeout(function () { $("carrega").classList.add("sai"); }, Math.max(0, 1600 - (Date.now() - carregaDesde)));
+  setTimeout(function () { $("carrega").classList.add("sai"); carregou = true; filaCarrega.forEach(function (f) { f(); }); filaCarrega = []; }, Math.max(0, 3000 - (Date.now() - carregaDesde)));
 }
 if (!ehCelular()) {
   $("bloqueio").hidden = false;
@@ -3286,7 +3328,7 @@ $("gatoMoldura").addEventListener("pointermove", function (e) {
 });
 
 // ---------- Reiniciar e atualizar ----------
-var VERSAO = 22;   // aumenta a cada versão nova, para dar para ver se atualizou
+var VERSAO = 24;   // aumenta a cada versão nova, para dar para ver se atualizou
 $("versaoTxt").textContent = "Você está na versão " + VERSAO + ".";
 if (sessionStorage.getItem("miaugo-versao-antes")) {
   var antes = +sessionStorage.getItem("miaugo-versao-antes");
@@ -3341,7 +3383,8 @@ confereMedalhas();
 if (S.perfil) pintaPerfil();
 tiraCarrega();
 window.addEventListener("resize", desenhaMira);
-if (!S.perfil) abreConta(false);
+// A conta só é pedida depois que a tela de carregamento some.
+aposCarregar(function () { if (!S.perfil) abreConta(false); });
 
 } // comeca
 </script>
