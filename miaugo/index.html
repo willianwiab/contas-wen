@@ -519,10 +519,11 @@ dialog h3 { letter-spacing: -.01em; }
 <div class="bloqueio" id="bloqueio" hidden>
   <div>
     <div class="big" aria-hidden="true">📵</div>
-    <h1>MiauGo só funciona no celular</h1>
+    <h1>MiauGo é melhor no celular</h1>
     <p>Gato de verdade a gente acha andando por aí, com a câmera na mão.</p>
     <p>Abra este endereço no seu celular:</p>
     <code id="endereco"></code>
+    <p style="margin-top:22px"><button type="button" class="btn sec" id="btnTestar">Jogar no computador mesmo assim</button></p>
     <p class="small">No computador o jogo usa a webcam.</p>
   </div>
 </div>
@@ -784,6 +785,12 @@ function ehCelular() {
 if (!ehCelular()) {
   $("bloqueio").hidden = false;
   $("endereco").textContent = location.href.replace(/^https?:\/\//, "");
+  // Deixa jogar no computador também, usando a webcam.
+  $("btnTestar").addEventListener("click", function () {
+    $("bloqueio").hidden = true;
+    $("app").hidden = false;
+    comeca();
+  });
 } else {
   $("app").hidden = false;
   comeca();
@@ -2188,7 +2195,7 @@ $("btnGuardar").addEventListener("click", function () {
 });
 
 // ---------- Reiniciar e atualizar ----------
-var VERSAO = 13;   // aumenta a cada versão nova, para dar para ver se atualizou
+var VERSAO = 14;   // aumenta a cada versão nova, para dar para ver se atualizou
 $("versaoTxt").textContent = "Você está na versão " + VERSAO + ".";
 if (sessionStorage.getItem("miaugo-versao-antes")) {
   var antes = +sessionStorage.getItem("miaugo-versao-antes");
