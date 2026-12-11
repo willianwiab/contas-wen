@@ -1,0 +1,1244 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="MiauGo: ache gatos de verdade com a câmera do celular, jogue o novelo e complete a Gatodex.">
+<meta name="theme-color" content="#2b2140">
+<title>MiauGo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<style>
+/* Jogo de celular em uma coluna: cabeçalho com selo de nível, a tela da vez (Caçar, Gatodex, Mochila)
+   e uma barra de abas flutuante embaixo. Visual de figurinha: creme com patinhas, coral e verde-água,
+   contorno escuro e sombras duras. */
+:root {
+  --bg: #fff3df;
+  --pata: #f6e3c5;
+  --card: #ffffff;
+  --ink: #2b2140;
+  --muted: #6c6183;
+  --coral: #ff6b4a;
+  --coral2: #ff8f5c;
+  --teal: #12b5a6;
+  --roxo: #7b4dff;
+  --ouro: #ffc93c;
+  --display: "Fredoka", "Arial Rounded MT Bold", ui-rounded, system-ui, sans-serif;
+  --body: "Fredoka", ui-rounded, "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--body);
+  font-weight: 500;
+  color: var(--ink);
+  /* Patinhas espalhadas no fundo */
+  background:
+    radial-gradient(circle at 20px 26px, var(--pata) 7px, transparent 8px),
+    radial-gradient(circle at 9px 13px, var(--pata) 3.5px, transparent 4.5px),
+    radial-gradient(circle at 20px 8px, var(--pata) 3.5px, transparent 4.5px),
+    radial-gradient(circle at 31px 13px, var(--pata) 3.5px, transparent 4.5px),
+    radial-gradient(circle at 80px 86px, var(--pata) 7px, transparent 8px),
+    radial-gradient(circle at 69px 73px, var(--pata) 3.5px, transparent 4.5px),
+    radial-gradient(circle at 80px 68px, var(--pata) 3.5px, transparent 4.5px),
+    radial-gradient(circle at 91px 73px, var(--pata) 3.5px, transparent 4.5px),
+    var(--bg);
+  background-size: 120px 120px;
+  overscroll-behavior: none;
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--roxo); outline-offset: 2px; }
+
+/* ---------- Aviso: só no celular ---------- */
+.bloqueio {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+  background: radial-gradient(circle at 50% 30%, #4a3a78, var(--ink) 70%);
+  color: #fff;
+}
+.bloqueio > div { max-width: 26em; padding: 28px 22px; border: 3px solid #fff; border-radius: 28px; background: rgba(255, 255, 255, .06); }
+.bloqueio .big { font-size: 5rem; line-height: 1; animation: balanca 2.4s ease-in-out infinite; }
+.bloqueio h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; line-height: 1.1; margin: 16px 0 10px; }
+.bloqueio p { margin: 0 0 8px; color: #d9d0ee; font-size: 1.1rem; }
+.bloqueio code { display: inline-block; margin-top: 8px; padding: 6px 12px; border-radius: 10px; background: #fff; color: var(--ink); word-break: break-all; }
+@keyframes balanca { 50% { transform: rotate(-8deg) scale(1.06); } }
+
+/* ---------- Estrutura ---------- */
+.app { min-height: 100%; max-width: 520px; margin: 0 auto; padding: 0 14px calc(104px + env(safe-area-inset-bottom)); }
+header { display: flex; align-items: center; gap: 10px; padding: 12px 0 12px; }
+.logo { display: flex; align-items: center; gap: 8px; margin: 0; font-family: var(--display); font-weight: 700; font-size: 1.8rem; line-height: 1; letter-spacing: -.01em; }
+.logo svg { width: 40px; height: 40px; flex: none; }
+.logo b { color: var(--coral); font-weight: 700; }
+.nivel { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.nivel .selo {
+  flex: none;
+  width: 44px; height: 44px;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--ouro);
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.3rem;
+  box-shadow: 0 3px 0 var(--ink);
+}
+.nivel .info { min-width: 108px; font-weight: 600; font-size: .82rem; }
+.nivel .xp { height: 10px; margin-top: 4px; border: 2px solid var(--ink); border-radius: 9px; background: #fff; overflow: hidden; }
+.nivel .xp i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--teal), #5fe3c2); transition: width .5s; }
+
+main { animation: entra .28s ease-out; }
+@keyframes entra { from { opacity: 0; transform: translateY(10px); } }
+
+nav {
+  position: fixed;
+  z-index: 5;
+  left: 50%; bottom: calc(12px + env(safe-area-inset-bottom));
+  width: min(calc(100% - 24px), 496px);
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  padding: 7px;
+  border: 3px solid var(--ink);
+  border-radius: 26px;
+  background: var(--ink);
+  box-shadow: 0 6px 0 rgba(43, 33, 64, .35);
+}
+nav button {
+  flex: 1;
+  padding: 7px 2px 8px;
+  border: 0;
+  border-radius: 19px;
+  background: transparent;
+  color: #cfc5e6;
+  font-weight: 600;
+  font-size: .82rem;
+  transition: background .2s, transform .2s;
+}
+nav button span { display: block; font-size: 1.55rem; line-height: 1.15; transition: transform .2s; }
+nav button[aria-current="page"] { background: var(--ouro); color: var(--ink); }
+nav button[aria-current="page"] span { transform: translateY(-2px) scale(1.15); }
+
+h2 { display: flex; align-items: baseline; gap: 8px; margin: 20px 0 10px; font-family: var(--display); font-weight: 700; font-size: 1.35rem; }
+.card { padding: 14px; border: 3px solid var(--ink); border-radius: 20px; background: var(--card); box-shadow: 0 5px 0 var(--ink); }
+.btn {
+  display: inline-block;
+  padding: 12px 22px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--coral2), var(--coral));
+  color: #fff;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 1.1rem;
+  box-shadow: 0 4px 0 var(--ink);
+  transition: transform .08s, box-shadow .08s;
+}
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.btn.sec { background: #fff; color: var(--ink); }
+.btn:disabled { background: #d8d2e2; color: var(--muted); box-shadow: 0 4px 0 var(--muted); border-color: var(--muted); }
+.muted { color: var(--muted); }
+small, .small { font-size: .85rem; }
+
+/* ---------- Caçar ---------- */
+.cam {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  max-height: calc(100vh - 300px);
+  min-height: 300px;
+  border: 3px solid var(--ink);
+  border-radius: 26px;
+  background: radial-gradient(circle at 50% 35%, #46356f, #1b1430 75%);
+  overflow: hidden;
+  box-shadow: 0 6px 0 var(--ink);
+  touch-action: none;
+}
+.cam video, .cam canvas, .cam img.congela { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cam canvas { pointer-events: none; }
+/* Cantinhos de visor */
+.cam::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 12px;
+  border-radius: 16px;
+  pointer-events: none;
+  background:
+    linear-gradient(#fff, #fff) top left / 26px 3px, linear-gradient(#fff, #fff) top left / 3px 26px,
+    linear-gradient(#fff, #fff) top right / 26px 3px, linear-gradient(#fff, #fff) top right / 3px 26px,
+    linear-gradient(#fff, #fff) bottom left / 26px 3px, linear-gradient(#fff, #fff) bottom left / 3px 26px,
+    linear-gradient(#fff, #fff) bottom right / 26px 3px, linear-gradient(#fff, #fff) bottom right / 3px 26px;
+  background-repeat: no-repeat;
+  opacity: .7;
+}
+/* Faixa que varre a imagem enquanto procura gatos */
+.varre {
+  position: absolute;
+  z-index: 1;
+  left: 0; right: 0; top: 0;
+  height: 26%;
+  background: linear-gradient(180deg, transparent, rgba(61, 255, 139, .28));
+  border-bottom: 2px solid rgba(61, 255, 139, .9);
+  pointer-events: none;
+  opacity: 0;
+}
+.cam.buscando .varre { opacity: 1; animation: varre 2.2s ease-in-out infinite; }
+@keyframes varre { 0% { transform: translateY(-100%); } 100% { transform: translateY(390%); } }
+.cam.travado { box-shadow: 0 6px 0 var(--ink), 0 0 0 5px #3dff8b; }
+
+.intro { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; padding: 24px; text-align: center; color: #fff; }
+.intro .big { font-size: 4.6rem; line-height: 1; animation: balanca 2.6s ease-in-out infinite; }
+.intro p { margin: 12px 0 18px; color: #e6defa; font-size: 1.05rem; }
+.intro .small { margin: 16px 0 0; font-size: .85rem; color: #bdb1dc; }
+.status {
+  position: absolute;
+  z-index: 3;
+  top: 14px; left: 50%;
+  max-width: 90%;
+  width: max-content;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: #fff;
+  font-weight: 600;
+  font-size: .95rem;
+  text-align: center;
+  box-shadow: 0 3px 0 var(--ink);
+}
+.status.ok { background: #b9ffd0; animation: pulsa .9s ease-in-out infinite; }
+.status.falso { background: #ffc9bd; }
+@keyframes pulsa { 50% { transform: translateX(-50%) scale(1.06); } }
+.voa {
+  position: absolute;
+  z-index: 3;
+  left: 50%; bottom: 14px;
+  width: 88px; height: 88px;
+  margin-left: -44px;
+  touch-action: none;
+  transition: transform .55s cubic-bezier(.3, .7, .4, 1);
+}
+.voa svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 5px 0 rgba(0, 0, 0, .45)); animation: quica 1s ease-in-out infinite; }
+@keyframes quica { 50% { transform: translateY(-7px); } }
+.voa.treme svg { animation: treme .5s ease-in-out 3; }
+.voa.pegou svg { animation: pegou .5s ease-out; }
+.voa.abriu svg { animation: abriu .4s ease-out forwards; }
+@keyframes treme { 25% { transform: rotate(-22deg); } 75% { transform: rotate(22deg); } }
+@keyframes pegou { 50% { transform: scale(1.4); } }
+@keyframes abriu { to { transform: scale(1.8); opacity: 0; } }
+.dica {
+  position: absolute;
+  z-index: 2;
+  left: 50%; bottom: 112px;
+  width: max-content;
+  max-width: 90%;
+  transform: translateX(-50%);
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(27, 20, 48, .75);
+  color: #fff;
+  font-weight: 600;
+  font-size: .9rem;
+  pointer-events: none;
+}
+.flash { position: absolute; inset: 0; z-index: 2; background: #fff; opacity: 0; pointer-events: none; }
+.flash.vai { animation: flash .5s ease-out; }
+@keyframes flash { from { opacity: .9; } to { opacity: 0; } }
+
+.novelos { display: flex; gap: 8px; margin-top: 16px; }
+.novelos button {
+  position: relative;
+  flex: 1;
+  padding: 10px 4px 8px;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  background: #fff;
+  font-weight: 600;
+  font-size: .8rem;
+  line-height: 1.2;
+  box-shadow: 0 4px 0 var(--ink);
+  transition: transform .15s, background .15s;
+}
+.novelos button svg { display: block; width: 46px; height: 46px; margin: 0 auto 4px; }
+.novelos button b { position: absolute; top: -10px; right: -6px; min-width: 34px; padding: 2px 7px; border: 3px solid var(--ink); border-radius: 999px; background: var(--ink); color: #fff; font-family: var(--display); font-size: .9rem; }
+.novelos button small { display: block; font-size: .72rem; color: var(--muted); }
+.novelos button[aria-pressed="true"] { background: var(--ouro); transform: translateY(-5px); }
+.novelos button[aria-pressed="true"] b { background: var(--coral); }
+.novelos button.zero { opacity: .5; }
+
+/* ---------- Gatodex ---------- */
+.grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tipo { position: relative; padding: 0; border: 3px solid var(--ink); border-radius: 16px; background: #fff; overflow: hidden; text-align: left; box-shadow: 0 4px 0 var(--ink); }
+.tipo .foto { aspect-ratio: 1; display: grid; place-items: center; background: rgba(43, 33, 64, .1); }
+.tipo .foto svg { width: 62%; height: 62%; opacity: .28; }
+.tipo .foto .hora { font-size: 2.2rem; }
+.tipo img, .meu img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.tipo img { border-bottom: 3px solid var(--ink); }
+.tipo .nome { padding: 5px 7px 7px; font-weight: 600; font-size: .8rem; line-height: 1.2; }
+.tipo .nome i { display: block; font-style: normal; font-size: .68rem; font-weight: 600; opacity: .65; }
+.tipo .nome small { display: block; margin-top: 1px; font-weight: 500; font-size: .7rem; color: var(--muted); }
+.tipo .selo { position: absolute; top: 5px; right: 5px; padding: 1px 7px; border: 2px solid var(--ink); border-radius: 999px; background: var(--ouro); font-size: .72rem; font-weight: 700; }
+.tipo.falta { box-shadow: none; border-style: dashed; }
+.tipo.escuro, .tipo.escuro .nome small { color: #fff; }
+.tipo.escuro .foto { background: rgba(255, 255, 255, .1); }
+.tipo.escuro .foto svg { filter: invert(1); opacity: .4; }
+h3.rar { display: flex; align-items: center; gap: 8px; margin: 20px 0 10px; font-size: .85rem; font-weight: 600; color: var(--muted); }
+h3.rar span { padding: 3px 14px; border: 3px solid var(--ink); border-radius: 999px; color: var(--ink); font-family: var(--display); font-weight: 700; font-size: 1rem; box-shadow: 0 3px 0 var(--ink); }
+h3.rar::after { content: ""; flex: 1; height: 3px; border-radius: 3px; background: var(--ink); opacity: .12; }
+.meus { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.meu { padding: 0; border: 3px solid var(--ink); border-radius: 16px; background: #fff; overflow: hidden; box-shadow: 0 4px 0 var(--ink); }
+.meu span { display: block; padding: 4px 4px 6px; font-size: .78rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.barra { height: 18px; border: 3px solid var(--ink); border-radius: 999px; background: #fff; overflow: hidden; box-shadow: 0 3px 0 var(--ink); }
+.barra i { display: block; height: 100%; min-width: 6px; border-radius: 999px; background: linear-gradient(90deg, var(--coral), var(--ouro)); transition: width .5s; }
+.vazio { padding: 22px 16px; border: 3px dashed rgba(43, 33, 64, .3); border-radius: 20px; text-align: center; color: var(--muted); }
+
+/* ---------- Mochila ---------- */
+.itens { display: grid; gap: 10px; }
+.item { display: flex; align-items: center; gap: 12px; }
+.item svg { flex: none; width: 58px; height: 58px; }
+.item b { font-family: var(--display); font-weight: 600; font-size: 1.1rem; }
+.item .qtd { margin-left: auto; padding: 2px 14px; border: 3px solid var(--ink); border-radius: 999px; background: var(--ouro); font-family: var(--display); font-weight: 700; font-size: 1.3rem; }
+.pote { text-align: center; background: linear-gradient(180deg, #fff, #ffeccd); }
+.pote .big { font-size: 3.4rem; line-height: 1; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+.stats div { padding: 12px 4px; border: 3px solid var(--ink); border-radius: 18px; background: #fff; font-size: .78rem; font-weight: 600; box-shadow: 0 4px 0 var(--ink); }
+.stats div:nth-child(1) { background: #c8ffd9; }
+.stats div:nth-child(2) { background: #bfe6ff; }
+.stats div:nth-child(3) { background: #ffd0c7; }
+.stats b { display: block; font-family: var(--display); font-weight: 700; font-size: 1.7rem; line-height: 1.1; }
+ul.regras { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+ul.regras li { padding-left: 30px; background: no-repeat 0 0 / 22px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10.5' fill='%23ff6b4a' stroke='%232b2140' stroke-width='2'/%3E%3Cpath d='M7.5 7.5l9 9M16.5 7.5l-9 9' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"); }
+
+/* ---------- Janelas ---------- */
+dialog {
+  width: min(92vw, 420px);
+  max-height: 90vh;
+  padding: 18px;
+  border: 3px solid var(--ink);
+  border-radius: 26px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 8px 0 var(--ink);
+}
+dialog[open] { animation: abre .3s cubic-bezier(.2, 1.5, .4, 1); }
+@keyframes abre { from { transform: scale(.8); opacity: 0; } }
+dialog::backdrop { background: rgba(27, 20, 48, .78); }
+dialog h3 { margin: 0 0 12px; font-family: var(--display); font-weight: 700; font-size: 1.5rem; text-align: center; }
+dialog img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 4px 0 var(--ink); }
+dialog label { display: block; margin: 12px 0 4px; font-weight: 600; font-size: .9rem; }
+dialog input, dialog select { width: 100%; padding: 10px 12px; border: 3px solid var(--ink); border-radius: 14px; background: #fff; font-size: 1rem; }
+dialog .linha { display: flex; gap: 8px; margin-top: 16px; }
+dialog .linha .btn { flex: 1; padding: 11px 8px; font-size: 1rem; }
+dialog .ficha { margin: 12px 0 0; font-size: .9rem; font-weight: 600; color: var(--muted); text-align: center; }
+
+.toast {
+  position: fixed;
+  z-index: 20;
+  left: 50%; bottom: calc(108px + env(safe-area-inset-bottom));
+  width: max-content;
+  max-width: 92vw;
+  padding: 10px 18px;
+  border: 3px solid var(--ink);
+  border-radius: 22px;
+  background: var(--ouro);
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 4px 0 var(--ink);
+  opacity: 0;
+  transform: translate(-50%, 20px) scale(.9);
+  pointer-events: none;
+  transition: opacity .25s, transform .25s cubic-bezier(.2, 1.5, .4, 1);
+}
+.toast.on { opacity: 1; transform: translate(-50%, 0) scale(1); }
+
+@media (prefers-reduced-motion: reduce) {
+  main, dialog[open], .bloqueio .big, .intro .big, .voa svg, .status.ok, .cam.buscando .varre { animation: none; }
+  .voa { transition-duration: .01s; }
+  .voa.treme svg, .voa.pegou svg, .flash.vai { animation-duration: .01s; }
+}
+</style>
+</head>
+<body>
+
+<!-- Aparece quando o site é aberto fora do celular -->
+<div class="bloqueio" id="bloqueio" hidden>
+  <div>
+    <div class="big" aria-hidden="true">📵</div>
+    <h1>MiauGo só funciona no celular</h1>
+    <p>Gato de verdade a gente acha andando por aí, com a câmera na mão.</p>
+    <p>Abra este endereço no seu celular:</p>
+    <code id="endereco"></code>
+    <p style="margin-top:22px"><button type="button" class="btn sec" id="btnTestar">Testar no computador mesmo assim</button></p>
+    <p class="small">No computador o jogo usa a webcam.</p>
+  </div>
+</div>
+
+<div class="app" id="app" hidden>
+  <header>
+    <h1 class="logo">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 20V5l11 8a17 17 0 0 1 12 0l11-8v15a17 17 0 1 1-34 0z" fill="#ff6b4a" stroke="#2b2140" stroke-width="3" stroke-linejoin="round"/><circle cx="17" cy="24" r="3" fill="#2b2140"/><circle cx="31" cy="24" r="3" fill="#2b2140"/><path d="M21 31l3 2 3-2" fill="none" stroke="#2b2140" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Miau<b>Go</b></span>
+    </h1>
+    <div class="nivel">
+      <span class="selo" id="nivelNum" aria-hidden="true">1</span>
+      <div class="info">
+        <span id="nivelTxt">Nível 1</span>
+        <div class="xp" aria-hidden="true"><i id="xpBar"></i></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== Caçar ===== -->
+  <main id="vCacar">
+    <div class="cam" id="cam">
+      <video id="video" playsinline muted></video>
+      <img class="congela" id="congela" alt="" hidden>
+      <canvas id="mira"></canvas>
+      <div class="varre" aria-hidden="true"></div>
+      <div class="flash" id="flash"></div>
+      <div class="status" id="status" role="status" hidden></div>
+      <div class="intro" id="intro">
+        <div>
+          <div class="big" aria-hidden="true">🐈</div>
+          <p>Aponte a câmera para um gato de verdade e jogue o novelo para pegar!</p>
+          <button type="button" class="btn" id="btnCam">📷 Abrir a câmera</button>
+          <p class="small" id="introMsg">Só vale gato de verdade: foto, tela e pelúcia são barrados.</p>
+        </div>
+      </div>
+      <div class="dica" id="dica" hidden>Deslize o novelo para cima!</div>
+      <div class="voa" id="voa" hidden></div>
+    </div>
+    <div class="novelos" id="novelos" role="group" aria-label="Escolha o novelo"></div>
+  </main>
+
+  <!-- ===== Gatodex ===== -->
+  <main id="vDex" hidden>
+    <h2>Gatodex <span class="muted small" id="dexTxt"></span></h2>
+    <div class="barra" aria-hidden="true"><i id="dexBar"></i></div>
+    <p class="small muted">Cada espécie é preenchida com a foto de um gato de verdade que você pegou.</p>
+    <div id="tipos"></div>
+    <h2>Meus gatos <span class="muted small" id="meusTxt"></span></h2>
+    <div class="meus" id="meus"></div>
+    <p class="vazio" id="semGatos">Você ainda não pegou nenhum gato.<br>Vá em Caçar e ache o primeiro! 🐾</p>
+  </main>
+
+  <!-- ===== Mochila ===== -->
+  <main id="vMochila" hidden>
+    <h2>Novelos</h2>
+    <div class="itens" id="itens"></div>
+
+    <h2>Pote de ração</h2>
+    <div class="card pote">
+      <div class="big" aria-hidden="true">🥣</div>
+      <p class="small">Encha o pote e ganhe novelos. Dá para encher de novo a cada 10 minutos.</p>
+      <button type="button" class="btn" id="btnPote">Encher o pote</button>
+    </div>
+
+    <h2>Seus números</h2>
+    <div class="stats" id="stats"></div>
+
+    <h2>Anti-gato-falso</h2>
+    <div class="card small">
+      <ul class="regras">
+        <li>Só vale a câmera ao vivo: não dá para enviar foto da galeria.</li>
+        <li>Gato dentro de TV, computador, celular, livro ou papel é barrado.</li>
+        <li>Pelúcia e cachorro não contam como gato.</li>
+        <li>A mesma imagem não pode ser pega duas vezes.</li>
+        <li>O gato precisa ficar na mira por um instante antes de liberar o novelo.</li>
+      </ul>
+    </div>
+  </main>
+
+  <nav aria-label="Telas do jogo">
+    <button type="button" data-v="vCacar" aria-current="page"><span aria-hidden="true">📷</span>Caçar</button>
+    <button type="button" data-v="vDex"><span aria-hidden="true">📖</span>Gatodex</button>
+    <button type="button" data-v="vMochila"><span aria-hidden="true">🎒</span>Mochila</button>
+  </nav>
+</div>
+
+<!-- Gato recém-pego -->
+<dialog id="dlgPegou" aria-labelledby="pegouT">
+  <h3 id="pegouT">Você pegou um gato! 🎉</h3>
+  <img id="pegouFoto" alt="Foto do gato que você pegou">
+  <p class="ficha" id="pegouFicha"></p>
+  <label for="pegouNome">Nome do gato</label>
+  <input id="pegouNome" maxlength="20" autocomplete="off">
+  <label for="pegouTipo">Espécie (confira se acertei)</label>
+  <select id="pegouTipo"></select>
+  <div class="linha"><button type="button" class="btn" id="btnGuardar">Guardar na Gatodex</button></div>
+</dialog>
+
+<!-- Ficha de um gato do álbum -->
+<dialog id="dlgGato" aria-labelledby="gatoT">
+  <h3 id="gatoT"></h3>
+  <img id="gatoFoto" alt="">
+  <p class="ficha" id="gatoFicha"></p>
+  <label for="gatoNome">Mudar o nome</label>
+  <input id="gatoNome" maxlength="20" autocomplete="off">
+  <div class="linha">
+    <button type="button" class="btn sec" id="btnSoltar">Soltar</button>
+    <button type="button" class="btn" id="btnFechaGato">Pronto</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="tf.min.js"></script>
+<script src="coco-ssd.min.js"></script>
+<script>
+"use strict";
+var $ = function (id) { return document.getElementById(id); };
+
+// ================= Só no celular =================
+function ehCelular() {
+  var ua = navigator.userAgent || "";
+  if (navigator.userAgentData && typeof navigator.userAgentData.mobile === "boolean") return navigator.userAgentData.mobile;
+  if (/Android|iPhone|iPod|Windows Phone|Mobile/i.test(ua)) return true;
+  // iPad se apresenta como Mac; não conta como celular.
+  return false;
+}
+if (!ehCelular()) {
+  $("bloqueio").hidden = false;
+  $("endereco").textContent = location.href.replace(/^https?:\/\//, "");
+  // Modo de teste: deixa abrir no computador, usando a webcam.
+  $("btnTestar").addEventListener("click", function () {
+    $("bloqueio").hidden = true;
+    $("app").hidden = false;
+    comeca();
+  });
+} else {
+  $("app").hidden = false;
+  comeca();
+}
+
+function comeca() {
+
+// ================= Dados do jogo =================
+var NOVELOS = {
+  n: { nome: "Novelo", chance: .45, cor: "#ff6b4a", fio: "#c9401f", txt: "45% de chance" },
+  g: { nome: "Novelão", chance: .7, cor: "#12b5a6", fio: "#0a7d73", txt: "70% de chance" },
+  m: { nome: "Novelo Mestre", chance: 1, cor: "#7b4dff", fio: "#ffc93c", txt: "Nunca falha" }
+};
+var RARIDADES = [
+  { id: "comum", nome: "Comum", cor: "#c8ffd9", xp: 50 },
+  { id: "incomum", nome: "Incomum", cor: "#bfe6ff", xp: 80 },
+  { id: "raro", nome: "Raro", cor: "#e2d4ff", xp: 120 },
+  { id: "super", nome: "Super raro", cor: "#c9f5f0", xp: 160 },
+  { id: "epico", nome: "Épico", cor: "#ffd0ea", xp: 220 },
+  { id: "lendario", nome: "Lendário", cor: "#ffe08a", xp: 400 },
+  { id: "mitico", nome: "Mítico", cor: "#ffb59e", xp: 800 },
+  { id: "secreto", nome: "Secreto", cor: "#d6d0e6", xp: 1500 },
+  { id: "impossivel", nome: "IMPOSSÍVEL", cor: "#1b1430", xp: 5000, escuro: true }
+];
+// Espécies que só valem em dias ou horas especiais.
+var QUANDO = {
+  sexta13: function (d) { return d.getDate() === 13 && d.getDay() === 5; },
+  meianoite: function (d) { return d.getHours() === 0; },
+  natal: function (d) { return d.getMonth() === 11 && d.getDate() === 25; },
+  anonovo: function (d) { return d.getMonth() === 0 && d.getDate() === 1; },
+  madrugada: function (d) { return d.getHours() >= 3 && d.getHours() < 5; },
+  // Gato do azar: só para quem errou 13 novelos seguidos logo antes de pegar.
+  azar: function (d, gato) { return !!(gato && gato.azar); }
+};
+// [id, nome, dica, raridade]
+var TIPOS = [
+  ["laranja", "Laranja", "cor de abóbora", "comum"],
+  ["preto", "Pretinho", "escuro como a noite", "comum"],
+  ["tigrado", "Tigrado", "cheio de listras", "comum"],
+  ["cinza", "Cinza", "cor de nuvem de chuva", "comum"],
+  ["branco", "Branquinho", "branco como leite", "comum"],
+  ["frajola", "Frajola", "preto e branco", "comum"],
+  ["rua", "Gato de rua", "mora na calçada", "comum"],
+  ["dorminhoco", "Dorminhoco", "pego dormindo", "comum"],
+  ["sofa", "Gato de sofá", "dono do melhor lugar da casa", "comum"],
+  ["lambedor", "Lambedor", "tomando banho de língua", "comum"],
+  ["curioso", "Curioso", "olhando direto para a câmera", "comum"],
+  ["sentado", "Sentadinho", "sentado feito estátua", "comum"],
+  ["rabo", "Rabo em pé", "rabo apontando para o céu", "comum"],
+  ["quintal", "Gato de quintal", "explorando o quintal", "comum"],
+
+  ["laranjabranco", "Laranja e branco", "abóbora com leite", "incomum"],
+  ["cinzabranco", "Cinza e branco", "nuvem com leite", "incomum"],
+  ["malhado", "Malhado", "manchas grandes pelo corpo", "incomum"],
+  ["tricolor", "Tricolor", "três cores misturadas", "incomum"],
+  ["filhote", "Filhote", "bem pequenininho", "incomum"],
+  ["gordo", "Fofão", "redondo feito uma bola", "incomum"],
+  ["janela", "Gato de janela", "olhando a rua lá de cima", "incomum"],
+  ["caixa", "Gato na caixa", "se cabe, ele senta", "incomum"],
+  ["telhado", "Gato de telhado", "passeando lá no alto", "incomum"],
+  ["espreguica", "Espreguiçador", "esticado feito elástico", "incomum"],
+  ["barriga", "Barriga pra cima", "pedindo carinho (ou não)", "incomum"],
+  ["cacador", "Caçador", "de olho num passarinho ou inseto", "incomum"],
+  ["miador", "Miador", "pego no meio do miau", "incomum"],
+  ["cama", "Gato na cama", "ocupando a cama inteira", "incomum"],
+  ["piscada", "Piscadinha", "de olhos fechados, todo feliz", "incomum"],
+
+  ["escaminha", "Escaminha", "preto e laranja salpicado", "raro"],
+  ["siames", "Siamês", "rosto e patas escuros", "raro"],
+  ["peludo", "Peludão", "pelo bem comprido", "raro"],
+  ["persa", "Persa", "peludo de cara achatada", "raro"],
+  ["angora", "Angorá", "branco, peludo e elegante", "raro"],
+  ["azul", "Azul russo", "cinza-azulado de olho verde", "raro"],
+  ["botas", "Gato de botas", "patinhas brancas", "raro"],
+  ["muro", "Equilibrista", "andando em cima do muro", "raro"],
+  ["ragdoll", "Ragdoll", "peludo, molinho e de olho azul", "raro"],
+  ["coleira", "Gato de coleira", "com coleira ou sininho", "raro"],
+  ["bocejo", "Bocejo", "pego com a boca aberta", "raro"],
+  ["paozinho", "Pãozinho", "sentado com as patas escondidas", "raro"],
+  ["agua", "Bebedor", "tomando água ou leite", "raro"],
+  ["noturno", "Olhos de farol", "de noite, com os olhos brilhando", "raro"],
+
+  ["abissinio", "Abissínio", "pelo cor de areia, bem magrinho", "super"],
+  ["bochecha", "Bochechudo", "cinza de cara redonda e bochechas", "super"],
+  ["luvas", "Luvas brancas", "escuro nas pontas, com luvinhas", "super"],
+  ["loja", "Gato de loja", "tomando conta de uma loja ou padaria", "super"],
+  ["arvore", "Gato na árvore", "empoleirado num galho", "super"],
+  ["carro", "Gato no carro", "deitado em cima de um carro", "super"],
+  ["planta", "Gato na planta", "escondido no meio das folhas", "super"],
+  ["brinquedo", "Brincalhão", "brincando com bolinha ou barbante", "super"],
+
+  ["mainecoon", "Maine Coon", "gigante de orelha com pincel", "epico"],
+  ["bengal", "Bengal", "pintado feito onça", "epico"],
+  ["orelha", "Orelha dobrada", "orelhinhas caídas para a frente", "epico"],
+  ["rabicho", "Rabo curto", "quase sem rabo", "epico"],
+  ["bigodudo", "Bigodudo", "mancha de bigode no focinho", "epico"],
+  ["dupla", "Dupla de gatos", "dois gatos na mesma foto", "epico"],
+  ["pernacurta", "Perna curta", "baixinho de patas curtinhas", "epico"],
+  ["pulo", "Pulo no ar", "pego no meio do salto", "epico"],
+  ["familia", "Mãe com filhotes", "a família toda junta", "epico"],
+  ["amigos", "Amigos improváveis", "gato e cachorro juntos", "epico"],
+  ["roupinha", "Gato de roupinha", "vestindo roupa ou gravata", "epico"],
+  ["pernudo", "Pernudo", "alto, orelhudo e todo pintado", "epico"],
+
+  ["pelado", "Pelado", "sem pelo nenhum", "lendario"],
+  ["olhos", "Olho de cada cor", "um azul e outro amarelo", "lendario"],
+  ["neve", "Branco de olho azul", "raro como neve", "lendario"],
+  ["sorte", "Gato da sorte", "preto de olho amarelo, à noite", "lendario"],
+  ["quimera", "Duas caras", "rosto dividido em duas cores", "lendario"],
+  ["seisdedos", "Seis dedos", "patas com dedos a mais", "lendario"],
+  ["albino", "Albino", "todo branco de olhos bem clarinhos", "lendario"],
+  ["gatarada", "Gatarada", "cinco gatos ou mais juntos", "lendario"],
+
+  ["sexta13", "Gato da sexta-feira 13", "um gato preto pego numa sexta 13", "mitico", "sexta13"],
+  ["meianoite", "Gato da meia-noite", "pego entre meia-noite e uma hora", "mitico", "meianoite"],
+  ["natal", "Gato de Natal", "pego no dia 25 de dezembro", "mitico", "natal"],
+  ["anonovo", "Gato do Ano Novo", "pego no dia 1º de janeiro", "mitico", "anonovo"],
+  ["gemeos", "Gêmeos", "dois gatos idênticos lado a lado", "mitico"],
+  ["gigante", "Gigante", "o maior gato que você já viu", "mitico"],
+
+  ["fantasma", "Gato fantasma", "branco, sozinho, na madrugada...", "secreto", "madrugada"],
+  ["rei", "Rei dos gatos", "todo rei usa alguma coisa na cabeça", "secreto"],
+  ["sorriso", "Gato sorridente", "ele parece estar rindo de você", "secreto"],
+  ["sorrateiro", "Gato sorrateiro", "só dá para ver um pedacinho dele", "secreto"],
+
+  ["azar", "Gato do azar", "só aparece para quem tem azar demais com os novelos", "impossivel", "azar"]
+].map(function (t) {
+  var r = RARIDADES.filter(function (x) { return x.id === t[3]; })[0];
+  return { id: t[0], nome: t[1], dica: t[2], rar: r, xp: r.xp, quando: t[4] ? QUANDO[t[4]] : null };
+});
+var CHAVE = "miaugo-v1";
+var S = (function () {
+  try { return JSON.parse(localStorage.getItem(CHAVE)) || null; } catch (e) { return null; }
+})() || { bolas: { n: 15, g: 5, m: 1 }, xp: 0, gatos: [], pote: 0, dia: "", lances: 0, falsos: 0 };
+
+// O LocaGato saiu do jogo: apaga a localização que ele tinha guardado no aparelho.
+if (S.casa || S.locas) { delete S.casa; delete S.locas; salva(); }
+
+function salva() {
+  try { localStorage.setItem(CHAVE, JSON.stringify(S)); return true; }
+  catch (e) { return false; }
+}
+function tipoDe(id) { return TIPOS.filter(function (t) { return t.id === id; })[0] || TIPOS[2]; }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function nivel() { return Math.floor(Math.sqrt(S.xp / 100)) + 1; }
+
+var toastT;
+function toast(msg, ms) {
+  var t = $("toast");
+  t.textContent = msg;
+  t.classList.add("on");
+  clearTimeout(toastT);
+  toastT = setTimeout(function () { t.classList.remove("on"); }, ms || 2600);
+}
+
+// Novelo desenhado em SVG (bola de lã com fios)
+function novelo(k) {
+  var n = NOVELOS[k];
+  return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="' + n.cor + '" stroke="#2b2140" stroke-width="6"/>' +
+    '<g fill="none" stroke="' + n.fio + '" stroke-width="5" stroke-linecap="round">' +
+    '<path d="M14 40c20-16 52-16 72 0"/><path d="M10 58c24-14 56-14 80 0"/><path d="M20 76c18-10 42-10 60 0"/>' +
+    '<path d="M36 10c-14 24-14 56 0 80"/><path d="M62 9c14 24 14 58 0 82"/></g>' +
+    (k === "g" ? '<circle cx="50" cy="50" r="13" fill="#fff" stroke="#2b2140" stroke-width="5"/>' : "") +
+    (k === "m" ? '<path d="M50 28l6.5 13.5 14.5 2-10.5 10.300 2.500 14.700L50 61.500 37 68.500l2.500-14.700L29 43.500l14.500-2z" fill="#ffc93c" stroke="#2b2140" stroke-width="4" stroke-linejoin="round"/>' : "") +
+    "</svg>";
+}
+
+// ================= Cabeçalho, abas e mochila =================
+function pintaTopo() {
+  var n = nivel(), base = (n - 1) * (n - 1) * 100, prox = n * n * 100;
+  $("nivelNum").textContent = n;
+  $("nivelTxt").textContent = "Nível " + n + " · " + S.gatos.length + (S.gatos.length === 1 ? " gato" : " gatos");
+  $("xpBar").style.width = ((S.xp - base) / (prox - base) * 100) + "%";
+}
+function ganhaXp(q) {
+  var antes = nivel();
+  S.xp += q;
+  var depois = nivel();
+  if (depois > antes) {
+    var ganhou = { n: 5 * (depois - antes), g: 2 * (depois - antes), m: 0 };
+    for (var l = antes + 1; l <= depois; l++) if (l % 5 === 0) ganhou.m++;
+    S.bolas.n += ganhou.n; S.bolas.g += ganhou.g; S.bolas.m += ganhou.m;
+    setTimeout(function () {
+      toast("🆙 Nível " + depois + "! +" + ganhou.n + " Novelos, +" + ganhou.g + " Novelões" + (ganhou.m ? ", +" + ganhou.m + " Mestre" : ""), 4000);
+    }, 400);
+  }
+}
+
+var sel = "n";
+function pintaNovelos() {
+  var caixa = $("novelos");
+  caixa.innerHTML = "";
+  Object.keys(NOVELOS).forEach(function (k) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.innerHTML = novelo(k) + NOVELOS[k].nome + "<b>×" + S.bolas[k] + "</b><small>" + Math.round(NOVELOS[k].chance * 100) + "% de chance</small>";
+    b.setAttribute("aria-pressed", k === sel);
+    if (!S.bolas[k]) b.className = "zero";
+    b.addEventListener("click", function () { sel = k; pintaNovelos(); });
+    caixa.appendChild(b);
+  });
+  $("voa").innerHTML = novelo(sel);
+}
+
+function pintaMochila() {
+  var itens = $("itens");
+  itens.innerHTML = "";
+  Object.keys(NOVELOS).forEach(function (k) {
+    var d = document.createElement("div");
+    d.className = "card item";
+    d.innerHTML = novelo(k) + "<div><b>" + NOVELOS[k].nome + "</b><br><span class='small muted'>" + NOVELOS[k].txt + '</span></div><span class="qtd">×' + S.bolas[k] + "</span>";
+    itens.appendChild(d);
+  });
+  var tipos = {};
+  S.gatos.forEach(function (g) { tipos[g.tipo] = 1; });
+  $("stats").innerHTML = "<div><b>" + S.gatos.length + "</b>gatos pegos</div><div><b>" + S.lances + "</b>novelos jogados</div><div><b>" + S.falsos + "</b>gatos falsos barrados</div>";
+  pintaPote();
+}
+function pintaPote() {
+  var falta = S.pote + 600000 - Date.now(), b = $("btnPote");
+  b.disabled = falta > 0;
+  b.textContent = falta > 0 ? "Volte em " + Math.ceil(falta / 60000) + " min" : "Encher o pote";
+}
+$("btnPote").addEventListener("click", function () {
+  if (S.pote + 600000 > Date.now()) return;
+  S.pote = Date.now();
+  var g = Math.random() < .35 ? 1 : 0, m = Math.random() < .04 ? 1 : 0;
+  S.bolas.n += 3; S.bolas.g += g; S.bolas.m += m;
+  salva(); pintaMochila(); pintaNovelos();
+  toast("🥣 +3 Novelos" + (g ? ", +1 Novelão" : "") + (m ? ", +1 Novelo Mestre!" : ""));
+});
+setInterval(function () { if (!$("vMochila").hidden) pintaPote(); }, 20000);
+
+// Presente do dia
+(function () {
+  var d = new Date(), hoje = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+  if (S.dia === hoje) return;
+  var primeira = !S.dia;
+  S.dia = hoje;
+  if (!primeira) {
+    S.bolas.n += 5; S.bolas.g += 1;
+    setTimeout(function () { toast("🎁 Presente do dia: +5 Novelos e +1 Novelão!", 4000); }, 800);
+  }
+  salva();
+})();
+
+[].forEach.call(document.querySelectorAll("nav button"), function (b) {
+  b.addEventListener("click", function () {
+    ["vCacar", "vDex", "vMochila"].forEach(function (v) { $(v).hidden = v !== b.dataset.v; });
+    [].forEach.call(document.querySelectorAll("nav button"), function (o) {
+      if (o === b) o.setAttribute("aria-current", "page"); else o.removeAttribute("aria-current");
+    });
+    if (b.dataset.v === "vDex") pintaDex();
+    if (b.dataset.v === "vMochila") pintaMochila();
+    if (b.dataset.v !== "vCacar") paraCamera();
+    scrollTo(0, 0);
+  });
+});
+
+// ================= Gatodex =================
+var SOMBRA = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 21V5l11 8a17 17 0 0 1 12 0l11-8v16a17 17 0 1 1-34 0z" fill="#2b2140"/></svg>';
+function pintaDex() {
+  var porTipo = {};
+  S.gatos.forEach(function (g) { (porTipo[g.tipo] = porTipo[g.tipo] || []).push(g); });
+  var tem = Object.keys(porTipo).length;
+  $("dexTxt").textContent = tem + " de " + TIPOS.length + " espécies";
+  $("dexBar").style.width = (tem / TIPOS.length * 100) + "%";
+
+  var tipos = $("tipos");
+  tipos.innerHTML = "";
+  var num = 0;
+  RARIDADES.forEach(function (r) {
+    var doGrupo = TIPOS.filter(function (t) { return t.rar === r; });
+    var pegos = doGrupo.filter(function (t) { return porTipo[t.id]; }).length;
+    var titulo = document.createElement("h3");
+    titulo.className = "rar";
+    titulo.innerHTML = '<span style="background:' + r.cor + (r.escuro ? ";color:#fff" : "") + '">' + r.nome + "</span> " + pegos + " de " + doGrupo.length + " · " + r.xp + " XP cada";
+    tipos.appendChild(titulo);
+    var grade = document.createElement("div");
+    grade.className = "grade";
+    doGrupo.forEach(function (t) {
+      var lista = porTipo[t.id], d = document.createElement("div");
+      d.className = "tipo" + (r.escuro ? " escuro" : "");
+      d.style.background = r.cor;
+      var n = "Nº " + String(++num).padStart(2, "0");
+      if (lista) {
+        var img = document.createElement("img");
+        img.src = lista[lista.length - 1].foto;
+        img.alt = "Gato " + t.nome + " que você pegou";
+        d.appendChild(img);
+        d.insertAdjacentHTML("beforeend", '<span class="selo">×' + lista.length + '</span><div class="nome"><i>' + n + "</i>" + esc(t.nome) + "<small>" + esc(t.dica) + "</small></div>");
+      } else {
+        d.className += " falta";
+        d.innerHTML = '<div class="foto" aria-hidden="true">' + (t.quando ? '<span class="hora">⏰</span>' : SOMBRA) + '</div><div class="nome"><i>' + n + "</i>???<small>" + esc(t.dica) + "</small></div>";
+      }
+      grade.appendChild(d);
+    });
+    tipos.appendChild(grade);
+  });
+
+  var meus = $("meus");
+  meus.innerHTML = "";
+  $("meusTxt").textContent = "(" + S.gatos.length + ")";
+  $("semGatos").hidden = S.gatos.length > 0;
+  S.gatos.slice().reverse().forEach(function (g) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "meu";
+    var img = document.createElement("img");
+    img.src = g.foto; img.alt = "";
+    var s = document.createElement("span");
+    s.textContent = g.nome;
+    b.appendChild(img); b.appendChild(s);
+    b.addEventListener("click", function () { abreGato(g); });
+    meus.appendChild(b);
+  });
+}
+
+var gatoAberto = null;
+function abreGato(g) {
+  gatoAberto = g;
+  $("gatoT").textContent = g.nome;
+  $("gatoFoto").src = g.foto;
+  $("gatoFoto").alt = "Foto de " + g.nome;
+  $("gatoNome").value = g.nome;
+  $("gatoFicha").textContent = tipoDe(g.tipo).nome + " (" + tipoDe(g.tipo).rar.nome + ") · Fofura " + g.fofura + " · pego com " + NOVELOS[g.bola].nome + " em " + new Date(g.data).toLocaleDateString("pt-BR");
+  $("dlgGato").showModal();
+}
+$("btnFechaGato").addEventListener("click", function () {
+  var nome = $("gatoNome").value.trim();
+  if (nome && gatoAberto) { gatoAberto.nome = nome; salva(); }
+  $("dlgGato").close(); pintaDex();
+});
+$("btnSoltar").addEventListener("click", function () {
+  if (!gatoAberto || !confirm("Soltar " + gatoAberto.nome + "? A foto some da Gatodex.")) return;
+  S.gatos = S.gatos.filter(function (g) { return g !== gatoAberto; });
+  salva(); $("dlgGato").close(); pintaDex(); pintaTopo();
+  toast("Tchau, " + gatoAberto.nome + "! 👋");
+});
+
+// ================= Câmera e farejador de gatos =================
+var video = $("video"), mira = $("mira"), cam = $("cam"), statusEl = $("status"), voa = $("voa");
+var fluxo = null, modelo = null, ligada = false;
+var estado = "parado";   // parado | procurando | pronto | lancando
+var alvo = null;         // caixa do gato na imagem da câmera [x, y, l, a]
+var historico = [];      // últimos vereditos: "gato", "falso" ou "nada"
+var naMira = false;      // havia um gato pronto para pegar
+var avisoAte = 0;        // enquanto não passar, o aviso de fuga fica na tela
+
+function status(txt, classe) {
+  statusEl.hidden = !txt;
+  statusEl.textContent = txt || "";
+  statusEl.className = "status" + (classe ? " " + classe : "");
+}
+
+$("btnCam").addEventListener("click", abreCamera);
+function abreCamera() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    $("introMsg").textContent = "Este navegador não deixa usar a câmera. Tente pelo Chrome ou Safari.";
+    return;
+  }
+  $("btnCam").disabled = true;
+  $("introMsg").textContent = "Abrindo a câmera…";
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } }, audio: false })
+    .then(function (f) {
+      fluxo = f;
+      video.srcObject = f;
+      return video.play();
+    })
+    .then(function () {
+      $("intro").hidden = true;
+      ligada = true;
+      estado = "procurando";
+      historico = [];
+      cam.classList.add("buscando");
+      status(modelo ? "Procurando gatos…" : "Acordando o farejador de gatos…");
+      return modelo || cocoSsd.load({ base: "lite_mobilenet_v2" });
+    })
+    .then(function (m) {
+      modelo = m;
+      if (ligada) { status("Procurando gatos…"); ciclo(); }
+    })
+    .catch(function (e) {
+      paraCamera();
+      $("introMsg").textContent = e && (e.name === "NotAllowedError" || e.name === "SecurityError")
+        ? "Você precisa deixar o site usar a câmera para caçar gatos."
+        : e && e.name === "NotFoundError" ? "Não achei nenhuma câmera neste aparelho."
+        : "Não consegui ligar a câmera ou o farejador. Confira a internet e tente de novo.";
+    });
+}
+function paraCamera() {
+  ligada = false;
+  estado = "parado";
+  cam.classList.remove("buscando", "travado");
+  alvo = null;
+  if (fluxo) fluxo.getTracks().forEach(function (t) { t.stop(); });
+  fluxo = null;
+  video.srcObject = null;
+  $("intro").hidden = false;
+  $("btnCam").disabled = false;
+  $("introMsg").textContent = "Só vale gato de verdade: foto, tela e pelúcia são barrados.";
+  $("congela").hidden = true;
+  voa.hidden = true; $("dica").hidden = true;
+  status("");
+  mira.getContext("2d").clearRect(0, 0, mira.width, mira.height);
+}
+document.addEventListener("visibilitychange", function () { if (document.hidden && ligada && estado !== "lancando") paraCamera(); });
+
+function ciclo() {
+  if (!ligada) return;
+  if (estado === "lancando" || video.readyState < 2) { setTimeout(ciclo, 300); return; }
+  modelo.detect(video, 12, .3).then(function (achados) {
+    if (ligada && estado !== "lancando") julga(achados);
+    setTimeout(ciclo, 250);
+  }).catch(function () { setTimeout(ciclo, 800); });
+}
+
+// ---------- Anti-gato-falso ----------
+var TELAS = { "tv": "uma TV", "laptop": "um computador", "cell phone": "um celular", "book": "um livro ou papel" };
+function area(c) { return c[2] * c[3]; }
+function cruzam(a, b) {
+  var l = Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0]);
+  var h = Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1]);
+  return l > 0 && h > 0 ? l * h : 0;
+}
+// Olha uma leitura da câmera e diz: gato de verdade, gato falso ou nada.
+function examina(achados) {
+  var gato = null;
+  achados.forEach(function (a) {
+    if (a.class !== "cat" || a.score < .5 || (gato && a.score <= gato.score)) return;
+    // Só vale gato que aparece na parte da imagem que está na tela.
+    var c = naTela(a.bbox), mx = c[0] + c[2] / 2, my = c[1] + c[3] / 2;
+    if (mx > 0 && my > 0 && mx < cam.clientWidth && my < cam.clientHeight) gato = a;
+  });
+  if (!gato) {
+    var outro = achados.filter(function (a) { return a.score >= .55 && (a.class === "dog" || a.class === "teddy bear"); })[0];
+    return { v: "nada", msg: outro ? (outro.class === "dog" ? "Isso é um cachorro! 🐶 Procure um gato." : "Pelúcia não vale! 🧸") : "" };
+  }
+  for (var i = 0; i < achados.length; i++) {
+    var a = achados[i];
+    if (a === gato) continue;
+    var dentro = cruzam(gato.bbox, a.bbox) / area(gato.bbox);
+    if (TELAS[a.class] && a.score >= .3 && dentro >= .6)
+      return { v: "falso", msg: "🚫 Gato falso! Isso é " + TELAS[a.class] + "." };
+    if (a.class === "teddy bear" && a.score >= .4 && dentro >= .5)
+      return { v: "falso", msg: "🚫 Gato falso! Pelúcia não vale. 🧸" };
+  }
+  return { v: "gato", caixa: gato.bbox };
+}
+
+function julga(achados) {
+  var r = examina(achados);
+  historico.push(r.v);
+  if (historico.length > 6) historico.shift();
+  var gatos = historico.filter(function (v) { return v === "gato"; }).length;
+  var falsos = historico.filter(function (v) { return v === "falso"; }).length;
+
+  if (r.v === "falso") {
+    naMira = false;
+    if (falsos === 1) { S.falsos++; salva(); if (navigator.vibrate) navigator.vibrate([60, 40, 60]); }
+    alvo = null; estado = "procurando";
+    status(r.msg, "falso");
+  } else if (r.v === "gato" && falsos > 0) {
+    // Um gato falso visto há pouco ainda trava a mira: nada de piscar para enganar.
+    alvo = null; estado = "procurando";
+    status("🚫 Gato falso visto agora há pouco. Aponte para um gato de verdade.", "falso");
+  } else if (r.v === "gato") {
+    alvo = r.caixa;
+    if (gatos >= 2) naMira = true;   // já dá para dizer que tinha um gato na tela
+    if (gatos >= 4) {
+      estado = "pronto";
+      status("🐱 Gato na mira! Jogue o novelo!", "ok");
+    } else {
+      estado = "procurando";
+      status("Achei alguma coisa… segure firme!");
+    }
+  } else {
+    alvo = null; estado = "procurando";
+    if (naMira && gatos === 0) {
+      // Estava na mira e sumiu da câmera.
+      naMira = false;
+      avisoAte = Date.now() + 3000;
+      toast("🙀 Oh não! O gato fugiu!", 3000);
+      if (navigator.vibrate) navigator.vibrate(120);
+    }
+    if (Date.now() < avisoAte) status("🙀 Oh não! O gato fugiu!", "falso");
+    else status(r.msg || "Procurando gatos…");
+  }
+  voa.hidden = estado !== "pronto";
+  $("dica").hidden = estado !== "pronto";
+  cam.classList.toggle("buscando", estado === "procurando");
+  cam.classList.toggle("travado", estado === "pronto");
+  desenhaMira();
+}
+
+// Converte uma caixa da imagem da câmera para a posição na tela (o vídeo é cortado para caber).
+function naTela(c) {
+  var bw = cam.clientWidth, bh = cam.clientHeight, vw = video.videoWidth, vh = video.videoHeight;
+  var e = Math.max(bw / vw, bh / vh), ox = (bw - vw * e) / 2, oy = (bh - vh * e) / 2;
+  return [c[0] * e + ox, c[1] * e + oy, c[2] * e, c[3] * e];
+}
+function desenhaMira() {
+  var dpr = window.devicePixelRatio || 1, w = cam.clientWidth, h = cam.clientHeight;
+  if (mira.width !== w * dpr) { mira.width = w * dpr; mira.height = h * dpr; }
+  var ctx = mira.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  if (!alvo) return;
+  var c = naTela(alvo), pronto = estado === "pronto", t = Math.min(c[2], c[3]) * .22;
+  ctx.lineWidth = 5;
+  ctx.lineCap = "round";
+  ctx.strokeStyle = pronto ? "#3dff8b" : "#ffc93c";
+  // Só os quatro cantos, como uma mira.
+  [[c[0], c[1], 1, 1], [c[0] + c[2], c[1], -1, 1], [c[0], c[1] + c[3], 1, -1], [c[0] + c[2], c[1] + c[3], -1, -1]].forEach(function (p) {
+    ctx.beginPath();
+    ctx.moveTo(p[0] + t * p[2], p[1]); ctx.lineTo(p[0], p[1]); ctx.lineTo(p[0], p[1] + t * p[3]);
+    ctx.stroke();
+  });
+}
+
+// ---------- Foto, cor do pelo e "impressão digital" da imagem ----------
+function recorta(caixa, lado) {
+  var m = .1, x = Math.max(0, caixa[0] - caixa[2] * m), y = Math.max(0, caixa[1] - caixa[3] * m);
+  var l = Math.min(video.videoWidth - x, caixa[2] * (1 + 2 * m)), a = Math.min(video.videoHeight - y, caixa[3] * (1 + 2 * m));
+  // Recorte quadrado em volta do gato
+  var q = Math.min(Math.max(l, a), video.videoWidth, video.videoHeight);
+  var cx = x + l / 2, cy = y + a / 2;
+  var qx = Math.min(Math.max(0, cx - q / 2), video.videoWidth - q), qy = Math.min(Math.max(0, cy - q / 2), video.videoHeight - q);
+  var c = document.createElement("canvas");
+  c.width = c.height = lado;
+  c.getContext("2d").drawImage(video, qx, qy, q, q, 0, 0, lado, lado);
+  return c;
+}
+// Impressão digital 9x8: compara o brilho de vizinhos. Imagens iguais dão quase o mesmo código.
+function digital(canvas) {
+  var c = document.createElement("canvas");
+  c.width = 9; c.height = 8;
+  var ctx = c.getContext("2d");
+  ctx.drawImage(canvas, 0, 0, 9, 8);
+  var d = ctx.getImageData(0, 0, 9, 8).data, bits = "";
+  for (var y = 0; y < 8; y++) for (var x = 0; x < 8; x++) {
+    var i = (y * 9 + x) * 4, j = i + 4;
+    bits += (d[i] * 3 + d[i + 1] * 6 + d[i + 2]) > (d[j] * 3 + d[j + 1] * 6 + d[j + 2]) ? "1" : "0";
+  }
+  return bits;
+}
+function diferenca(a, b) {
+  var n = 0;
+  for (var i = 0; i < 64; i++) if (a[i] !== b[i]) n++;
+  return n;
+}
+// Chute do tipo pelo pelo: olha as cores do miolo da foto.
+function chutaTipo(canvas) {
+  var c = document.createElement("canvas");
+  c.width = c.height = 24;
+  var ctx = c.getContext("2d");
+  ctx.drawImage(canvas, canvas.width * .25, canvas.height * .25, canvas.width * .5, canvas.height * .5, 0, 0, 24, 24);
+  var d = ctx.getImageData(0, 0, 24, 24).data, n = 576, escuro = 0, claro = 0, laranja = 0, cinza = 0;
+  for (var i = 0; i < d.length; i += 4) {
+    var r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    var luz = (r * 3 + g * 6 + b) / 10, sat = mx ? (mx - mn) / mx : 0;
+    if (luz < 60) escuro++;
+    else if (luz > 185 && sat < .22) claro++;
+    else if (r > g && g > b && sat > .35 && r - b > 50) laranja++;
+    else if (sat < .16) cinza++;
+  }
+  if (escuro / n > .25 && claro / n > .2) return "frajola";
+  if (laranja / n > .35) return "laranja";
+  if (escuro / n > .55) return "preto";
+  if (claro / n > .55) return "branco";
+  if (cinza / n > .5) return "cinza";
+  return "tigrado";
+}
+
+// ---------- Lançar o novelo ----------
+var toque = null;
+voa.addEventListener("pointerdown", function (e) {
+  if (estado !== "pronto") return;
+  toque = { y: e.clientY, t: Date.now() };
+  voa.setPointerCapture(e.pointerId);
+});
+voa.addEventListener("pointermove", function (e) {
+  if (!toque || estado !== "pronto") return;
+  voa.style.transition = "none";
+  voa.style.transform = "translateY(" + Math.min(0, e.clientY - toque.y) + "px)";
+});
+voa.addEventListener("pointerup", function (e) {
+  if (!toque) return;
+  var subiu = toque.y - e.clientY;
+  toque = null;
+  voa.style.transition = "";
+  // Vale deslizar para cima ou só tocar no novelo.
+  if (subiu > 30 || Math.abs(subiu) < 8) lanca();
+  else voa.style.transform = "";
+});
+voa.addEventListener("pointercancel", function () { toque = null; voa.style.transition = ""; voa.style.transform = ""; });
+
+function lanca() {
+  if (estado !== "pronto" || !alvo) return;
+  if (!S.bolas[sel]) { voa.style.transform = ""; toast("Acabou esse novelo! Escolha outro ou encha o pote na Mochila."); return; }
+
+  var foto = recorta(alvo, 360), marca = digital(foto);
+  var repetido = S.gatos.some(function (g) { return g.marca && diferenca(g.marca, marca) <= 5; });
+  if (repetido) {
+    voa.style.transform = "";
+    S.falsos++; salva();
+    toast("🚫 Essa mesma imagem você já pegou! Procure outro gato.", 3500);
+    return;
+  }
+
+  estado = "lancando";
+  cam.classList.remove("buscando", "travado");
+  S.bolas[sel]--; S.lances++;
+  salva(); pintaNovelos();
+  $("dica").hidden = true;
+
+  // Congela a imagem: a foto guardada é exatamente a do gato que estava na mira.
+  var cheio = document.createElement("canvas");
+  cheio.width = video.videoWidth; cheio.height = video.videoHeight;
+  cheio.getContext("2d").drawImage(video, 0, 0);
+  var congela = $("congela");
+  congela.src = cheio.toDataURL("image/jpeg", .7);
+  congela.hidden = false;
+
+  var c = naTela(alvo), bola = sel;
+  var dx = c[0] + c[2] / 2 - cam.clientWidth / 2;
+  var dy = c[1] + c[3] / 2 - (cam.clientHeight - 14 - 42);
+  voa.style.transform = "translate(" + dx + "px," + dy + "px) scale(.6) rotate(540deg)";
+  status("Lá vai o novelo…");
+
+  var pegou = Math.random() < NOVELOS[bola].chance;
+  var calmo = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  setTimeout(function () {
+    $("flash").classList.remove("vai"); void $("flash").offsetWidth; $("flash").classList.add("vai");
+    mira.getContext("2d").clearRect(0, 0, mira.width, mira.height);
+    voa.classList.add("treme");
+    status("Enrolando o gato…");
+  }, calmo ? 50 : 600);
+  setTimeout(function () {
+    voa.classList.remove("treme");
+    if (pegou) {
+      voa.classList.add("pegou");
+      if (navigator.vibrate) navigator.vibrate(200);
+      setTimeout(function () { voa.classList.remove("pegou"); mostraPegou(foto, marca, bola); }, 500);
+    } else {
+      voa.classList.add("abriu");
+      S.erros = (S.erros || 0) + 1; salva();
+      status("O gato escapou do novelo! Tente de novo.", "falso");
+      setTimeout(volta, 1100);
+    }
+  }, calmo ? 400 : 2200);
+}
+function volta() {
+  voa.classList.remove("abriu");
+  voa.style.transition = "none";
+  voa.style.transform = "";
+  void voa.offsetWidth;
+  voa.style.transition = "";
+  $("congela").hidden = true;
+  historico = [];
+  alvo = null;
+  naMira = false;
+  voa.hidden = true;
+  if (ligada) { estado = "procurando"; status("Procurando gatos…"); }
+}
+
+// ---------- Gato pego ----------
+var novo = null;
+var NOMES = ["Mingau", "Bolota", "Pipoca", "Fumaça", "Paçoca", "Biscoito", "Sardinha", "Pantufa", "Feijão", "Tapioca", "Jujuba", "Bigode"];
+(function () {
+  RARIDADES.forEach(function (r) {
+    var grupo = document.createElement("optgroup");
+    grupo.label = r.nome + " (" + r.xp + " XP)";
+    TIPOS.forEach(function (t) {
+      if (t.rar !== r) return;
+      var o = document.createElement("option");
+      o.value = t.id; o.textContent = t.nome + " (" + t.dica + ")";
+      o.dataset.quando = t.quando ? "1" : "";
+      grupo.appendChild(o);
+    });
+    $("pegouTipo").appendChild(grupo);
+  });
+})();
+function mostraPegou(foto, marca, bola) {
+  novo = { foto: foto.toDataURL("image/jpeg", .72), marca: marca, bola: bola, fofura: 40 + Math.floor(Math.random() * 61), data: Date.now() };
+  if ((S.erros || 0) >= 13) novo.azar = true;
+  S.erros = 0;
+  $("pegouFoto").src = novo.foto;
+  $("pegouNome").value = NOMES[Math.floor(Math.random() * NOMES.length)];
+  // Espécies de dia ou hora especial só ficam liberadas na hora certa.
+  var agora = new Date();
+  [].forEach.call($("pegouTipo").options, function (o) {
+    if (o.dataset.quando) o.disabled = !tipoDe(o.value).quando(agora, novo);
+  });
+  $("pegouTipo").value = chutaTipo(foto);
+  $("pegouFicha").textContent = "Fofura " + novo.fofura + " · pego com " + NOVELOS[bola].nome;
+  $("dlgPegou").showModal();
+}
+$("dlgPegou").addEventListener("cancel", function (e) { e.preventDefault(); });
+$("btnGuardar").addEventListener("click", function () {
+  if (!novo) return;
+  novo.nome = $("pegouNome").value.trim() || "Gato sem nome";
+  novo.tipo = $("pegouTipo").value;
+  var t = tipoDe(novo.tipo);
+  if (t.quando && !t.quando(new Date(novo.data), novo)) { toast("Essa espécie só vale no dia ou na hora certa!"); return; }
+  var inedito = !S.gatos.some(function (g) { return g.tipo === novo.tipo; });
+  S.gatos.push(novo);
+  ganhaXp(t.xp + (inedito ? 100 : 0));
+  if (!salva()) {
+    // Sem espaço no aparelho: desfaz para não perder o resto do jogo.
+    S.gatos.pop();
+    salva();
+    toast("O álbum está cheio! Solte alguns gatos na Gatodex para guardar este.", 4500);
+  } else {
+    toast("✨ " + novo.nome + " entrou na Gatodex! +" + (t.xp + (inedito ? 100 : 0)) + " XP" + (inedito ? " (espécie nova!)" : ""), 3500);
+  }
+  novo = null;
+  $("dlgPegou").close();
+  pintaTopo(); pintaNovelos();
+  volta();
+});
+
+pintaTopo();
+pintaNovelos();
+window.addEventListener("resize", desenhaMira);
+
+} // comeca
+</script>
+</body>
+</html>
