@@ -6,6 +6,12 @@
 <meta name="description" content="MiauGo: ache gatos de verdade com a câmera do celular, jogue o novelo e complete a Gatodex.">
 <meta name="theme-color" content="#2b2140">
 <title>MiauGo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MiauGo">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
 <style>
 /* Jogo de celular em uma coluna: cabeçalho com selo de nível, a tela da vez (Caçar, Gatodex, Mochila)
@@ -71,8 +77,8 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 /* ---------- Estrutura ---------- */
 .app { min-height: 100%; max-width: 520px; margin: 0 auto; padding: 0 14px calc(104px + env(safe-area-inset-bottom)); }
 header { display: flex; align-items: center; gap: 10px; padding: 12px 0 12px; }
-.logo { display: flex; align-items: center; gap: 8px; margin: 0; font-family: var(--display); font-weight: 700; font-size: 1.8rem; line-height: 1; letter-spacing: -.01em; }
-.logo svg { width: 40px; height: 40px; flex: none; }
+.logo { display: flex; align-items: center; gap: 6px; margin: 0; font-family: var(--display); font-weight: 700; font-size: 1.45rem; line-height: 1; letter-spacing: -.01em; }
+.logo svg { width: 34px; height: 34px; flex: none; }
 .logo b { color: var(--coral); font-weight: 700; }
 .nivel { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .nivel .selo {
@@ -88,7 +94,7 @@ header { display: flex; align-items: center; gap: 10px; padding: 12px 0 12px; }
   font-size: 1.3rem;
   box-shadow: 0 3px 0 var(--ink);
 }
-.nivel .info { min-width: 108px; font-weight: 600; font-size: .82rem; }
+.nivel .info { min-width: 92px; font-weight: 600; font-size: .82rem; }
 .nivel .xp { height: 10px; margin-top: 4px; border: 2px solid var(--ink); border-radius: 9px; background: #fff; overflow: hidden; }
 .nivel .xp i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--teal), #5fe3c2); transition: width .5s; }
 
@@ -111,13 +117,14 @@ nav {
 }
 nav button {
   flex: 1;
-  padding: 7px 2px 8px;
+  min-width: 0;
+  padding: 7px 0 8px;
   border: 0;
   border-radius: 19px;
   background: transparent;
   color: #cfc5e6;
   font-weight: 600;
-  font-size: .82rem;
+  font-size: .74rem;
   transition: background .2s, transform .2s;
 }
 nav button span { display: block; font-size: 1.55rem; line-height: 1.15; transition: transform .2s; }
@@ -320,6 +327,78 @@ h3.rar::after { content: ""; flex: 1; height: 3px; border-radius: 3px; backgroun
 :root[data-tema="chiclete"] { --bg: #ffe8f2; --pata: #ffd0e3; --coral: #ff3f97; --coral2: #ff74b4; --teal: #7b4dff; }
 :root[data-tema="ceu"] { --bg: #e5f2ff; --pata: #cbe3fa; --coral: #2f7df6; --coral2: #5b9dff; --ouro: #ffd65c; }
 
+/* ---------- Perfil, missões, medalhas e trocas ---------- */
+.avatar {
+  flex: none;
+  width: 44px; height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: #fff center / cover;
+  font-size: 1.5rem;
+  line-height: 1;
+  box-shadow: 0 3px 0 var(--ink);
+  overflow: hidden;
+}
+.cartao { display: flex; align-items: center; gap: 12px; margin-top: 6px; background: linear-gradient(135deg, #fff 40%, #ffe2c2); }
+.cartao .fotoP { flex: none; width: 76px; height: 76px; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 50%; background: #fff center / cover; font-size: 2.8rem; line-height: 1; box-shadow: 0 4px 0 var(--ink); }
+.cartao .dados { flex: 1; min-width: 0; font-size: .85rem; color: var(--muted); }
+.cartao .dados b { display: block; font-family: var(--display); font-weight: 700; font-size: 1.4rem; line-height: 1.1; color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
+.cartao .dados span { display: block; }
+.cartao .cod strong { color: var(--ink); letter-spacing: .08em; }
+.cartao .btn { flex: none; padding: 8px 14px; font-size: .9rem; }
+.troca { text-align: center; background: linear-gradient(180deg, #fff, #e6dcff); }
+.troca .big { font-size: 3rem; line-height: 1; }
+.linha2 { display: flex; gap: 8px; }
+.linha2 .btn { flex: 1; padding: 9px 6px; font-size: .9rem; }
+.link { padding: 0; border: 0; background: none; color: var(--coral); font-weight: 600; text-decoration: underline; }
+
+.missoes { display: grid; gap: 8px; }
+.missao { position: relative; padding: 10px 12px 12px; border: 3px solid var(--ink); border-radius: 18px; background: #fff; box-shadow: 0 4px 0 var(--ink); font-weight: 600; font-size: .95rem; }
+.missao .premio { float: right; margin-left: 8px; padding: 1px 10px; border: 2px solid var(--ink); border-radius: 999px; background: var(--ouro); font-size: .82rem; }
+.missao .prog { clear: both; height: 10px; margin-top: 8px; border: 2px solid var(--ink); border-radius: 9px; background: #fff; overflow: hidden; }
+.missao .prog i { display: block; height: 100%; background: var(--teal); }
+.missao.feita { background: #c8ffd9; }
+.missao.feita .premio { background: #fff; }
+
+.medalhas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.medalha { padding: 8px 2px 6px; border: 3px solid var(--ink); border-radius: 16px; background: linear-gradient(160deg, #fff6d6, var(--ouro)); text-align: center; font-size: .66rem; font-weight: 600; line-height: 1.15; box-shadow: 0 4px 0 var(--ink); }
+.medalha span { display: block; font-size: 1.9rem; line-height: 1.2; }
+.medalha.falta { background: #fff; border-style: dashed; box-shadow: none; color: var(--muted); }
+.medalha.falta span { filter: grayscale(1); opacity: .35; }
+
+h2 select { margin-left: auto; padding: 4px 8px; border: 3px solid var(--ink); border-radius: 12px; background: #fff; font-family: var(--body); font-weight: 600; font-size: .8rem; }
+.meu { position: relative; }
+.meu .marca { position: absolute; top: 3px; left: 4px; font-size: .95rem; text-shadow: 0 1px 0 #fff; }
+
+.acoes { display: flex; gap: 6px; margin-top: 10px; }
+.acoes button { flex: 1; padding: 7px 2px; border: 3px solid var(--ink); border-radius: 14px; background: #fff; font-weight: 600; font-size: .75rem; box-shadow: 0 3px 0 var(--ink); }
+.acoes button span { display: block; font-size: 1.3rem; line-height: 1.2; }
+.acoes button[aria-pressed="true"] { background: var(--ouro); }
+
+.avatares { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.avatares button { aspect-ratio: 1; padding: 0; border: 3px solid var(--ink); border-radius: 14px; background: #fff; font-size: 1.5rem; line-height: 1; }
+.avatares button[aria-pressed="true"] { background: var(--ouro); box-shadow: 0 3px 0 var(--ink); transform: translateY(-2px); }
+
+.codigo { margin: 6px 0; font-family: var(--display); font-weight: 700; font-size: 3rem; letter-spacing: .2em; text-align: center; }
+#trCodigo { text-transform: uppercase; text-align: center; letter-spacing: .2em; font-weight: 700; }
+.mesa { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 1.6rem; }
+.mesa .lado { flex: 1; min-width: 0; padding: 6px; border: 3px dashed var(--ink); border-radius: 16px; background: #f6f1ff; font-size: .8rem; font-weight: 600; text-align: center; }
+.mesa .lado.cheio { border-style: solid; background: #fff; box-shadow: 0 4px 0 var(--ink); }
+.mesa .lado.ok { background: #c8ffd9; }
+.mesa .lado img { border-width: 2px; border-radius: 10px; box-shadow: none; margin-bottom: 4px; }
+.mesa .lado .vazio2 { display: grid; place-items: center; aspect-ratio: 1; font-size: 2rem; color: var(--muted); }
+.escolhe { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; max-height: 190px; margin-top: 10px; padding: 6px; border: 3px solid var(--ink); border-radius: 14px; overflow: auto; }
+.escolhe button { padding: 0; border: 2px solid var(--ink); border-radius: 10px; overflow: hidden; background: #fff; }
+.escolhe img { border: 0; border-radius: 0; box-shadow: none; }
+.ficha.erro { color: #c22f12; }
+
+.coracoes { position: fixed; inset: 0; z-index: 30; pointer-events: none; overflow: hidden; }
+.coracoes span { position: absolute; bottom: 30%; font-size: 2rem; animation: sobe 1.3s ease-out forwards; }
+@keyframes sobe { to { transform: translateY(-45vh) scale(1.6); opacity: 0; } }
+
 /* ---------- Mochila ---------- */
 .itens { display: grid; gap: 10px; }
 .item { display: flex; align-items: center; gap: 12px; }
@@ -379,7 +458,55 @@ dialog .ficha { margin: 12px 0 0; font-size: .9rem; font-weight: 600; color: var
 }
 .toast.on { opacity: 1; transform: translate(-50%, 0) scale(1); }
 
+
+/* ---------- Baixar o app ---------- */
+.baixar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; background: linear-gradient(135deg, #fff, #fff1c9); }
+.baixar .ico { font-size: 2rem; }
+.baixar > div { flex: 1; min-width: 0; }
+.baixar .btn { padding: 9px 16px; font-size: 1rem; }
+
+/* ---------- Capricho no visual: cabeçalho em cápsula, cartas com brilho por raridade, confete ---------- */
+body::before { content: ""; position: fixed; inset: 0 0 auto 0; height: 240px; z-index: -1; pointer-events: none;
+  background: radial-gradient(120% 100% at 50% 0%, color-mix(in srgb, var(--coral) 26%, transparent), transparent 70%); }
+header { position: sticky; top: 8px; z-index: 4; margin: 8px 0 4px; padding: 8px 12px; border: 3px solid var(--ink); border-radius: 24px;
+  background: rgba(255, 255, 255, .9); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 5px 0 var(--ink); }
+h2::before { content: ""; flex: none; align-self: center; width: 10px; height: 22px; border: 3px solid var(--ink); border-radius: 6px; background: var(--ouro); transform: rotate(-8deg); }
+.card { transition: transform .15s; }
+.btn { position: relative; overflow: hidden; }
+.btn:not(:disabled)::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .45), transparent); animation: brilhoBtn 3.2s ease-in-out infinite; }
+@keyframes brilhoBtn { 0%, 60% { left: -60%; } 100% { left: 130%; } }
+nav button:active span { transform: scale(.85); }
+nav button[aria-current="page"] span { animation: pulinho .35s cubic-bezier(.2, 1.8, .4, 1); }
+@keyframes pulinho { from { transform: translateY(6px) scale(.7); } }
+
+.grade .tipo, #meus .meu { animation: chega .35s both cubic-bezier(.2, 1.3, .4, 1); animation-delay: calc(min(var(--i, 0), 14) * 28ms); }
+@keyframes chega { from { opacity: 0; transform: translateY(12px) scale(.92); } }
+.tipo:not(.falta) { transition: transform .15s; }
+.tipo:not(.falta):active { transform: scale(.96) rotate(-1deg); }
+.tipo .nome { background: inherit; }
+/* Brilho de figurinha nas cartas raras já pegas */
+.tipo.brilha::after, .meu.brilha::after, .moldura.brilha::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light;
+  background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, .9) 38%, rgba(160, 255, 240, .7) 46%, rgba(255, 190, 240, .7) 54%, transparent 70%);
+  background-size: 250% 250%; animation: foil 3.6s linear infinite; }
+@keyframes foil { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+.tipo.ouro:not(.falta), .meu.ouro { border-color: #b87d00; box-shadow: 0 4px 0 #b87d00, 0 0 14px rgba(255, 201, 60, .8); }
+.tipo.r-impossivel:not(.falta), .meu.r-impossivel { border-color: #7b4dff; box-shadow: 0 4px 0 #7b4dff, 0 0 16px rgba(123, 77, 255, .9); }
+.meu { border-bottom-width: 7px; border-bottom-color: var(--rc, var(--ink)); }
+
+/* Faixa de raridade nas fichas */
+.faixa { display: block; width: fit-content; margin: -4px auto 10px; padding: 3px 16px; border: 3px solid var(--ink); border-radius: 999px;
+  font-family: var(--display); font-weight: 700; font-size: .95rem; box-shadow: 0 3px 0 var(--ink); transform: rotate(-2deg); }
+.moldura { position: relative; border-radius: 18px; overflow: hidden; }
+dialog::backdrop { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+dialog h3 { letter-spacing: -.01em; }
+
+.confete { position: fixed; top: -40px; z-index: 99; pointer-events: none; font-size: 1.6rem; animation: cai linear forwards; }
+@keyframes cai { to { transform: translateY(110vh) rotate(540deg); opacity: .8; } }
 @media (prefers-reduced-motion: reduce) {
+  .confete { display: none; }
+  .btn::after, .tipo.brilha::after, .meu.brilha::after, .moldura.brilha::after { animation: none !important; }
+  .grade .tipo, #meus .meu { animation: none; }
   main, dialog[open], .bloqueio .big, .intro .big, .voa svg, .status.ok, .cam.buscando .varre { animation: none; }
   .voa { transition-duration: .01s; }
   .voa.treme svg, .voa.pegou svg, .flash.vai { animation-duration: .01s; }
@@ -408,6 +535,7 @@ dialog .ficha { margin: 12px 0 0; font-size: .9rem; font-weight: 600; color: var
       <span>Miau<b>Go</b></span>
     </h1>
     <div class="nivel">
+      <button type="button" class="avatar" id="btnAvatar" aria-label="Abrir o seu perfil"></button>
       <span class="selo" id="nivelNum" aria-hidden="true">1</span>
       <div class="info">
         <span id="nivelTxt">Nível 1</span>
@@ -446,7 +574,14 @@ dialog .ficha { margin: 12px 0 0; font-size: .9rem; font-weight: 600; color: var
     <div class="barra" aria-hidden="true"><i id="dexBar"></i></div>
     <p class="small muted">Cada espécie é preenchida com a foto de um gato de verdade que você pegou.</p>
     <div id="tipos"></div>
-    <h2>Meus gatos <span class="muted small" id="meusTxt"></span></h2>
+    <h2>Meus gatos <span class="muted small" id="meusTxt"></span>
+      <select id="ordem" aria-label="Ordenar os gatos">
+        <option value="novo">Mais novos</option>
+        <option value="fofura">Mais fofos</option>
+        <option value="raro">Mais raros</option>
+        <option value="nome">Por nome</option>
+      </select>
+    </h2>
     <div class="meus" id="meus"></div>
     <p class="vazio" id="semGatos">Você ainda não pegou nenhum gato.<br>Vá em Caçar e ache o primeiro! 🐾</p>
   </main>
@@ -476,15 +611,58 @@ dialog .ficha { margin: 12px 0 0; font-size: .9rem; font-weight: 600; color: var
       <button type="button" class="btn" id="btnPote">Encher o pote</button>
     </div>
 
+    <h2>Missões de hoje <span class="muted small" id="misTxt"></span></h2>
+    <div class="missoes" id="missoes"></div>
+  </main>
+
+  <!-- ===== Perfil ===== -->
+  <main id="vPerfil" hidden>
+    <div class="card baixar" id="cardBaixar" hidden>
+      <span class="ico" aria-hidden="true">📲</span>
+      <div><b>Baixe o MiauGo</b><br><span class="small muted" id="baixarTxt">Vira um app na tela do seu celular.</span></div>
+      <button type="button" class="btn" id="btnBaixar">Baixar</button>
+    </div>
+    <div class="card cartao">
+      <div class="fotoP" id="perfilFoto" aria-hidden="true"></div>
+      <div class="dados">
+        <b id="perfilNome"></b>
+        <span id="perfilSub"></span>
+        <span class="cod">Código de treinador: <strong id="perfilCod"></strong></span>
+      </div>
+      <button type="button" class="btn sec" id="btnEditar">Editar</button>
+    </div>
+
+    <h2>Trocar gatos</h2>
+    <div class="card troca">
+      <div class="big" aria-hidden="true">🔁</div>
+      <p class="small">Troque um gato seu por um gato de um amigo, ao vivo. Um cria a sala, o outro entra com o código.</p>
+      <button type="button" class="btn" id="btnTroca">Abrir sala de troca</button>
+    </div>
+
+    <h2>Medalhas <span class="muted small" id="medTxt"></span></h2>
+    <div class="medalhas" id="medalhas"></div>
+
     <h2>Seus números</h2>
     <div class="stats" id="stats"></div>
+
+    <h2>Sua conta</h2>
+    <div class="card small">
+      <p style="margin-top:0">A conta de treinador fica guardada só neste aparelho, sem senha e sem internet. Para levar para outro celular, salve uma cópia e carregue lá.</p>
+      <div class="linha2">
+        <button type="button" class="btn sec" id="btnSalvaCopia">Salvar cópia</button>
+        <button type="button" class="btn sec" id="btnCarregaCopia">Carregar cópia</button>
+        <input type="file" id="arqCopia" accept=".miaugo,application/json" hidden>
+      </div>
+      <p style="margin-bottom:0"><button type="button" class="link" id="btnApagar">Apagar tudo deste aparelho</button></p>
+    </div>
 
     <h2>Anti-gato-falso</h2>
     <div class="card small">
       <ul class="regras">
         <li>Só vale a câmera ao vivo: não dá para enviar foto da galeria.</li>
-        <li>Gato dentro de TV, computador, celular, livro ou papel é barrado.</li>
-        <li>Pelúcia e cachorro não contam como gato.</li>
+        <li>Gato dentro de TV, computador, celular, livro ou papel é barrado, e a mira fica travada por 20 segundos.</li>
+        <li>O jogo procura a grade de pontinhos que toda tela tem.</li>
+        <li>Pessoa, cachorro, pelúcia e outros bichos não contam como gato.</li>
         <li>A mesma imagem não pode ser pega duas vezes.</li>
         <li>O gato precisa ficar na mira por um instante antes de liberar o novelo.</li>
       </ul>
@@ -496,26 +674,35 @@ dialog .ficha { margin: 12px 0 0; font-size: .9rem; font-weight: 600; color: var
     <button type="button" data-v="vDex"><span aria-hidden="true">📖</span>Gatodex</button>
     <button type="button" data-v="vLoja"><span aria-hidden="true">🛒</span>Loja</button>
     <button type="button" data-v="vMochila"><span aria-hidden="true">🎒</span>Mochila</button>
+    <button type="button" data-v="vPerfil"><span aria-hidden="true">👤</span>Perfil</button>
   </nav>
 </div>
 
 <!-- Gato recém-pego -->
 <dialog id="dlgPegou" aria-labelledby="pegouT">
   <h3 id="pegouT">Você pegou um gato! 🎉</h3>
-  <img id="pegouFoto" alt="Foto do gato que você pegou">
+  <span class="faixa" id="pegouFaixa"></span>
+  <div class="moldura" id="pegouMoldura"><img id="pegouFoto" alt="Foto do gato que você pegou"></div>
   <p class="ficha" id="pegouFicha"></p>
   <label for="pegouNome">Nome do gato</label>
   <input id="pegouNome" maxlength="20" autocomplete="off">
-  <label for="pegouTipo">Espécie (confira se acertei)</label>
+  <label for="pegouTipo">Raça ou pelagem (confira se acertei)</label>
   <select id="pegouTipo"></select>
-  <div class="linha"><button type="button" class="btn" id="btnGuardar">Guardar na Gatodex</button></div>
+  <div class="linha"><button type="button" class="btn sec" id="btnRecusar">Foto ruim? Soltar</button><button type="button" class="btn" id="btnGuardar">Guardar</button></div>
+  <p class="ficha">Se soltar, o novelo volta para você.</p>
 </dialog>
 
 <!-- Ficha de um gato do álbum -->
 <dialog id="dlgGato" aria-labelledby="gatoT">
   <h3 id="gatoT"></h3>
-  <img id="gatoFoto" alt="">
+  <span class="faixa" id="gatoFaixa"></span>
+  <div class="moldura" id="gatoMoldura"><img id="gatoFoto" alt=""></div>
   <p class="ficha" id="gatoFicha"></p>
+  <div class="acoes">
+    <button type="button" id="btnCarinho"><span aria-hidden="true">🤚</span>Carinho</button>
+    <button type="button" id="btnFav" aria-pressed="false"><span aria-hidden="true">⭐</span>Favorito</button>
+    <button type="button" id="btnComp" aria-pressed="false"><span aria-hidden="true">🐾</span>Companheiro</button>
+  </div>
   <label for="gatoNome">Mudar o nome</label>
   <input id="gatoNome" maxlength="20" autocomplete="off">
   <div class="linha">
@@ -524,8 +711,56 @@ dialog .ficha { margin: 12px 0 0; font-size: .9rem; font-weight: 600; color: var
   </div>
 </dialog>
 
+<!-- Criar ou editar a conta de treinador -->
+<dialog id="dlgConta" aria-labelledby="contaT">
+  <h3 id="contaT">Crie sua conta de treinador</h3>
+  <p class="ficha" style="margin:0 0 6px">Fica guardada só neste aparelho. Não use seu nome completo.</p>
+  <label for="contaNome">Apelido de treinador</label>
+  <input id="contaNome" maxlength="14" autocomplete="off" placeholder="Ex.: MiauMestre">
+  <div id="adminCaixa" hidden>
+    <label for="contaCod">👑 Esse apelido é do admin. Código secreto:</label>
+    <input id="contaCod" type="password" autocomplete="off">
+  </div>
+  <label id="avL">Escolha um rosto</label>
+  <div class="avatares" id="avatares" role="group" aria-labelledby="avL"></div>
+  <div class="linha"><button type="button" class="btn" id="btnContaOk">Começar a caçar!</button></div>
+</dialog>
+
+<!-- Sala de troca -->
+<dialog id="dlgTroca" aria-labelledby="trocaT">
+  <h3 id="trocaT">Sala de troca 🔁</h3>
+  <div id="trEntrada">
+    <button type="button" class="btn" id="btnCriaSala" style="width:100%">Criar uma sala</button>
+    <p class="ficha">ou entre na sala de um amigo:</p>
+    <div class="linha" style="margin-top:8px">
+      <input id="trCodigo" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CÓDIGO" aria-label="Código da sala">
+      <button type="button" class="btn sec" id="btnEntraSala">Entrar</button>
+    </div>
+  </div>
+  <div id="trEspera" hidden>
+    <p class="ficha">Diga este código para o seu amigo:</p>
+    <p class="codigo" id="trMeuCodigo"></p>
+    <p class="ficha">Esperando ele entrar…</p>
+  </div>
+  <div id="trMesa" hidden>
+    <p class="ficha" id="trCom"></p>
+    <div class="mesa">
+      <button type="button" class="lado" id="trMeu"></button>
+      <span aria-hidden="true">⇄</span>
+      <div class="lado" id="trDele"></div>
+    </div>
+    <div class="escolhe" id="trEscolhe" hidden></div>
+    <p class="ficha" id="trStatus" role="status"></p>
+    <div class="linha"><button type="button" class="btn" id="btnAceita" disabled>Aceitar a troca</button></div>
+  </div>
+  <p class="ficha erro" id="trErro" role="alert" hidden></p>
+  <div class="linha"><button type="button" class="btn sec" id="btnSaiTroca">Sair</button></div>
+</dialog>
+
+<div class="coracoes" id="coracoes" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="peerjs-1.5.5.min.js"></script>
 <script src="tf.min.js"></script>
 <script src="coco-ssd.min.js"></script>
 <script>
@@ -570,115 +805,119 @@ var RARIDADES = [
   { id: "epico", nome: "Épico", cor: "#ffd0ea", xp: 220 },
   { id: "lendario", nome: "Lendário", cor: "#ffe08a", xp: 400 },
   { id: "mitico", nome: "Mítico", cor: "#ffb59e", xp: 800 },
-  { id: "secreto", nome: "Secreto", cor: "#d6d0e6", xp: 1500 },
   { id: "impossivel", nome: "IMPOSSÍVEL", cor: "#1b1430", xp: 5000, escuro: true }
 ];
-// Espécies que só valem em dias ou horas especiais.
 var QUANDO = {
-  sexta13: function (d) { return d.getDate() === 13 && d.getDay() === 5; },
-  meianoite: function (d) { return d.getHours() === 0; },
-  natal: function (d) { return d.getMonth() === 11 && d.getDate() === 25; },
-  anonovo: function (d) { return d.getMonth() === 0 && d.getDate() === 1; },
-  madrugada: function (d) { return d.getHours() >= 3 && d.getHours() < 5; },
   // Gato do azar: só para quem errou 13 novelos seguidos logo antes de pegar.
   azar: function (d, gato) { return !!(gato && gato.azar); }
 };
-// [id, nome, dica, raridade]
+// Só raças e pelagens de gatos que existem de verdade. [id, nome, como reconhecer, raridade]
 var TIPOS = [
-  ["laranja", "Laranja", "cor de abóbora", "comum"],
-  ["preto", "Pretinho", "escuro como a noite", "comum"],
-  ["tigrado", "Tigrado", "cheio de listras", "comum"],
-  ["cinza", "Cinza", "cor de nuvem de chuva", "comum"],
-  ["branco", "Branquinho", "branco como leite", "comum"],
+  // Vira-latas (sem raça definida), pela cor do pelo: os mais fáceis de achar
+  ["laranja", "Vira-lata laranja", "pelo cor de abóbora", "comum"],
+  ["preto", "Vira-lata preto", "todo preto", "comum"],
+  ["tigrado", "Vira-lata tigrado", "listrado de cinza e marrom", "comum"],
+  ["cinza", "Vira-lata cinza", "todo cinza", "comum"],
+  ["branco", "Vira-lata branco", "todo branco", "comum"],
   ["frajola", "Frajola", "preto e branco", "comum"],
-  ["rua", "Gato de rua", "mora na calçada", "comum"],
-  ["dorminhoco", "Dorminhoco", "pego dormindo", "comum"],
-  ["sofa", "Gato de sofá", "dono do melhor lugar da casa", "comum"],
-  ["lambedor", "Lambedor", "tomando banho de língua", "comum"],
-  ["curioso", "Curioso", "olhando direto para a câmera", "comum"],
-  ["sentado", "Sentadinho", "sentado feito estátua", "comum"],
-  ["rabo", "Rabo em pé", "rabo apontando para o céu", "comum"],
-  ["quintal", "Gato de quintal", "explorando o quintal", "comum"],
+  ["laranjabranco", "Laranja e branco", "manchas laranja no branco", "comum"],
+  ["cinzabranco", "Cinza e branco", "manchas cinza no branco", "comum"],
+  ["tricolor", "Tricolor (cálico)", "branco, preto e laranja em manchas", "comum"],
+  ["escaminha", "Escaminha", "preto e laranja misturados", "comum"],
+  ["brasileiro", "Pelo Curto Brasileiro", "a raça oficial do gato de rua do Brasil", "comum"],
 
-  ["laranjabranco", "Laranja e branco", "abóbora com leite", "incomum"],
-  ["cinzabranco", "Cinza e branco", "nuvem com leite", "incomum"],
-  ["malhado", "Malhado", "manchas grandes pelo corpo", "incomum"],
-  ["tricolor", "Tricolor", "três cores misturadas", "incomum"],
-  ["filhote", "Filhote", "bem pequenininho", "incomum"],
-  ["gordo", "Fofão", "redondo feito uma bola", "incomum"],
-  ["janela", "Gato de janela", "olhando a rua lá de cima", "incomum"],
-  ["caixa", "Gato na caixa", "se cabe, ele senta", "incomum"],
-  ["telhado", "Gato de telhado", "passeando lá no alto", "incomum"],
-  ["espreguica", "Espreguiçador", "esticado feito elástico", "incomum"],
-  ["barriga", "Barriga pra cima", "pedindo carinho (ou não)", "incomum"],
-  ["cacador", "Caçador", "de olho num passarinho ou inseto", "incomum"],
-  ["miador", "Miador", "pego no meio do miau", "incomum"],
-  ["cama", "Gato na cama", "ocupando a cama inteira", "incomum"],
-  ["piscada", "Piscadinha", "de olhos fechados, todo feliz", "incomum"],
+  // Raças mais comuns no Brasil
+  ["siames", "Siamês", "claro, com rosto, orelhas e patas escuros", "incomum"],
+  ["persa", "Persa", "peludo, de focinho achatado", "incomum"],
+  ["mainecoon", "Maine Coon", "enorme, peludo, tufos nas orelhas", "incomum"],
+  ["angora", "Angorá Turco", "pelo longo e sedoso, rabo de pluma", "incomum"],
+  ["ragdoll", "Ragdoll", "grande, peludo, olhos azuis", "incomum"],
+  ["british", "British Shorthair", "bochechudo, pelo curto e denso", "incomum"],
+  ["exotico", "Exótico", "cara de persa com pelo curto", "incomum"],
+  ["sphynx", "Sphynx", "sem pelo, orelhas grandes", "incomum"],
+  ["bengal", "Bengal", "pintado como um leopardo", "incomum"],
+  ["himalaio", "Himalaio", "persa com cores de siamês", "incomum"],
+  ["birmanes", "Sagrado da Birmânia", "pontas escuras e luvas brancas", "incomum"],
+  ["scottish", "Scottish Fold", "orelhas dobradas para a frente", "incomum"],
 
-  ["escaminha", "Escaminha", "preto e laranja salpicado", "raro"],
-  ["siames", "Siamês", "rosto e patas escuros", "raro"],
-  ["peludo", "Peludão", "pelo bem comprido", "raro"],
-  ["persa", "Persa", "peludo de cara achatada", "raro"],
-  ["angora", "Angorá", "branco, peludo e elegante", "raro"],
-  ["azul", "Azul russo", "cinza-azulado de olho verde", "raro"],
-  ["botas", "Gato de botas", "patinhas brancas", "raro"],
-  ["muro", "Equilibrista", "andando em cima do muro", "raro"],
-  ["ragdoll", "Ragdoll", "peludo, molinho e de olho azul", "raro"],
-  ["coleira", "Gato de coleira", "com coleira ou sininho", "raro"],
-  ["bocejo", "Bocejo", "pego com a boca aberta", "raro"],
-  ["paozinho", "Pãozinho", "sentado com as patas escondidas", "raro"],
-  ["agua", "Bebedor", "tomando água ou leite", "raro"],
-  ["noturno", "Olhos de farol", "de noite, com os olhos brilhando", "raro"],
+  ["azul", "Azul Russo", "cinza-azulado, olhos verdes", "raro"],
+  ["abissinio", "Abissínio", "pelo cor de areia, esguio", "raro"],
+  ["noruegues", "Norueguês da Floresta", "grande, peludo, juba no peito", "raro"],
+  ["siberiano", "Siberiano", "forte, de pelo triplo e grosso", "raro"],
+  ["oriental", "Oriental", "magro, orelhas enormes", "raro"],
+  ["burmes", "Burmês", "pelo curto e brilhante, olhos dourados", "raro"],
+  ["bombaim", "Bombaim", "preto brilhante como uma pantera", "raro"],
+  ["american", "American Shorthair", "forte, tigrado prateado", "raro"],
+  ["devon", "Devon Rex", "pelo ondulado, orelhas de morcego", "raro"],
+  ["cornish", "Cornish Rex", "pelo encaracolado, corpo fino", "raro"],
+  ["chartreux", "Chartreux", "cinza-azulado, olhos cor de cobre", "raro"],
+  ["somali", "Somali", "abissínio de pelo longo, rabo de raposa", "raro"],
+  ["munchkin", "Munchkin", "pernas bem curtinhas", "raro"],
+  ["balines", "Balinês", "siamês de pelo longo", "raro"],
+  ["tonquines", "Tonquinês", "mistura de siamês com burmês", "raro"],
+  ["manx", "Manx", "sem rabo", "raro"],
 
-  ["abissinio", "Abissínio", "pelo cor de areia, bem magrinho", "super"],
-  ["bochecha", "Bochechudo", "cinza de cara redonda e bochechas", "super"],
-  ["luvas", "Luvas brancas", "escuro nas pontas, com luvinhas", "super"],
-  ["loja", "Gato de loja", "tomando conta de uma loja ou padaria", "super"],
-  ["arvore", "Gato na árvore", "empoleirado num galho", "super"],
-  ["carro", "Gato no carro", "deitado em cima de um carro", "super"],
-  ["planta", "Gato na planta", "escondido no meio das folhas", "super"],
-  ["brinquedo", "Brincalhão", "brincando com bolinha ou barbante", "super"],
+  ["savannah", "Savannah", "alto, pintado, orelhas grandes", "super"],
+  ["van", "Van Turco", "branco com cabeça e rabo coloridos", "super"],
+  ["ragamuffin", "Ragamuffin", "parecido com o ragdoll, bem fofo", "super"],
+  ["britishlongo", "British Longhair", "british de pelo longo", "super"],
+  ["selkirk", "Selkirk Rex", "pelo cacheado como ovelha", "super"],
+  ["mau", "Mau Egípcio", "pintas naturais, risco no olho", "super"],
+  ["ocicat", "Ocicat", "pintado, mas totalmente doméstico", "super"],
+  ["singapura", "Singapura", "pequenininho, olhos enormes", "super"],
+  ["korat", "Korat", "prateado, rosto em forma de coração", "super"],
+  ["nebelung", "Nebelung", "azul russo de pelo longo", "super"],
+  ["snowshoe", "Snowshoe", "siamês com patas brancas", "super"],
+  ["havana", "Havana", "todo cor de chocolate", "super"],
+  ["burmilla", "Burmilla", "prateado, olhos contornados", "super"],
+  ["curl", "American Curl", "orelhas curvadas para trás", "super"],
+  ["bobtailjp", "Bobtail Japonês", "rabo de pompom", "super"],
+  ["bobtailam", "Bobtail Americano", "rabo curtinho, jeito selvagem", "super"],
+  ["javanes", "Javanês", "oriental de pelo longo", "super"],
+  ["thai", "Thai", "o siamês antigo, de rosto redondo", "super"],
 
-  ["mainecoon", "Maine Coon", "gigante de orelha com pincel", "epico"],
-  ["bengal", "Bengal", "pintado feito onça", "epico"],
-  ["orelha", "Orelha dobrada", "orelhinhas caídas para a frente", "epico"],
-  ["rabicho", "Rabo curto", "quase sem rabo", "epico"],
-  ["bigodudo", "Bigodudo", "mancha de bigode no focinho", "epico"],
-  ["dupla", "Dupla de gatos", "dois gatos na mesma foto", "epico"],
-  ["pernacurta", "Perna curta", "baixinho de patas curtinhas", "epico"],
-  ["pulo", "Pulo no ar", "pego no meio do salto", "epico"],
-  ["familia", "Mãe com filhotes", "a família toda junta", "epico"],
-  ["amigos", "Amigos improváveis", "gato e cachorro juntos", "epico"],
-  ["roupinha", "Gato de roupinha", "vestindo roupa ou gravata", "epico"],
-  ["pernudo", "Pernudo", "alto, orelhudo e todo pintado", "epico"],
+  ["laperm", "LaPerm", "pelo todo cacheado", "epico"],
+  ["pixiebob", "Pixie-bob", "parece um lince pequeno", "epico"],
+  ["cymric", "Cymric", "manx de pelo longo", "epico"],
+  ["toyger", "Toyger", "listrado como um tigre de brinquedo", "epico"],
+  ["peterbald", "Peterbald", "sem pelo, elegante e esguio", "epico"],
+  ["donskoy", "Donskoy", "sem pelo, pele enrugada", "epico"],
+  ["chausie", "Chausie", "grande e atlético, cor de areia", "epico"],
+  ["wirehair", "American Wirehair", "pelo duro e arrepiado", "epico"],
+  ["kurilian", "Bobtail das Curilas", "rabo de pompom, corpo forte", "epico"],
+  ["minuet", "Minuet", "persa de pernas curtas", "epico"],
+  ["neva", "Neva Masquerade", "siberiano com cores de siamês", "epico"],
+  ["australian", "Australian Mist", "pintadinho, de pelagem enevoada", "epico"],
+  ["highlander", "Highlander", "orelhas curvas e rabo curto", "epico"],
+  ["germanrex", "German Rex", "pelo ondulado e macio", "epico"],
+  ["asiatico", "Asiático", "burmês em outras cores", "epico"],
+  ["bambino", "Bambino", "sem pelo e de pernas curtas", "epico"],
 
-  ["pelado", "Pelado", "sem pelo nenhum", "lendario"],
-  ["olhos", "Olho de cada cor", "um azul e outro amarelo", "lendario"],
-  ["neve", "Branco de olho azul", "raro como neve", "lendario"],
-  ["sorte", "Gato da sorte", "preto de olho amarelo, à noite", "lendario"],
-  ["quimera", "Duas caras", "rosto dividido em duas cores", "lendario"],
-  ["seisdedos", "Seis dedos", "patas com dedos a mais", "lendario"],
-  ["albino", "Albino", "todo branco de olhos bem clarinhos", "lendario"],
-  ["gatarada", "Gatarada", "cinco gatos ou mais juntos", "lendario"],
+  ["lykoi", "Lykoi", "o gato-lobisomem, de pelo falhado", "lendario"],
+  ["khaomanee", "Khao Manee", "branco, um olho de cada cor", "lendario"],
+  ["sokoke", "Sokoke", "tigrado em redemoinho, do Quênia", "lendario"],
+  ["serengeti", "Serengeti", "pintado, pernas e orelhas longas", "lendario"],
+  ["dragonli", "Dragon Li", "tigrado da China", "lendario"],
+  ["maoarabe", "Mau Árabe", "gato do deserto, orelhas grandes", "lendario"],
+  ["afrodite", "Afrodite", "gigante da ilha de Chipre", "lendario"],
+  ["uralrex", "Ural Rex", "pelo em ondas, da Rússia", "lendario"],
+  ["mekong", "Bobtail do Mekong", "siamês de rabo curto", "lendario"],
+  ["kanaani", "Kanaani", "pintado, parecido com gato selvagem", "lendario"],
 
-  ["sexta13", "Gato da sexta-feira 13", "um gato preto pego numa sexta 13", "mitico", "sexta13"],
-  ["meianoite", "Gato da meia-noite", "pego entre meia-noite e uma hora", "mitico", "meianoite"],
-  ["natal", "Gato de Natal", "pego no dia 25 de dezembro", "mitico", "natal"],
-  ["anonovo", "Gato do Ano Novo", "pego no dia 1º de janeiro", "mitico", "anonovo"],
-  ["gemeos", "Gêmeos", "dois gatos idênticos lado a lado", "mitico"],
-  ["gigante", "Gigante", "o maior gato que você já viu", "mitico"],
-
-  ["fantasma", "Gato fantasma", "branco, sozinho, na madrugada...", "secreto", "madrugada"],
-  ["rei", "Rei dos gatos", "todo rei usa alguma coisa na cabeça", "secreto"],
-  ["sorriso", "Gato sorridente", "ele parece estar rindo de você", "secreto"],
-  ["sorrateiro", "Gato sorrateiro", "só dá para ver um pedacinho dele", "secreto"],
+  ["ojosazules", "Ojos Azules", "olhos azul-escuros em qualquer cor de pelo", "mitico"],
+  ["raas", "Raas", "raça de uma ilha da Indonésia", "mitico"],
+  ["chantilly", "Chantilly-Tiffany", "chocolate de pelo longo", "mitico"],
+  ["york", "York Chocolate", "marrom-chocolate, de pelo sedoso", "mitico"],
+  ["carey", "Tricolor macho", "macho de três cores: 1 em cada 3 mil", "mitico"],
 
   ["azar", "Gato do azar", "só aparece para quem tem azar demais com os novelos", "impossivel", "azar"]
 ].map(function (t) {
   var r = RARIDADES.filter(function (x) { return x.id === t[3]; })[0];
   return { id: t[0], nome: t[1], dica: t[2], rar: r, xp: r.xp, quando: t[4] ? QUANDO[t[4]] : null };
 });
+// Gatos guardados com espécies antigas que saíram do jogo viram vira-lata tigrado.
+var ANTIGOS = { pelado: "sphynx", bochecha: "british", luvas: "birmanes", orelha: "scottish", pernacurta: "munchkin", rabicho: "manx", pernudo: "savannah", peludo: "angora", neve: "khaomanee", olhos: "khaomanee" };
+
 var CHAVE = "miaugo-v1";
 var S = (function () {
   try { return JSON.parse(localStorage.getItem(CHAVE)) || null; } catch (e) { return null; }
@@ -703,7 +942,15 @@ function pintaTema() {
 }
 pintaTema();
 
-function tipoDe(id) { return TIPOS.filter(function (t) { return t.id === id; })[0] || TIPOS[2]; }
+// Cada gato ganha um número próprio (usado no companheiro e nas trocas).
+function novoId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+S.gatos.forEach(function (g) { if (!g.id) g.id = novoId(); g.tipo = tipoDe(g.tipo).id; });
+S.cont = S.cont || {};   // contadores para missões e medalhas
+
+function tipoDe(id) {
+  id = ANTIGOS[id] || id;
+  return TIPOS.filter(function (t) { return t.id === id; })[0] || TIPOS[2];
+}
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 function nivel() { return Math.floor(Math.sqrt(S.xp / 100)) + 1; }
 
@@ -730,9 +977,11 @@ function novelo(k) {
 
 // ================= Cabeçalho, abas e mochila =================
 function pintaTopo() {
+  encheAdmin();
   var n = nivel(), base = (n - 1) * (n - 1) * 100, prox = n * n * 100;
   $("nivelNum").textContent = n;
-  $("nivelTxt").textContent = "Nível " + n + " · 🐟 " + S.moedas;
+  pintaAvatar($("btnAvatar"));
+  $("nivelTxt").textContent = "Nível " + n + " · 🐟 " + qtd(S.moedas);
   $("xpBar").style.width = ((S.xp - base) / (prox - base) * 100) + "%";
 }
 function ganhaXp(q) {
@@ -753,12 +1002,13 @@ function ganhaXp(q) {
 
 var sel = "n";
 function pintaNovelos() {
+  encheAdmin();
   var caixa = $("novelos");
   caixa.innerHTML = "";
   Object.keys(NOVELOS).forEach(function (k) {
     var b = document.createElement("button");
     b.type = "button";
-    b.innerHTML = novelo(k) + NOVELOS[k].nome + "<b>×" + S.bolas[k] + "</b><small>" + Math.round(NOVELOS[k].chance * 100) + "% de chance</small>";
+    b.innerHTML = novelo(k) + NOVELOS[k].nome + "<b>×" + qtd(S.bolas[k]) + "</b><small>" + Math.round(NOVELOS[k].chance * 100) + "% de chance</small>";
     b.setAttribute("aria-pressed", k === sel);
     if (!S.bolas[k]) b.className = "zero";
     b.addEventListener("click", function () { sel = k; pintaNovelos(); });
@@ -774,12 +1024,10 @@ function pintaMochila() {
   Object.keys(NOVELOS).forEach(function (k) {
     var d = document.createElement("div");
     d.className = "card item";
-    d.innerHTML = novelo(k) + "<div><b>" + NOVELOS[k].nome + "</b><br><span class='small muted'>" + NOVELOS[k].txt + '</span></div><span class="qtd">×' + S.bolas[k] + "</span>";
+    d.innerHTML = novelo(k) + "<div><b>" + NOVELOS[k].nome + "</b><br><span class='small muted'>" + NOVELOS[k].txt + '</span></div><span class="qtd">×' + qtd(S.bolas[k]) + "</span>";
     itens.appendChild(d);
   });
-  var tipos = {};
-  S.gatos.forEach(function (g) { tipos[g.tipo] = 1; });
-  $("stats").innerHTML = "<div><b>" + S.gatos.length + "</b>gatos pegos</div><div><b>" + S.lances + "</b>novelos jogados</div><div><b>" + S.falsos + "</b>gatos falsos barrados</div>";
+  pintaMissoes();
   pintaPote();
 }
 function pintaPote() {
@@ -793,6 +1041,7 @@ $("btnPote").addEventListener("click", function () {
   var g = Math.random() < .35 ? 1 : 0, m = Math.random() < .04 ? 1 : 0;
   S.bolas.n += 3; S.bolas.g += g; S.bolas.m += m;
   S.moedas += 10;
+  evento("pote");
   salva(); pintaMochila(); pintaNovelos(); pintaTopo();
   toast("🥣 +3 Novelos" + (g ? ", +1 Novelão" : "") + (m ? ", +1 Novelo Mestre!" : "") + ", +10 🐟");
 });
@@ -813,7 +1062,8 @@ setInterval(function () { if (!$("vMochila").hidden) pintaPote(); }, 20000);
 
 [].forEach.call(document.querySelectorAll("nav button"), function (b) {
   b.addEventListener("click", function () {
-    ["vCacar", "vDex", "vLoja", "vMochila"].forEach(function (v) { $(v).hidden = v !== b.dataset.v; });
+    ["vCacar", "vDex", "vLoja", "vMochila", "vPerfil"].forEach(function (v) { $(v).hidden = v !== b.dataset.v; });
+    if (b.dataset.v === "vPerfil") pintaPerfil();
     if (b.dataset.v === "vLoja") pintaLoja();
     [].forEach.call(document.querySelectorAll("nav button"), function (o) {
       if (o === b) o.setAttribute("aria-current", "page"); else o.removeAttribute("aria-current");
@@ -824,6 +1074,376 @@ setInterval(function () { if (!$("vMochila").hidden) pintaPote(); }, 20000);
     scrollTo(0, 0);
   });
 });
+
+// ================= Conta de treinador =================
+var ROSTOS = ["😺", "😸", "😼", "🐱", "🦁", "🐯", "🦊", "🐼", "🐸", "🦄", "🤠", "🥷"];
+var rostoSel = "😺";
+function codigoNovo() {
+  var L = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", c = "";
+  for (var i = 0; i < 6; i++) c += L[Math.floor(Math.random() * L.length)];
+  return c;
+}
+function companheiro() { return S.gatos.filter(function (g) { return g.id === S.comp; })[0] || null; }
+function pintaAvatar(el) {
+  var c = companheiro();
+  el.style.backgroundImage = c ? "url(" + c.foto + ")" : "";
+  el.textContent = c ? "" : (S.perfil ? S.perfil.avatar : "😺");
+}
+function abreConta(editar) {
+  $("contaT").textContent = editar ? "Editar a conta" : "Crie sua conta de treinador";
+  $("btnContaOk").textContent = editar ? "Guardar" : "Começar a caçar!";
+  $("contaNome").value = S.perfil ? S.perfil.nome : "";
+  $("adminCaixa").hidden = true; $("contaCod").value = "";
+  rostoSel = S.perfil ? S.perfil.avatar : "😺";
+  var caixa = $("avatares");
+  caixa.innerHTML = "";
+  ROSTOS.forEach(function (r) {
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = r;
+    b.setAttribute("aria-pressed", r === rostoSel);
+    b.addEventListener("click", function () {
+      rostoSel = r;
+      [].forEach.call(caixa.children, function (o) { o.setAttribute("aria-pressed", o === b); });
+    });
+    caixa.appendChild(b);
+  });
+  $("dlgConta").showModal();
+}
+$("dlgConta").addEventListener("cancel", function (e) { if (!S.perfil) e.preventDefault(); });
+// O apelido "jojo" é só do admin: precisa do código secreto (aqui fica só o embaralhado dele, não o código).
+var ADMIN_HASH = "a6eb70595d36b79def6eba6e9e0c080bf2a0c2a2432b2f214080fbed674d0d3c";
+function nomeDeAdmin(nome) {
+  return nome.toLowerCase().replace(/0/g, "o").replace(/[^a-z]/g, "") === "jojo";
+}
+function embaralha(txt) {
+  return crypto.subtle.digest("SHA-256", new TextEncoder().encode("miaugo-admin:" + txt)).then(function (buf) {
+    return [].map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+  });
+}
+$("contaNome").addEventListener("input", function () {
+  $("adminCaixa").hidden = !nomeDeAdmin(this.value) || !!(S.perfil && S.perfil.admin);
+});
+function guardaConta(nome, admin) {
+  S.perfil = { nome: nome, avatar: rostoSel, id: S.perfil ? S.perfil.id : codigoNovo(), desde: S.perfil ? S.perfil.desde : Date.now() };
+  if (admin) S.perfil.admin = true;
+  salva(); $("dlgConta").close(); pintaTopo(); pintaNovelos(); pintaPerfil();
+  if (admin) toast("👑 Bem-vindo, admin! Tudo infinito para você.", 3500);
+}
+$("btnContaOk").addEventListener("click", function () {
+  var nome = $("contaNome").value.trim().replace(/\s+/g, " ");
+  if (!nome) { toast("Escreva um apelido primeiro!"); $("contaNome").focus(); return; }
+  if (!nomeDeAdmin(nome)) { guardaConta(nome, false); return; }
+  if (S.perfil && S.perfil.admin) { guardaConta(nome, true); return; }
+  if (!window.crypto || !crypto.subtle) { toast("Esse apelido é só do admin."); return; }
+  embaralha($("contaCod").value.trim().toLowerCase()).then(function (h) {
+    if (h === ADMIN_HASH) guardaConta(nome, true);
+    else { toast("🚫 Esse apelido é só do admin. Escolha outro!"); $("contaCod").value = ""; }
+  });
+});
+function infinito() { return !!(S.perfil && S.perfil.admin); }
+// Admin nunca fica sem nada: enche tudo de novo a cada pintura.
+function encheAdmin() { if (infinito()) { S.bolas.n = S.bolas.g = S.bolas.m = 999; S.moedas = 999999; } }
+function qtd(n) { return infinito() ? "∞" : n; }
+$("btnEditar").addEventListener("click", function () { abreConta(true); });
+$("btnAvatar").addEventListener("click", function () { document.querySelector('nav button[data-v="vPerfil"]').click(); });
+
+function pintaPerfil() {
+  if (!S.perfil) return;
+  pintaAvatar($("perfilFoto"));
+  var c = companheiro();
+  $("perfilNome").textContent = (S.perfil.admin ? "👑 " : "") + S.perfil.nome;
+  $("perfilSub").textContent = "Treinador nível " + nivel() + (c ? " · companheiro: " + c.nome : "");
+  $("perfilCod").textContent = S.perfil.id;
+  var especies = {};
+  S.gatos.forEach(function (g) { especies[g.tipo] = 1; });
+  $("stats").innerHTML = "<div><b>" + S.gatos.length + "</b>gatos pegos</div><div><b>" + Object.keys(especies).length + "</b>espécies</div><div><b>" + S.falsos + "</b>gatos falsos barrados</div>" +
+    "<div><b>" + S.lances + "</b>novelos jogados</div><div><b>" + (S.cont.troca || 0) + "</b>trocas feitas</div><div><b>" + (S.cont.carinho || 0) + "</b>carinhos</div>";
+  pintaMedalhas();
+}
+
+// Cópia de segurança (a conta não fica na internet)
+$("btnSalvaCopia").addEventListener("click", function () {
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ miaugo: 1, dados: S })], { type: "application/json" }));
+  a.download = "miaugo-" + (S.perfil ? S.perfil.nome : "conta") + ".miaugo";
+  a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+  toast("Cópia salva nos downloads do aparelho.");
+});
+$("btnCarregaCopia").addEventListener("click", function () { $("arqCopia").click(); });
+$("arqCopia").addEventListener("change", function () {
+  var arq = this.files[0];
+  this.value = "";
+  if (!arq) return;
+  var le = new FileReader();
+  le.onload = function () {
+    var d;
+    try { d = JSON.parse(le.result); } catch (e) { d = null; }
+    if (!d || d.miaugo !== 1 || !d.dados || !Array.isArray(d.dados.gatos) || !d.dados.bolas) { toast("Esse arquivo não é uma cópia do MiauGo."); return; }
+    if (!confirm("Carregar esta cópia? Ela troca tudo o que está neste aparelho.")) return;
+    localStorage.setItem(CHAVE, JSON.stringify(d.dados));
+    location.reload();
+  };
+  le.readAsText(arq);
+});
+$("btnApagar").addEventListener("click", function () {
+  if (!confirm("Apagar a conta, os gatos e tudo o mais deste aparelho? Não dá para desfazer.")) return;
+  localStorage.removeItem(CHAVE);
+  location.reload();
+});
+
+// ================= Missões de hoje =================
+var MISSOES = [
+  { id: "pegar1", txt: "Pegue 1 gato", ev: "pegou", meta: 1, premio: 40 },
+  { id: "pegar3", txt: "Pegue 3 gatos", ev: "pegou", meta: 3, premio: 120 },
+  { id: "nova", txt: "Pegue uma espécie nova", ev: "nova", meta: 1, premio: 100 },
+  { id: "lancar5", txt: "Lance 5 novelos", ev: "lance", meta: 5, premio: 30 },
+  { id: "pote", txt: "Encha o pote de ração", ev: "pote", meta: 1, premio: 20 },
+  { id: "compra", txt: "Compre algo na loja", ev: "compra", meta: 1, premio: 30 },
+  { id: "carinho3", txt: "Faça carinho em 3 gatos", ev: "carinho", meta: 3, premio: 30 },
+  { id: "falso", txt: "Barre 1 gato falso", ev: "falso", meta: 1, premio: 25 },
+  { id: "troca", txt: "Troque um gato com um amigo", ev: "troca", meta: 1, premio: 80 }
+];
+function hojeTxt() { var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+function missoesDeHoje() {
+  if (!S.mis || S.mis.dia !== hojeTxt()) {
+    // Três missões diferentes, sorteadas pelo dia.
+    var d = new Date(), semente = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate(), ids = MISSOES.map(function (m) { return m.id; }), esc3 = [];
+    while (esc3.length < 3) {
+      semente = (Math.imul(semente, 1103515245) + 12345) >>> 0;
+      esc3.push(ids.splice(semente % ids.length, 1)[0]);
+    }
+    S.mis = { dia: hojeTxt(), ids: esc3, prog: {}, pagas: [] };
+  }
+  return S.mis.ids.map(function (id) { return MISSOES.filter(function (m) { return m.id === id; })[0]; });
+}
+function pintaMissoes() {
+  var lista = missoesDeHoje(), caixa = $("missoes");
+  caixa.innerHTML = "";
+  $("misTxt").textContent = S.mis.pagas.length + " de 3 feitas";
+  lista.forEach(function (m) {
+    var p = Math.min(m.meta, S.mis.prog[m.id] || 0), feita = S.mis.pagas.indexOf(m.id) >= 0;
+    var d = document.createElement("div");
+    d.className = "missao" + (feita ? " feita" : "");
+    d.innerHTML = '<span class="premio">' + (feita ? "✅ feita" : "🐟 " + m.premio) + "</span>" + esc(m.txt) + " (" + p + "/" + m.meta + ')<div class="prog"><i style="width:' + (p / m.meta * 100) + '%"></i></div>';
+    caixa.appendChild(d);
+  });
+}
+// Tudo o que acontece no jogo passa por aqui: conta para missões e medalhas.
+function evento(ev, n) {
+  S.cont[ev] = (S.cont[ev] || 0) + (n || 1);
+  missoesDeHoje().forEach(function (m) {
+    if (m.ev !== ev || S.mis.pagas.indexOf(m.id) >= 0) return;
+    S.mis.prog[m.id] = (S.mis.prog[m.id] || 0) + (n || 1);
+    if (S.mis.prog[m.id] >= m.meta) {
+      S.mis.pagas.push(m.id);
+      S.moedas += m.premio;
+      setTimeout(function () { toast("✅ Missão cumprida: " + m.txt + "! +" + m.premio + " 🐟", 3500); }, 1200);
+    }
+  });
+  confereMedalhas();
+  salva(); pintaTopo();
+  if (!$("vMochila").hidden) pintaMissoes();
+}
+
+// ================= Medalhas =================
+function nEspecies() { var e = {}; S.gatos.forEach(function (g) { e[g.tipo] = 1; }); return Object.keys(e).length; }
+function temRaridade(minimo) {
+  return S.gatos.some(function (g) { return RARIDADES.indexOf(tipoDe(g.tipo).rar) >= minimo; });
+}
+var MEDALHAS = [
+  ["primeiro", "🐾", "Primeiro gato", function () { return S.gatos.length >= 1; }],
+  ["dez", "🧺", "10 gatos", function () { return S.gatos.length >= 10; }],
+  ["cinquenta", "🏠", "50 gatos", function () { return S.gatos.length >= 50; }],
+  ["dex10", "📖", "10 espécies", function () { return nEspecies() >= 10; }],
+  ["dex40", "📚", "40 espécies", function () { return nEspecies() >= 40; }],
+  ["raro", "💎", "Achou um raro", function () { return temRaridade(2); }],
+  ["lenda", "👑", "Achou um lendário", function () { return temRaridade(5); }],
+  ["fiscal", "🕵️", "10 falsos barrados", function () { return S.falsos >= 10; }],
+  ["cliente", "🛒", "5 compras", function () { return (S.cont.compra || 0) >= 5; }],
+  ["trocador", "🔁", "Primeira troca", function () { return (S.cont.troca || 0) >= 1; }],
+  ["carinho", "💕", "20 carinhos", function () { return (S.cont.carinho || 0) >= 20; }],
+  ["nivel10", "🚀", "Nível 10", function () { return nivel() >= 10; }]
+];
+S.medalhas = S.medalhas || [];
+function confereMedalhas() {
+  MEDALHAS.forEach(function (m) {
+    if (S.medalhas.indexOf(m[0]) >= 0 || !m[3]()) return;
+    S.medalhas.push(m[0]);
+    S.moedas += 50;
+    setTimeout(function () { toast("🏅 Medalha nova: " + m[1] + " " + m[2] + "! +50 🐟", 3500); pintaTopo(); }, 2400);
+  });
+}
+function pintaMedalhas() {
+  var caixa = $("medalhas");
+  caixa.innerHTML = "";
+  $("medTxt").textContent = S.medalhas.length + " de " + MEDALHAS.length;
+  MEDALHAS.forEach(function (m) {
+    var tem = S.medalhas.indexOf(m[0]) >= 0, d = document.createElement("div");
+    d.className = "medalha" + (tem ? "" : " falta");
+    d.innerHTML = '<span aria-hidden="true">' + m[1] + "</span>" + esc(m[2]);
+    caixa.appendChild(d);
+  });
+}
+
+// ================= Troca de gatos ao vivo =================
+// Os dois aparelhos conversam direto um com o outro (PeerJS). Nada fica guardado em servidor.
+var tr = null;
+function opcoesPeer() {
+  var s = new URLSearchParams(location.search).get("servidor");   // só para testar com um servidor PeerJS próprio
+  if (!s) return { debug: 0 };
+  var p = s.split(":");
+  return { debug: 0, host: p[0], port: +p[1] || 9000, path: "/", secure: false };
+}
+function trTela(qual) {
+  ["trEntrada", "trEspera", "trMesa"].forEach(function (t) { $(t).hidden = t !== qual; });
+}
+function trErro(msg) { $("trErro").textContent = msg || ""; $("trErro").hidden = !msg; }
+function fechaTroca() {
+  if (tr) {
+    try { if (tr.con) tr.con.close(); } catch (e) {}
+    try { if (tr.peer) tr.peer.destroy(); } catch (e) {}
+  }
+  tr = null;
+}
+$("btnTroca").addEventListener("click", function () {
+  if (!S.gatos.length) { toast("Você precisa ter pelo menos um gato para trocar."); return; }
+  if (typeof Peer === "undefined") { toast("A troca precisa de internet."); return; }
+  fechaTroca();
+  trErro(""); trTela("trEntrada");
+  $("trCodigo").value = "";
+  $("dlgTroca").showModal();
+});
+$("btnSaiTroca").addEventListener("click", function () { fechaTroca(); $("dlgTroca").close(); });
+$("dlgTroca").addEventListener("close", fechaTroca);
+
+function novaTroca(peer) {
+  tr = { peer: peer, con: null, meu: null, dele: null, euAceito: false, eleAceita: false, feita: false, nomeDele: "amigo" };
+  peer.on("error", function (e) {
+    if (!tr || tr.feita) return;
+    trErro(e && e.type === "peer-unavailable" ? "Não achei essa sala. Confira o código."
+      : e && e.type === "unavailable-id" ? "Esse código já está em uso. Tente criar de novo."
+      : "Não consegui conectar. Confira a internet e tente de novo.");
+    trTela("trEntrada");
+  });
+}
+function ligaConexao(con) {
+  tr.con = con;
+  con.on("open", function () {
+    con.send({ t: "ola", nome: S.perfil.nome, avatar: S.perfil.avatar });
+    trErro(""); trTela("trMesa"); pintaMesa();
+  });
+  con.on("data", function (m) {
+    if (!tr || !m || typeof m !== "object") return;
+    if (m.t === "ola") { tr.nomeDele = String(m.nome || "amigo").slice(0, 14); tr.avatarDele = String(m.avatar || "😺").slice(0, 4); }
+    if (m.t === "oferta") {
+      tr.dele = gatoRecebido(m.gato);
+      tr.euAceito = tr.eleAceita = false;
+    }
+    if (m.t === "aceito") {
+      tr.eleAceita = !!(tr.meu && tr.dele && m.dou === tr.dele.id && m.recebo === tr.meu.id);
+    }
+    if (m.t === "desfaz") tr.eleAceita = false;
+    pintaMesa();
+    if (tr.euAceito && tr.eleAceita) fazTroca();
+  });
+  con.on("close", function () {
+    if (!tr || tr.feita) return;
+    trErro("O outro treinador saiu da sala.");
+    fechaTroca(); trTela("trEntrada");
+  });
+}
+// Confere o gato que chegou do outro aparelho antes de aceitar.
+function gatoRecebido(g) {
+  if (!g || typeof g !== "object" || typeof g.foto !== "string" || !/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(g.foto) || g.foto.length > 400000) return null;
+  return {
+    id: String(g.id || "").slice(0, 40), foto: g.foto, nome: String(g.nome || "Gato").slice(0, 20),
+    tipo: tipoDe(g.tipo).id, fofura: Math.max(1, Math.min(100, g.fofura | 0)), bola: NOVELOS[g.bola] ? g.bola : "n",
+    marca: /^[01]{64}$/.test(g.marca) ? g.marca : "", data: +g.data || Date.now()
+  };
+}
+$("btnCriaSala").addEventListener("click", function () {
+  var L = "ABCDEFGHJKLMNPQRSTUVWXYZ", cod = "";
+  for (var i = 0; i < 4; i++) cod += L[Math.floor(Math.random() * L.length)];
+  fechaTroca(); trErro("");
+  novaTroca(new Peer("miaugo-troca-" + cod.toLowerCase(), opcoesPeer()));
+  tr.peer.on("open", function () { $("trMeuCodigo").textContent = cod; trTela("trEspera"); });
+  tr.peer.on("connection", function (con) {
+    if (tr.con) { con.close(); return; }   // a sala é só para dois
+    ligaConexao(con);
+  });
+});
+$("btnEntraSala").addEventListener("click", function () {
+  var cod = $("trCodigo").value.trim().toLowerCase().replace(/[^a-z]/g, "");
+  if (cod.length !== 4) { trErro("O código tem 4 letras."); return; }
+  fechaTroca(); trErro("");
+  novaTroca(new Peer(undefined, opcoesPeer()));
+  tr.peer.on("open", function () { ligaConexao(tr.peer.connect("miaugo-troca-" + cod, { reliable: true })); });
+});
+function ladoHtml(g, vazio) {
+  return g ? '<img src="' + g.foto + '" alt="">' + esc(g.nome) + "<br><small>" + esc(tipoDe(g.tipo).nome) + " · " + esc(tipoDe(g.tipo).rar.nome) + "</small>"
+    : '<div class="vazio2">' + vazio + "</div>";
+}
+function pintaMesa() {
+  if (!tr) return;
+  $("trCom").textContent = "Trocando com " + (tr.avatarDele || "😺") + " " + tr.nomeDele;
+  $("trMeu").innerHTML = ladoHtml(tr.meu, "➕") + (tr.meu ? "" : "Toque para escolher");
+  $("trMeu").className = "lado" + (tr.meu ? " cheio" : "") + (tr.euAceito ? " ok" : "");
+  $("trDele").innerHTML = ladoHtml(tr.dele, "❔") + (tr.dele ? "" : "Esperando a oferta");
+  $("trDele").className = "lado" + (tr.dele ? " cheio" : "") + (tr.eleAceita ? " ok" : "");
+  $("btnAceita").disabled = !(tr.meu && tr.dele) || tr.euAceito;
+  $("btnAceita").textContent = tr.euAceito ? "Você aceitou ✔" : "Aceitar a troca";
+  $("trStatus").textContent = !tr.meu ? "Escolha o gato que você oferece." : !tr.dele ? "Esperando " + tr.nomeDele + " escolher um gato…"
+    : tr.euAceito ? "Esperando " + tr.nomeDele + " aceitar…" : tr.eleAceita ? tr.nomeDele + " já aceitou. Falta você!" : "Confira os dois gatos e aceite.";
+}
+$("trMeu").addEventListener("click", function () {
+  if (!tr || tr.feita) return;
+  var caixa = $("trEscolhe");
+  caixa.hidden = !caixa.hidden;
+  if (caixa.hidden) return;
+  caixa.innerHTML = "";
+  S.gatos.slice().reverse().forEach(function (g) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.setAttribute("aria-label", "Oferecer " + g.nome);
+    var img = document.createElement("img"); img.src = g.foto; img.alt = "";
+    b.appendChild(img);
+    b.addEventListener("click", function () {
+      tr.meu = g; tr.euAceito = tr.eleAceita = false;
+      caixa.hidden = true;
+      tr.con.send({ t: "oferta", gato: { id: g.id, foto: g.foto, nome: g.nome, tipo: g.tipo, fofura: g.fofura, bola: g.bola, marca: g.marca, data: g.data } });
+      pintaMesa();
+    });
+    caixa.appendChild(b);
+  });
+});
+$("btnAceita").addEventListener("click", function () {
+  if (!tr || !tr.meu || !tr.dele) return;
+  tr.euAceito = true;
+  tr.con.send({ t: "aceito", dou: tr.meu.id, recebo: tr.dele.id });
+  pintaMesa();
+  if (tr.eleAceita) fazTroca();
+});
+function fazTroca() {
+  if (!tr || tr.feita) return;
+  tr.feita = true;
+  var dei = tr.meu, ganhei = tr.dele, de = tr.nomeDele;
+  S.gatos = S.gatos.filter(function (g) { return g.id !== dei.id; });
+  if (S.comp === dei.id) S.comp = null;
+  ganhei.id = novoId();
+  ganhei.de = de;
+  var inedito = !S.gatos.some(function (g) { return g.tipo === ganhei.tipo; });
+  S.gatos.push(ganhei);
+  if (!salva()) { S.gatos.pop(); S.gatos.push(dei); salva(); toast("Sem espaço no aparelho para guardar o gato novo. A troca não foi feita deste lado."); return; }
+  evento("troca");
+  if (inedito) evento("nova");
+  $("trStatus").textContent = "🎉 Troca feita! " + ganhei.nome + " agora é seu.";
+  $("btnAceita").disabled = true;
+  $("btnAceita").textContent = "Troca feita ✔";
+  if (navigator.vibrate) navigator.vibrate([80, 60, 160]);
+  pintaTopo(); pintaPerfil();
+  setTimeout(function () { fechaTroca(); }, 1500);
+}
 
 // ================= Loja =================
 var PRODUTOS = {
@@ -851,7 +1471,8 @@ var PRODUTOS = {
   ]
 };
 function pintaLoja() {
-  $("saldo").textContent = S.moedas;
+  encheAdmin();
+  $("saldo").textContent = qtd(S.moedas);
   Object.keys(PRODUTOS).forEach(function (grupo) {
     var caixa = $(grupo);
     caixa.innerHTML = "";
@@ -884,6 +1505,7 @@ function compra(pr, meu) {
     if ("tema" in pr) { S.temas.push(pr.tema); S.tema = pr.tema; }
     else pr.leva();
     toast("🛒 Comprou: " + pr.nome + "!");
+    evento("compra");
     if (navigator.vibrate) navigator.vibrate(60);
   }
   salva(); pintaTema(); pintaLoja(); pintaTopo(); pintaNovelos();
@@ -923,7 +1545,9 @@ function pintaDex() {
     grade.className = "grade";
     doGrupo.forEach(function (t) {
       var lista = porTipo[t.id], d = document.createElement("div");
-      d.className = "tipo" + (r.escuro ? " escuro" : "");
+      var ri = RARIDADES.indexOf(r);
+      d.className = "tipo r-" + r.id + (r.escuro ? " escuro" : "") + (lista && ri >= 2 ? " brilha" : "") + (ri === 5 || ri === 6 ? " ouro" : "");
+      d.style.setProperty("--i", grade.children.length);
       d.style.background = r.cor;
       var n = "Nº " + String(++num).padStart(2, "0");
       if (lista) {
@@ -934,7 +1558,7 @@ function pintaDex() {
         d.insertAdjacentHTML("beforeend", '<span class="selo">×' + lista.length + '</span><div class="nome"><i>' + n + "</i>" + esc(t.nome) + "<small>" + esc(t.dica) + "</small></div>");
       } else {
         d.className += " falta";
-        d.innerHTML = '<div class="foto" aria-hidden="true">' + (t.quando ? '<span class="hora">⏰</span>' : SOMBRA) + '</div><div class="nome"><i>' + n + "</i>???<small>" + esc(t.dica) + "</small></div>";
+        d.innerHTML = '<div class="foto" aria-hidden="true">' + SOMBRA + '</div><div class="nome"><i>' + n + "</i>???<small>" + esc(t.dica) + "</small></div>";
       }
       grade.appendChild(d);
     });
@@ -945,10 +1569,21 @@ function pintaDex() {
   meus.innerHTML = "";
   $("meusTxt").textContent = "(" + S.gatos.length + ")";
   $("semGatos").hidden = S.gatos.length > 0;
-  S.gatos.slice().reverse().forEach(function (g) {
+  var ordem = $("ordem").value, lista = S.gatos.slice().reverse();
+  if (ordem === "fofura") lista.sort(function (a, b) { return b.fofura - a.fofura; });
+  if (ordem === "raro") lista.sort(function (a, b) { return tipoDe(b.tipo).xp - tipoDe(a.tipo).xp; });
+  if (ordem === "nome") lista.sort(function (a, b) { return a.nome.localeCompare(b.nome, "pt-BR"); });
+  // Favoritos sempre na frente
+  lista.sort(function (a, b) { return (b.fav ? 1 : 0) - (a.fav ? 1 : 0); });
+  lista.forEach(function (g) {
     var b = document.createElement("button");
     b.type = "button";
-    b.className = "meu";
+    var rg = tipoDe(g.tipo).rar, rgi = RARIDADES.indexOf(rg);
+    b.className = "meu r-" + rg.id + (rgi >= 2 ? " brilha" : "") + (rgi === 5 || rgi === 6 ? " ouro" : "");
+    b.style.setProperty("--rc", rg.escuro ? "#7b4dff" : rg.cor);
+    b.style.setProperty("--i", meus.children.length);
+    var marcas = (g.id === S.comp ? "🐾" : "") + (g.fav ? "⭐" : "") + (g.de ? "🔁" : "");
+    if (marcas) b.insertAdjacentHTML("beforeend", '<span class="marca" aria-hidden="true">' + marcas + "</span>");
     var img = document.createElement("img");
     img.src = g.foto; img.alt = "";
     var s = document.createElement("span");
@@ -966,9 +1601,62 @@ function abreGato(g) {
   $("gatoFoto").src = g.foto;
   $("gatoFoto").alt = "Foto de " + g.nome;
   $("gatoNome").value = g.nome;
-  $("gatoFicha").textContent = tipoDe(g.tipo).nome + " (" + tipoDe(g.tipo).rar.nome + ") · Fofura " + g.fofura + " · pego com " + NOVELOS[g.bola].nome + " em " + new Date(g.data).toLocaleDateString("pt-BR");
+  pintaFicha();
   $("dlgGato").showModal();
 }
+function pintaFaixa(faixa, moldura, tipoId) {
+  var r = tipoDe(tipoId).rar;
+  faixa.textContent = r.nome;
+  faixa.style.background = r.cor;
+  faixa.style.color = r.escuro ? "#fff" : "";
+  moldura.className = "moldura" + (RARIDADES.indexOf(r) >= 2 ? " brilha" : "");
+}
+function confete(n) {
+  var bichos = ["🎉", "🐟", "🧶", "⭐", "🐾", "✨"];
+  for (var i = 0; i < n; i++) {
+    var c = document.createElement("span");
+    c.className = "confete"; c.setAttribute("aria-hidden", "true");
+    c.textContent = bichos[i % bichos.length];
+    c.style.left = (Math.random() * 100) + "vw";
+    c.style.animationDuration = (1.6 + Math.random() * 1.6) + "s";
+    c.style.animationDelay = (Math.random() * .5) + "s";
+    document.body.appendChild(c);
+    c.addEventListener("animationend", function () { this.remove(); });
+  }
+}
+function pintaFicha() {
+  var g = gatoAberto;
+  $("gatoFicha").textContent = tipoDe(g.tipo).nome + " (" + tipoDe(g.tipo).rar.nome + ") · Fofura " + g.fofura + " · pego com " + NOVELOS[g.bola].nome + " em " + new Date(g.data).toLocaleDateString("pt-BR") + (g.de ? " · veio de " + g.de : "");
+  pintaFaixa($("gatoFaixa"), $("gatoMoldura"), g.tipo);
+  $("btnFav").setAttribute("aria-pressed", !!g.fav);
+  $("btnComp").setAttribute("aria-pressed", g.id === S.comp);
+}
+$("ordem").addEventListener("change", pintaDex);
+$("btnFav").addEventListener("click", function () { gatoAberto.fav = !gatoAberto.fav; salva(); pintaFicha(); });
+$("btnComp").addEventListener("click", function () {
+  S.comp = S.comp === gatoAberto.id ? null : gatoAberto.id;
+  salva(); pintaFicha(); pintaTopo();
+  toast(S.comp ? "🐾 " + gatoAberto.nome + " agora anda com você: +5% de chance nos novelos!" : gatoAberto.nome + " voltou para a Gatodex.");
+});
+$("btnCarinho").addEventListener("click", function () {
+  var g = gatoAberto, falta = (g.carinho || 0) + 3600000 - Date.now();
+  if (falta > 0) { toast(g.nome + " já ganhou carinho. Volte em " + Math.ceil(falta / 60000) + " min."); return; }
+  g.carinho = Date.now();
+  var mais = g.fofura < 100 ? 1 + Math.floor(Math.random() * 3) : 0;
+  g.fofura = Math.min(100, g.fofura + mais);
+  for (var i = 0; i < 8; i++) {
+    var c = document.createElement("span");
+    c.textContent = ["💕", "💖", "😻"][i % 3];
+    c.style.left = (15 + Math.random() * 70) + "%";
+    c.style.animationDelay = (i * .08) + "s";
+    $("coracoes").appendChild(c);
+    setTimeout(function (el) { el.remove(); }, 1800, c);
+  }
+  if (navigator.vibrate) navigator.vibrate(40);
+  evento("carinho");
+  pintaFicha();
+  toast("😻 " + g.nome + " ronronou!" + (mais ? " Fofura +" + mais : " Fofura no máximo!"));
+});
 $("btnFechaGato").addEventListener("click", function () {
   var nome = $("gatoNome").value.trim();
   if (nome && gatoAberto) { gatoAberto.nome = nome; salva(); }
@@ -977,6 +1665,7 @@ $("btnFechaGato").addEventListener("click", function () {
 $("btnSoltar").addEventListener("click", function () {
   if (!gatoAberto || !confirm("Soltar " + gatoAberto.nome + "? A foto some da Gatodex.")) return;
   S.gatos = S.gatos.filter(function (g) { return g !== gatoAberto; });
+  if (S.comp === gatoAberto.id) S.comp = null;
   salva(); $("dlgGato").close(); pintaDex(); pintaTopo();
   toast("Tchau, " + gatoAberto.nome + "! 👋");
 });
@@ -1059,7 +1748,9 @@ function ciclo() {
 }
 
 // ---------- Anti-gato-falso ----------
-var TELAS = { "tv": "uma TV", "laptop": "um computador", "cell phone": "um celular", "book": "um livro ou papel" };
+var TELAS = { "tv": "uma TV", "laptop": "um computador", "cell phone": "um celular", "book": "um livro ou papel", "remote": "um aparelho", "keyboard": "um computador", "mouse": "um computador" };
+var OUTROS = { "person": "uma pessoa", "dog": "um cachorro", "teddy bear": "uma pelúcia", "bird": "um pássaro", "horse": "um cavalo", "sheep": "uma ovelha", "cow": "uma vaca", "bear": "um urso", "zebra": "uma zebra", "giraffe": "uma girafa", "elephant": "um elefante" };
+var telaVistaEm = 0;     // última vez que apareceu uma tela ou papel junto do gato
 function area(c) { return c[2] * c[3]; }
 function cruzam(a, b) {
   var l = Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0]);
@@ -1070,37 +1761,144 @@ function cruzam(a, b) {
 function examina(achados) {
   var gato = null;
   achados.forEach(function (a) {
-    if (a.class !== "cat" || a.score < .5 || (gato && a.score <= gato.score)) return;
+    if (a.class !== "cat" || a.score < .6 || (gato && a.score <= gato.score)) return;
     // Só vale gato que aparece na parte da imagem que está na tela.
     var c = naTela(a.bbox), mx = c[0] + c[2] / 2, my = c[1] + c[3] / 2;
     if (mx > 0 && my > 0 && mx < cam.clientWidth && my < cam.clientHeight) gato = a;
   });
   if (!gato) {
-    var outro = achados.filter(function (a) { return a.score >= .55 && (a.class === "dog" || a.class === "teddy bear"); })[0];
-    return { v: "nada", msg: outro ? (outro.class === "dog" ? "Isso é um cachorro! 🐶 Procure um gato." : "Pelúcia não vale! 🧸") : "" };
+    var outro = achados.filter(function (a) { return a.score >= .55 && OUTROS[a.class]; })[0];
+    return { v: "nada", msg: outro ? "Isso é " + OUTROS[outro.class] + ", não um gato! Procure um gato." : "" };
   }
   for (var i = 0; i < achados.length; i++) {
     var a = achados[i];
     if (a === gato) continue;
-    var dentro = cruzam(gato.bbox, a.bbox) / area(gato.bbox);
-    if (TELAS[a.class] && a.score >= .3 && dentro >= .6)
+    var comum = cruzam(gato.bbox, a.bbox), dentro = comum / area(gato.bbox), igual = comum / (area(gato.bbox) + area(a.bbox) - comum);
+    // Tela, celular, livro ou papel em volta do gato (basta um indício fraco)
+    if (TELAS[a.class] && a.score >= .12 && (dentro >= .45 || igual >= .3)) {
+      telaVistaEm = Date.now();
       return { v: "falso", msg: "🚫 Gato falso! Isso é " + TELAS[a.class] + "." };
-    if (a.class === "teddy bear" && a.score >= .4 && dentro >= .5)
-      return { v: "falso", msg: "🚫 Gato falso! Pelúcia não vale. 🧸" };
+    }
+    // A mesma coisa parece ser outro bicho ou uma pessoa: não é gato com certeza.
+    if (OUTROS[a.class] && igual >= .5 && a.score >= gato.score - .15)
+      return a.class === "teddy bear" ? { v: "falso", msg: "🚫 Gato falso! Pelúcia não vale. 🧸" } : { v: "nada", msg: "Isso parece " + OUTROS[a.class] + ", não um gato." };
   }
+  if (Date.now() - telaVistaEm < 20000) return { v: "falso", msg: "🚫 Vi uma tela ou papel agora há pouco. Aponte para um gato de verdade." };
+  if (trama.suspeitas >= 2) return { v: "falso", msg: "🚫 Gato falso! Isso parece a tela de um aparelho." };
   return { v: "gato", caixa: gato.bbox };
 }
 
+// ---------- Detector de tela pelos pontinhos ----------
+// A tela de um celular, TV ou computador é feita de pontinhos em grade. Filmada de perto, essa grade
+// aparece como um padrão que se repete (moiré). Pelo de gato de verdade não se repete assim.
+var trama = { suspeitas: 0, vez: 0 };
+function fft(re, im) {
+  var n = re.length;
+  for (var i = 1, j = 0; i < n; i++) {
+    var bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) { var t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+  }
+  for (var tam = 2; tam <= n; tam <<= 1) {
+    var ang = -2 * Math.PI / tam, wr = Math.cos(ang), wi = Math.sin(ang);
+    for (var k = 0; k < n; k += tam) {
+      var cr = 1, ci = 0;
+      for (var m = 0; m < tam / 2; m++) {
+        var a = k + m, b = a + tam / 2;
+        var xr = re[b] * cr - im[b] * ci, xi = re[b] * ci + im[b] * cr;
+        re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi;
+        var nr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nr;
+      }
+    }
+  }
+}
+// Recebe um quadrado de 128x128 pontos (sem redimensionar) e diz quantos picos repetidos há nele.
+function picosDeGrade(dados) {
+  var N = 128, re = [], im = [], x, y, i, soma = 0, cinza = new Float32Array(N * N);
+  for (i = 0; i < N * N; i++) { cinza[i] = dados[i * 4] * .3 + dados[i * 4 + 1] * .59 + dados[i * 4 + 2] * .11; soma += cinza[i]; }
+  var media = soma / (N * N);
+  for (y = 0; y < N; y++) {
+    re[y] = new Float64Array(N); im[y] = new Float64Array(N);
+    var jy = .5 - .5 * Math.cos(2 * Math.PI * y / (N - 1));
+    for (x = 0; x < N; x++) re[y][x] = (cinza[y * N + x] - media) * jy * (.5 - .5 * Math.cos(2 * Math.PI * x / (N - 1)));
+    fft(re[y], im[y]);
+  }
+  var cr = new Float64Array(N), ci = new Float64Array(N), mag = new Float32Array(N * N);
+  for (x = 0; x < N; x++) {
+    for (y = 0; y < N; y++) { cr[y] = re[y][x]; ci[y] = im[y][x]; }
+    fft(cr, ci);
+    for (y = 0; y < N; y++) mag[y * N + x] = Math.sqrt(cr[y] * cr[y] + ci[y] * ci[y]);
+  }
+  // Mediana de cada anel de frequência, para comparar cada ponto com os vizinhos de mesma distância.
+  var aneis = [];
+  function raio(fx, fy) { var dx = fx > N / 2 ? fx - N : fx, dy = fy > N / 2 ? fy - N : fy; return Math.sqrt(dx * dx + dy * dy); }
+  for (y = 0; y < N; y++) for (x = 0; x < N; x++) { var r = Math.round(raio(x, y)); (aneis[r] = aneis[r] || []).push(mag[y * N + x]); }
+  var med = aneis.map(function (a) { a.sort(function (p, q) { return p - q; }); return a[a.length >> 1] || 1e-6; });
+  var picos = [], largos = 0;
+  for (y = 0; y < N; y++) for (x = 0; x <= N / 2; x++) {
+    var rr = raio(x, y);
+    // Desenho grande que se repete (azulejo, grade, listras largas) é coisa do mundo real, não de tela.
+    if (rr >= 4 && rr < 18 && !((x === 0 || x === N / 2) && y > N / 2) && mag[y * N + x] >= 8 * med[Math.round(rr)]) largos++;
+    if (rr < 18 || rr > 62) continue;
+    if ((x === 0 || x === N / 2) && y > N / 2) continue;   // metade espelhada: é o mesmo ponto contado de novo
+    var v = mag[y * N + x];
+    if (v < 9 * med[Math.round(rr)]) continue;
+    // Tem de ser o maior da vizinhança (um ponto isolado, não uma mancha).
+    var maior = true;
+    for (var dy = -2; dy <= 2 && maior; dy++) for (var dx = -2; dx <= 2; dx++) {
+      if ((dx || dy) && mag[((y + dy + N) % N) * N + ((x + dx + N) % N)] > v) { maior = false; break; }
+    }
+    if (maior) picos.push({ r: rr, ang: Math.atan2(y > N / 2 ? y - N : y, x), f: v / med[Math.round(rr)] });
+  }
+  if (largos >= 2) return [];
+  // Uma borda reta forte faz uma fileira de picos na mesma direção: isso não é grade de tela.
+  return picos.filter(function (p) {
+    return picos.filter(function (q) { return q !== p && Math.abs(Math.abs(q.ang) - Math.abs(p.ang)) < .1; }).length < 3;
+  });
+}
+// Grade de tela repete em duas direções. Listras (persiana, tecido listrado, texto) repetem só em uma: não contam.
+function pareceTela(picos) {
+  function direcoes(lista) {
+    var n = 0;
+    lista.forEach(function (p, i) {
+      var nova = lista.slice(0, i).every(function (q) {
+        var d = Math.abs(p.ang - q.ang) % Math.PI;
+        return Math.min(d, Math.PI - d) > .35;
+      });
+      if (nova) n++;
+    });
+    return n;
+  }
+  var fortes = picos.filter(function (p) { return p.f >= 14; });
+  return (fortes.length >= 2 && direcoes(fortes) >= 2) || (picos.length >= 4 && direcoes(picos) >= 2);
+}
+var telaTrama = document.createElement("canvas");
+telaTrama.width = telaTrama.height = 128;
+function olhaTrama(caixa) {
+  var cx = caixa[0] + caixa[2] / 2, cy = caixa[1] + caixa[3] / 2;
+  var x = Math.max(0, Math.min(video.videoWidth - 128, cx - 64)), y = Math.max(0, Math.min(video.videoHeight - 128, cy - 64));
+  var ctx = telaTrama.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(video, x, y, 128, 128, 0, 0, 128, 128);
+  // Tela vista em leituras seguidas: é gato falso.
+  if (pareceTela(picosDeGrade(ctx.getImageData(0, 0, 128, 128).data))) trama.suspeitas = Math.min(4, trama.suspeitas + 1);
+  else trama.suspeitas = Math.max(0, trama.suspeitas - 1);
+}
+
 function julga(achados) {
+  // A cada duas leituras com gato, confere se a imagem tem a grade de pontinhos de uma tela.
+  var visto = achados.filter(function (a) { return a.class === "cat" && a.score >= .6; })[0];
+  if (visto && (trama.vez++ % 2 === 0)) { try { olhaTrama(visto.bbox); } catch (e) {} }
+  if (!visto) trama.suspeitas = Math.max(0, trama.suspeitas - 1);
   var r = examina(achados);
   historico.push(r.v);
-  if (historico.length > 6) historico.shift();
+  if (historico.length > 7) historico.shift();
   var gatos = historico.filter(function (v) { return v === "gato"; }).length;
   var falsos = historico.filter(function (v) { return v === "falso"; }).length;
 
   if (r.v === "falso") {
     naMira = false;
-    if (falsos === 1) { S.falsos++; salva(); if (navigator.vibrate) navigator.vibrate([60, 40, 60]); }
+    if (falsos === 1) { S.falsos++; evento("falso"); if (navigator.vibrate) navigator.vibrate([60, 40, 60]); }
     alvo = null; estado = "procurando";
     status(r.msg, "falso");
   } else if (r.v === "gato" && falsos > 0) {
@@ -1110,7 +1908,7 @@ function julga(achados) {
   } else if (r.v === "gato") {
     alvo = r.caixa;
     if (gatos >= 2) naMira = true;   // já dá para dizer que tinha um gato na tela
-    if (gatos >= 4) {
+    if (gatos >= 5) {
       estado = "pronto";
       status("🐱 Gato na mira! Jogue o novelo!", "ok");
     } else {
@@ -1163,7 +1961,7 @@ function desenhaMira() {
 
 // ---------- Foto, cor do pelo e "impressão digital" da imagem ----------
 function recorta(caixa, lado) {
-  var m = .1, x = Math.max(0, caixa[0] - caixa[2] * m), y = Math.max(0, caixa[1] - caixa[3] * m);
+  var m = .03, x = Math.max(0, caixa[0] - caixa[2] * m), y = Math.max(0, caixa[1] - caixa[3] * m);
   var l = Math.min(video.videoWidth - x, caixa[2] * (1 + 2 * m)), a = Math.min(video.videoHeight - y, caixa[3] * (1 + 2 * m));
   // Recorte quadrado em volta do gato
   var q = Math.min(Math.max(l, a), video.videoWidth, video.videoHeight);
@@ -1254,6 +2052,7 @@ function lanca() {
   estado = "lancando";
   cam.classList.remove("buscando", "travado");
   S.bolas[sel]--; S.lances++;
+  evento("lance");
   salva(); pintaNovelos();
   $("dica").hidden = true;
 
@@ -1271,7 +2070,7 @@ function lanca() {
   voa.style.transform = "translate(" + dx + "px," + dy + "px) scale(.6) rotate(540deg)";
   status("Lá vai o novelo…");
 
-  var chance = NOVELOS[bola].chance;
+  var chance = NOVELOS[bola].chance + (companheiro() ? .05 : 0);   // o companheiro dá uma ajudinha
   if (sacheOn && S.saches) { chance += .25; S.saches--; sacheOn = false; salva(); pintaSache(); }
   var pegou = Math.random() < chance;
   var calmo = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1329,6 +2128,7 @@ var NOMES = ["Mingau", "Bolota", "Pipoca", "Fumaça", "Paçoca", "Biscoito", "Sa
 function mostraPegou(foto, marca, bola) {
   novo = { foto: foto.toDataURL("image/jpeg", .72), marca: marca, bola: bola, fofura: 40 + Math.floor(Math.random() * 61), data: Date.now() };
   if ((S.erros || 0) >= 13) novo.azar = true;
+  novo.errosAntes = S.erros || 0;
   S.erros = 0;
   $("pegouFoto").src = novo.foto;
   $("pegouNome").value = NOMES[Math.floor(Math.random() * NOMES.length)];
@@ -1338,17 +2138,34 @@ function mostraPegou(foto, marca, bola) {
     if (o.dataset.quando) o.disabled = !tipoDe(o.value).quando(agora, novo);
   });
   $("pegouTipo").value = chutaTipo(foto);
+  pintaFaixa($("pegouFaixa"), $("pegouMoldura"), $("pegouTipo").value);
+  confete(26);
   $("pegouFicha").textContent = "Fofura " + novo.fofura + " · pego com " + NOVELOS[bola].nome;
   $("dlgPegou").showModal();
 }
 $("dlgPegou").addEventListener("cancel", function (e) { e.preventDefault(); });
+$("pegouTipo").addEventListener("change", function () { pintaFaixa($("pegouFaixa"), $("pegouMoldura"), this.value); });
+// Foto ruim: solta o gato sem guardar e devolve o novelo que foi gasto.
+$("btnRecusar").addEventListener("click", function () {
+  if (!novo) return;
+  S.bolas[novo.bola]++;
+  S.erros = novo.errosAntes;
+  novo = null;
+  salva();
+  $("dlgPegou").close();
+  pintaTopo(); pintaNovelos();
+  toast("Gato solto. O " + "novelo voltou para você! Tente uma foto melhor.", 3000);
+  volta();
+});
 $("btnGuardar").addEventListener("click", function () {
   if (!novo) return;
+  delete novo.errosAntes;
   novo.nome = $("pegouNome").value.trim() || "Gato sem nome";
   novo.tipo = $("pegouTipo").value;
   var t = tipoDe(novo.tipo);
   if (t.quando && !t.quando(new Date(novo.data), novo)) { toast("Essa espécie só vale no dia ou na hora certa!"); return; }
   var inedito = !S.gatos.some(function (g) { return g.tipo === novo.tipo; });
+  novo.id = novoId();
   S.gatos.push(novo);
   var peixes = 20 + Math.round(t.xp / 5) + (inedito ? 50 : 0);
   S.moedas += peixes;
@@ -1360,6 +2177,8 @@ $("btnGuardar").addEventListener("click", function () {
     salva();
     toast("O álbum está cheio! Solte alguns gatos na Gatodex para guardar este.", 4500);
   } else {
+    evento("pegou");
+    if (inedito) evento("nova");
     toast("✨ " + novo.nome + " entrou na Gatodex! +" + (t.xp + (inedito ? 100 : 0)) + " XP, +" + peixes + " 🐟" + (inedito ? " (espécie nova!)" : ""), 3500);
   }
   novo = null;
@@ -1368,9 +2187,37 @@ $("btnGuardar").addEventListener("click", function () {
   volta();
 });
 
+// ---------- Baixar como app ----------
+var convite = null;
+var jaApp = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+var ehIphone = /iphone|ipad|ipod/i.test(navigator.userAgent);
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(function () {});
+window.addEventListener("beforeinstallprompt", function (e) {
+  e.preventDefault();
+  convite = e;
+  $("cardBaixar").hidden = false;
+});
+window.addEventListener("appinstalled", function () {
+  convite = null;
+  $("cardBaixar").hidden = true;
+  toast("📲 MiauGo instalado! Procure o gatinho na tela do celular.", 4000);
+});
+if (!jaApp && ehIphone) {
+  $("cardBaixar").hidden = false;
+  $("btnBaixar").textContent = "Como?";
+}
+$("btnBaixar").addEventListener("click", function () {
+  if (convite) { convite.prompt(); return; }
+  $("baixarTxt").textContent = ehIphone
+    ? "No Safari: toque em Compartilhar (quadrado com a seta) e depois em “Adicionar à Tela de Início”."
+    : "Abra o menu do navegador (⋮) e toque em “Instalar app” ou “Adicionar à tela inicial”.";
+});
+
 pintaTopo();
 pintaNovelos();
+confereMedalhas();
 window.addEventListener("resize", desenhaMira);
+if (!S.perfil) abreConta(false);
 
 } // comeca
 </script>
