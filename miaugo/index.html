@@ -298,6 +298,28 @@ h3.rar::after { content: ""; flex: 1; height: 3px; border-radius: 3px; backgroun
 .barra i { display: block; height: 100%; min-width: 6px; border-radius: 999px; background: linear-gradient(90deg, var(--coral), var(--ouro)); transition: width .5s; }
 .vazio { padding: 22px 16px; border: 3px dashed rgba(43, 33, 64, .3); border-radius: 20px; text-align: center; color: var(--muted); }
 
+/* ---------- Loja ---------- */
+.saldo { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 14px; background: linear-gradient(180deg, #fff, #d9f4ff); }
+.saldo .peixe { font-size: 2.4rem; line-height: 1; }
+.saldo b { font-family: var(--display); font-weight: 700; font-size: 2.2rem; line-height: 1; }
+.saldo span { font-weight: 600; color: var(--muted); }
+.prods { display: grid; gap: 10px; }
+.prod { display: flex; align-items: center; gap: 12px; }
+.prod .ico { flex: none; width: 58px; height: 58px; display: grid; place-items: center; font-size: 2.3rem; line-height: 1; }
+.prod .ico svg { width: 58px; height: 58px; }
+.prod .txt { flex: 1; min-width: 0; font-size: .85rem; color: var(--muted); }
+.prod .txt b { display: block; font-family: var(--display); font-weight: 600; font-size: 1.05rem; color: var(--ink); }
+.prod .btn { flex: none; padding: 8px 12px; font-size: .95rem; white-space: nowrap; }
+.prod .btn.tem { background: var(--teal); }
+.prod .btn.usando { background: #fff; color: var(--ink); }
+.sache { display: block; width: 100%; margin-top: 10px; padding: 10px; border: 3px dashed var(--ink); border-radius: 16px; background: #fff; font-weight: 600; }
+.sache[aria-pressed="true"] { border-style: solid; background: #c8ffd9; box-shadow: 0 4px 0 var(--ink); }
+
+/* Temas comprados na loja */
+:root[data-tema="menta"] { --bg: #e4fbf1; --pata: #c8f0dd; --coral: #0fa896; --coral2: #33c9b3; --ouro: #ffd65c; }
+:root[data-tema="chiclete"] { --bg: #ffe8f2; --pata: #ffd0e3; --coral: #ff3f97; --coral2: #ff74b4; --teal: #7b4dff; }
+:root[data-tema="ceu"] { --bg: #e5f2ff; --pata: #cbe3fa; --coral: #2f7df6; --coral2: #5b9dff; --ouro: #ffd65c; }
+
 /* ---------- Mochila ---------- */
 .itens { display: grid; gap: 10px; }
 .item { display: flex; align-items: center; gap: 12px; }
@@ -415,6 +437,7 @@ dialog .ficha { margin: 12px 0 0; font-size: .9rem; font-weight: 600; color: var
       <div class="voa" id="voa" hidden></div>
     </div>
     <div class="novelos" id="novelos" role="group" aria-label="Escolha o novelo"></div>
+    <button type="button" class="sache" id="btnSache" aria-pressed="false" hidden></button>
   </main>
 
   <!-- ===== Gatodex ===== -->
@@ -426,6 +449,19 @@ dialog .ficha { margin: 12px 0 0; font-size: .9rem; font-weight: 600; color: var
     <h2>Meus gatos <span class="muted small" id="meusTxt"></span></h2>
     <div class="meus" id="meus"></div>
     <p class="vazio" id="semGatos">Você ainda não pegou nenhum gato.<br>Vá em Caçar e ache o primeiro! 🐾</p>
+  </main>
+
+  <!-- ===== Loja ===== -->
+  <main id="vLoja" hidden>
+    <h2>Loja <span class="muted small">troque sardinhas por coisas</span></h2>
+    <div class="card saldo"><span class="peixe" aria-hidden="true">🐟</span><b id="saldo">0</b><span>sardinhas</span></div>
+    <p class="small muted">Você ganha sardinhas pegando gatos, subindo de nível, enchendo o pote e no presente do dia.</p>
+    <h2>Novelos</h2>
+    <div class="prods" id="prodNovelos"></div>
+    <h2>Ajudas</h2>
+    <div class="prods" id="prodAjudas"></div>
+    <h2>Cores do jogo</h2>
+    <div class="prods" id="prodTemas"></div>
   </main>
 
   <!-- ===== Mochila ===== -->
@@ -458,6 +494,7 @@ dialog .ficha { margin: 12px 0 0; font-size: .9rem; font-weight: 600; color: var
   <nav aria-label="Telas do jogo">
     <button type="button" data-v="vCacar" aria-current="page"><span aria-hidden="true">📷</span>Caçar</button>
     <button type="button" data-v="vDex"><span aria-hidden="true">📖</span>Gatodex</button>
+    <button type="button" data-v="vLoja"><span aria-hidden="true">🛒</span>Loja</button>
     <button type="button" data-v="vMochila"><span aria-hidden="true">🎒</span>Mochila</button>
   </nav>
 </div>
@@ -654,6 +691,18 @@ function salva() {
   try { localStorage.setItem(CHAVE, JSON.stringify(S)); return true; }
   catch (e) { return false; }
 }
+// Coisas da loja (jogos salvos antes da loja começam com 100 sardinhas)
+if (typeof S.moedas !== "number") S.moedas = 100;
+S.saches = S.saches || 0;
+S.dobro = S.dobro || 0;
+S.temas = S.temas || [];
+S.tema = S.tema || "";
+function pintaTema() {
+  if (S.tema) document.documentElement.dataset.tema = S.tema;
+  else delete document.documentElement.dataset.tema;
+}
+pintaTema();
+
 function tipoDe(id) { return TIPOS.filter(function (t) { return t.id === id; })[0] || TIPOS[2]; }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 function nivel() { return Math.floor(Math.sqrt(S.xp / 100)) + 1; }
@@ -683,19 +732,21 @@ function novelo(k) {
 function pintaTopo() {
   var n = nivel(), base = (n - 1) * (n - 1) * 100, prox = n * n * 100;
   $("nivelNum").textContent = n;
-  $("nivelTxt").textContent = "Nível " + n + " · " + S.gatos.length + (S.gatos.length === 1 ? " gato" : " gatos");
+  $("nivelTxt").textContent = "Nível " + n + " · 🐟 " + S.moedas;
   $("xpBar").style.width = ((S.xp - base) / (prox - base) * 100) + "%";
 }
 function ganhaXp(q) {
   var antes = nivel();
+  if (Date.now() < S.dobro) q *= 2;   // Estrela da sorte comprada na loja
   S.xp += q;
   var depois = nivel();
   if (depois > antes) {
+    S.moedas += 100 * (depois - antes);
     var ganhou = { n: 5 * (depois - antes), g: 2 * (depois - antes), m: 0 };
     for (var l = antes + 1; l <= depois; l++) if (l % 5 === 0) ganhou.m++;
     S.bolas.n += ganhou.n; S.bolas.g += ganhou.g; S.bolas.m += ganhou.m;
     setTimeout(function () {
-      toast("🆙 Nível " + depois + "! +" + ganhou.n + " Novelos, +" + ganhou.g + " Novelões" + (ganhou.m ? ", +" + ganhou.m + " Mestre" : ""), 4000);
+      toast("🆙 Nível " + depois + "! +" + ganhou.n + " Novelos, +" + ganhou.g + " Novelões" + (ganhou.m ? ", +" + ganhou.m + " Mestre" : "") + ", +" + 100 * (depois - antes) + " 🐟", 4000);
     }, 400);
   }
 }
@@ -714,6 +765,7 @@ function pintaNovelos() {
     caixa.appendChild(b);
   });
   $("voa").innerHTML = novelo(sel);
+  pintaSache();
 }
 
 function pintaMochila() {
@@ -740,8 +792,9 @@ $("btnPote").addEventListener("click", function () {
   S.pote = Date.now();
   var g = Math.random() < .35 ? 1 : 0, m = Math.random() < .04 ? 1 : 0;
   S.bolas.n += 3; S.bolas.g += g; S.bolas.m += m;
-  salva(); pintaMochila(); pintaNovelos();
-  toast("🥣 +3 Novelos" + (g ? ", +1 Novelão" : "") + (m ? ", +1 Novelo Mestre!" : ""));
+  S.moedas += 10;
+  salva(); pintaMochila(); pintaNovelos(); pintaTopo();
+  toast("🥣 +3 Novelos" + (g ? ", +1 Novelão" : "") + (m ? ", +1 Novelo Mestre!" : "") + ", +10 🐟");
 });
 setInterval(function () { if (!$("vMochila").hidden) pintaPote(); }, 20000);
 
@@ -752,15 +805,16 @@ setInterval(function () { if (!$("vMochila").hidden) pintaPote(); }, 20000);
   var primeira = !S.dia;
   S.dia = hoje;
   if (!primeira) {
-    S.bolas.n += 5; S.bolas.g += 1;
-    setTimeout(function () { toast("🎁 Presente do dia: +5 Novelos e +1 Novelão!", 4000); }, 800);
+    S.bolas.n += 5; S.bolas.g += 1; S.moedas += 50;
+    setTimeout(function () { toast("🎁 Presente do dia: +5 Novelos, +1 Novelão e +50 🐟!", 4000); }, 800);
   }
   salva();
 })();
 
 [].forEach.call(document.querySelectorAll("nav button"), function (b) {
   b.addEventListener("click", function () {
-    ["vCacar", "vDex", "vMochila"].forEach(function (v) { $(v).hidden = v !== b.dataset.v; });
+    ["vCacar", "vDex", "vLoja", "vMochila"].forEach(function (v) { $(v).hidden = v !== b.dataset.v; });
+    if (b.dataset.v === "vLoja") pintaLoja();
     [].forEach.call(document.querySelectorAll("nav button"), function (o) {
       if (o === b) o.setAttribute("aria-current", "page"); else o.removeAttribute("aria-current");
     });
@@ -770,6 +824,81 @@ setInterval(function () { if (!$("vMochila").hidden) pintaPote(); }, 20000);
     scrollTo(0, 0);
   });
 });
+
+// ================= Loja =================
+var PRODUTOS = {
+  prodNovelos: [
+    { ico: novelo("n"), nome: "5 Novelos", txt: "45% de chance cada", preco: 50, leva: function () { S.bolas.n += 5; } },
+    { ico: novelo("g"), nome: "3 Novelões", txt: "70% de chance cada", preco: 120, leva: function () { S.bolas.g += 3; } },
+    { ico: novelo("m"), nome: "1 Novelo Mestre", txt: "Nunca falha", preco: 400, leva: function () { S.bolas.m += 1; } }
+  ],
+  prodAjudas: [
+    { ico: "🍗", nome: "Sachê", txt: "+25% de chance no próximo lançamento", preco: 60, leva: function () { S.saches++; },
+      tenho: function () { return S.saches ? "Você tem " + S.saches : ""; } },
+    { ico: "🥣", nome: "Ração expressa", txt: "Enche o pote de ração na hora", preco: 80,
+      pode: function () { return S.pote + 600000 > Date.now() ? "" : "O pote já está pronto para encher"; },
+      leva: function () { S.pote = 0; } },
+    { ico: "🌟", nome: "Estrela da sorte", txt: "XP em dobro por 30 minutos", preco: 200,
+      pode: function () { return Date.now() < S.dobro ? "Ainda está valendo" : ""; },
+      leva: function () { S.dobro = Date.now() + 30 * 60000; },
+      tenho: function () { return Date.now() < S.dobro ? "Valendo por mais " + Math.ceil((S.dobro - Date.now()) / 60000) + " min" : ""; } }
+  ],
+  prodTemas: [
+    { tema: "", ico: "🧡", nome: "Creme", txt: "As cores de sempre", preco: 0 },
+    { tema: "menta", ico: "💚", nome: "Menta", txt: "Verdinho e fresquinho", preco: 150 },
+    { tema: "chiclete", ico: "💗", nome: "Chiclete", txt: "Rosa de chiclete", preco: 150 },
+    { tema: "ceu", ico: "💙", nome: "Céu", txt: "Azul de dia bonito", preco: 150 }
+  ]
+};
+function pintaLoja() {
+  $("saldo").textContent = S.moedas;
+  Object.keys(PRODUTOS).forEach(function (grupo) {
+    var caixa = $(grupo);
+    caixa.innerHTML = "";
+    PRODUTOS[grupo].forEach(function (pr) {
+      var ehTema = "tema" in pr, meu = ehTema && (!pr.tema || S.temas.indexOf(pr.tema) >= 0), usando = ehTema && S.tema === pr.tema;
+      var d = document.createElement("div");
+      d.className = "card prod";
+      var extra = pr.tenho ? pr.tenho() : "";
+      d.innerHTML = '<div class="ico" aria-hidden="true">' + pr.ico + '</div><div class="txt"><b>' + esc(pr.nome) + "</b>" + esc(pr.txt) + (extra ? "<br><strong>" + esc(extra) + "</strong>" : "") + "</div>";
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn" + (usando ? " usando" : meu ? " tem" : "");
+      b.textContent = usando ? "Usando" : meu ? "Usar" : "🐟 " + pr.preco;
+      b.disabled = usando || (!meu && S.moedas < pr.preco);
+      if (!meu) b.setAttribute("aria-label", "Comprar " + pr.nome + " por " + pr.preco + " sardinhas");
+      b.addEventListener("click", function () { compra(pr, meu); });
+      d.appendChild(b);
+      caixa.appendChild(d);
+    });
+  });
+}
+function compra(pr, meu) {
+  if ("tema" in pr && meu) {
+    S.tema = pr.tema;
+  } else {
+    var motivo = pr.pode ? pr.pode() : "";
+    if (motivo) { toast(motivo); return; }
+    if (S.moedas < pr.preco) { toast("Faltam " + (pr.preco - S.moedas) + " sardinhas!"); return; }
+    S.moedas -= pr.preco;
+    if ("tema" in pr) { S.temas.push(pr.tema); S.tema = pr.tema; }
+    else pr.leva();
+    toast("🛒 Comprou: " + pr.nome + "!");
+    if (navigator.vibrate) navigator.vibrate(60);
+  }
+  salva(); pintaTema(); pintaLoja(); pintaTopo(); pintaNovelos();
+}
+
+// Sachê: liga antes de lançar para ganhar +25% de chance naquele lançamento.
+var sacheOn = false;
+function pintaSache() {
+  var b = $("btnSache");
+  if (!S.saches) sacheOn = false;
+  b.hidden = !S.saches;
+  b.setAttribute("aria-pressed", sacheOn);
+  b.textContent = sacheOn ? "🍗 Sachê ligado: +25% no próximo lançamento" : "🍗 Usar um sachê (você tem " + S.saches + ")";
+}
+$("btnSache").addEventListener("click", function () { sacheOn = !sacheOn; pintaSache(); });
 
 // ================= Gatodex =================
 var SOMBRA = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 21V5l11 8a17 17 0 0 1 12 0l11-8v16a17 17 0 1 1-34 0z" fill="#2b2140"/></svg>';
@@ -1142,7 +1271,9 @@ function lanca() {
   voa.style.transform = "translate(" + dx + "px," + dy + "px) scale(.6) rotate(540deg)";
   status("Lá vai o novelo…");
 
-  var pegou = Math.random() < NOVELOS[bola].chance;
+  var chance = NOVELOS[bola].chance;
+  if (sacheOn && S.saches) { chance += .25; S.saches--; sacheOn = false; salva(); pintaSache(); }
+  var pegou = Math.random() < chance;
   var calmo = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   setTimeout(function () {
     $("flash").classList.remove("vai"); void $("flash").offsetWidth; $("flash").classList.add("vai");
@@ -1219,14 +1350,17 @@ $("btnGuardar").addEventListener("click", function () {
   if (t.quando && !t.quando(new Date(novo.data), novo)) { toast("Essa espécie só vale no dia ou na hora certa!"); return; }
   var inedito = !S.gatos.some(function (g) { return g.tipo === novo.tipo; });
   S.gatos.push(novo);
+  var peixes = 20 + Math.round(t.xp / 5) + (inedito ? 50 : 0);
+  S.moedas += peixes;
   ganhaXp(t.xp + (inedito ? 100 : 0));
   if (!salva()) {
     // Sem espaço no aparelho: desfaz para não perder o resto do jogo.
     S.gatos.pop();
+    S.moedas -= peixes;
     salva();
     toast("O álbum está cheio! Solte alguns gatos na Gatodex para guardar este.", 4500);
   } else {
-    toast("✨ " + novo.nome + " entrou na Gatodex! +" + (t.xp + (inedito ? 100 : 0)) + " XP" + (inedito ? " (espécie nova!)" : ""), 3500);
+    toast("✨ " + novo.nome + " entrou na Gatodex! +" + (t.xp + (inedito ? 100 : 0)) + " XP, +" + peixes + " 🐟" + (inedito ? " (espécie nova!)" : ""), 3500);
   }
   novo = null;
   $("dlgPegou").close();
