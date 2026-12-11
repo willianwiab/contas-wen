@@ -655,6 +655,13 @@ dialog h3 { letter-spacing: -.01em; }
       <p style="margin-bottom:0"><button type="button" class="link" id="btnApagar">Apagar tudo deste aparelho</button></p>
     </div>
 
+    <h2>Atualizar o jogo</h2>
+    <div class="card texto" style="text-align:center">
+      <p style="margin-top:0">Toque para reiniciar e buscar a versão mais nova. Seus gatos e sua conta continuam guardados.</p>
+      <button type="button" class="btn" id="btnAtualiza">🔄 Reiniciar e atualizar</button>
+      <p class="small muted" style="margin-bottom:0" id="versaoTxt"></p>
+    </div>
+
     <h2>Anti-gato-falso</h2>
     <div class="card small">
       <ul class="regras">
@@ -2178,6 +2185,30 @@ $("btnGuardar").addEventListener("click", function () {
   $("dlgPegou").close();
   pintaTopo(); pintaNovelos();
   volta();
+});
+
+// ---------- Reiniciar e atualizar ----------
+var VERSAO = 13;   // aumenta a cada versão nova, para dar para ver se atualizou
+$("versaoTxt").textContent = "Você está na versão " + VERSAO + ".";
+if (sessionStorage.getItem("miaugo-versao-antes")) {
+  var antes = +sessionStorage.getItem("miaugo-versao-antes");
+  sessionStorage.removeItem("miaugo-versao-antes");
+  setTimeout(function () {
+    toast(VERSAO > antes ? "✨ Atualizou! Agora é a versão " + VERSAO + "." : "✅ Você já está na versão mais nova (" + VERSAO + ").", 4000);
+  }, 600);
+}
+$("btnAtualiza").addEventListener("click", function () {
+  var botao = this;
+  botao.disabled = true;
+  botao.textContent = "Buscando…";
+  sessionStorage.setItem("miaugo-versao-antes", VERSAO);
+  function recarrega() { location.reload(); }
+  // Com o app instalado, pede para o guardador de arquivos conferir a versão nova antes de reiniciar.
+  if ("serviceWorker" in navigator && navigator.serviceWorker.getRegistration) {
+    var espera = setTimeout(recarrega, 4000);
+    navigator.serviceWorker.getRegistration().then(function (r) { return r && r.update(); })
+      .catch(function () {}).then(function () { clearTimeout(espera); recarrega(); });
+  } else recarrega();
 });
 
 // ---------- Baixar como app ----------
