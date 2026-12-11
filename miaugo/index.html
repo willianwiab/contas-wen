@@ -73,8 +73,8 @@ nav {
 }
 nav button {
   flex: 1;
-  max-width: 160px;
-  padding: 8px 4px;
+  max-width: 140px;
+  padding: 8px 2px;
   border: 0;
   border-radius: 14px;
   background: transparent;
@@ -180,6 +180,8 @@ small, .small { font-size: .85rem; }
 .grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .tipo { position: relative; padding: 0; border: 3px solid var(--ink); border-radius: 16px; background: #fff; overflow: hidden; text-align: left; }
 .tipo .foto { aspect-ratio: 1; display: grid; place-items: center; background: rgba(43, 33, 64, .12); font-size: 3rem; color: rgba(43, 33, 64, .35); }
+.tipo.escuro, .tipo.escuro .nome small { color: #fff; }
+.tipo.escuro .foto { background: rgba(255, 255, 255, .12); color: rgba(255, 255, 255, .5); }
 h3.rar { margin: 16px 0 8px; font-size: .9rem; font-weight: 800; }
 h3.rar span { display: inline-block; padding: 3px 12px; border: 2px solid var(--ink); border-radius: 999px; font-family: var(--display); font-size: 1rem; }
 .tipo img, .meu img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
@@ -191,6 +193,21 @@ h3.rar span { display: inline-block; padding: 3px 12px; border: 2px solid var(--
 .meu span { display: block; padding: 3px 4px 5px; font-size: .75rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .barra { height: 14px; border: 3px solid var(--ink); border-radius: 999px; background: #fff; overflow: hidden; }
 .barra i { display: block; height: 100%; background: var(--coral); }
+
+/* ---------- LocaGato ---------- */
+.radar { position: relative; border: 3px solid var(--ink); border-radius: 22px; background: #dff3e4; overflow: hidden; box-shadow: 0 5px 0 var(--ink); }
+.radar canvas { display: block; width: 100%; aspect-ratio: 1; }
+.radar .intro { color: var(--ink); background: rgba(255, 245, 228, .94); }
+.radar .intro p { color: var(--muted); }
+.gps { margin: 10px 0 0; font-size: .85rem; font-weight: 800; text-align: center; }
+.locas { display: grid; gap: 8px; margin-top: 10px; }
+.loca { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 3px solid var(--ink); border-radius: 16px; background: #fff; }
+.loca svg { flex: none; width: 40px; height: 40px; }
+.loca .txt { flex: 1; min-width: 0; font-size: .85rem; }
+.loca .txt b { display: block; font-size: .95rem; }
+.loca .btn { padding: 8px 14px; font-size: .95rem; }
+.loca.perto { background: #c8ffd9; }
+.loca.frio { opacity: .6; }
 
 /* ---------- Mochila ---------- */
 .itens { display: grid; gap: 10px; }
@@ -297,6 +314,24 @@ dialog .ficha { margin: 10px 0 0; font-size: .9rem; color: var(--muted); text-al
     <div class="novelos" id="novelos" role="group" aria-label="Escolha o novelo"></div>
   </main>
 
+  <!-- ===== LocaGato ===== -->
+  <main id="vLoca" hidden>
+    <h2>LocaGato <span class="muted small">novelos pelo mapa</span></h2>
+    <div class="radar">
+      <canvas id="radar" aria-label="Radar com os LocaGatos perto de você"></canvas>
+      <div class="intro" id="locaIntro">
+        <div>
+          <div class="big" aria-hidden="true">📍</div>
+          <p>Os LocaGatos são cestos de novelos espalhados pelo mundo de verdade. Chegue a 50 metros de um para abrir.</p>
+          <button type="button" class="btn" id="btnGps">Ligar a localização</button>
+          <p class="small" id="locaMsg">Sua localização fica só no seu aparelho.</p>
+        </div>
+      </div>
+    </div>
+    <p class="gps" id="gps" role="status"></p>
+    <div class="locas" id="locas"></div>
+  </main>
+
   <!-- ===== Gatodex ===== -->
   <main id="vDex" hidden>
     <h2>Gatodex <span class="muted small" id="dexTxt"></span></h2>
@@ -337,6 +372,7 @@ dialog .ficha { margin: 10px 0 0; font-size: .9rem; color: var(--muted); text-al
 
   <nav aria-label="Telas do jogo">
     <button type="button" data-v="vCacar" aria-current="page"><span aria-hidden="true">📷</span>Caçar</button>
+    <button type="button" data-v="vLoca"><span aria-hidden="true">📍</span>LocaGato</button>
     <button type="button" data-v="vDex"><span aria-hidden="true">📖</span>Gatodex</button>
     <button type="button" data-v="vMochila"><span aria-hidden="true">🎒</span>Mochila</button>
   </nav>
@@ -413,7 +449,8 @@ var RARIDADES = [
   { id: "epico", nome: "Épico", cor: "#ffd0ea", xp: 220 },
   { id: "lendario", nome: "Lendário", cor: "#ffe08a", xp: 400 },
   { id: "mitico", nome: "Mítico", cor: "#ffb59e", xp: 800 },
-  { id: "secreto", nome: "Secreto", cor: "#d6d0e6", xp: 1500 }
+  { id: "secreto", nome: "Secreto", cor: "#d6d0e6", xp: 1500 },
+  { id: "impossivel", nome: "IMPOSSÍVEL", cor: "#1b1430", xp: 5000, escuro: true }
 ];
 // Espécies que só valem em dias ou horas especiais.
 var QUANDO = {
@@ -421,7 +458,9 @@ var QUANDO = {
   meianoite: function (d) { return d.getHours() === 0; },
   natal: function (d) { return d.getMonth() === 11 && d.getDate() === 25; },
   anonovo: function (d) { return d.getMonth() === 0 && d.getDate() === 1; },
-  madrugada: function (d) { return d.getHours() >= 3 && d.getHours() < 5; }
+  madrugada: function (d) { return d.getHours() >= 3 && d.getHours() < 5; },
+  // Gato do azar: só para quem errou 13 novelos seguidos logo antes de pegar.
+  azar: function (d, gato) { return !!(gato && gato.azar); }
 };
 // [id, nome, dica, raridade]
 var TIPOS = [
@@ -512,7 +551,9 @@ var TIPOS = [
   ["fantasma", "Gato fantasma", "branco, sozinho, na madrugada...", "secreto", "madrugada"],
   ["rei", "Rei dos gatos", "todo rei usa alguma coisa na cabeça", "secreto"],
   ["sorriso", "Gato sorridente", "ele parece estar rindo de você", "secreto"],
-  ["sorrateiro", "Gato sorrateiro", "só dá para ver um pedacinho dele", "secreto"]
+  ["sorrateiro", "Gato sorrateiro", "só dá para ver um pedacinho dele", "secreto"],
+
+  ["azar", "Gato do azar", "só aparece para quem tem azar demais com os novelos", "impossivel", "azar"]
 ].map(function (t) {
   var r = RARIDADES.filter(function (x) { return x.id === t[3]; })[0];
   return { id: t[0], nome: t[1], dica: t[2], rar: r, xp: r.xp, quando: t[4] ? QUANDO[t[4]] : null };
@@ -631,7 +672,8 @@ setInterval(function () { if (!$("vMochila").hidden) pintaPote(); }, 20000);
 
 [].forEach.call(document.querySelectorAll("nav button"), function (b) {
   b.addEventListener("click", function () {
-    ["vCacar", "vDex", "vMochila"].forEach(function (v) { $(v).hidden = v !== b.dataset.v; });
+    ["vCacar", "vLoca", "vDex", "vMochila"].forEach(function (v) { $(v).hidden = v !== b.dataset.v; });
+    if (b.dataset.v === "vLoca") pintaLoca();
     [].forEach.call(document.querySelectorAll("nav button"), function (o) {
       if (o === b) o.setAttribute("aria-current", "page"); else o.removeAttribute("aria-current");
     });
@@ -641,6 +683,131 @@ setInterval(function () { if (!$("vMochila").hidden) pintaPote(); }, 20000);
     scrollTo(0, 0);
   });
 });
+
+// ================= LocaGato =================
+// O mundo é dividido em quadrados de 120 m. Cada quadrado pode ter um LocaGato, sempre no mesmo
+// lugar para todo mundo, calculado só com a posição do quadrado (nada é enviado para fora).
+var QUADRA = 120, ALCANCE = 50, VISAO = 260, ESPERA = 5 * 60000, ESPERA_CASA = 30 * 60000;
+var aqui = null, vigia = null;
+S.locas = S.locas || {};
+var NOMES_LOCA = ["da Almofada", "do Telhado", "da Sardinha", "do Muro", "da Caixa de Papelão", "do Novelo Perdido",
+  "da Soneca", "do Bigode", "da Janela", "do Ronrom", "da Lata de Atum", "do Arranhador", "da Patinha", "do Miado"];
+function sorte(i, j, k) {
+  var x = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(k, 2147483647);
+  x = Math.imul(x ^ (x >>> 13), 1274126177);
+  return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
+}
+function metros(lat) { return { lat: 111320, lon: 111320 * Math.cos(lat * Math.PI / 180) }; }
+function locasPerto() {
+  var lista = [], i0 = Math.floor(aqui.lat * 111320 / QUADRA);
+  for (var i = i0 - 3; i <= i0 + 3; i++) {
+    var latC = (i + .5) * QUADRA / 111320, m = metros(latC);
+    var j0 = Math.floor(aqui.lon * m.lon / QUADRA);
+    for (var j = j0 - 3; j <= j0 + 3; j++) {
+      if (sorte(i, j, 1) > .6) continue;
+      lista.push({
+        id: i + "_" + j,
+        nome: "LocaGato " + NOMES_LOCA[Math.floor(sorte(i, j, 4) * NOMES_LOCA.length)],
+        lat: (i + .1 + .8 * sorte(i, j, 2)) * QUADRA / 111320,
+        lon: (j + .1 + .8 * sorte(i, j, 3)) * QUADRA / m.lon,
+        espera: ESPERA
+      });
+    }
+  }
+  // O primeiro lugar onde você ligou a localização vira o seu LocaGato de casa.
+  if (S.casa) lista.push({ id: "casa", nome: "LocaGato de casa", lat: S.casa[0], lon: S.casa[1], espera: ESPERA_CASA, casa: true });
+  var m0 = metros(aqui.lat);
+  lista.forEach(function (l) {
+    l.dx = (l.lon - aqui.lon) * m0.lon;      // metros para o leste
+    l.dy = (l.lat - aqui.lat) * m0.lat;      // metros para o norte
+    l.dist = Math.sqrt(l.dx * l.dx + l.dy * l.dy);
+    l.falta = (S.locas[l.id] || 0) + l.espera - Date.now();
+  });
+  return lista.filter(function (l) { return l.dist <= VISAO; }).sort(function (a, b) { return a.dist - b.dist; });
+}
+function rumo(l) {
+  var a = Math.atan2(l.dx, l.dy) * 180 / Math.PI;
+  return ["norte ⬆️", "nordeste ↗️", "leste ➡️", "sudeste ↘️", "sul ⬇️", "sudoeste ↙️", "oeste ⬅️", "noroeste ↖️"][Math.round(((a + 360) % 360) / 45) % 8];
+}
+function pintaLoca() {
+  var cv = $("radar"), lado = cv.clientWidth, dpr = window.devicePixelRatio || 1;
+  if (!lado) return;
+  if (cv.width !== lado * dpr) cv.width = cv.height = lado * dpr;
+  var ctx = cv.getContext("2d"), c = lado / 2, esc = (c - 14) / VISAO;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, lado, lado);
+  // Anéis de distância
+  ctx.textAlign = "center"; ctx.font = "bold 11px system-ui, sans-serif";
+  [[VISAO, "#b7dcc0"], [150, "#b7dcc0"], [ALCANCE, "#12b5a6"]].forEach(function (a) {
+    ctx.beginPath(); ctx.arc(c, c, a[0] * esc, 0, 7);
+    if (a[0] === ALCANCE) { ctx.fillStyle = "rgba(18,181,166,.18)"; ctx.fill(); }
+    ctx.lineWidth = a[0] === ALCANCE ? 3 : 2; ctx.strokeStyle = a[1]; ctx.stroke();
+    ctx.fillStyle = "#4d7a5a"; ctx.fillText(a[0] + " m", c, c + a[0] * esc - 5);
+  });
+  ctx.fillStyle = "#2b2140"; ctx.font = "bold 14px system-ui, sans-serif"; ctx.fillText("N ⬆", c, 18);
+
+  var lista = aqui ? locasPerto() : [];
+  lista.slice().reverse().forEach(function (l) {
+    var x = c + l.dx * esc, y = c - l.dy * esc, frio = l.falta > 0;
+    ctx.beginPath(); ctx.arc(x, y, l.casa ? 13 : 11, 0, 7);
+    ctx.fillStyle = frio ? "#b9b2c6" : l.casa ? "#ffc93c" : "#ff6b4a"; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = "#2b2140"; ctx.stroke();
+    ctx.font = "13px system-ui, sans-serif"; ctx.fillStyle = "#2b2140";
+    ctx.fillText(l.casa ? "🏠" : "🧶", x, y + 5);
+  });
+  // Você, no meio
+  ctx.beginPath(); ctx.arc(c, c, 9, 0, 7); ctx.fillStyle = "#7b4dff"; ctx.fill();
+  ctx.lineWidth = 3; ctx.strokeStyle = "#fff"; ctx.stroke();
+
+  var caixa = $("locas");
+  caixa.innerHTML = "";
+  if (!aqui) return;
+  if (!lista.length) caixa.innerHTML = '<p class="muted">Nenhum LocaGato a menos de ' + VISAO + " m. Ande um pouco para achar!</p>";
+  lista.slice(0, 6).forEach(function (l) {
+    var d = document.createElement("div"), perto = l.dist <= ALCANCE, frio = l.falta > 0;
+    d.className = "loca" + (frio ? " frio" : perto ? " perto" : "");
+    d.innerHTML = novelo(l.casa ? "m" : "n") + '<div class="txt"><b>' + esc2(l.nome) + "</b>" +
+      (frio ? "Enchendo de novo… " + Math.ceil(l.falta / 60000) + " min" : perto ? "Você chegou! Pode abrir." : Math.round(l.dist) + " m para o " + rumo(l)) + "</div>";
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "btn"; b.textContent = "Abrir";
+    b.disabled = !perto || frio;
+    b.addEventListener("click", function () { abreLoca(l); });
+    d.appendChild(b);
+    caixa.appendChild(d);
+  });
+}
+function esc2(s) { return esc(s); }
+function abreLoca(l) {
+  if (!aqui) return;
+  var agora = locasPerto().filter(function (x) { return x.id === l.id; })[0];
+  if (!agora || agora.dist > ALCANCE || agora.falta > 0) { pintaLoca(); return; }
+  S.locas[l.id] = Date.now();
+  var n = 2 + Math.floor(Math.random() * 3), g = Math.random() < .3 ? 1 : 0, m = Math.random() < .05 ? 1 : 0;
+  S.bolas.n += n; S.bolas.g += g; S.bolas.m += m;
+  // Esquece os LocaGatos antigos para não encher a memória.
+  Object.keys(S.locas).forEach(function (k) { if (Date.now() - S.locas[k] > 3600000) delete S.locas[k]; });
+  ganhaXp(20);
+  salva(); pintaTopo(); pintaNovelos(); pintaLoca();
+  if (navigator.vibrate) navigator.vibrate(80);
+  toast("🧶 " + l.nome + ": +" + n + " Novelos" + (g ? ", +1 Novelão" : "") + (m ? ", +1 Novelo Mestre!" : "") + " · +20 XP", 3500);
+}
+$("btnGps").addEventListener("click", function () {
+  if (!navigator.geolocation) { $("locaMsg").textContent = "Este aparelho não informa a localização."; return; }
+  $("btnGps").disabled = true;
+  $("locaMsg").textContent = "Procurando você no mapa…";
+  vigia = navigator.geolocation.watchPosition(function (p) {
+    aqui = { lat: p.coords.latitude, lon: p.coords.longitude };
+    if (!S.casa) { S.casa = [aqui.lat, aqui.lon]; salva(); }
+    $("locaIntro").hidden = true;
+    $("gps").textContent = "📡 Localização ligada · precisão de uns " + Math.round(p.coords.accuracy) + " m";
+    if (!$("vLoca").hidden) pintaLoca();
+  }, function (e) {
+    $("btnGps").disabled = false;
+    $("locaMsg").textContent = e.code === 1 ? "Você precisa deixar o site ver a localização para achar LocaGatos."
+      : "Não consegui achar sua localização. Tente de novo num lugar aberto.";
+  }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+});
+setInterval(function () { if (aqui && !$("vLoca").hidden) pintaLoca(); }, 15000);
 
 // ================= Gatodex =================
 function pintaDex() {
@@ -658,13 +825,13 @@ function pintaDex() {
     var pegos = doGrupo.filter(function (t) { return porTipo[t.id]; }).length;
     var titulo = document.createElement("h3");
     titulo.className = "rar";
-    titulo.innerHTML = '<span style="background:' + r.cor + '">' + r.nome + "</span> " + pegos + " de " + doGrupo.length + " · " + r.xp + " XP cada";
+    titulo.innerHTML = '<span style="background:' + r.cor + (r.escuro ? ";color:#fff" : "") + '">' + r.nome + "</span> " + pegos + " de " + doGrupo.length + " · " + r.xp + " XP cada";
     tipos.appendChild(titulo);
     var grade = document.createElement("div");
     grade.className = "grade";
     doGrupo.forEach(function (t) {
       var lista = porTipo[t.id], d = document.createElement("div");
-      d.className = "tipo";
+      d.className = "tipo" + (r.escuro ? " escuro" : "");
       d.style.background = r.cor;
       var n = "Nº " + String(++num).padStart(2, "0");
       if (lista) {
@@ -1022,6 +1189,7 @@ function lanca() {
       setTimeout(function () { voa.classList.remove("pegou"); mostraPegou(foto, marca, bola); }, 500);
     } else {
       voa.classList.add("abriu");
+      S.erros = (S.erros || 0) + 1; salva();
       status("O gato escapou do novelo! Tente de novo.", "falso");
       setTimeout(volta, 1100);
     }
@@ -1060,12 +1228,14 @@ var NOMES = ["Mingau", "Bolota", "Pipoca", "Fumaça", "Paçoca", "Biscoito", "Sa
 })();
 function mostraPegou(foto, marca, bola) {
   novo = { foto: foto.toDataURL("image/jpeg", .72), marca: marca, bola: bola, fofura: 40 + Math.floor(Math.random() * 61), data: Date.now() };
+  if ((S.erros || 0) >= 13) novo.azar = true;
+  S.erros = 0;
   $("pegouFoto").src = novo.foto;
   $("pegouNome").value = NOMES[Math.floor(Math.random() * NOMES.length)];
   // Espécies de dia ou hora especial só ficam liberadas na hora certa.
   var agora = new Date();
   [].forEach.call($("pegouTipo").options, function (o) {
-    if (o.dataset.quando) o.disabled = !tipoDe(o.value).quando(agora);
+    if (o.dataset.quando) o.disabled = !tipoDe(o.value).quando(agora, novo);
   });
   $("pegouTipo").value = chutaTipo(foto);
   $("pegouFicha").textContent = "Fofura " + novo.fofura + " · pego com " + NOVELOS[bola].nome;
@@ -1077,7 +1247,7 @@ $("btnGuardar").addEventListener("click", function () {
   novo.nome = $("pegouNome").value.trim() || "Gato sem nome";
   novo.tipo = $("pegouTipo").value;
   var t = tipoDe(novo.tipo);
-  if (t.quando && !t.quando(new Date(novo.data))) { toast("Essa espécie só vale no dia ou na hora certa!"); return; }
+  if (t.quando && !t.quando(new Date(novo.data), novo)) { toast("Essa espécie só vale no dia ou na hora certa!"); return; }
   var inedito = !S.gatos.some(function (g) { return g.tipo === novo.tipo; });
   S.gatos.push(novo);
   ganhaXp(t.xp + (inedito ? 100 : 0));
@@ -1097,7 +1267,7 @@ $("btnGuardar").addEventListener("click", function () {
 
 pintaTopo();
 pintaNovelos();
-window.addEventListener("resize", desenhaMira);
+window.addEventListener("resize", function () { desenhaMira(); if (!$("vLoca").hidden) pintaLoca(); });
 
 } // comeca
 </script>
