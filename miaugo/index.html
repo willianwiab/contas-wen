@@ -177,11 +177,13 @@ small, .small { font-size: .85rem; }
 .novelos button.zero { opacity: .45; }
 
 /* ---------- Gatodex ---------- */
-.grade { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .tipo { position: relative; padding: 0; border: 3px solid var(--ink); border-radius: 16px; background: #fff; overflow: hidden; text-align: left; }
-.tipo .foto { aspect-ratio: 1; display: grid; place-items: center; background: #e7def8; font-size: 3rem; color: #b9a9e8; }
+.tipo .foto { aspect-ratio: 1; display: grid; place-items: center; background: rgba(43, 33, 64, .12); font-size: 3rem; color: rgba(43, 33, 64, .35); }
+h3.rar { margin: 16px 0 8px; font-size: .9rem; font-weight: 800; }
+h3.rar span { display: inline-block; padding: 3px 12px; border: 2px solid var(--ink); border-radius: 999px; font-family: var(--display); font-size: 1rem; }
 .tipo img, .meu img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
-.tipo .nome { padding: 6px 10px 8px; font-weight: 800; font-size: .9rem; }
+.tipo .nome { padding: 5px 7px 7px; font-weight: 800; font-size: .78rem; line-height: 1.2; }
 .tipo .nome small { display: block; font-weight: 600; color: var(--muted); }
 .tipo .selo { position: absolute; top: 6px; right: 6px; padding: 2px 8px; border: 2px solid var(--ink); border-radius: 999px; background: var(--ouro); font-size: .72rem; font-weight: 800; }
 .meus { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -297,8 +299,8 @@ dialog .ficha { margin: 10px 0 0; font-size: .9rem; color: var(--muted); text-al
   <main id="vDex" hidden>
     <h2>Gatodex <span class="muted small" id="dexTxt"></span></h2>
     <div class="barra" aria-hidden="true"><i id="dexBar"></i></div>
-    <p class="small muted">Cada tipo de gato é preenchido com a foto de um gato de verdade que você pegou.</p>
-    <div class="grade" id="tipos"></div>
+    <p class="small muted">Cada espécie é preenchida com a foto de um gato de verdade que você pegou.</p>
+    <div id="tipos"></div>
     <h2>Meus gatos <span class="muted small" id="meusTxt"></span></h2>
     <div class="meus" id="meus"></div>
     <p class="muted" id="semGatos">Você ainda não pegou nenhum gato. Vá em Caçar!</p>
@@ -345,7 +347,7 @@ dialog .ficha { margin: 10px 0 0; font-size: .9rem; color: var(--muted); text-al
   <p class="ficha" id="pegouFicha"></p>
   <label for="pegouNome">Nome do gato</label>
   <input id="pegouNome" maxlength="20" autocomplete="off">
-  <label for="pegouTipo">Tipo (confira se acertei)</label>
+  <label for="pegouTipo">Espécie (confira se acertei)</label>
   <select id="pegouTipo"></select>
   <div class="linha"><button type="button" class="btn" id="btnGuardar">Guardar na Gatodex</button></div>
 </dialog>
@@ -395,18 +397,57 @@ var NOVELOS = {
   g: { nome: "Novelão", chance: .7, cor: "#12b5a6", fio: "#0a7d73", txt: "70% de chance" },
   m: { nome: "Novelo Mestre", chance: 1, cor: "#7b4dff", fio: "#ffc93c", txt: "Nunca falha" }
 };
-var TIPOS = [
-  { id: "laranja", nome: "Laranja", dica: "cor de abóbora", xp: 50 },
-  { id: "preto", nome: "Pretinho", dica: "escuro como a noite", xp: 50 },
-  { id: "tigrado", nome: "Tigrado", dica: "cheio de listras", xp: 50 },
-  { id: "cinza", nome: "Cinza", dica: "cor de nuvem de chuva", xp: 60 },
-  { id: "branco", nome: "Branquinho", dica: "branco como leite", xp: 70 },
-  { id: "frajola", nome: "Frajola", dica: "preto e branco", xp: 70 },
-  { id: "tricolor", nome: "Tricolor", dica: "três cores misturadas", xp: 100 },
-  { id: "siames", nome: "Siamês", dica: "rosto e patas escuros", xp: 100 },
-  { id: "peludo", nome: "Peludão", dica: "pelo bem comprido", xp: 100 },
-  { id: "filhote", nome: "Filhote", dica: "bem pequenininho", xp: 150 }
+var RARIDADES = [
+  { id: "comum", nome: "Comum", cor: "#c8ffd9", xp: 50 },
+  { id: "incomum", nome: "Incomum", cor: "#bfe6ff", xp: 80 },
+  { id: "raro", nome: "Raro", cor: "#e2d4ff", xp: 120 },
+  { id: "epico", nome: "Épico", cor: "#ffd0ea", xp: 200 },
+  { id: "lendario", nome: "Lendário", cor: "#ffe08a", xp: 400 }
 ];
+// [id, nome, dica, raridade]
+var TIPOS = [
+  ["laranja", "Laranja", "cor de abóbora", "comum"],
+  ["preto", "Pretinho", "escuro como a noite", "comum"],
+  ["tigrado", "Tigrado", "cheio de listras", "comum"],
+  ["cinza", "Cinza", "cor de nuvem de chuva", "comum"],
+  ["branco", "Branquinho", "branco como leite", "comum"],
+  ["frajola", "Frajola", "preto e branco", "comum"],
+  ["rua", "Gato de rua", "mora na calçada", "comum"],
+  ["dorminhoco", "Dorminhoco", "pego dormindo", "comum"],
+
+  ["laranjabranco", "Laranja e branco", "abóbora com leite", "incomum"],
+  ["cinzabranco", "Cinza e branco", "nuvem com leite", "incomum"],
+  ["malhado", "Malhado", "manchas grandes pelo corpo", "incomum"],
+  ["tricolor", "Tricolor", "três cores misturadas", "incomum"],
+  ["filhote", "Filhote", "bem pequenininho", "incomum"],
+  ["gordo", "Fofão", "redondo feito uma bola", "incomum"],
+  ["janela", "Gato de janela", "olhando a rua lá de cima", "incomum"],
+  ["caixa", "Gato na caixa", "se cabe, ele senta", "incomum"],
+
+  ["escaminha", "Escaminha", "preto e laranja salpicado", "raro"],
+  ["siames", "Siamês", "rosto e patas escuros", "raro"],
+  ["peludo", "Peludão", "pelo bem comprido", "raro"],
+  ["persa", "Persa", "peludo de cara achatada", "raro"],
+  ["angora", "Angorá", "branco, peludo e elegante", "raro"],
+  ["azul", "Azul russo", "cinza-azulado de olho verde", "raro"],
+  ["botas", "Gato de botas", "patinhas brancas", "raro"],
+  ["muro", "Equilibrista", "andando em cima do muro", "raro"],
+
+  ["mainecoon", "Maine Coon", "gigante de orelha com pincel", "epico"],
+  ["bengal", "Bengal", "pintado feito onça", "epico"],
+  ["orelha", "Orelha dobrada", "orelhinhas caídas para a frente", "epico"],
+  ["rabicho", "Rabo curto", "quase sem rabo", "epico"],
+  ["bigodudo", "Bigodudo", "mancha de bigode no focinho", "epico"],
+  ["dupla", "Dupla de gatos", "dois gatos na mesma foto", "epico"],
+
+  ["pelado", "Pelado", "sem pelo nenhum", "lendario"],
+  ["olhos", "Olho de cada cor", "um azul e outro amarelo", "lendario"],
+  ["neve", "Branco de olho azul", "raro como neve", "lendario"],
+  ["sorte", "Gato da sorte", "preto de olho amarelo, à noite", "lendario"]
+].map(function (t) {
+  var r = RARIDADES.filter(function (x) { return x.id === t[3]; })[0];
+  return { id: t[0], nome: t[1], dica: t[2], rar: r, xp: r.xp };
+});
 var CHAVE = "miaugo-v1";
 var S = (function () {
   try { return JSON.parse(localStorage.getItem(CHAVE)) || null; } catch (e) { return null; }
@@ -417,6 +458,7 @@ function salva() {
   catch (e) { return false; }
 }
 function tipoDe(id) { return TIPOS.filter(function (t) { return t.id === id; })[0] || TIPOS[2]; }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 function nivel() { return Math.floor(Math.sqrt(S.xp / 100)) + 1; }
 
 var toastT;
@@ -536,25 +578,38 @@ function pintaDex() {
   var porTipo = {};
   S.gatos.forEach(function (g) { (porTipo[g.tipo] = porTipo[g.tipo] || []).push(g); });
   var tem = Object.keys(porTipo).length;
-  $("dexTxt").textContent = tem + " de " + TIPOS.length + " tipos";
+  $("dexTxt").textContent = tem + " de " + TIPOS.length + " espécies";
   $("dexBar").style.width = (tem / TIPOS.length * 100) + "%";
 
   var tipos = $("tipos");
   tipos.innerHTML = "";
-  TIPOS.forEach(function (t, k) {
-    var lista = porTipo[t.id], d = document.createElement("div");
-    d.className = "tipo";
-    var num = "Nº " + String(k + 1).padStart(2, "0");
-    if (lista) {
-      var img = document.createElement("img");
-      img.src = lista[lista.length - 1].foto;
-      img.alt = "Gato " + t.nome + " que você pegou";
-      d.appendChild(img);
-      d.insertAdjacentHTML("beforeend", '<span class="selo">×' + lista.length + '</span><div class="nome">' + num + " " + t.nome + "<small>" + t.dica + "</small></div>");
-    } else {
-      d.innerHTML = '<div class="foto" aria-hidden="true">?</div><div class="nome">' + num + " ???<small>Dica: " + t.dica + "</small></div>";
-    }
-    tipos.appendChild(d);
+  var num = 0;
+  RARIDADES.forEach(function (r) {
+    var doGrupo = TIPOS.filter(function (t) { return t.rar === r; });
+    var pegos = doGrupo.filter(function (t) { return porTipo[t.id]; }).length;
+    var titulo = document.createElement("h3");
+    titulo.className = "rar";
+    titulo.innerHTML = '<span style="background:' + r.cor + '">' + r.nome + "</span> " + pegos + " de " + doGrupo.length + " · " + r.xp + " XP cada";
+    tipos.appendChild(titulo);
+    var grade = document.createElement("div");
+    grade.className = "grade";
+    doGrupo.forEach(function (t) {
+      var lista = porTipo[t.id], d = document.createElement("div");
+      d.className = "tipo";
+      d.style.background = r.cor;
+      var n = "Nº " + String(++num).padStart(2, "0");
+      if (lista) {
+        var img = document.createElement("img");
+        img.src = lista[lista.length - 1].foto;
+        img.alt = "Gato " + t.nome + " que você pegou";
+        d.appendChild(img);
+        d.insertAdjacentHTML("beforeend", '<span class="selo">×' + lista.length + '</span><div class="nome">' + n + " " + esc(t.nome) + "<small>" + esc(t.dica) + "</small></div>");
+      } else {
+        d.innerHTML = '<div class="foto" aria-hidden="true">?</div><div class="nome">' + n + " ???<small>Dica: " + esc(t.dica) + "</small></div>";
+      }
+      grade.appendChild(d);
+    });
+    tipos.appendChild(grade);
   });
 
   var meus = $("meus");
@@ -582,7 +637,7 @@ function abreGato(g) {
   $("gatoFoto").src = g.foto;
   $("gatoFoto").alt = "Foto de " + g.nome;
   $("gatoNome").value = g.nome;
-  $("gatoFicha").textContent = tipoDe(g.tipo).nome + " · Fofura " + g.fofura + " · pego com " + NOVELOS[g.bola].nome + " em " + new Date(g.data).toLocaleDateString("pt-BR");
+  $("gatoFicha").textContent = tipoDe(g.tipo).nome + " (" + tipoDe(g.tipo).rar.nome + ") · Fofura " + g.fofura + " · pego com " + NOVELOS[g.bola].nome + " em " + new Date(g.data).toLocaleDateString("pt-BR");
   $("dlgGato").showModal();
 }
 $("btnFechaGato").addEventListener("click", function () {
@@ -908,10 +963,16 @@ function volta() {
 var novo = null;
 var NOMES = ["Mingau", "Bolota", "Pipoca", "Fumaça", "Paçoca", "Biscoito", "Sardinha", "Pantufa", "Feijão", "Tapioca", "Jujuba", "Bigode"];
 (function () {
-  TIPOS.forEach(function (t) {
-    var o = document.createElement("option");
-    o.value = t.id; o.textContent = t.nome + " (" + t.dica + ")";
-    $("pegouTipo").appendChild(o);
+  RARIDADES.forEach(function (r) {
+    var grupo = document.createElement("optgroup");
+    grupo.label = r.nome + " (" + r.xp + " XP)";
+    TIPOS.forEach(function (t) {
+      if (t.rar !== r) return;
+      var o = document.createElement("option");
+      o.value = t.id; o.textContent = t.nome + " (" + t.dica + ")";
+      grupo.appendChild(o);
+    });
+    $("pegouTipo").appendChild(grupo);
   });
 })();
 function mostraPegou(foto, marca, bola) {
@@ -937,7 +998,7 @@ $("btnGuardar").addEventListener("click", function () {
     salva();
     toast("O álbum está cheio! Solte alguns gatos na Gatodex para guardar este.", 4500);
   } else {
-    toast("✨ " + novo.nome + " entrou na Gatodex! +" + (t.xp + (inedito ? 100 : 0)) + " XP" + (inedito ? " (tipo novo!)" : ""), 3500);
+    toast("✨ " + novo.nome + " entrou na Gatodex! +" + (t.xp + (inedito ? 100 : 0)) + " XP" + (inedito ? " (espécie nova!)" : ""), 3500);
   }
   novo = null;
   $("dlgPegou").close();
