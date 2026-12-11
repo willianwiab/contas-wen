@@ -489,11 +489,32 @@ dialog .ficha { margin: 12px 0 0; font-size: .9rem; font-weight: 600; color: var
 .amizade { margin: 8px 0 -6px !important; font-size: 1.05rem !important; letter-spacing: .1em; color: var(--ink) !important; }
 .acoes button { font-size: .68rem; }
 
+/* ---------- Itens pequenos da loja e enfeites ---------- */
+.minis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; max-height: 330px; overflow-y: auto; padding: 4px 4px 8px; border: 3px solid var(--ink); border-radius: 18px; background: rgba(255, 255, 255, .6); }
+.mini { padding: 6px 0 4px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; box-shadow: 0 2px 0 var(--ink); }
+.mini span { display: block; font-size: 1.6rem; line-height: 1.2; }
+.mini small { display: block; font-size: .62rem; font-weight: 700; color: var(--muted); }
+.mini.tem { background: #d9fbe8; }
+.mini.usando { background: var(--ouro); }
+.enf { position: absolute; right: 2px; bottom: 24px; font-size: 1.5rem; line-height: 1; filter: drop-shadow(0 1px 0 #fff); pointer-events: none; }
+.moldura .enf { right: 8px; bottom: 8px; font-size: 3.2rem; }
+.trilha { margin: 0; padding: 0; list-style: none; }
+.trilha li { display: flex; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 2px dashed rgba(43, 33, 64, .15); font-size: .88rem; }
+.trilha li:last-child { border: 0; }
+.trilha li b { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 50%; background: var(--ouro); font-family: var(--display); }
+.trilha li.feito { opacity: .55; }
+.trilha li.feito b { background: #d9fbe8; }
+
 /* ---------- Central do admin e recados ---------- */
 .jogadores { list-style: none; margin: 0 0 10px; padding: 0; max-height: 220px; overflow: auto; }
 .jogadores li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 2px dashed rgba(43, 33, 64, .15); font-weight: 600; }
 .jogadores li span:first-child { font-size: 1.5rem; }
 .jogadores li small { margin-left: auto; color: var(--muted); }
+.amigos li { flex-wrap: wrap; }
+.amigos li .btn { flex: none; padding: 5px 12px; font-size: .85rem; }
+.amigos li .link { flex: none; padding: 4px 6px; }
+.card.texto .linha2 input { flex: 1; min-width: 0; }
+.card.texto .linha2 .btn { flex: none; }
 .card.texto label { display: block; margin: 8px 0 4px; font-weight: 600; font-size: .9rem; }
 .card.texto input { width: 100%; padding: 10px 12px; border: 3px solid var(--ink); border-radius: 14px; background: #fff; font-size: 1rem; }
 .eventos { display: grid; gap: 8px; margin-top: 10px; }
@@ -650,6 +671,12 @@ dialog h3 { letter-spacing: -.01em; }
     <div class="prods" id="prodAjudas"></div>
     <h2>Rostos especiais</h2>
     <div class="prods" id="prodRostos"></div>
+    <h2>Mais rostos <span class="muted small" id="itensTxt"></span></h2>
+    <p class="muted small" style="margin:0 0 8px">Toque para comprar e usar. Os mais para baixo são mais caros.</p>
+    <div class="minis" id="itensRostos"></div>
+    <h2>Enfeites para os gatos</h2>
+    <p class="muted small" style="margin:0 0 8px">Compre aqui e coloque no gato pela ficha dele.</p>
+    <div class="minis" id="itensEnfeites"></div>
     <h2>Cores do jogo</h2>
     <div class="prods" id="prodTemas"></div>
   </main>
@@ -707,6 +734,9 @@ dialog h3 { letter-spacing: -.01em; }
     <div id="central" hidden>
       <h2>👑 Central do admin <span class="muted small" id="centralTxt"></span></h2>
       <div class="card texto">
+        <label for="adminNivel">Meu nível (o admin escolhe o que quiser)</label>
+        <div class="linha2"><input id="adminNivel" type="number" min="1" max="999" inputmode="numeric"><button type="button" class="btn sec" id="btnAdminNivel">Mudar nível</button></div>
+        <hr style="border:0;border-top:2px dashed rgba(43,33,64,.2);margin:14px 0">
         <div id="centralFechada">
           <p style="margin-top:0">Abra a central para ver quem está jogando agora e mandar eventos para todo mundo. Só funciona enquanto o jogo fica aberto neste aparelho.</p>
           <div id="centralCodCaixa" hidden>
@@ -731,12 +761,23 @@ dialog h3 { letter-spacing: -.01em; }
       </div>
     </div>
 
+    <h2>Amigos <span class="muted small" id="amigosTxt"></span></h2>
+    <div class="card texto">
+      <ul class="jogadores amigos" id="amigosLista"></ul>
+      <label for="amigoCod">Código de treinador do amigo</label>
+      <div class="linha2"><input id="amigoCod" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="Ex.: AB12CD"><button type="button" class="btn" id="btnAmigoMais">Adicionar</button></div>
+      <p class="small muted" style="margin-bottom:0">Seu código aparece lá em cima, no seu cartão. O amigo precisa estar com o jogo aberto e aceitar. Só adicione quem você conhece de verdade.</p>
+    </div>
+
     <h2>Trocar gatos</h2>
     <div class="card troca">
       <div class="big" aria-hidden="true">🔁</div>
       <p class="small">Troque um gato seu por um gato de um amigo, ao vivo. Um cria a sala, o outro entra com o código.</p>
       <button type="button" class="btn" id="btnTroca">Abrir sala de troca</button>
     </div>
+
+    <h2>Prêmios por nível</h2>
+    <div class="card texto"><ul class="trilha" id="trilha"></ul></div>
 
     <h2>Medalhas <span class="muted small" id="medTxt"></span></h2>
     <div class="medalhas" id="medalhas"></div>
@@ -746,7 +787,7 @@ dialog h3 { letter-spacing: -.01em; }
 
     <h2>Sua conta</h2>
     <div class="card small">
-      <p style="margin-top:0">A conta de treinador fica guardada só neste aparelho, sem senha e sem internet. Para levar para outro celular, salve uma cópia e carregue lá. Quando o admin do jogo está com a central aberta, ele vê seu apelido, seu rosto, seu nível e quantos gatos você tem, e pode mandar recados e presentes.</p>
+      <p style="margin-top:0">A conta de treinador fica guardada só neste aparelho, sem senha e sem internet. Para levar para outro celular, salve uma cópia e carregue lá. Quem tem seu código de treinador pode pedir para ser seu amigo; se você aceitar, ele vê seu apelido, rosto e nível e se você está jogando. Quando o admin do jogo está com a central aberta, ele vê seu apelido, seu rosto, seu nível e quantos gatos você tem, e pode mandar recados e presentes.</p>
       <div class="linha2">
         <button type="button" class="btn sec" id="btnSalvaCopia">Salvar cópia</button>
         <button type="button" class="btn sec" id="btnCarregaCopia">Carregar cópia</button>
@@ -817,6 +858,8 @@ dialog h3 { letter-spacing: -.01em; }
     <button type="button" id="btnComp" aria-pressed="false"><span aria-hidden="true">🐾</span>Companheiro</button>
     <button type="button" id="btnCartao"><span aria-hidden="true">🖼️</span>Cartão</button>
   </div>
+  <label for="gatoEnfeite">Enfeite</label>
+  <select id="gatoEnfeite"></select>
   <label for="gatoNome">Mudar o nome</label>
   <input id="gatoNome" maxlength="20" autocomplete="off">
   <div class="linha">
@@ -850,6 +893,11 @@ dialog h3 { letter-spacing: -.01em; }
 </dialog>
 
 <div id="recado" role="status" hidden></div>
+
+<dialog id="dlgPergunta" aria-labelledby="perguntaTxt">
+  <h3 id="perguntaTxt" style="font-size:1.2rem"></h3>
+  <div class="linha"><button type="button" class="btn sec" id="btnPergNao">Não</button><button type="button" class="btn" id="btnPergSim">Sim</button></div>
+</dialog>
 
 <!-- Sala de troca -->
 <dialog id="dlgTroca" aria-labelledby="trocaT">
@@ -1120,6 +1168,7 @@ function ganhaXp(q) {
     var ganhou = { n: 5 * (depois - antes), g: 2 * (depois - antes), m: 0 };
     for (var l = antes + 1; l <= depois; l++) if (l % 5 === 0) ganhou.m++;
     S.bolas.n += ganhou.n; S.bolas.g += ganhou.g; S.bolas.m += ganhou.m;
+    daEspeciais(antes, depois);
     setTimeout(function () {
       toast("🆙 Nível " + depois + "! +" + ganhou.n + " Novelos, +" + ganhou.g + " Novelões" + (ganhou.m ? ", +" + ganhou.m + " Mestre" : "") + ", +" + 100 * (depois - antes) + " 🐟", 4000);
     }, 400);
@@ -1197,6 +1246,7 @@ setInterval(function () { if (!$("vMochila").hidden) pintaPote(); }, 20000);
     });
     if (b.dataset.v === "vDex") pintaDex();
     if (b.dataset.v === "vMochila") pintaMochila();
+    if (b.dataset.v === "vPerfil") { pintaPerfil(); vejaAmigos(); }
     if (b.dataset.v !== "vCacar") paraCamera();
     scrollTo(0, 0);
   });
@@ -1280,6 +1330,8 @@ function pintaPerfil() {
   var c = companheiro();
   $("perfilNome").textContent = (S.perfil.admin ? "👑 " : "") + S.perfil.nome;
   pintaCentral();
+  if (typeof ESPECIAIS === "object" && ESPECIAIS) pintaTrilha();
+  if (S.amigos && amigosOn) pintaAmigos();
   $("perfilSub").textContent = titulo() + " · nível " + nivel() + (c ? " · companheiro: " + c.nome : "");
   $("perfilCod").textContent = S.perfil.id;
   var especies = {};
@@ -1639,8 +1691,39 @@ var PRODUTOS = {
     { tema: "noite", ico: "🌙", nome: "Noite", txt: "Escuro para caçar gatos de madrugada", preco: 300 }
   ]
 };
+// Itens pequenos da loja: rostos para o treinador e enfeites para colocar nos gatos.
+var ROSTOS_LOJA = "🐶 Cachorro|🐺 Lobo|🦝 Guaxinim|🐴 Cavalo|🦓 Zebra|🦌 Cervo|🐮 Vaca|🐷 Porco|🐗 Javali|🐭 Rato|🐹 Hamster|🐰 Coelho|🐿️ Esquilo|🦫 Castor|🦔 Ouriço|🦇 Morcego|🐻 Urso|🐻‍❄️ Urso polar|🐨 Coala|🦥 Preguiça|🦦 Lontra|🦨 Gambá|🦘 Canguru|🦡 Texugo|🐵 Macaco|🦍 Gorila|🦧 Orangotango|🐘 Elefante|🦣 Mamute|🦏 Rinoceronte|🦛 Hipopótamo|🐪 Camelo|🦒 Girafa|🦙 Lhama|🐑 Ovelha|🐐 Cabra|🐔 Galinha|🐣 Pintinho|🐧 Pinguim|🕊️ Pomba|🦅 Águia|🦆 Pato|🦢 Cisne|🦉 Coruja|🦤 Dodô|🦩 Flamingo|🦚 Pavão|🦜 Papagaio|🐢 Tartaruga|🦎 Lagarto|🐍 Cobra|🐊 Jacaré|🐲 Dragão verde|🦕 Dino pescoçudo|🐳 Baleia|🐬 Golfinho|🦭 Foca|🐟 Peixe|🐠 Peixe colorido|🐡 Baiacu|🦈 Tubarão|🐙 Polvo|🦑 Lula|🦐 Camarão|🦞 Lagosta|🦀 Caranguejo|🐚 Concha|🐌 Caracol|🦋 Borboleta|🐛 Lagarta|🐜 Formiga|🐝 Abelha|🪲 Besouro|🐞 Joaninha|🦗 Grilo|🕷️ Aranha|🦂 Escorpião|🦟 Mosquito|🪰 Mosca|🪱 Minhoca|😀 Sorriso|😎 Descolado|🤓 Nerd|🥳 Festa|😴 Soneca|🤪 Maluquinho|😇 Anjinho|🤩 Estrelado|🥶 Gelado|🥵 Calorão|🤯 Mente explodida|🫠 Derretido|🤡 Palhaço|👻 Fantasma|💀 Caveira|🎃 Abóbora|😈 Diabinho|👹 Ogro|👺 Duende bravo|🦾 Braço de robô|👾 Monstrinho|🧛 Vampiro|🧟 Zumbi|🧞 Gênio|🧜 Sereia|🧚 Fada|🧝 Elfo|🦹 Vilão|🧑‍🚀 Astronauta|🧑‍🚒 Bombeiro|🧑‍🍳 Cozinheiro|🧑‍🎨 Artista|🧑‍🔬 Cientista|🧑‍✈️ Piloto|🕵️ Detetive|💂 Guarda|👷 Construtor|🤴 Príncipe|👸 Princesa|🎅 Noel|🧑‍🎤 Roqueiro|🤺 Esgrimista|🏄 Surfista|⛷️ Esquiador|🧗 Alpinista|🚴 Ciclista|🏇 Jóquei|🤹 Malabarista|🍎 Maçã|🍊 Laranja|🍋 Limão|🍌 Banana|🍉 Melancia|🍇 Uva|🍓 Morango|🫐 Mirtilo|🍒 Cereja|🍑 Pêssego|🥭 Manga|🍍 Abacaxi|🥥 Coco|🥝 Kiwi|🍅 Tomate|🥑 Abacate|🌽 Milho|🥕 Cenoura|🌶️ Pimenta|🥦 Brócolis|🍄 Cogumelo|🥜 Amendoim|🍞 Pão|🥐 Croissant|🥨 Pretzel|🧀 Queijo|🍔 Hambúrguer|🍟 Batata frita|🍕 Pizza|🌭 Cachorro-quente|🌮 Taco|🍿 Pipoca|🍣 Sushi|🍩 Rosquinha|🍪 Biscoito|🎂 Bolo|🧁 Cupcake|🍫 Chocolate|🍬 Bala|🍭 Pirulito|🍦 Sorvete|🧋 Chá de bolinhas|🧃 Suquinho|⚽ Bola de futebol|🏀 Basquete|🏈 Futebol americano|⚾ Beisebol|🎾 Tênis|🏐 Vôlei|🎱 Sinuca|🏓 Pingue-pongue|🥊 Luva de boxe|🛹 Skate|🎮 Videogame|🕹️ Fliperama|🎲 Dado|🧩 Quebra-cabeça|🎯 Alvo|🎸 Guitarra|🥁 Bateria|🎺 Trompete|🎻 Violino|🎹 Teclado|🎤 Microfone|🎧 Fone|🚀 Foguete|🛸 Disco voador|🌍 Planeta Terra|🌙 Lua|⭐ Estrela|☀️ Sol|🌈 Arco-íris|⚡ Raio|🔥 Fogo|❄️ Floco de neve|🌪️ Tornado|🌊 Onda|🌵 Cacto|🌻 Girassol|🌹 Rosa|🍀 Trevo|💎 Diamante|🏆 Troféu|🥇 Medalha de ouro|🎈 Balão|🎁 Presente|🧸 Ursinho|🪀 Ioiô|🪁 Pipa|🚗 Carro|🏎️ Carro de corrida|🚒 Caminhão de bombeiro|🚂 Trem|✈️ Avião|🚁 Helicóptero|⛵ Veleiro|🚲 Bicicleta".split("|");
+var ENFEITES = "🎩 Cartola|👑 Coroa real|🎀 Laço|🕶️ Óculos escuros|👓 Óculos|🧢 Boné|⛑️ Capacete|🎓 Capelo|👒 Chapéu de sol|🪖 Capacete verde|🤠 Chapéu de caubói|🧣 Cachecol|🧤 Luvas|🧦 Meias|👟 Tênis|👢 Botas|👔 Gravata|🦺 Colete|🥽 Óculos de natação|🎭 Máscaras|💍 Anel|📿 Colar|💄 Batom|👜 Bolsa|🎒 Mochilinha|☂️ Guarda-chuva|🌂 Sombrinha|🪭 Leque|🪄 Varinha mágica|🔮 Bola de cristal|🗡️ Espada|🛡️ Escudo|🏹 Arco e flecha|🪃 Bumerangue|🔱 Tridente|⚔️ Espadas cruzadas|🧲 Ímã|🔭 Telescópio|🔬 Microscópio|🧪 Poção|💡 Lâmpada|🔦 Lanterna|🕯️ Vela|📷 Câmera|🎥 Filmadora|📱 Celular|💻 Notebook|⌚ Relógio|📚 Livros|✏️ Lápis|🖌️ Pincel|🎨 Paleta|✂️ Tesoura|📎 Clipe|🔑 Chave|🗝️ Chave antiga|🔒 Cadeado|🔔 Sino|📣 Megafone|📯 Corneta|🪘 Tambor|🪗 Sanfona|🪕 Banjo|🎷 Saxofone|🧶 Novelo de enfeite|🪡 Agulha|🧵 Linha|🪢 Nó|🎣 Vara de pescar|⚓ Âncora|🧭 Bússola|🗺️ Mapa|⛺ Barraca|🏕️ Acampamento|🪵 Lenha|🪨 Pedra|🌋 Vulcão|🏝️ Ilha|🏰 Castelo|🎡 Roda-gigante|🎢 Montanha-russa|🎠 Carrossel|🎪 Circo de lona|🎆 Fogos|🎇 Estrelinha|✨ Brilhos|💫 Tontura|🌟 Estrela brilhante|☄️ Cometa|🪐 Saturno|🌠 Estrela cadente|💖 Coração brilhante|💙 Coração azul|💚 Coração verde|💛 Coração amarelo|💜 Coração roxo|🧡 Coração laranja|🖤 Coração preto|🤍 Coração branco|💯 Cem|🆒 Legal|🔝 Top|♻️ Reciclagem|☮️ Paz|☯️ Yin-yang|♾️ Infinito".split("|");
+function partes(item) { var i = item.indexOf(" "); return { e: item.slice(0, i), nome: item.slice(i + 1) }; }
+function precoItem(lista, i) { return 40 + Math.floor(i / lista.length * 9) * 20; }   // de 40 a 200 sardinhas
+S.enfeites = S.enfeites || [];
+function pintaItens(caixa, lista, meus, usando, aoUsar) {
+  caixa.innerHTML = "";
+  lista.forEach(function (item, i) {
+    var p = partes(item), tenho = meus.indexOf(p.e) >= 0, preco = precoItem(lista, i);
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "mini" + (tenho ? " tem" : "") + (usando === p.e ? " usando" : "");
+    b.setAttribute("aria-label", p.nome + (tenho ? " (já é seu)" : ", " + preco + " sardinhas"));
+    b.title = p.nome;
+    b.innerHTML = '<span aria-hidden="true">' + p.e + "</span><small>" + (tenho ? "✓" : "🐟" + preco) + "</small>";
+    b.addEventListener("click", function () {
+      if (!tenho) {
+        if (S.moedas < preco) { toast(p.nome + ": faltam " + (preco - S.moedas) + " sardinhas!"); return; }
+        S.moedas -= preco; meus.push(p.e);
+        toast("🛒 Comprou: " + p.e + " " + p.nome + "!"); som("moeda"); evento("compra");
+      }
+      aoUsar(p, tenho);
+      salva(); pintaLoja(); pintaTopo(); pintaPerfil();
+    });
+    caixa.appendChild(b);
+  });
+}
 function pintaLoja() {
   encheAdmin();
+  pintaItens($("itensRostos"), ROSTOS_LOJA, S.rostos, S.perfil ? S.perfil.avatar : "", function (p) { if (S.perfil) S.perfil.avatar = p.e; });
+  pintaItens($("itensEnfeites"), ENFEITES, S.enfeites, "", function (p, tinha) { if (tinha) toast(p.e + " " + p.nome + " já é seu. Coloque em um gato pela ficha dele, na Gatodex."); });
+  $("itensTxt").textContent = "(" + (ROSTOS_LOJA.length + ENFEITES.length) + " itens)";
   $("saldo").textContent = qtd(S.moedas);
   Object.keys(PRODUTOS).forEach(function (grupo) {
     var caixa = $(grupo);
@@ -1758,6 +1841,7 @@ function pintaDex() {
     b.style.setProperty("--i", meus.children.length);
     var marcas = (g.id === S.comp ? "🐾" : "") + (g.fav ? "⭐" : "") + (g.de ? "🔁" : "");
     if (marcas) b.insertAdjacentHTML("beforeend", '<span class="marca" aria-hidden="true">' + marcas + "</span>");
+    if (g.enfeite) { var en = document.createElement("span"); en.className = "enf"; en.setAttribute("aria-hidden", "true"); en.textContent = g.enfeite; b.appendChild(en); }
     var img = document.createElement("img");
     img.src = g.foto; img.alt = "";
     var s = document.createElement("span");
@@ -1802,6 +1886,17 @@ function pintaFicha() {
   var g = gatoAberto;
   $("gatoFicha").textContent = tipoDe(g.tipo).nome + " (" + tipoDe(g.tipo).rar.nome + ") · Fofura " + g.fofura + " · pego com " + NOVELOS[g.bola].nome + " em " + new Date(g.data).toLocaleDateString("pt-BR") + (g.de ? " · veio de " + g.de : "");
   pintaFaixa($("gatoFaixa"), $("gatoMoldura"), g.tipo);
+  var selE = $("gatoEnfeite");
+  selE.innerHTML = "";
+  [""].concat(S.enfeites).forEach(function (e) {
+    var o = document.createElement("option"), item = ENFEITES.filter(function (x) { return partes(x).e === e; })[0];
+    o.value = e; o.textContent = e ? e + " " + (item ? partes(item).nome : "") : (S.enfeites.length ? "Sem enfeite" : "Sem enfeite (compre na Loja)");
+    selE.appendChild(o);
+  });
+  selE.value = S.enfeites.indexOf(g.enfeite) >= 0 ? g.enfeite : "";
+  var velho = $("gatoMoldura").querySelector(".enf");
+  if (velho) velho.remove();
+  if (g.enfeite) { var en = document.createElement("span"); en.className = "enf"; en.setAttribute("aria-hidden", "true"); en.textContent = g.enfeite; $("gatoMoldura").appendChild(en); }
   $("gatoAmizade").textContent = "★★★★★".slice(0, estrelas(g)) + "☆☆☆☆☆".slice(0, 5 - estrelas(g));
   $("gatoAmizade").setAttribute("aria-label", "Amizade: " + estrelas(g) + " de 5 estrelas");
   $("btnFav").setAttribute("aria-pressed", !!g.fav);
@@ -2770,7 +2865,6 @@ function fechaCentral() {
 function ligaCentral() {
   if (central) return;
   if (typeof Peer === "undefined") { toast("Sem internet para abrir a central."); return; }
-  if (ouvinte) { try { ouvinte.peer.destroy(); } catch (e) {} ouvinte = null; }
   central = { peer: new Peer(CENTRAL_ID, opcoesPeer()), jog: {} };
   var eu = central;
   eu.peer.on("open", function () { pintaCentral(); toast("👑 Central aberta!"); });
@@ -2808,6 +2902,16 @@ $("btnCentral").addEventListener("click", function () {
   }).catch(function () { toast("🚫 Código errado."); }).then(function () { botao.disabled = false; });
 });
 $("btnCentralFecha").addEventListener("click", fechaCentral);
+$("btnAdminNivel").addEventListener("click", function () {
+  if (!infinito()) return;
+  var n = Math.max(0, Math.min(999, parseInt($("adminNivel").value, 10) || 0));
+  if (!n) { toast("Escreva um número de 1 a 999."); return; }
+  var antes = nivel();
+  S.xp = (n - 1) * (n - 1) * 100;
+  if (n > antes) daEspeciais(antes, n);
+  salva(); pintaTopo(); pintaPerfil();
+  toast("👑 Agora você é nível " + n + "!"); confete(20);
+});
 [].forEach.call(document.querySelectorAll(".eventos [data-ev]"), function (b) {
   b.addEventListener("click", function () {
     if (!central) return;
@@ -2824,7 +2928,151 @@ $("btnCentralFecha").addEventListener("click", fechaCentral);
 });
 
 // Lado de todo mundo: fica de ouvido na central
-var ouvinte = null;
+var ouvinte = null, ouvinteSemCodigo = false;
+
+// ---------- Amigos ----------
+// Amigo se adiciona pelo código de treinador, e o outro precisa aceitar. Não tem conversa: só dá para ver
+// apelido, rosto e nível, saber se está jogando agora e chamar para trocar gatos.
+S.amigos = S.amigos || [];
+var amigosOn = {};
+function enderecoDe(cod) { return "miaugo-j-" + String(cod).toLowerCase().replace(/[^a-z0-9]/g, ""); }
+function meuCartao(t) { return { t: t, cod: S.perfil.id, nome: S.perfil.nome, avatar: S.perfil.avatar, nivel: nivel() }; }
+function limpaAmigo(m) {
+  var cod = String(m.cod || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+  if (cod.length !== 6) return null;
+  return { cod: cod, nome: String(m.nome || "?").replace(/\s+/g, " ").slice(0, 14), avatar: String(m.avatar || "😺").slice(0, 8), nivel: Math.max(1, Math.min(999, m.nivel | 0)) };
+}
+function amigoDe(cod) { return S.amigos.filter(function (a) { return a.cod === cod; })[0]; }
+function guardaAmigo(a) {
+  var velho = amigoDe(a.cod);
+  if (velho) { velho.nome = a.nome; velho.avatar = a.avatar; velho.nivel = a.nivel; }
+  else if (S.amigos.length < 30) S.amigos.push(a);
+  amigosOn[a.cod] = true;
+  salva(); pintaAmigos();
+}
+var perguntaFila = null;
+function pergunta(txt, sim, nao) {
+  if ($("dlgPergunta").open) { if (nao) nao(); return; }   // uma pergunta por vez
+  $("perguntaTxt").textContent = txt;
+  perguntaFila = { sim: sim, nao: nao };
+  $("dlgPergunta").showModal(); som("moeda");
+}
+function respondePergunta(ok) {
+  var p = perguntaFila; perguntaFila = null;
+  $("dlgPergunta").close();
+  if (p) { if (ok) p.sim(); else if (p.nao) p.nao(); }
+}
+$("btnPergSim").addEventListener("click", function () { respondePergunta(true); });
+$("btnPergNao").addEventListener("click", function () { respondePergunta(false); });
+$("dlgPergunta").addEventListener("cancel", function (e) { e.preventDefault(); respondePergunta(false); });
+// Alguém ligou para este jogador
+function atendeAmigo(con) {
+  con.on("data", function (m) {
+    if (!m || typeof m !== "object" || !S.perfil) return;
+    var a = limpaAmigo(m);
+    if (!a || a.cod === S.perfil.id) return;
+    if (m.t === "amigo-pede") {
+      if (amigoDe(a.cod)) { guardaAmigo(a); con.send(meuCartao("amigo-ok")); return; }
+      if (S.amigos.length >= 30) { con.send({ t: "amigo-nao" }); return; }
+      pergunta(a.avatar + " " + a.nome + " (nível " + a.nivel + ") quer ser seu amigo no MiauGo. Aceitar?",
+        function () { guardaAmigo(a); try { con.send(meuCartao("amigo-ok")); } catch (e) {} toast("🤝 Agora você e " + a.nome + " são amigos!"); },
+        function () { try { con.send({ t: "amigo-nao" }); } catch (e) {} });
+    } else if (m.t === "amigo-oi" && amigoDe(a.cod)) {
+      guardaAmigo(a);
+      con.send(meuCartao("amigo-oi-ok"));
+    } else if (m.t === "troca-chama" && amigoDe(a.cod) && /^[a-z]{4}$/.test(m.sala || "")) {
+      if (!S.gatos.length) return;
+      pergunta(a.avatar + " " + a.nome + " te chamou para trocar gatos. Entrar na sala?", function () {
+        $("btnTroca").click();
+        $("trCodigo").value = m.sala.toUpperCase();
+        $("btnEntraSala").click();
+      });
+    }
+  });
+}
+// Liga para um amigo, manda uma mensagem e espera a resposta
+function falaCom(cod, msg, espera, aoResponder, aoFalhar) {
+  if (!ouvinte || !ouvinte.peer.open) { aoFalhar(); return; }
+  var con = ouvinte.peer.connect(enderecoDe(cod), { reliable: true }), fim = false;
+  function acaba(ok, m) {
+    if (fim) return;
+    fim = true; clearTimeout(t);
+    setTimeout(function () { try { con.close(); } catch (e) {} }, 1500);   // dá tempo de a mensagem chegar
+    if (!ok) aoFalhar(); else if (aoResponder) aoResponder(m);
+  }
+  var t = setTimeout(function () { acaba(false); }, espera);
+  con.on("open", function () { con.send(msg); if (!aoResponder) acaba(true); });
+  con.on("data", function (m) { if (m && typeof m === "object") acaba(true, m); });
+  con.on("error", function () { acaba(false); });
+}
+function vejaAmigos() {
+  if (!ouvinte || !ouvinte.peer.open) return;
+  S.amigos.forEach(function (a) {
+    falaCom(a.cod, meuCartao("amigo-oi"), 7000, function (m) {
+      var n = limpaAmigo(m);
+      if (m.t === "amigo-oi-ok" && n && n.cod === a.cod) guardaAmigo(n);
+    }, function () { if (amigosOn[a.cod]) { amigosOn[a.cod] = false; pintaAmigos(); } });
+  });
+}
+function pintaAmigos() {
+  var ul = $("amigosLista");
+  $("amigosTxt").textContent = S.amigos.length ? "(" + S.amigos.length + ")" : "";
+  ul.innerHTML = S.amigos.length ? "" : "<li>Você ainda não tem amigos aqui. Peça o código de treinador de um amigo e escreva embaixo!</li>";
+  S.amigos.forEach(function (a) {
+    var li = document.createElement("li"), on = !!amigosOn[a.cod];
+    var av = document.createElement("span"), nm = document.createElement("span"), st = document.createElement("small");
+    av.textContent = a.avatar;
+    nm.textContent = a.nome;
+    st.textContent = "nível " + a.nivel + (on ? " · 🟢 jogando" : " · ⚪ fora");
+    var tr = document.createElement("button"), ti = document.createElement("button");
+    tr.type = ti.type = "button";
+    tr.className = "btn sec"; tr.textContent = "Trocar"; tr.disabled = !on;
+    tr.setAttribute("aria-label", "Chamar " + a.nome + " para trocar gatos");
+    ti.className = "link"; ti.textContent = "✕"; ti.setAttribute("aria-label", "Tirar " + a.nome + " dos amigos");
+    tr.addEventListener("click", function () { chamaTroca(a); });
+    ti.addEventListener("click", function () {
+      pergunta("Tirar " + a.nome + " da sua lista de amigos?", function () {
+        S.amigos = S.amigos.filter(function (x) { return x !== a; });
+        salva(); pintaAmigos();
+      });
+    });
+    li.appendChild(av); li.appendChild(nm); li.appendChild(st); li.appendChild(tr); li.appendChild(ti);
+    ul.appendChild(li);
+  });
+}
+function chamaTroca(a) {
+  if (!S.gatos.length) { toast("Você precisa ter pelo menos um gato para trocar."); return; }
+  $("btnTroca").click();
+  if (!$("dlgTroca").open) return;
+  $("btnCriaSala").click();
+  var vezes = 0, espera = setInterval(function () {
+    var cod = $("trMeuCodigo").textContent.trim().toLowerCase();
+    if (!$("trEspera").hidden && /^[a-z]{4}$/.test(cod)) {
+      clearInterval(espera);
+      var msg = meuCartao("troca-chama"); msg.sala = cod;
+      falaCom(a.cod, msg, 7000, null, function () { toast(a.nome + " não respondeu. Passe o código da sala para ele."); });
+      toast("📨 Convite enviado para " + a.nome + "!");
+    } else if (++vezes > 40 || !$("dlgTroca").open) clearInterval(espera);
+  }, 250);
+}
+$("btnAmigoMais").addEventListener("click", function () {
+  var cod = $("amigoCod").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (cod.length !== 6) { toast("O código de treinador tem 6 letras e números."); return; }
+  if (S.perfil && cod === S.perfil.id) { toast("Esse é o seu próprio código! 😸"); return; }
+  if (amigoDe(cod)) { toast("Vocês já são amigos!"); return; }
+  if (S.amigos.length >= 30) { toast("A lista de amigos está cheia (30)."); return; }
+  if (!ouvinte || !ouvinte.peer.open) { toast("Sem ligação agora. Confira a internet e tente de novo."); ligaOuvinte(); return; }
+  var botao = this;
+  botao.disabled = true; botao.textContent = "Esperando…";
+  toast("📨 Pedido enviado! Seu amigo precisa estar com o jogo aberto para aceitar.", 4000);
+  function fim() { botao.disabled = false; botao.textContent = "Adicionar"; }
+  falaCom(cod, meuCartao("amigo-pede"), 60000, function (m) {
+    fim();
+    var a = limpaAmigo(m);
+    if (m.t === "amigo-ok" && a && a.cod === cod) { guardaAmigo(a); $("amigoCod").value = ""; toast("🤝 " + a.nome + " aceitou! Agora vocês são amigos."); confete(16); }
+    else toast("O pedido de amizade não foi aceito.");
+  }, function () { fim(); toast("Não achei esse treinador jogando agora. Confira o código e peça para ele abrir o jogo.", 4500); });
+});
 S.evVistos = S.evVistos || [];
 function recebeEvento(corpo) {
   var ev;
@@ -2835,7 +3083,7 @@ function recebeEvento(corpo) {
   aplicaEvento(ev);
 }
 function tentaCentral() {
-  if (!ouvinte || ouvinte.con || !ouvinte.peer.open) return;
+  if (central || !ouvinte || ouvinte.con || !ouvinte.peer.open) return;
   var meu = ouvinte, con = meu.peer.connect(CENTRAL_ID, { reliable: true }), provado = false, n = "";
   [].forEach.call(crypto.getRandomValues(new Uint8Array(16)), function (b) { n += ("0" + b.toString(16)).slice(-2); });
   con.on("open", function () { meu.con = con; con.send({ t: "desafio", n: n }); });
@@ -2855,18 +3103,64 @@ function tentaCentral() {
   con.on("close", solta); con.on("error", solta);
 }
 function ligaOuvinte() {
-  if (central || typeof Peer === "undefined" || !window.crypto || !crypto.subtle || navigator.onLine === false || !S.perfil) return;
+  if (typeof Peer === "undefined" || !window.crypto || !crypto.subtle || navigator.onLine === false || !S.perfil) return;
   if (ouvinte && ouvinte.peer.destroyed) ouvinte = null;
   if (!ouvinte) {
-    ouvinte = { peer: new Peer(undefined, opcoesPeer()), con: null };
+    // O endereço do jogador vem do código de treinador, para os amigos conseguirem achar.
+    ouvinte = { peer: new Peer(ouvinteSemCodigo ? undefined : enderecoDe(S.perfil.id), opcoesPeer()), con: null };
     var meu = ouvinte;
-    meu.peer.on("open", tentaCentral);
-    meu.peer.on("error", function () {});
+    meu.peer.on("open", function () { tentaCentral(); if (!$("vPerfil").hidden) vejaAmigos(); });
+    meu.peer.on("connection", atendeAmigo);
+    meu.peer.on("error", function (e) {
+      // Mesmo código aberto em dois aparelhos: o segundo fica sem endereço de amigo.
+      if (e && e.type === "unavailable-id" && ouvinte === meu) { ouvinteSemCodigo = true; try { meu.peer.destroy(); } catch (x) {} ouvinte = null; setTimeout(ligaOuvinte, 1500); }
+    });
     meu.peer.on("disconnected", function () { try { meu.peer.reconnect(); } catch (e) {} });
   } else tentaCentral();
 }
 setTimeout(ligaOuvinte, 2500);
 setInterval(ligaOuvinte, 60000);
+
+$("gatoEnfeite").addEventListener("change", function () {
+  if (!gatoAberto) return;
+  gatoAberto.enfeite = this.value || undefined;
+  salva(); pintaFicha(); som("moeda");
+});
+
+// ---------- Prêmios por nível ----------
+// Além dos novelos e sardinhas de sempre, alguns níveis dão um presente especial.
+var ESPECIAIS = { 2: ["🎀", "enfeite"], 3: ["🐶", "rosto"], 4: ["🕶️", "enfeite"], 6: ["🦉", "rosto"], 7: ["🎩", "enfeite"], 8: ["menta", "tema"], 9: ["🐬", "rosto"],
+  11: ["👑", "enfeite"], 12: ["ceu", "tema"], 13: ["🦈", "rosto"], 14: ["🪄", "enfeite"], 16: ["uva", "tema"], 17: ["🚀", "rosto"], 18: ["🔮", "enfeite"],
+  19: ["🐲", "rosto"], 21: ["por", "tema"], 22: ["💎", "rosto"], 24: ["🛡️", "enfeite"], 26: ["noite", "tema"], 28: ["🏆", "rosto"], 30: ["♾️", "enfeite"] };
+function nomeEspecial(x) {
+  if (x[1] === "tema") { var t = PRODUTOS.prodTemas.filter(function (p) { return p.tema === x[0]; })[0]; return "a cor " + (t ? t.nome : x[0]); }
+  var item = (x[1] === "rosto" ? ROSTOS_LOJA : ENFEITES).filter(function (i) { return partes(i).e === x[0]; })[0];
+  return (x[1] === "rosto" ? "o rosto " : "o enfeite ") + x[0] + (item ? " " + partes(item).nome : "");
+}
+function premioTxt(n) {
+  return "+5 Novelos, +2 Novelões, +100 🐟" + (n % 5 === 0 ? ", +1 Novelo Mestre" : "") + (ESPECIAIS[n] ? " e " + nomeEspecial(ESPECIAIS[n]) : "");
+}
+function daEspeciais(de, ate) {
+  var ganhos = [];
+  for (var l = de + 1; l <= ate; l++) {
+    var x = ESPECIAIS[l];
+    if (!x) continue;
+    var lista = x[1] === "tema" ? S.temas : x[1] === "rosto" ? S.rostos : S.enfeites;
+    if (lista.indexOf(x[0]) < 0) { lista.push(x[0]); ganhos.push(nomeEspecial(x)); }
+  }
+  if (ganhos.length) setTimeout(function () { toast("🎁 Presente de nível: " + ganhos.join(", ") + "!", 4500); confete(20); }, 4600);
+}
+function pintaTrilha() {
+  var ul = $("trilha"), n = nivel();
+  ul.innerHTML = "";
+  for (var l = Math.max(2, n - 1); l <= Math.max(2, n - 1) + 7; l++) {
+    var li = document.createElement("li");
+    if (l <= n) li.className = "feito";
+    li.innerHTML = "<b>" + l + "</b><span></span>";
+    li.lastChild.textContent = (l <= n ? "✓ " : "") + premioTxt(l);
+    ul.appendChild(li);
+  }
+}
 
 // ---------- Coisas de mexer ----------
 var calmoMexe = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2922,7 +3216,7 @@ $("gatoMoldura").addEventListener("pointermove", function (e) {
 });
 
 // ---------- Reiniciar e atualizar ----------
-var VERSAO = 18;   // aumenta a cada versão nova, para dar para ver se atualizou
+var VERSAO = 20;   // aumenta a cada versão nova, para dar para ver se atualizou
 $("versaoTxt").textContent = "Você está na versão " + VERSAO + ".";
 if (sessionStorage.getItem("miaugo-versao-antes")) {
   var antes = +sessionStorage.getItem("miaugo-versao-antes");
@@ -2974,6 +3268,7 @@ $("btnBaixar").addEventListener("click", function () {
 pintaTopo();
 pintaNovelos();
 confereMedalhas();
+if (S.perfil) pintaPerfil();
 window.addEventListener("resize", desenhaMira);
 if (!S.perfil) abreConta(false);
 

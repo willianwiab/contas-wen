@@ -1,6 +1,6 @@
 // MiauGo instalado como app: guarda os arquivos do jogo para abrir rápido e funcionar com internet ruim.
 // A página sempre tenta a versão nova primeiro; o resto (bibliotecas e o farejador de gatos) vem do que já foi guardado.
-var CAIXA = "miaugo-app-v5";
+var CAIXA = "miaugo-app-v6";
 var BASE = ["./", "index.html", "tf.min.js", "coco-ssd.min.js", "peerjs-1.5.5.min.js", "manifest.webmanifest", "icone-192.png", "icone-512.png"];
 
 self.addEventListener("install", function (e) {
