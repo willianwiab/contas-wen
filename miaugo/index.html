@@ -547,6 +547,12 @@ dialog .ficha { margin: 12px 0 0; font-size: .9rem; font-weight: 600; color: var
 .anel { position: absolute; z-index: 2; left: 50%; top: 50%; width: 60%; aspect-ratio: 1; transform: translate(-50%, -50%); border: 4px dashed var(--ouro); border-radius: 50%; box-shadow: 0 0 0 999px rgba(27, 20, 48, .35); pointer-events: none; }
 .cam .grava { position: absolute; z-index: 3; left: 50%; bottom: 14px; transform: translateX(-50%); white-space: nowrap; }
 
+/* ---------- Gatos em destaque ---------- */
+#vitrineAmigo { grid-template-columns: repeat(2, 1fr); }
+#vitrineAmigo .meu { cursor: default; }
+#vitrineAmigo .meu small { display: block; padding: 0 4px 6px; font-size: .68rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.amigos li span.nomeA { text-decoration: underline; cursor: pointer; }
+
 /* ---------- Zoom da câmera ---------- */
 .cam { touch-action: pan-y; }
 .cam video, .cam img.congela { transition: transform .15s; }
@@ -857,6 +863,10 @@ dialog h3 { letter-spacing: -.01em; }
       </div>
     </div>
 
+    <h2>Meus gatos em destaque</h2>
+    <p class="muted small" style="margin:0 0 8px" id="vitrineTxt"></p>
+    <div class="meus" id="vitrine"></div>
+
     <h2>Amigos <span class="muted small" id="amigosTxt"></span></h2>
     <div class="card texto">
       <ul class="jogadores amigos" id="amigosLista"></ul>
@@ -883,7 +893,7 @@ dialog h3 { letter-spacing: -.01em; }
 
     <h2>Sua conta</h2>
     <div class="card small">
-      <p style="margin-top:0">A conta de treinador fica guardada só neste aparelho, sem senha e sem internet. Para levar para outro celular, salve uma cópia e carregue lá. Quem tem seu código de treinador pode pedir para ser seu amigo; se você aceitar, ele vê seu apelido, rosto e nível e se você está jogando. Quando o admin do jogo está com a central aberta, ele vê seu apelido, seu rosto, seu nível e quantos gatos você tem, e pode mandar recados e presentes.</p>
+      <p style="margin-top:0">A conta de treinador fica guardada só neste aparelho, sem senha e sem internet. Para levar para outro celular, salve uma cópia e carregue lá. Quem tem seu código de treinador pode pedir para ser seu amigo; se você aceitar, ele vê seu apelido, rosto, nível, seus gatos em destaque e se você está jogando. Quando o admin do jogo está com a central aberta, ele vê seu apelido, seu rosto, seu nível e quantos gatos você tem, e pode mandar recados e presentes.</p>
       <div class="linha2">
         <button type="button" class="btn sec" id="btnSalvaCopia">Salvar cópia</button>
         <button type="button" class="btn sec" id="btnCarregaCopia">Carregar cópia</button>
@@ -989,6 +999,13 @@ dialog h3 { letter-spacing: -.01em; }
 </dialog>
 
 <div id="recado" role="status" hidden></div>
+
+<dialog id="dlgVitrine" aria-labelledby="vitrineT">
+  <h3 id="vitrineT"></h3>
+  <div class="meus" id="vitrineAmigo"></div>
+  <p class="ficha" id="vitrineMsg"></p>
+  <div class="linha"><button type="button" class="btn" id="btnVitrineFecha">Fechar</button></div>
+</dialog>
 
 <dialog id="dlgPergunta" aria-labelledby="perguntaTxt">
   <h3 id="perguntaTxt" style="font-size:1.2rem"></h3>
@@ -1456,6 +1473,7 @@ function pintaPerfil() {
   $("segredoTxt").textContent = S.segredo ? "Já tem um objeto secreto gravado. Ensinar de novo troca ele." : "Nenhum objeto secreto gravado ainda.";
   if (typeof ESPECIAIS === "object" && ESPECIAIS) pintaTrilha();
   if (S.amigos && amigosOn) pintaAmigos();
+  pintaVitrine();
   $("perfilSub").textContent = titulo() + " · nível " + nivel() + (c ? " · companheiro: " + c.nome : "");
   $("perfilCod").textContent = S.perfil.id;
   var especies = {};
@@ -2146,7 +2164,14 @@ function assinatura(cx, cy, r) {
     }
     h[anel * 10 + bin]++; tot[anel]++;
   }
-  return h.map(function (v, k) { return Math.round(v / (tot[Math.floor(k / 10)] || 1) * 100) / 100; });
+  // Espalha um pouco cada cor para as cores vizinhas: a luz do lugar muda o tom, e assim ainda combina.
+  var suave = [];
+  for (i = 0; i < 30; i++) {
+    var a = Math.floor(i / 10) * 10, b = i % 10, v = h[i];
+    if (b < 8) v = h[i] * .6 + h[a + (b + 1) % 8] * .2 + h[a + (b + 7) % 8] * .2;
+    suave[i] = Math.round(v / (tot[a / 10] || 1) * 100) / 100;
+  }
+  return suave;
 }
 function parecido(a, b) {
   var soma = 0;
@@ -2159,17 +2184,25 @@ function raioMeio() {
   var e = Math.max(cam.clientWidth / video.videoWidth, cam.clientHeight / video.videoHeight);
   return Math.min(video.videoWidth, video.videoHeight) / 2 - 1 < cam.clientWidth * .3 / zoom.tela / e ? Math.min(video.videoWidth, video.videoHeight) / 2 - 1 : cam.clientWidth * .3 / zoom.tela / e;
 }
-var ensinando = false, alvoSegredo = false, segVezes = 0, pegouSegredo = false;
+var ensinando = false, alvoSegredo = false, segVezes = 0, pegouSegredo = false, segNota = 0, SEG_MIN = .8;
 function olhaSegredo() {
   if (!S.segredo || !segredoValido(S.segredo)) return null;
-  if (S.segDia === hojeTxt() && !infinito()) return null;   // o Gato secreto só pode ser pego uma vez por dia
-  var cx = video.videoWidth / 2, cy = video.videoHeight / 2, r0 = raioMeio(), melhor = 0, rMelhor = r0;
-  [.75, 1, 1.3].forEach(function (f) {
-    var r = Math.min(r0 * f, cx - 1, cy - 1), p = parecido(assinatura(cx, cy, r), S.segredo);
-    if (p > melhor) { melhor = p; rMelhor = r; }
+  if (S.segDia === hojeTxt() && !infinito()) { segNota = 0; return null; }   // o Gato secreto só pode ser pego uma vez por dia
+  var cx = video.videoWidth / 2, cy = video.videoHeight / 2, r0 = raioMeio(), melhor = 0, rMelhor = r0, xM = cx, yM = cy;
+  // Procura em vários tamanhos e um pouco fora do meio: não precisa acertar a posição certinha.
+  [.6, .8, 1, 1.25, 1.5].forEach(function (f) {
+    var r = Math.min(r0 * f, cy - 1);
+    [[0, 0], [-.3, 0], [.3, 0], [0, -.3], [0, .3]].forEach(function (d) {
+      var x = cx + d[0] * r, y = Math.max(r, Math.min(video.videoHeight - r, cy + d[1] * r));
+      if (x - r < 0 || x + r > video.videoWidth) return;
+      var p = parecido(assinatura(x, y, r), S.segredo);
+      if (p > melhor) { melhor = p; rMelhor = r; xM = x; yM = y; }
+    });
   });
-  segVezes = melhor >= .8 ? segVezes + 1 : 0;
-  return segVezes >= 4 ? [cx - rMelhor, cy - rMelhor, 2 * rMelhor, 2 * rMelhor] : null;
+  segNota = melhor;
+  cam.dataset.seg = Math.round(melhor * 100);
+  segVezes = melhor >= SEG_MIN ? segVezes + 1 : 0;
+  return segVezes >= 3 ? [xM - rMelhor, yM - rMelhor, 2 * rMelhor, 2 * rMelhor] : null;
 }
 function ensina(liga) {
   ensinando = liga;
@@ -2177,10 +2210,22 @@ function ensina(liga) {
 }
 $("btnGrava").addEventListener("click", function () {
   if (!ligada || !infinito()) return;
-  S.segredo = assinatura(video.videoWidth / 2, video.videoHeight / 2, raioMeio());
-  salva(); ensina(false); segVezes = 0;
-  toast("🎯 Objeto secreto gravado! Quem mostrar ele no meio da câmera pode capturar o Gato secreto.", 5000);
-  confete(20); som("pegou");
+  // Junta 6 leituras seguidas, para não depender de um instante só.
+  var botao = this, soma = [], n = 0;
+  botao.disabled = true; botao.textContent = "Gravando… segure firme";
+  var t = setInterval(function () {
+    if (!ligada) { clearInterval(t); botao.disabled = false; botao.textContent = "🎯 Gravar objeto"; return; }
+    var a = assinatura(video.videoWidth / 2, video.videoHeight / 2, raioMeio());
+    a.forEach(function (v, i) { soma[i] = (soma[i] || 0) + v; });
+    if (++n < 6) return;
+    clearInterval(t);
+    botao.disabled = false; botao.textContent = "🎯 Gravar objeto";
+    S.segredo = soma.map(function (v) { return Math.round(v / n * 100) / 100; });
+    S.segDia = "";
+    salva(); ensina(false); segVezes = 0;
+    toast("🎯 Objeto secreto gravado! Agora mostre ele no meio da câmera para capturar o Gato secreto.", 5000);
+    confete(20); som("pegou");
+  }, 200);
 });
 
 // ---------- Zoom ----------
@@ -2552,10 +2597,13 @@ function julga(achados) {
   }
   alvoSegredo = false;
   if (ensinando) { alvo = null; estado = "procurando"; status("🎯 Deixe o objeto dentro do círculo e toque em Gravar objeto."); }
-  else if (r.v === "nada") {
+  else if (estado !== "pronto") {
+    // O objeto secreto vale mesmo que o jogo ache que viu outra coisa (o desenho de gato na lata, a mão de quem segura).
     var sg = null;
+    segNota = 0;
     try { sg = olhaSegredo(); } catch (e) {}
-    if (sg) { alvo = sg; alvoSegredo = true; estado = "pronto"; status("✨ Objeto secreto na mira! Jogue o novelo!", "ok"); }
+    if (sg) { alvo = sg; alvoSegredo = true; estado = "pronto"; zeraVida(); status("✨ Objeto secreto na mira! Jogue o novelo!", "ok"); }
+    else if (segNota >= SEG_MIN - .06) status("✨ Parece o objeto secreto (" + Math.round(segNota * 100) + "%)… deixe ele no meio, com boa luz, e segure firme.");
   } else segVezes = 0;
   voa.hidden = estado !== "pronto";
   $("dica").hidden = estado !== "pronto";
@@ -3262,6 +3310,11 @@ function atendeAmigo(con) {
     } else if (m.t === "amigo-oi" && amigoDe(a.cod)) {
       guardaAmigo(a);
       con.send(meuCartao("amigo-oi-ok"));
+    } else if (m.t === "vitrine-pede" && amigoDe(a.cod)) {
+      // Só amigos recebem: até 4 gatos em destaque (nome, raça, foto e enfeite).
+      con.send({ t: "vitrine", cod: S.perfil.id, gatos: destaques(4).map(function (g) {
+        return { id: g.id, foto: g.foto, nome: g.nome, tipo: g.tipo, fofura: g.fofura, bola: g.bola, data: g.data, enfeite: g.enfeite || "" };
+      }) });
     } else if (m.t === "troca-chama" && amigoDe(a.cod) && /^[a-z]{4}$/.test(m.sala || "")) {
       if (!S.gatos.length) return;
       pergunta(a.avatar + " " + a.nome + " te chamou para trocar gatos. Entrar na sala?", function () {
@@ -3296,6 +3349,56 @@ function vejaAmigos() {
     }, function () { if (amigosOn[a.cod]) { amigosOn[a.cod] = false; pintaAmigos(); } });
   });
 }
+// ---------- Gatos em destaque no perfil ----------
+// Os favoritos (⭐) vêm primeiro; se faltar, entram os mais raros.
+function destaques(n) {
+  return S.gatos.slice().sort(function (a, b) {
+    return (b.fav ? 1 : 0) - (a.fav ? 1 : 0) || tipoDe(b.tipo).xp - tipoDe(a.tipo).xp || b.fofura - a.fofura;
+  }).slice(0, n);
+}
+function cartinha(g, toque) {
+  var rg = tipoDe(g.tipo).rar, rgi = RARIDADES.indexOf(rg);
+  var b = document.createElement(toque ? "button" : "div");
+  if (toque) b.type = "button";
+  b.className = "meu r-" + rg.id + (rgi >= 2 ? " brilha" : "") + (rgi === 5 || rgi === 6 ? " ouro" : "");
+  b.style.setProperty("--rc", rg.escuro ? "#7b4dff" : rg.cor);
+  var img = document.createElement("img"), s1 = document.createElement("span");
+  img.src = g.foto; img.alt = "";
+  s1.textContent = g.nome;
+  b.appendChild(img); b.appendChild(s1);
+  if (!toque) { var s2 = document.createElement("small"); s2.textContent = tipoDe(g.tipo).nome + " · " + rg.nome; b.appendChild(s2); }
+  if (g.enfeite) { var en = document.createElement("span"); en.className = "enf"; en.setAttribute("aria-hidden", "true"); en.textContent = String(g.enfeite).slice(0, 8); b.appendChild(en); }
+  return b;
+}
+function pintaVitrine() {
+  var caixa = $("vitrine"), lista = destaques(6);
+  caixa.innerHTML = "";
+  $("vitrineTxt").textContent = lista.length ? "Seus amigos veem estes gatos quando tocam no seu nome. Marque ⭐ Favorito na ficha de um gato para ele aparecer aqui primeiro."
+    : "Pegue gatos para eles aparecerem aqui!";
+  lista.forEach(function (g) {
+    var b = cartinha(g, true);
+    b.addEventListener("click", function () { abreGato(g); });
+    caixa.appendChild(b);
+  });
+}
+function vejaVitrine(a) {
+  $("vitrineT").textContent = a.avatar + " Gatos de " + a.nome;
+  $("vitrineAmigo").innerHTML = "";
+  $("vitrineMsg").textContent = "Buscando os gatos…";
+  $("dlgVitrine").showModal();
+  falaCom(a.cod, meuCartao("vitrine-pede"), 12000, function (m) {
+    if (!$("dlgVitrine").open) return;
+    var lista = m.t === "vitrine" && Array.isArray(m.gatos) ? m.gatos.slice(0, 4).map(function (g) {
+      var limpo = gatoRecebido(g);
+      if (limpo && g && typeof g.enfeite === "string") limpo.enfeite = g.enfeite;
+      return limpo;
+    }).filter(Boolean) : [];
+    $("vitrineMsg").textContent = lista.length ? "" : a.nome + " ainda não tem gatos para mostrar.";
+    lista.forEach(function (g) { $("vitrineAmigo").appendChild(cartinha(g, false)); });
+  }, function () { if ($("dlgVitrine").open) $("vitrineMsg").textContent = a.nome + " não está jogando agora. Tente quando estiver 🟢."; });
+}
+$("btnVitrineFecha").addEventListener("click", function () { $("dlgVitrine").close(); });
+
 function pintaAmigos() {
   var ul = $("amigosLista");
   $("amigosTxt").textContent = S.amigos.length ? "(" + S.amigos.length + ")" : "";
@@ -3305,6 +3408,10 @@ function pintaAmigos() {
     var av = document.createElement("span"), nm = document.createElement("span"), st = document.createElement("small");
     av.textContent = a.avatar;
     nm.textContent = a.nome;
+    nm.className = "nomeA"; nm.setAttribute("role", "button"); nm.tabIndex = 0;
+    nm.setAttribute("aria-label", "Ver os gatos de " + a.nome);
+    nm.addEventListener("click", function () { vejaVitrine(a); });
+    nm.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); vejaVitrine(a); } });
     st.textContent = "nível " + a.nivel + (on ? " · 🟢 jogando" : " · ⚪ fora");
     var tr = document.createElement("button"), ti = document.createElement("button");
     tr.type = ti.type = "button";
@@ -3498,7 +3605,7 @@ $("gatoMoldura").addEventListener("pointermove", function (e) {
 });
 
 // ---------- Reiniciar e atualizar ----------
-var VERSAO = 26;   // aumenta a cada versão nova, para dar para ver se atualizou
+var VERSAO = 27;   // aumenta a cada versão nova, para dar para ver se atualizou
 $("versaoTxt").textContent = "Você está na versão " + VERSAO + ".";
 if (sessionStorage.getItem("miaugo-versao-antes")) {
   var antes = +sessionStorage.getItem("miaugo-versao-antes");
