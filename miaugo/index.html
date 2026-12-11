@@ -523,6 +523,26 @@ dialog .ficha { margin: 12px 0 0; font-size: .9rem; font-weight: 600; color: var
   padding: 14px 16px; border: 3px solid var(--ink); border-radius: 20px; background: linear-gradient(135deg, #fff1c9, var(--ouro)); box-shadow: 0 6px 0 var(--ink);
   font-family: var(--display); font-weight: 600; font-size: 1.1rem; text-align: center; animation: abre .35s cubic-bezier(.2, 1.5, .4, 1); overflow-wrap: anywhere; }
 
+/* ---------- Tela de carregamento ---------- */
+#carrega { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; padding: 24px; text-align: center; color: #fff;
+  background: radial-gradient(circle at 50% 30%, #5a44a0, #2b2140 70%); transition: opacity .45s, visibility .45s; animation: carregaSome .5s 10s forwards; }
+#carrega.sai { opacity: 0; visibility: hidden; }
+@keyframes carregaSome { to { opacity: 0; visibility: hidden; } }
+#carrega .cx { width: min(100%, 300px); }
+#carrega svg { width: 120px; height: 120px; animation: carregaPula .9s cubic-bezier(.3, 0, .4, 1) infinite alternate; filter: drop-shadow(0 8px 0 rgba(0, 0, 0, .25)); }
+@keyframes carregaPula { from { transform: translateY(0) rotate(-6deg); } to { transform: translateY(-22px) rotate(6deg); } }
+#carrega .nomeJogo { margin-top: 10px; font-family: var(--display); font-weight: 700; font-size: 3rem; line-height: 1; letter-spacing: -.02em; }
+#carrega .nomeJogo b { color: var(--ouro); }
+#carrega .patas { margin: 14px 0 10px; font-size: 1.4rem; letter-spacing: .4em; }
+#carrega .patas span { display: inline-block; opacity: .2; animation: carregaPata 1.2s infinite; }
+#carrega .patas span:nth-child(2) { animation-delay: .2s; } #carrega .patas span:nth-child(3) { animation-delay: .4s; } #carrega .patas span:nth-child(4) { animation-delay: .6s; }
+@keyframes carregaPata { 30% { opacity: 1; transform: translateY(-4px) rotate(-12deg); } 60% { opacity: .2; } }
+#carrega .barra { height: 16px; border: 3px solid #fff; border-radius: 999px; overflow: hidden; background: rgba(255, 255, 255, .12); }
+#carrega .barra i { display: block; height: 100%; width: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--ouro), #ff8f5c); transform-origin: left; animation: carregaEnche 1.6s cubic-bezier(.3, .6, .3, 1) both; }
+@keyframes carregaEnche { from { transform: scaleX(.04); } to { transform: scaleX(1); } }
+#carrega p { min-height: 2.6em; margin: 14px 0 0; font-weight: 600; color: #e6dcff; }
+:root[data-tema="ouro"] { --bg: #fff4c2; --pata: #ffe38a; --coral: #d99a00; --coral2: #ffc93c; --teal: #7b4dff; --ouro: #ffd700; }
+
 /* ---------- Coisas de mexer ---------- */
 .tipo:not(.falta), .meu, .moldura { transform-style: preserve-3d; will-change: transform; }
 .faisca { position: fixed; z-index: 98; pointer-events: none; font-size: 1.1rem; animation: faisca .6s ease-out forwards; }
@@ -588,6 +608,16 @@ dialog h3 { letter-spacing: -.01em; }
 </style>
 </head>
 <body>
+<!-- Tela de carregamento -->
+<div id="carrega" role="status" aria-label="Carregando o MiauGo">
+  <div class="cx">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 20V5l11 8a17 17 0 0 1 12 0l11-8v15a17 17 0 1 1-34 0z" fill="#ff6b4a" stroke="#2b2140" stroke-width="3" stroke-linejoin="round"/><circle cx="17" cy="24" r="3" fill="#2b2140"/><circle cx="31" cy="24" r="3" fill="#2b2140"/><path d="M21 31l3 2 3-2" fill="none" stroke="#2b2140" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="nomeJogo">Miau<b>Go</b></div>
+    <div class="patas" aria-hidden="true"><span>🐾</span><span>🐾</span><span>🐾</span><span>🐾</span></div>
+    <div class="barra"><i></i></div>
+    <p id="carregaDica">Acordando os gatos…</p>
+  </div>
+</div>
 
 <!-- Aparece quando o site é aberto fora do celular -->
 <div class="bloqueio" id="bloqueio" hidden>
@@ -734,6 +764,8 @@ dialog h3 { letter-spacing: -.01em; }
     <div id="central" hidden>
       <h2>👑 Central do admin <span class="muted small" id="centralTxt"></span></h2>
       <div class="card texto">
+        <p style="margin-top:0">👑 Poderes do admin: tudo infinito, pote sempre cheio, roleta e minijogo sem limite e a cor <b>Ouro do admin</b> na Loja.</p>
+        <p style="text-align:center"><button type="button" class="btn" id="btnAdminTudo">🔓 Liberar todos os itens da loja</button></p>
         <label for="adminNivel">Meu nível (o admin escolhe o que quiser)</label>
         <div class="linha2"><input id="adminNivel" type="number" min="1" max="999" inputmode="numeric"><button type="button" class="btn sec" id="btnAdminNivel">Mudar nível</button></div>
         <hr style="border:0;border-top:2px dashed rgba(43,33,64,.2);margin:14px 0">
@@ -754,6 +786,9 @@ dialog h3 { letter-spacing: -.01em; }
             <button type="button" class="btn sec" data-ev="peixes">🐟 100 sardinhas para todos</button>
             <button type="button" class="btn sec" data-ev="novelos">🧶 Novelos para todos</button>
             <button type="button" class="btn sec" data-ev="dobro">⭐ XP em dobro por 10 min</button>
+            <button type="button" class="btn sec" data-ev="mestre">👑 1 Novelo Mestre para todos</button>
+            <button type="button" class="btn sec" data-ev="saches">🍗 2 Sachês para todos</button>
+            <button type="button" class="btn sec" data-ev="chuva">🌧️ Chuva de sardinhas liberada</button>
             <button type="button" class="btn sec" data-ev="festa">🎉 Festa de confete</button>
           </div>
           <p style="margin-bottom:0"><button type="button" class="link" id="btnCentralFecha">Fechar a central</button></p>
@@ -948,8 +983,19 @@ function ehCelular() {
   // iPad se apresenta como Mac; não conta como celular.
   return false;
 }
+// Tela de carregamento: mostra uma dica e some quando o jogo está pronto (no mínimo 1,6 s, para dar para ver).
+var carregaDesde = Date.now();
+(function () {
+  var dicas = ["Acordando os gatos…", "Enrolando os novelos…", "Enchendo o pote de ração…", "Dica: gato dormindo? Espere ele se mexer!", "Dica: gire a roleta todo dia na Mochila.",
+    "Dica: esfregue o dedo na foto para fazer carinho.", "Dica: foto, tela e pelúcia não valem!", "Dica: troque gatos com os amigos no Perfil.", "Contando as sardinhas…"];
+  $("carregaDica").textContent = dicas[Math.floor(Math.random() * dicas.length)];
+})();
+function tiraCarrega() {
+  setTimeout(function () { $("carrega").classList.add("sai"); }, Math.max(0, 1600 - (Date.now() - carregaDesde)));
+}
 if (!ehCelular()) {
   $("bloqueio").hidden = false;
+  tiraCarrega();
   $("endereco").textContent = location.href.replace(/^https?:\/\//, "");
   // Deixa jogar no computador também, usando a webcam.
   $("btnTestar").addEventListener("click", function () {
@@ -1194,6 +1240,7 @@ function pintaNovelos() {
 }
 
 function pintaMochila() {
+  encheAdmin();
   var itens = $("itens");
   itens.innerHTML = "";
   Object.keys(NOVELOS).forEach(function (k) {
@@ -1319,7 +1366,15 @@ $("btnContaOk").addEventListener("click", function () {
 });
 function infinito() { return !!(S.perfil && S.perfil.admin); }
 // Admin nunca fica sem nada: enche tudo de novo a cada pintura.
-function encheAdmin() { if (infinito()) { S.bolas.n = S.bolas.g = S.bolas.m = 999; S.moedas = 999999; } }
+function encheAdmin() {
+  if (!infinito()) return;
+  S.bolas.n = S.bolas.g = S.bolas.m = 999; S.moedas = 999999;
+  S.saches = Math.max(S.saches || 0, 99);
+  S.pote = 0;                                                       // pote sempre pronto
+  if (S.roleta === hojeTxt()) S.giroExtra = true;                    // roleta sem limite
+  if (S.chuva && S.chuva.dia === hojeTxt()) S.chuva.n = 0;           // minijogo sem limite
+  if (S.temas && S.temas.indexOf("ouro") < 0) S.temas.push("ouro");  // cor dourada só do admin
+}
 function qtd(n) { return infinito() ? "∞" : n; }
 $("btnEditar").addEventListener("click", function () { abreConta(true); });
 $("btnAvatar").addEventListener("click", function () { document.querySelector('nav button[data-v="vPerfil"]').click(); });
@@ -1688,6 +1743,7 @@ var PRODUTOS = {
     { tema: "uva", ico: "💜", nome: "Uva", txt: "Roxinho de suco de uva", preco: 200 },
     { tema: "limao", ico: "💛", nome: "Limão", txt: "Amarelo azedinho", preco: 200 },
     { tema: "por", ico: "🌅", nome: "Pôr do sol", txt: "Laranja e rosa do fim da tarde", preco: 250 },
+    { tema: "ouro", ico: "👑", nome: "Ouro do admin", txt: "Só o admin tem essa cor", preco: 0, pode: function () { return "Essa cor é só do admin! 👑"; } },
     { tema: "noite", ico: "🌙", nome: "Noite", txt: "Escuro para caçar gatos de madrugada", preco: 300 }
   ]
 };
@@ -1729,6 +1785,7 @@ function pintaLoja() {
     var caixa = $(grupo);
     caixa.innerHTML = "";
     PRODUTOS[grupo].forEach(function (pr) {
+      if (pr.tema === "ouro" && !infinito()) return;   // quem não é admin nem vê
       var ehTema = "tema" in pr || "rosto" in pr;
       var meu = "tema" in pr ? (!pr.tema || S.temas.indexOf(pr.tema) >= 0) : "rosto" in pr && S.rostos.indexOf(pr.rosto) >= 0;
       var usando = "tema" in pr ? S.tema === pr.tema : "rosto" in pr && !!S.perfil && S.perfil.avatar === pr.rosto;
@@ -2831,6 +2888,9 @@ function aplicaEvento(ev) {
   else if (ev.tipo === "peixes") { S.moedas += 100; recado("🐟 Evento do admin: +100 sardinhas para todo mundo!"); }
   else if (ev.tipo === "novelos") { S.bolas.n += 5; S.bolas.g += 1; recado("🧶 Evento do admin: +5 Novelos e +1 Novelão para todo mundo!"); }
   else if (ev.tipo === "dobro") { S.dobro = Math.max(S.dobro, Date.now() + 600000); recado("⭐ Evento do admin: XP em dobro por 10 minutos!"); }
+  else if (ev.tipo === "mestre") { S.bolas.m += 1; recado("👑 Evento do admin: +1 Novelo Mestre para todo mundo!"); }
+  else if (ev.tipo === "saches") { S.saches += 2; recado("🍗 Evento do admin: +2 Sachês para todo mundo!"); }
+  else if (ev.tipo === "chuva") { if (S.chuva) S.chuva.n = 0; recado("🌧️ Evento do admin: Chuva de sardinhas liberada de novo! Vá na Mochila."); }
   else if (ev.tipo === "festa") { recado("🎉 Festa do admin!"); confete(50); }
   else return;
   confete(16); som("pegou");
@@ -2902,6 +2962,15 @@ $("btnCentral").addEventListener("click", function () {
   }).catch(function () { toast("🚫 Código errado."); }).then(function () { botao.disabled = false; });
 });
 $("btnCentralFecha").addEventListener("click", fechaCentral);
+$("btnAdminTudo").addEventListener("click", function () {
+  if (!infinito()) return;
+  ROSTOS_LOJA.forEach(function (i) { var e = partes(i).e; if (S.rostos.indexOf(e) < 0) S.rostos.push(e); });
+  PRODUTOS.prodRostos.forEach(function (p) { if (S.rostos.indexOf(p.rosto) < 0) S.rostos.push(p.rosto); });
+  ENFEITES.forEach(function (i) { var e = partes(i).e; if (S.enfeites.indexOf(e) < 0) S.enfeites.push(e); });
+  PRODUTOS.prodTemas.forEach(function (p) { if (p.tema && S.temas.indexOf(p.tema) < 0) S.temas.push(p.tema); });
+  salva(); pintaLoja(); pintaPerfil();
+  toast("🔓 Todos os rostos, enfeites e cores são seus!", 3500); confete(30); som("pegou");
+});
 $("btnAdminNivel").addEventListener("click", function () {
   if (!infinito()) return;
   var n = Math.max(0, Math.min(999, parseInt($("adminNivel").value, 10) || 0));
@@ -3216,7 +3285,7 @@ $("gatoMoldura").addEventListener("pointermove", function (e) {
 });
 
 // ---------- Reiniciar e atualizar ----------
-var VERSAO = 20;   // aumenta a cada versão nova, para dar para ver se atualizou
+var VERSAO = 21;   // aumenta a cada versão nova, para dar para ver se atualizou
 $("versaoTxt").textContent = "Você está na versão " + VERSAO + ".";
 if (sessionStorage.getItem("miaugo-versao-antes")) {
   var antes = +sessionStorage.getItem("miaugo-versao-antes");
@@ -3269,6 +3338,7 @@ pintaTopo();
 pintaNovelos();
 confereMedalhas();
 if (S.perfil) pintaPerfil();
+tiraCarrega();
 window.addEventListener("resize", desenhaMira);
 if (!S.perfil) abreConta(false);
 
