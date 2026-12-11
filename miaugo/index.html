@@ -543,6 +543,17 @@ dialog .ficha { margin: 12px 0 0; font-size: .9rem; font-weight: 600; color: var
 #carrega p { min-height: 2.6em; margin: 14px 0 0; font-weight: 600; color: #e6dcff; }
 :root[data-tema="ouro"] { --bg: #fff4c2; --pata: #ffe38a; --coral: #d99a00; --coral2: #ffc93c; --teal: #7b4dff; --ouro: #ffd700; }
 
+/* ---------- Carregamento entre telas ---------- */
+#trocaTela { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; color: #fff; text-align: center;
+  background: radial-gradient(circle at 50% 35%, #5a44a0, #2b2140 75%); animation: trocaEntra .18s ease-out; }
+#trocaTela.sai { opacity: 0; transition: opacity .22s; }
+@keyframes trocaEntra { from { opacity: 0; } }
+#trocaTela .gira { display: block; font-size: 4.5rem; line-height: 1; animation: trocaPula .5s cubic-bezier(.3, 0, .4, 1) infinite alternate; }
+@keyframes trocaPula { from { transform: translateY(0) rotate(-10deg) scale(.95); } to { transform: translateY(-18px) rotate(10deg) scale(1.08); } }
+#trocaTela b { display: block; margin: 10px 0 14px; font-family: var(--display); font-weight: 700; font-size: 2rem; }
+#trocaTela .barra { width: 200px; height: 14px; margin: 0 auto; border: 3px solid #fff; border-radius: 999px; overflow: hidden; background: rgba(255, 255, 255, .12); }
+#trocaTela .barra i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--ouro), #ff8f5c); transform-origin: left; animation: carregaEnche .7s ease-out both; }
+
 /* ---------- Coisas de mexer ---------- */
 .tipo:not(.falta), .meu, .moldura { transform-style: preserve-3d; will-change: transform; }
 .faisca { position: fixed; z-index: 98; pointer-events: none; font-size: 1.1rem; animation: faisca .6s ease-out forwards; }
@@ -929,6 +940,9 @@ dialog h3 { letter-spacing: -.01em; }
 
 <div id="recado" role="status" hidden></div>
 
+<!-- Carregamento entre uma tela e outra -->
+<div id="trocaTela" hidden aria-hidden="true"><div><span class="gira" id="trocaIco">📖</span><b id="trocaNome">Gatodex</b><div class="barra"><i></i></div></div></div>
+
 <dialog id="dlgPergunta" aria-labelledby="perguntaTxt">
   <h3 id="perguntaTxt" style="font-size:1.2rem"></h3>
   <div class="linha"><button type="button" class="btn sec" id="btnPergNao">Não</button><button type="button" class="btn" id="btnPergSim">Sim</button></div>
@@ -1285,6 +1299,16 @@ setInterval(function () { if (!$("vMochila").hidden) pintaPote(); }, 20000);
 
 [].forEach.call(document.querySelectorAll("nav button"), function (b) {
   b.addEventListener("click", function () {
+    // Telinha de carregamento ao trocar de tela (não aparece se já está nela)
+    if ($(b.dataset.v).hidden && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+      var tt = $("trocaTela");
+      $("trocaIco").textContent = b.querySelector("span").textContent;
+      $("trocaNome").textContent = b.textContent.replace($("trocaIco").textContent, "").trim();
+      tt.classList.remove("sai"); tt.hidden = false;
+      clearTimeout(tt._t1); clearTimeout(tt._t2);
+      tt._t1 = setTimeout(function () { tt.classList.add("sai"); }, 750);
+      tt._t2 = setTimeout(function () { tt.hidden = true; }, 980);
+    }
     ["vCacar", "vDex", "vLoja", "vMochila", "vPerfil"].forEach(function (v) { $(v).hidden = v !== b.dataset.v; });
     if (b.dataset.v === "vPerfil") pintaPerfil();
     if (b.dataset.v === "vLoja") pintaLoja();
@@ -3286,7 +3310,7 @@ $("gatoMoldura").addEventListener("pointermove", function (e) {
 });
 
 // ---------- Reiniciar e atualizar ----------
-var VERSAO = 22;   // aumenta a cada versão nova, para dar para ver se atualizou
+var VERSAO = 23;   // aumenta a cada versão nova, para dar para ver se atualizou
 $("versaoTxt").textContent = "Você está na versão " + VERSAO + ".";
 if (sessionStorage.getItem("miaugo-versao-antes")) {
   var antes = +sessionStorage.getItem("miaugo-versao-antes");
