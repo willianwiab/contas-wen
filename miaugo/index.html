@@ -2093,7 +2093,7 @@ function cruzam(a, b) {
 function examina(achados) {
   var gato = null;
   achados.forEach(function (a) {
-    if (a.class !== "cat" || a.score < .6 || (gato && a.score <= gato.score)) return;
+    if (a.class !== "cat" || a.score < .5 || (gato && a.score <= gato.score)) return;
     // Só vale gato que aparece na parte da imagem que está na tela.
     var c = naTela(a.bbox), mx = c[0] + c[2] / 2, my = c[1] + c[3] / 2;
     if (mx > 0 && my > 0 && mx < cam.clientWidth && my < cam.clientHeight) gato = a;
@@ -2107,7 +2107,7 @@ function examina(achados) {
     if (a === gato) continue;
     var comum = cruzam(gato.bbox, a.bbox), dentro = comum / area(gato.bbox), igual = comum / (area(gato.bbox) + area(a.bbox) - comum);
     // Tela, celular, livro ou papel em volta do gato (basta um indício fraco)
-    if (TELAS[a.class] && a.score >= .12 && (dentro >= .45 || igual >= .3)) {
+    if (TELAS[a.class] && a.score >= .3 && (dentro >= .45 || igual >= .3)) {
       telaVistaEm = Date.now();
       return { v: "falso", msg: "🚫 Gato falso! Isso é " + TELAS[a.class] + "." };
     }
@@ -2115,7 +2115,7 @@ function examina(achados) {
     if (OUTROS[a.class] && igual >= .5 && a.score >= gato.score - .15)
       return a.class === "teddy bear" ? { v: "falso", msg: "🚫 Gato falso! Pelúcia não vale. 🧸" } : { v: "nada", msg: "Isso parece " + OUTROS[a.class] + ", não um gato." };
   }
-  if (Date.now() - telaVistaEm < 20000) return { v: "falso", msg: "🚫 Vi uma tela ou papel agora há pouco. Aponte para um gato de verdade." };
+  if (Date.now() - telaVistaEm < 8000) return { v: "falso", msg: "🚫 Vi uma tela ou papel agora há pouco. Aponte para um gato de verdade." };
   if (trama.suspeitas >= 2) return { v: "falso", msg: "🚫 Gato falso! Isso parece a tela de um aparelho." };
   return { v: "gato", caixa: gato.bbox };
 }
@@ -2316,15 +2316,16 @@ function olhaVida(caixa) {
   }
   var vivos = vida.provas.filter(function (p) { return p.vivo; }).length;
   var chapados = vida.provas.filter(function (p) { return p.mexeu && !p.vivo; }).length;
-  // Passa quem mostrou volume ou movimento duas vezes. Se não deu para medir nada em 9 segundos
-  // (gato todo de uma cor só, pouca luz), não dá para julgar: deixa passar.
-  if (vivos >= 2 || (agora - vida.desde > 9000 && vida.provas.length < 2)) vida.ok = true;
-  vida.chapado = !vida.ok && chapados >= 4 && vivos === 0;
+  // Passa quem mostrou volume ou movimento uma vez. Também passa quem ficou 4 segundos na mira sem sinal forte
+  // de papel (gato parado e celular parado não dá para julgar): melhor deixar passar do que travar gato de verdade.
+  // Só fica barrado quem se mexeu bastante e sempre como uma folha chapada.
+  vida.chapado = vivos === 0 && chapados >= 3;
+  if (vivos >= 1 || (agora - vida.desde > 4000 && !vida.chapado)) vida.ok = true;
 }
 
 function julga(achados) {
   // A cada duas leituras com gato, confere se a imagem tem a grade de pontinhos de uma tela.
-  var visto = achados.filter(function (a) { return a.class === "cat" && a.score >= .6; })[0];
+  var visto = achados.filter(function (a) { return a.class === "cat" && a.score >= .5; })[0];
   if (visto && (trama.vez++ % 2 === 0)) { try { olhaTrama(visto.bbox); } catch (e) {} }
   if (!visto) trama.suspeitas = Math.max(0, trama.suspeitas - 1);
   var r = examina(achados);
@@ -2346,12 +2347,12 @@ function julga(achados) {
   } else if (r.v === "gato") {
     alvo = r.caixa;
     if (gatos >= 2) naMira = true;   // já dá para dizer que tinha um gato na tela
-    if (gatos >= 5 && !vida.ok) {
+    if (gatos >= 4 && !vida.ok) {
       estado = "procurando";
       if (vida.chapado && !vida.avisou) { vida.avisou = true; S.falsos++; evento("falso"); salva(); }
       status(vida.chapado ? "🚫 Tudo se mexe junto, parece foto impressa! Se for gato de verdade, dê um passo para o lado."
-        : "🐾 É gato de verdade? Dê um passinho para o lado ou espere ele se mexer.", vida.chapado ? "falso" : "");
-    } else if (gatos >= 5) {
+        : "🐾 Conferindo se é gato de verdade… segure firme uns segundinhos!", vida.chapado ? "falso" : "");
+    } else if (gatos >= 4) {
       estado = "pronto";
       status("🐱 Gato na mira! Jogue o novelo!", "ok");
     } else {
@@ -3285,7 +3286,7 @@ $("gatoMoldura").addEventListener("pointermove", function (e) {
 });
 
 // ---------- Reiniciar e atualizar ----------
-var VERSAO = 21;   // aumenta a cada versão nova, para dar para ver se atualizou
+var VERSAO = 22;   // aumenta a cada versão nova, para dar para ver se atualizou
 $("versaoTxt").textContent = "Você está na versão " + VERSAO + ".";
 if (sessionStorage.getItem("miaugo-versao-antes")) {
   var antes = +sessionStorage.getItem("miaugo-versao-antes");
