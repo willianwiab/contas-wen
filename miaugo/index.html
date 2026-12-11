@@ -543,6 +543,15 @@ dialog .ficha { margin: 12px 0 0; font-size: .9rem; font-weight: 600; color: var
 @keyframes carregaEnche { from { transform: scaleX(.04); } to { transform: scaleX(1); } }
 :root[data-tema="ouro"] { --bg: #fff4c2; --pata: #ffe38a; --coral: #d99a00; --coral2: #ffc93c; --teal: #7b4dff; --ouro: #ffd700; }
 
+/* ---------- Zoom da câmera ---------- */
+.cam { touch-action: pan-y; }
+.cam video, .cam img.congela { transition: transform .15s; }
+.zoom { position: absolute; z-index: 3; right: 10px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column-reverse; align-items: center; gap: 6px;
+  padding: 6px; border: 3px solid var(--ink); border-radius: 999px; background: rgba(255, 255, 255, .92); box-shadow: 0 3px 0 var(--ink); }
+.zoom button { width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--ouro); font-family: var(--display); font-weight: 700; font-size: 1.5rem; line-height: 1; }
+.zoom button:disabled { background: #e6e0ee; color: var(--muted); }
+.zoom output { font-family: var(--display); font-weight: 700; font-size: .85rem; min-width: 2.6em; text-align: center; }
+
 /* ---------- Coisas de mexer ---------- */
 .tipo:not(.falta), .meu, .moldura { transform-style: preserve-3d; will-change: transform; }
 .faisca { position: fixed; z-index: 98; pointer-events: none; font-size: 1.1rem; animation: faisca .6s ease-out forwards; }
@@ -694,6 +703,11 @@ dialog h3 { letter-spacing: -.01em; }
       <canvas id="mira"></canvas>
       <div class="varre" aria-hidden="true"></div>
       <div class="flash" id="flash"></div>
+      <div class="zoom" id="zoomCaixa" hidden>
+        <button type="button" id="btnZoomMenos" aria-label="Diminuir o zoom">−</button>
+        <output id="zoomTxt" aria-live="polite">1x</output>
+        <button type="button" id="btnZoomMais" aria-label="Aumentar o zoom">+</button>
+      </div>
       <div class="status" id="status" role="status" hidden></div>
       <div class="intro" id="intro">
         <div>
@@ -2075,6 +2089,7 @@ function abreCamera() {
     })
     .then(function () {
       $("intro").hidden = true;
+      preparaZoom();
       ligada = true;
       estado = "procurando";
       historico = [];
@@ -2094,7 +2109,53 @@ function abreCamera() {
         : "Não consegui ligar a câmera ou o farejador. Confira a internet e tente de novo.";
     });
 }
+// ---------- Zoom ----------
+// Se a câmera do aparelho tem zoom de verdade, usa ele. Senão, aumenta a imagem na tela.
+var zoom = { v: 1, min: 1, max: 4, tela: 1, real: false };
+function pintaZoom() {
+  $("zoomTxt").textContent = (Math.round(zoom.v * 10) / 10) + "x";
+  $("btnZoomMenos").disabled = zoom.v <= zoom.min + .01;
+  $("btnZoomMais").disabled = zoom.v >= zoom.max - .01;
+  video.style.transform = $("congela").style.transform = zoom.tela > 1 ? "scale(" + zoom.tela + ")" : "";
+}
+function preparaZoom() {
+  zoom = { v: 1, min: 1, max: 4, tela: 1, real: false };
+  try {
+    var faixa = fluxo.getVideoTracks()[0], pode = faixa.getCapabilities ? faixa.getCapabilities() : {};
+    if (pode.zoom && pode.zoom.max > pode.zoom.min) {
+      zoom.real = true; zoom.min = pode.zoom.min; zoom.max = Math.min(pode.zoom.max, pode.zoom.min * 6);
+      zoom.v = (faixa.getSettings && faixa.getSettings().zoom) || zoom.min;
+    }
+  } catch (e) {}
+  $("zoomCaixa").hidden = false;
+  pintaZoom();
+}
+function mudaZoom(novo) {
+  novo = Math.max(zoom.min, Math.min(zoom.max, novo));
+  if (Math.abs(novo - zoom.v) < .01 || !fluxo) return;
+  zoom.v = novo;
+  if (zoom.real) { try { fluxo.getVideoTracks()[0].applyConstraints({ advanced: [{ zoom: novo }] }).catch(function () {}); } catch (e) {} }
+  else zoom.tela = novo;
+  historico = []; zeraVida();   // a imagem mudou: começa a conferir o gato de novo
+  pintaZoom(); desenhaMira();
+}
+$("btnZoomMais").addEventListener("click", function () { mudaZoom(zoom.v * (zoom.real ? 1.35 : 1) + (zoom.real ? 0 : .5)); });
+$("btnZoomMenos").addEventListener("click", function () { mudaZoom(zoom.real ? zoom.v / 1.35 : zoom.v - .5); });
+// Pinça com dois dedos
+var dedos = {}, pincaAntes = 0;
+function distDedos() { var k = Object.keys(dedos); return k.length < 2 ? 0 : Math.hypot(dedos[k[0]].x - dedos[k[1]].x, dedos[k[0]].y - dedos[k[1]].y); }
+cam.addEventListener("pointerdown", function (e) { if (!ligada) return; dedos[e.pointerId] = { x: e.clientX, y: e.clientY }; pincaAntes = distDedos(); });
+cam.addEventListener("pointermove", function (e) {
+  if (!dedos[e.pointerId]) return;
+  dedos[e.pointerId] = { x: e.clientX, y: e.clientY };
+  var d = distDedos();
+  if (d && pincaAntes && Math.abs(d - pincaAntes) > 12) { mudaZoom(zoom.v * d / pincaAntes); pincaAntes = d; }
+});
+["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { cam.addEventListener(ev, function (e) { delete dedos[e.pointerId]; pincaAntes = distDedos(); }); });
+
 function paraCamera() {
+  $("zoomCaixa").hidden = true;
+  zoom.tela = 1; video.style.transform = $("congela").style.transform = "";
   ligada = false;
   estado = "parado";
   cam.classList.remove("buscando", "travado");
@@ -2425,7 +2486,9 @@ function julga(achados) {
 function naTela(c) {
   var bw = cam.clientWidth, bh = cam.clientHeight, vw = video.videoWidth, vh = video.videoHeight;
   var e = Math.max(bw / vw, bh / vh), ox = (bw - vw * e) / 2, oy = (bh - vh * e) / 2;
-  return [c[0] * e + ox, c[1] * e + oy, c[2] * e, c[3] * e];
+  // O zoom "de tela" aumenta a imagem a partir do meio; a caixa do gato acompanha.
+  var z = zoom.tela;
+  return [(c[0] * e + ox - bw / 2) * z + bw / 2, (c[1] * e + oy - bh / 2) * z + bh / 2, c[2] * e * z, c[3] * e * z];
 }
 function desenhaMira() {
   var dpr = window.devicePixelRatio || 1, w = cam.clientWidth, h = cam.clientHeight;
@@ -3328,7 +3391,7 @@ $("gatoMoldura").addEventListener("pointermove", function (e) {
 });
 
 // ---------- Reiniciar e atualizar ----------
-var VERSAO = 24;   // aumenta a cada versão nova, para dar para ver se atualizou
+var VERSAO = 25;   // aumenta a cada versão nova, para dar para ver se atualizou
 $("versaoTxt").textContent = "Você está na versão " + VERSAO + ".";
 if (sessionStorage.getItem("miaugo-versao-antes")) {
   var antes = +sessionStorage.getItem("miaugo-versao-antes");
