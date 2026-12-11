@@ -543,6 +543,10 @@ dialog .ficha { margin: 12px 0 0; font-size: .9rem; font-weight: 600; color: var
 @keyframes carregaEnche { from { transform: scaleX(.04); } to { transform: scaleX(1); } }
 :root[data-tema="ouro"] { --bg: #fff4c2; --pata: #ffe38a; --coral: #d99a00; --coral2: #ffc93c; --teal: #7b4dff; --ouro: #ffd700; }
 
+/* ---------- Objeto secreto do admin ---------- */
+.anel { position: absolute; z-index: 2; left: 50%; top: 50%; width: 60%; aspect-ratio: 1; transform: translate(-50%, -50%); border: 4px dashed var(--ouro); border-radius: 50%; box-shadow: 0 0 0 999px rgba(27, 20, 48, .35); pointer-events: none; }
+.cam .grava { position: absolute; z-index: 3; left: 50%; bottom: 14px; transform: translateX(-50%); white-space: nowrap; }
+
 /* ---------- Zoom da câmera ---------- */
 .cam { touch-action: pan-y; }
 .cam video, .cam img.congela { transition: transform .15s; }
@@ -703,6 +707,8 @@ dialog h3 { letter-spacing: -.01em; }
       <canvas id="mira"></canvas>
       <div class="varre" aria-hidden="true"></div>
       <div class="flash" id="flash"></div>
+      <div class="anel" id="anel" hidden aria-hidden="true"></div>
+      <button type="button" class="btn grava" id="btnGrava" hidden>🎯 Gravar objeto</button>
       <div class="zoom" id="zoomCaixa" hidden>
         <button type="button" id="btnZoomMenos" aria-label="Diminuir o zoom">−</button>
         <output id="zoomTxt" aria-live="polite">1x</output>
@@ -818,6 +824,8 @@ dialog h3 { letter-spacing: -.01em; }
       <div class="card texto">
         <p style="margin-top:0">👑 Poderes do admin: tudo infinito, pote sempre cheio, roleta e minijogo sem limite e a cor <b>Ouro do admin</b> na Loja.</p>
         <p style="text-align:center"><button type="button" class="btn" id="btnAdminTudo">🔓 Liberar todos os itens da loja</button></p>
+        <p style="text-align:center"><button type="button" class="btn sec" id="btnEnsina">🎯 Ensinar objeto secreto</button></p>
+        <p class="small muted" id="segredoTxt" style="text-align:center;margin-top:-6px"></p>
         <label for="adminNivel">Meu nível (o admin escolhe o que quiser)</label>
         <div class="linha2"><input id="adminNivel" type="number" min="1" max="999" inputmode="numeric"><button type="button" class="btn sec" id="btnAdminNivel">Mudar nível</button></div>
         <hr style="border:0;border-top:2px dashed rgba(43,33,64,.2);margin:14px 0">
@@ -841,6 +849,7 @@ dialog h3 { letter-spacing: -.01em; }
             <button type="button" class="btn sec" data-ev="mestre">👑 1 Novelo Mestre para todos</button>
             <button type="button" class="btn sec" data-ev="saches">🍗 2 Sachês para todos</button>
             <button type="button" class="btn sec" data-ev="chuva">🌧️ Chuva de sardinhas liberada</button>
+            <button type="button" class="btn sec" data-ev="segredo">🎯 Mandar o objeto secreto para todos</button>
             <button type="button" class="btn sec" data-ev="festa">🎉 Festa de confete</button>
           </div>
           <p style="margin-bottom:0"><button type="button" class="link" id="btnCentralFecha">Fechar a central</button></p>
@@ -1084,7 +1093,9 @@ var RARIDADES = [
 ];
 var QUANDO = {
   // Gato do azar: só para quem errou 13 novelos seguidos logo antes de pegar.
-  azar: function (d, gato) { return !!(gato && gato.azar); }
+  azar: function (d, gato) { return !!(gato && gato.azar); },
+  // Gato secreto: só para quem mostra para a câmera o objeto que o admin ensinou.
+  lata: function (d, gato) { return !!(gato && gato.lata); }
 };
 // Só raças e pelagens de gatos que existem de verdade. [id, nome, como reconhecer, raridade]
 var TIPOS = [
@@ -1185,7 +1196,8 @@ var TIPOS = [
   ["york", "York Chocolate", "marrom-chocolate, de pelo sedoso", "mitico"],
   ["carey", "Tricolor macho", "macho de três cores: 1 em cada 3 mil", "mitico"],
 
-  ["azar", "Gato do azar", "só aparece para quem tem azar demais com os novelos", "impossivel", "azar"]
+  ["azar", "Gato do azar", "só aparece para quem tem azar demais com os novelos", "impossivel", "azar"],
+  ["lata", "Gato secreto", "aparece no objeto secreto que o admin escolheu", "impossivel", "lata"]
 ].map(function (t) {
   var r = RARIDADES.filter(function (x) { return x.id === t[3]; })[0];
   return { id: t[0], nome: t[1], dica: t[2], rar: r, xp: r.xp, quando: t[4] ? QUANDO[t[4]] : null };
@@ -1441,6 +1453,7 @@ function pintaPerfil() {
   var c = companheiro();
   $("perfilNome").textContent = (S.perfil.admin ? "👑 " : "") + S.perfil.nome;
   pintaCentral();
+  $("segredoTxt").textContent = S.segredo ? "Já tem um objeto secreto gravado. Ensinar de novo troca ele." : "Nenhum objeto secreto gravado ainda.";
   if (typeof ESPECIAIS === "object" && ESPECIAIS) pintaTrilha();
   if (S.amigos && amigosOn) pintaAmigos();
   $("perfilSub").textContent = titulo() + " · nível " + nivel() + (c ? " · companheiro: " + c.nome : "");
@@ -2109,6 +2122,67 @@ function abreCamera() {
         : "Não consegui ligar a câmera ou o farejador. Confira a internet e tente de novo.";
     });
 }
+// ---------- Objeto secreto do admin ----------
+// O admin ensina um objeto (por exemplo, uma latinha com um gato desenhado). O jogo guarda só as cores dele,
+// em três anéis do meio para a borda, e não a foto. Quem mostrar um objeto com as mesmas cores no meio da
+// câmera pode capturar o "Gato secreto".
+var telaSeg = document.createElement("canvas");
+telaSeg.width = telaSeg.height = 48;
+function assinatura(cx, cy, r) {
+  var ctx = telaSeg.getContext("2d", { willReadFrequently: true }), L = 48;
+  ctx.drawImage(video, cx - r, cy - r, 2 * r, 2 * r, 0, 0, L, L);
+  var d = ctx.getImageData(0, 0, L, L).data, h = [], tot = [0, 0, 0], i;
+  for (i = 0; i < 30; i++) h[i] = 0;
+  for (var y = 0; y < L; y++) for (var x = 0; x < L; x++) {
+    var dist = Math.hypot(x - L / 2 + .5, y - L / 2 + .5) / (L / 2);
+    if (dist >= 1) continue;
+    var anel = Math.min(2, Math.floor(dist * 3)), p = (y * L + x) * 4, R = d[p] / 255, G = d[p + 1] / 255, B = d[p + 2] / 255;
+    var mx = Math.max(R, G, B), mn = Math.min(R, G, B), c = mx - mn, bin;
+    if (mx < .18) bin = 8;                       // escuro
+    else if (c / mx < .22) bin = 9;              // cinza ou branco
+    else {
+      var hue = mx === R ? ((G - B) / c + 6) % 6 : mx === G ? (B - R) / c + 2 : (R - G) / c + 4;
+      bin = Math.floor(hue / 6 * 8) % 8;
+    }
+    h[anel * 10 + bin]++; tot[anel]++;
+  }
+  return h.map(function (v, k) { return Math.round(v / (tot[Math.floor(k / 10)] || 1) * 100) / 100; });
+}
+function parecido(a, b) {
+  var soma = 0;
+  for (var i = 0; i < 30; i++) soma += Math.min(a[i], b[i]);
+  return soma / 3;
+}
+function segredoValido(a) { return Array.isArray(a) && a.length === 30 && a.every(function (v) { return typeof v === "number" && v >= 0 && v <= 1; }); }
+// Tamanho do círculo do meio, em pontos da imagem da câmera (60% da largura da tela da câmera)
+function raioMeio() {
+  var e = Math.max(cam.clientWidth / video.videoWidth, cam.clientHeight / video.videoHeight);
+  return Math.min(video.videoWidth, video.videoHeight) / 2 - 1 < cam.clientWidth * .3 / zoom.tela / e ? Math.min(video.videoWidth, video.videoHeight) / 2 - 1 : cam.clientWidth * .3 / zoom.tela / e;
+}
+var ensinando = false, alvoSegredo = false, segVezes = 0, pegouSegredo = false;
+function olhaSegredo() {
+  if (!S.segredo || !segredoValido(S.segredo)) return null;
+  if (S.segDia === hojeTxt() && !infinito()) return null;   // o Gato secreto só pode ser pego uma vez por dia
+  var cx = video.videoWidth / 2, cy = video.videoHeight / 2, r0 = raioMeio(), melhor = 0, rMelhor = r0;
+  [.75, 1, 1.3].forEach(function (f) {
+    var r = Math.min(r0 * f, cx - 1, cy - 1), p = parecido(assinatura(cx, cy, r), S.segredo);
+    if (p > melhor) { melhor = p; rMelhor = r; }
+  });
+  segVezes = melhor >= .8 ? segVezes + 1 : 0;
+  return segVezes >= 4 ? [cx - rMelhor, cy - rMelhor, 2 * rMelhor, 2 * rMelhor] : null;
+}
+function ensina(liga) {
+  ensinando = liga;
+  $("anel").hidden = $("btnGrava").hidden = !liga;
+}
+$("btnGrava").addEventListener("click", function () {
+  if (!ligada || !infinito()) return;
+  S.segredo = assinatura(video.videoWidth / 2, video.videoHeight / 2, raioMeio());
+  salva(); ensina(false); segVezes = 0;
+  toast("🎯 Objeto secreto gravado! Quem mostrar ele no meio da câmera pode capturar o Gato secreto.", 5000);
+  confete(20); som("pegou");
+});
+
 // ---------- Zoom ----------
 // Se a câmera do aparelho tem zoom de verdade, usa ele. Senão, aumenta a imagem na tela.
 var zoom = { v: 1, min: 1, max: 4, tela: 1, real: false };
@@ -2154,6 +2228,7 @@ cam.addEventListener("pointermove", function (e) {
 ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) { cam.addEventListener(ev, function (e) { delete dedos[e.pointerId]; pincaAntes = distDedos(); }); });
 
 function paraCamera() {
+  ensina(false);
   $("zoomCaixa").hidden = true;
   zoom.tela = 1; video.style.transform = $("congela").style.transform = "";
   ligada = false;
@@ -2475,6 +2550,13 @@ function julga(achados) {
     if (Date.now() < avisoAte) status("🙀 Oh não! O gato fugiu!", "falso");
     else status(r.msg || "Procurando gatos…");
   }
+  alvoSegredo = false;
+  if (ensinando) { alvo = null; estado = "procurando"; status("🎯 Deixe o objeto dentro do círculo e toque em Gravar objeto."); }
+  else if (r.v === "nada") {
+    var sg = null;
+    try { sg = olhaSegredo(); } catch (e) {}
+    if (sg) { alvo = sg; alvoSegredo = true; estado = "pronto"; status("✨ Objeto secreto na mira! Jogue o novelo!", "ok"); }
+  } else segVezes = 0;
   voa.hidden = estado !== "pronto";
   $("dica").hidden = estado !== "pronto";
   cam.classList.toggle("buscando", estado === "procurando");
@@ -2593,6 +2675,7 @@ function lanca() {
   if (estado !== "pronto" || !alvo) return;
   if (!S.bolas[sel]) { voa.style.transform = ""; toast("Acabou esse novelo! Escolha outro ou encha o pote na Mochila."); return; }
 
+  pegouSegredo = alvoSegredo;
   var foto = recorta(alvo, 360), marca = digital(foto);
   var repetido = S.gatos.some(function (g) { return g.marca && diferenca(g.marca, marca) <= 5; });
   if (repetido) {
@@ -2698,6 +2781,7 @@ function figurinha(foto) {
 function mostraPegou(foto, marca, bola) {
   novo = { foto: figurinha(foto).toDataURL("image/jpeg", .72), marca: marca, bola: bola, fofura: 40 + Math.floor(Math.random() * 61), data: Date.now() };
   if ((S.erros || 0) >= 13) novo.azar = true;
+  if (pegouSegredo) novo.lata = true;
   novo.errosAntes = S.erros || 0;
   S.erros = 0;
   $("pegouFoto").src = novo.foto;
@@ -2708,6 +2792,12 @@ function mostraPegou(foto, marca, bola) {
     if (o.dataset.quando) o.disabled = !tipoDe(o.value).quando(agora, novo);
   });
   $("pegouTipo").value = chutaTipo(foto);
+  if (novo.lata) {
+    // Objeto secreto só pode virar o Gato secreto, e mais nada.
+    [].forEach.call($("pegouTipo").options, function (o) { o.disabled = o.value !== "lata"; });
+    $("pegouTipo").value = "lata";
+    $("pegouNome").value = "Gato secreto";
+  }
   pintaFaixa($("pegouFaixa"), $("pegouMoldura"), $("pegouTipo").value);
   confete(26); som("pegou");
   $("pegouFicha").textContent = "Fofura " + novo.fofura + " · pego com " + NOVELOS[bola].nome;
@@ -2730,6 +2820,7 @@ $("btnRecusar").addEventListener("click", function () {
 $("btnGuardar").addEventListener("click", function () {
   if (!novo) return;
   delete novo.errosAntes;
+  if (novo.lata) S.segDia = hojeTxt();
   novo.nome = $("pegouNome").value.trim() || "Gato sem nome";
   novo.tipo = $("pegouTipo").value;
   var t = tipoDe(novo.tipo);
@@ -2997,6 +3088,11 @@ function aplicaEvento(ev) {
   else if (ev.tipo === "mestre") { S.bolas.m += 1; recado("👑 Evento do admin: +1 Novelo Mestre para todo mundo!"); }
   else if (ev.tipo === "saches") { S.saches += 2; recado("🍗 Evento do admin: +2 Sachês para todo mundo!"); }
   else if (ev.tipo === "chuva") { if (S.chuva) S.chuva.n = 0; recado("🌧️ Evento do admin: Chuva de sardinhas liberada de novo! Vá na Mochila."); }
+  else if (ev.tipo === "segredo") {
+    if (!segredoValido(ev.seg)) return;
+    S.segredo = ev.seg;
+    recado("🎯 O admin escolheu um objeto secreto! Quem mostrar ele para a câmera captura o Gato secreto.", 9000);
+  }
   else if (ev.tipo === "festa") { recado("🎉 Festa do admin!"); confete(50); }
   else return;
   confete(16); som("pegou");
@@ -3077,6 +3173,13 @@ $("btnAdminTudo").addEventListener("click", function () {
   salva(); pintaLoja(); pintaPerfil();
   toast("🔓 Todos os rostos, enfeites e cores são seus!", 3500); confete(30); som("pegou");
 });
+$("btnEnsina").addEventListener("click", function () {
+  if (!infinito()) return;
+  document.querySelector('nav button[data-v="vCacar"]').click();
+  if (!ligada) abreCamera();
+  ensina(true);
+  toast("Aponte para o objeto, deixe ele dentro do círculo e toque em Gravar objeto.", 5000);
+});
 $("btnAdminNivel").addEventListener("click", function () {
   if (!infinito()) return;
   var n = Math.max(0, Math.min(999, parseInt($("adminNivel").value, 10) || 0));
@@ -3091,6 +3194,10 @@ $("btnAdminNivel").addEventListener("click", function () {
   b.addEventListener("click", function () {
     if (!central) return;
     var ev = { id: novoId(), quando: Date.now(), tipo: b.dataset.ev, txt: $("centralMsg").value.trim().slice(0, 80) };
+    if (ev.tipo === "segredo") {
+      if (!S.segredo) { toast("Primeiro ensine o objeto secreto, no botão lá em cima."); return; }
+      ev.seg = S.segredo;
+    }
     if (ev.tipo === "oi" && !ev.txt) { toast("Escreva o recado primeiro!"); return; }
     var corpo = JSON.stringify(ev), eu = central;
     assina("ev:" + corpo).then(function (a) {
@@ -3270,7 +3377,7 @@ function tentaCentral() {
         provado = true;
         con.send({ t: "ola", nome: S.perfil ? S.perfil.nome : "?", avatar: S.perfil ? S.perfil.avatar : "😺", nivel: nivel(), gatos: S.gatos.length });
       });
-    } else if (m.t === "ev" && provado && typeof m.corpo === "string" && m.corpo.length < 600) {
+    } else if (m.t === "ev" && provado && typeof m.corpo === "string" && m.corpo.length < 1200) {
       confere("ev:" + m.corpo, m.a).then(function (ok) { if (ok) recebeEvento(m.corpo); });
     }
   });
@@ -3391,7 +3498,7 @@ $("gatoMoldura").addEventListener("pointermove", function (e) {
 });
 
 // ---------- Reiniciar e atualizar ----------
-var VERSAO = 25;   // aumenta a cada versão nova, para dar para ver se atualizou
+var VERSAO = 26;   // aumenta a cada versão nova, para dar para ver se atualizou
 $("versaoTxt").textContent = "Você está na versão " + VERSAO + ".";
 if (sessionStorage.getItem("miaugo-versao-antes")) {
   var antes = +sessionStorage.getItem("miaugo-versao-antes");
