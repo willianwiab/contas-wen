@@ -261,6 +261,8 @@ dialog .ficha { margin: 10px 0 0; font-size: .9rem; color: var(--muted); text-al
     <p>Gato de verdade a gente acha andando por aí, com a câmera na mão.</p>
     <p>Abra este endereço no seu celular:</p>
     <code id="endereco"></code>
+    <p style="margin-top:22px"><button type="button" class="btn sec" id="btnTestar">Testar no computador mesmo assim</button></p>
+    <p class="small">No computador o jogo usa a webcam.</p>
   </div>
 </div>
 
@@ -384,6 +386,12 @@ function ehCelular() {
 if (!ehCelular()) {
   $("bloqueio").hidden = false;
   $("endereco").textContent = location.href.replace(/^https?:\/\//, "");
+  // Modo de teste: deixa abrir no computador, usando a webcam.
+  $("btnTestar").addEventListener("click", function () {
+    $("bloqueio").hidden = true;
+    $("app").hidden = false;
+    comeca();
+  });
 } else {
   $("app").hidden = false;
   comeca();
@@ -401,9 +409,20 @@ var RARIDADES = [
   { id: "comum", nome: "Comum", cor: "#c8ffd9", xp: 50 },
   { id: "incomum", nome: "Incomum", cor: "#bfe6ff", xp: 80 },
   { id: "raro", nome: "Raro", cor: "#e2d4ff", xp: 120 },
-  { id: "epico", nome: "Épico", cor: "#ffd0ea", xp: 200 },
-  { id: "lendario", nome: "Lendário", cor: "#ffe08a", xp: 400 }
+  { id: "super", nome: "Super raro", cor: "#c9f5f0", xp: 160 },
+  { id: "epico", nome: "Épico", cor: "#ffd0ea", xp: 220 },
+  { id: "lendario", nome: "Lendário", cor: "#ffe08a", xp: 400 },
+  { id: "mitico", nome: "Mítico", cor: "#ffb59e", xp: 800 },
+  { id: "secreto", nome: "Secreto", cor: "#d6d0e6", xp: 1500 }
 ];
+// Espécies que só valem em dias ou horas especiais.
+var QUANDO = {
+  sexta13: function (d) { return d.getDate() === 13 && d.getDay() === 5; },
+  meianoite: function (d) { return d.getHours() === 0; },
+  natal: function (d) { return d.getMonth() === 11 && d.getDate() === 25; },
+  anonovo: function (d) { return d.getMonth() === 0 && d.getDate() === 1; },
+  madrugada: function (d) { return d.getHours() >= 3 && d.getHours() < 5; }
+};
 // [id, nome, dica, raridade]
 var TIPOS = [
   ["laranja", "Laranja", "cor de abóbora", "comum"],
@@ -414,6 +433,12 @@ var TIPOS = [
   ["frajola", "Frajola", "preto e branco", "comum"],
   ["rua", "Gato de rua", "mora na calçada", "comum"],
   ["dorminhoco", "Dorminhoco", "pego dormindo", "comum"],
+  ["sofa", "Gato de sofá", "dono do melhor lugar da casa", "comum"],
+  ["lambedor", "Lambedor", "tomando banho de língua", "comum"],
+  ["curioso", "Curioso", "olhando direto para a câmera", "comum"],
+  ["sentado", "Sentadinho", "sentado feito estátua", "comum"],
+  ["rabo", "Rabo em pé", "rabo apontando para o céu", "comum"],
+  ["quintal", "Gato de quintal", "explorando o quintal", "comum"],
 
   ["laranjabranco", "Laranja e branco", "abóbora com leite", "incomum"],
   ["cinzabranco", "Cinza e branco", "nuvem com leite", "incomum"],
@@ -423,6 +448,13 @@ var TIPOS = [
   ["gordo", "Fofão", "redondo feito uma bola", "incomum"],
   ["janela", "Gato de janela", "olhando a rua lá de cima", "incomum"],
   ["caixa", "Gato na caixa", "se cabe, ele senta", "incomum"],
+  ["telhado", "Gato de telhado", "passeando lá no alto", "incomum"],
+  ["espreguica", "Espreguiçador", "esticado feito elástico", "incomum"],
+  ["barriga", "Barriga pra cima", "pedindo carinho (ou não)", "incomum"],
+  ["cacador", "Caçador", "de olho num passarinho ou inseto", "incomum"],
+  ["miador", "Miador", "pego no meio do miau", "incomum"],
+  ["cama", "Gato na cama", "ocupando a cama inteira", "incomum"],
+  ["piscada", "Piscadinha", "de olhos fechados, todo feliz", "incomum"],
 
   ["escaminha", "Escaminha", "preto e laranja salpicado", "raro"],
   ["siames", "Siamês", "rosto e patas escuros", "raro"],
@@ -432,6 +464,21 @@ var TIPOS = [
   ["azul", "Azul russo", "cinza-azulado de olho verde", "raro"],
   ["botas", "Gato de botas", "patinhas brancas", "raro"],
   ["muro", "Equilibrista", "andando em cima do muro", "raro"],
+  ["ragdoll", "Ragdoll", "peludo, molinho e de olho azul", "raro"],
+  ["coleira", "Gato de coleira", "com coleira ou sininho", "raro"],
+  ["bocejo", "Bocejo", "pego com a boca aberta", "raro"],
+  ["paozinho", "Pãozinho", "sentado com as patas escondidas", "raro"],
+  ["agua", "Bebedor", "tomando água ou leite", "raro"],
+  ["noturno", "Olhos de farol", "de noite, com os olhos brilhando", "raro"],
+
+  ["abissinio", "Abissínio", "pelo cor de areia, bem magrinho", "super"],
+  ["bochecha", "Bochechudo", "cinza de cara redonda e bochechas", "super"],
+  ["luvas", "Luvas brancas", "escuro nas pontas, com luvinhas", "super"],
+  ["loja", "Gato de loja", "tomando conta de uma loja ou padaria", "super"],
+  ["arvore", "Gato na árvore", "empoleirado num galho", "super"],
+  ["carro", "Gato no carro", "deitado em cima de um carro", "super"],
+  ["planta", "Gato na planta", "escondido no meio das folhas", "super"],
+  ["brinquedo", "Brincalhão", "brincando com bolinha ou barbante", "super"],
 
   ["mainecoon", "Maine Coon", "gigante de orelha com pincel", "epico"],
   ["bengal", "Bengal", "pintado feito onça", "epico"],
@@ -439,14 +486,36 @@ var TIPOS = [
   ["rabicho", "Rabo curto", "quase sem rabo", "epico"],
   ["bigodudo", "Bigodudo", "mancha de bigode no focinho", "epico"],
   ["dupla", "Dupla de gatos", "dois gatos na mesma foto", "epico"],
+  ["pernacurta", "Perna curta", "baixinho de patas curtinhas", "epico"],
+  ["pulo", "Pulo no ar", "pego no meio do salto", "epico"],
+  ["familia", "Mãe com filhotes", "a família toda junta", "epico"],
+  ["amigos", "Amigos improváveis", "gato e cachorro juntos", "epico"],
+  ["roupinha", "Gato de roupinha", "vestindo roupa ou gravata", "epico"],
+  ["pernudo", "Pernudo", "alto, orelhudo e todo pintado", "epico"],
 
   ["pelado", "Pelado", "sem pelo nenhum", "lendario"],
   ["olhos", "Olho de cada cor", "um azul e outro amarelo", "lendario"],
   ["neve", "Branco de olho azul", "raro como neve", "lendario"],
-  ["sorte", "Gato da sorte", "preto de olho amarelo, à noite", "lendario"]
+  ["sorte", "Gato da sorte", "preto de olho amarelo, à noite", "lendario"],
+  ["quimera", "Duas caras", "rosto dividido em duas cores", "lendario"],
+  ["seisdedos", "Seis dedos", "patas com dedos a mais", "lendario"],
+  ["albino", "Albino", "todo branco de olhos bem clarinhos", "lendario"],
+  ["gatarada", "Gatarada", "cinco gatos ou mais juntos", "lendario"],
+
+  ["sexta13", "Gato da sexta-feira 13", "um gato preto pego numa sexta 13", "mitico", "sexta13"],
+  ["meianoite", "Gato da meia-noite", "pego entre meia-noite e uma hora", "mitico", "meianoite"],
+  ["natal", "Gato de Natal", "pego no dia 25 de dezembro", "mitico", "natal"],
+  ["anonovo", "Gato do Ano Novo", "pego no dia 1º de janeiro", "mitico", "anonovo"],
+  ["gemeos", "Gêmeos", "dois gatos idênticos lado a lado", "mitico"],
+  ["gigante", "Gigante", "o maior gato que você já viu", "mitico"],
+
+  ["fantasma", "Gato fantasma", "branco, sozinho, na madrugada...", "secreto", "madrugada"],
+  ["rei", "Rei dos gatos", "todo rei usa alguma coisa na cabeça", "secreto"],
+  ["sorriso", "Gato sorridente", "ele parece estar rindo de você", "secreto"],
+  ["sorrateiro", "Gato sorrateiro", "só dá para ver um pedacinho dele", "secreto"]
 ].map(function (t) {
   var r = RARIDADES.filter(function (x) { return x.id === t[3]; })[0];
-  return { id: t[0], nome: t[1], dica: t[2], rar: r, xp: r.xp };
+  return { id: t[0], nome: t[1], dica: t[2], rar: r, xp: r.xp, quando: t[4] ? QUANDO[t[4]] : null };
 });
 var CHAVE = "miaugo-v1";
 var S = (function () {
@@ -605,7 +674,7 @@ function pintaDex() {
         d.appendChild(img);
         d.insertAdjacentHTML("beforeend", '<span class="selo">×' + lista.length + '</span><div class="nome">' + n + " " + esc(t.nome) + "<small>" + esc(t.dica) + "</small></div>");
       } else {
-        d.innerHTML = '<div class="foto" aria-hidden="true">?</div><div class="nome">' + n + " ???<small>Dica: " + esc(t.dica) + "</small></div>";
+        d.innerHTML = '<div class="foto" aria-hidden="true">' + (t.quando ? "⏰" : "?") + '</div><div class="nome">' + n + " ???<small>Dica: " + esc(t.dica) + "</small></div>";
       }
       grade.appendChild(d);
     });
@@ -658,6 +727,8 @@ var fluxo = null, modelo = null, ligada = false;
 var estado = "parado";   // parado | procurando | pronto | lancando
 var alvo = null;         // caixa do gato na imagem da câmera [x, y, l, a]
 var historico = [];      // últimos vereditos: "gato", "falso" ou "nada"
+var naMira = false;      // havia um gato pronto para pegar
+var avisoAte = 0;        // enquanto não passar, o aviso de fuga fica na tela
 
 function status(txt, classe) {
   statusEl.hidden = !txt;
@@ -766,6 +837,7 @@ function julga(achados) {
   var falsos = historico.filter(function (v) { return v === "falso"; }).length;
 
   if (r.v === "falso") {
+    naMira = false;
     if (falsos === 1) { S.falsos++; salva(); if (navigator.vibrate) navigator.vibrate([60, 40, 60]); }
     alvo = null; estado = "procurando";
     status(r.msg, "falso");
@@ -775,6 +847,7 @@ function julga(achados) {
     status("🚫 Gato falso visto agora há pouco. Aponte para um gato de verdade.", "falso");
   } else if (r.v === "gato") {
     alvo = r.caixa;
+    if (gatos >= 2) naMira = true;   // já dá para dizer que tinha um gato na tela
     if (gatos >= 4) {
       estado = "pronto";
       status("🐱 Gato na mira! Jogue o novelo!", "ok");
@@ -784,7 +857,15 @@ function julga(achados) {
     }
   } else {
     alvo = null; estado = "procurando";
-    status(r.msg || "Procurando gatos…");
+    if (naMira && gatos === 0) {
+      // Estava na mira e sumiu da câmera.
+      naMira = false;
+      avisoAte = Date.now() + 3000;
+      toast("🙀 Oh não! O gato fugiu!", 3000);
+      if (navigator.vibrate) navigator.vibrate(120);
+    }
+    if (Date.now() < avisoAte) status("🙀 Oh não! O gato fugiu!", "falso");
+    else status(r.msg || "Procurando gatos…");
   }
   voa.hidden = estado !== "pronto";
   $("dica").hidden = estado !== "pronto";
@@ -941,7 +1022,7 @@ function lanca() {
       setTimeout(function () { voa.classList.remove("pegou"); mostraPegou(foto, marca, bola); }, 500);
     } else {
       voa.classList.add("abriu");
-      status("Ah, o gato escapou do novelo! Tente de novo.", "falso");
+      status("O gato escapou do novelo! Tente de novo.", "falso");
       setTimeout(volta, 1100);
     }
   }, calmo ? 400 : 2200);
@@ -955,6 +1036,7 @@ function volta() {
   $("congela").hidden = true;
   historico = [];
   alvo = null;
+  naMira = false;
   voa.hidden = true;
   if (ligada) { estado = "procurando"; status("Procurando gatos…"); }
 }
@@ -970,6 +1052,7 @@ var NOMES = ["Mingau", "Bolota", "Pipoca", "Fumaça", "Paçoca", "Biscoito", "Sa
       if (t.rar !== r) return;
       var o = document.createElement("option");
       o.value = t.id; o.textContent = t.nome + " (" + t.dica + ")";
+      o.dataset.quando = t.quando ? "1" : "";
       grupo.appendChild(o);
     });
     $("pegouTipo").appendChild(grupo);
@@ -979,6 +1062,11 @@ function mostraPegou(foto, marca, bola) {
   novo = { foto: foto.toDataURL("image/jpeg", .72), marca: marca, bola: bola, fofura: 40 + Math.floor(Math.random() * 61), data: Date.now() };
   $("pegouFoto").src = novo.foto;
   $("pegouNome").value = NOMES[Math.floor(Math.random() * NOMES.length)];
+  // Espécies de dia ou hora especial só ficam liberadas na hora certa.
+  var agora = new Date();
+  [].forEach.call($("pegouTipo").options, function (o) {
+    if (o.dataset.quando) o.disabled = !tipoDe(o.value).quando(agora);
+  });
   $("pegouTipo").value = chutaTipo(foto);
   $("pegouFicha").textContent = "Fofura " + novo.fofura + " · pego com " + NOVELOS[bola].nome;
   $("dlgPegou").showModal();
@@ -989,6 +1077,7 @@ $("btnGuardar").addEventListener("click", function () {
   novo.nome = $("pegouNome").value.trim() || "Gato sem nome";
   novo.tipo = $("pegouTipo").value;
   var t = tipoDe(novo.tipo);
+  if (t.quando && !t.quando(new Date(novo.data))) { toast("Essa espécie só vale no dia ou na hora certa!"); return; }
   var inedito = !S.gatos.some(function (g) { return g.tipo === novo.tipo; });
   S.gatos.push(novo);
   ganhaXp(t.xp + (inedito ? 100 : 0));
