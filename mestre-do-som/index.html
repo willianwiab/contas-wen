@@ -140,6 +140,39 @@ h1{font:400 clamp(21px,2.9vw,38px)/1.05 'Dela Gothic One','Arial Black',sans-ser
 <input type="text" id="dN" maxlength="40" aria-label="Nome do som" placeholder="Nome do som"><div class="db"><button class="ok" id="dSite">Salvar em Meus sons</button><button id="dMp3">Baixar MP3</button><button id="dPng">Baixar imagem</button><button id="dVid" style="grid-column:1/-1">Baixar vídeo</button></div><p id="dS" role="status"></p><h3>Meus sons</h3><div class="fp" id="fp"></div><div class="np"><input id="npN" maxlength="24" placeholder="Nova pasta" aria-label="Nova pasta"><button id="npOk">Criar pasta</button></div><div id="dL"></div></dialog>
 <div id="tut" role="dialog" aria-label="Tutorial" hidden><div id="anel"></div><svg id="seta" aria-hidden="true"></svg>
 <div id="balao"><p id="ttxt" aria-live="polite"></p><div><button id="tsai">Sair</button><span id="tnum"></span><button id="tprox">Próximo</button></div></div></div>
+<script>
+/* Fora do claude.ai o site funciona sozinho: salva arquivos pelo navegador
+   e guarda os sons e o mural só neste aparelho. */
+if(!(window.claude&&window.claude.use))(function(){
+  var mapa=new Map(),ouv=[],banco=null,pronto;
+  pronto=new Promise(function(ok){try{var r=indexedDB.open('crie-um-espectrograma',1);
+    r.onupgradeneeded=function(){r.result.createObjectStore('docs')};
+    r.onsuccess=function(){banco=r.result;try{var c=banco.transaction('docs').objectStore('docs').openCursor();
+      c.onsuccess=function(){var k=c.result;if(k){mapa.set(k.key,k.value);k.continue()}else ok()};c.onerror=function(){ok()}}catch(e){ok()}};
+    r.onerror=r.onblocked=function(){ok()}}catch(e){ok()}});
+  function grava(p,v){return new Promise(function(ok,nao){if(!banco)return ok();try{var t=banco.transaction('docs','readwrite'),s=t.objectStore('docs');
+    if(v===undefined)s.delete(p);else s.put(v,p);t.oncomplete=function(){ok()};t.onerror=t.onabort=function(){nao(new Error('sem espaço'))}}catch(e){nao(e)}})}
+  function copia(o){return JSON.parse(JSON.stringify(o))}
+  function foto(col){var docs=[];mapa.forEach(function(v,p){if(p.indexOf(col+'/')==0&&p.slice(col.length+1).indexOf('/')<0)docs.push(snap(p,v))});return{docs:docs,metadata:{fromCache:false}}}
+  function snap(p,v){return{id:p.slice(p.lastIndexOf('/')+1),exists:v!==undefined,data:function(){return v===undefined?undefined:copia(v)}}}
+  function avisaTodos(p){var col=p.slice(0,p.lastIndexOf('/'));ouv.forEach(function(o){if(o.col==col)setTimeout(function(){o.cb(foto(col))},0)})}
+  function doc(p){return{
+    get:function(){return pronto.then(function(){return snap(p,mapa.get(p))})},
+    set:function(o){var v=copia(o);return pronto.then(function(){return grava(p,v)}).then(function(){mapa.set(p,v);avisaTodos(p)})},
+    update:function(o){return pronto.then(function(){var v=Object.assign({},mapa.get(p)||{},copia(o));return grava(p,v).then(function(){mapa.set(p,v);avisaTodos(p)})})},
+    delete:function(){return pronto.then(function(){return grava(p)}).then(function(){mapa.delete(p);avisaTodos(p)})},
+    collection:function(n){return colecao(p+'/'+n)}}}
+  function colecao(c){return{doc:function(id){return doc(c+'/'+id)},
+    onSnapshot:function(cb){var o={col:c,cb:cb};ouv.push(o);pronto.then(function(){cb(foto(c))});return function(){ouv.splice(ouv.indexOf(o),1)}}}}
+  var eu;try{eu=localStorage.getItem('espectro-eu');if(!eu){eu='local-'+Math.random().toString(36).slice(2,12);localStorage.setItem('espectro-eu',eu)}}catch(e){eu='local-visita'}
+  var partes={
+    downloads:{save:function(o){var b=o.data instanceof Blob?o.data:new Blob([o.data]),u=URL.createObjectURL(b),a=document.createElement('a');
+      a.href=u;a.download=o.filename||'arquivo';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000);return Promise.resolve()}},
+    db:{collection:colecao,doc:doc},
+    user:{id:function(){return Promise.resolve(eu)},canEdit:function(){return Promise.resolve(false)}}};
+  window.claude={use:function(n){return Promise.resolve(partes[n]||null)}};
+})();
+</script>
 <script>{
 const $=i=>document.getElementById(i),SR=44100,H=640;
 const PAL={fogo:['000004','3b0f70','8c2981','de4968','fe9f6d','fcfdbf'],alien:['000000','0b2a12','1f6b2c','66b84a','e6ffd0'],gelo:['00020f','0a2a6b','1877c9','62d0f0','ffffff'],doce:['14001f','5b1180','e0218a','ff8fc7','fff3b0'],pb:['000000','ffffff'],arco:['000000','4a12c4','0078ff','00c95a','ffe81f','ff2a3c'],ouro:['0a0500','5a3200','c98a10','ffd95a','fffbe0'],mar:['000a12','00404a','009b92','5ef0cf','f2fff0'],galaxia:['02000a','221a6b','6a35d6','3fc6ff','fff0ff'],lava:['0a0000','5c0000','d61f00','ff8c00','fff38a']};
