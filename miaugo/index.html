@@ -560,6 +560,9 @@ dialog .ficha { margin: 12px 0 0; font-size: .9rem; font-weight: 600; color: var
   padding: 6px; border: 3px solid var(--ink); border-radius: 999px; background: rgba(255, 255, 255, .92); box-shadow: 0 3px 0 var(--ink); }
 .zoom button { width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--ouro); font-family: var(--display); font-weight: 700; font-size: 1.5rem; line-height: 1; }
 .zoom button:disabled { background: #e6e0ee; color: var(--muted); }
+.luz { position: absolute; z-index: 3; left: 10px; top: 50%; transform: translateY(-50%); width: 52px; height: 52px; border: 3px solid var(--ink); border-radius: 50%;
+  background: rgba(255, 255, 255, .92); box-shadow: 0 3px 0 var(--ink); font-size: 1.5rem; line-height: 1; }
+.luz[aria-pressed="true"] { background: var(--ouro); }
 .zoom output { font-family: var(--display); font-weight: 700; font-size: .85rem; min-width: 2.6em; text-align: center; }
 
 /* ---------- Coisas de mexer ---------- */
@@ -715,6 +718,7 @@ dialog h3 { letter-spacing: -.01em; }
       <div class="flash" id="flash"></div>
       <div class="anel" id="anel" hidden aria-hidden="true"></div>
       <button type="button" class="btn grava" id="btnGrava" hidden>🎯 Gravar objeto</button>
+      <button type="button" class="luz" id="btnLuz" hidden aria-pressed="false" aria-label="Lanterna">🔦</button>
       <div class="zoom" id="zoomCaixa" hidden>
         <button type="button" id="btnZoomMenos" aria-label="Diminuir o zoom">−</button>
         <output id="zoomTxt" aria-live="polite">1x</output>
@@ -2248,7 +2252,28 @@ function preparaZoom() {
   } catch (e) {}
   $("zoomCaixa").hidden = false;
   pintaZoom();
+  preparaLuz();
 }
+// ---------- Lanterna ----------
+// Só aparece se a câmera do aparelho deixa o site acender a luz.
+var luzAcesa = false;
+function pintaLuz() { $("btnLuz").setAttribute("aria-pressed", luzAcesa ? "true" : "false"); $("btnLuz").textContent = luzAcesa ? "💡" : "🔦"; }
+function preparaLuz() {
+  luzAcesa = false; pintaLuz();
+  var tem = false;
+  try { var f = fluxo.getVideoTracks()[0]; tem = !!(f.getCapabilities && f.getCapabilities().torch); } catch (e) {}
+  $("btnLuz").hidden = !tem;
+}
+$("btnLuz").addEventListener("click", function () {
+  if (!fluxo) return;
+  var quer = !luzAcesa;
+  try {
+    fluxo.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: quer }] }).then(function () {
+      luzAcesa = quer; pintaLuz();
+      historico = []; zeraVida();   // a imagem mudou: começa a conferir o gato de novo
+    }).catch(function () { toast("Não consegui acender a luz neste aparelho."); });
+  } catch (e) {}
+});
 function mudaZoom(novo) {
   novo = Math.max(zoom.min, Math.min(zoom.max, novo));
   if (Math.abs(novo - zoom.v) < .01 || !fluxo) return;
@@ -2275,6 +2300,7 @@ cam.addEventListener("pointermove", function (e) {
 function paraCamera() {
   ensina(false);
   $("zoomCaixa").hidden = true;
+  $("btnLuz").hidden = true; luzAcesa = false;
   zoom.tela = 1; video.style.transform = $("congela").style.transform = "";
   ligada = false;
   estado = "parado";
@@ -3605,7 +3631,7 @@ $("gatoMoldura").addEventListener("pointermove", function (e) {
 });
 
 // ---------- Reiniciar e atualizar ----------
-var VERSAO = 27;   // aumenta a cada versão nova, para dar para ver se atualizou
+var VERSAO = 28;   // aumenta a cada versão nova, para dar para ver se atualizou
 $("versaoTxt").textContent = "Você está na versão " + VERSAO + ".";
 if (sessionStorage.getItem("miaugo-versao-antes")) {
   var antes = +sessionStorage.getItem("miaugo-versao-antes");
