@@ -1249,19 +1249,32 @@ const FAM_CRISTAL = [
 // quanto mais "velocidade de venda" você tem, menor o intervalo (nunca menos de 2s)
 const segundosAuto = v => Math.max(2, Math.round(20 / Math.max(v, .001)));
 
+/* Toda vez que a quantidade de um upgrade muda, versaoUps sobe. É isso que
+   deixa o somaEfeito guardar a conta em vez de somar os 340 upgrades de novo
+   a cada emoji fabricado (era o que travava o jogo com muito upgrade). */
+let versaoUps = 0;
+function comQtd(u) {
+  let q = 0;
+  Object.defineProperty(u, "qtd", {
+    enumerable: true,
+    get: () => q,
+    set: v => { q = v; versaoUps++; },
+  });
+  return u;
+}
 function gerar(familias, moeda) {
   const out = [];
   familias.forEach(f => {
     for (let t = 0; t < 10; t++) {
       const forca = Math.pow(2, t);
-      out.push({
+      out.push(comQtd({
         id: f.id + t, fam: f.id, k: f.k, famNome: tr(f.k), ic: f.ic, tipo: f.tipo, moeda, soFusao: !!f.soFusao,
         nome: nomeUp(f.k, t),
         val: f.val * forca,
         txt: f.txt,
         base: moeda === "cristal" ? f.base * Math.pow(3.4, t) : f.base * Math.pow(28, t),
-        qtd: 0, nivel: t,
-      });
+        nivel: t,
+      }));
     }
   });
   return out;
@@ -1276,9 +1289,15 @@ const preco = u => u.moeda === "cristal"
   : Math.ceil(u.base * Math.pow(1.19, u.qtd) * precoX());
 
 // soma de um efeito em todas as lojas
+let _somas = {}, _somasVersao = -1;
 function somaEfeito(tipo) {
-  let s = 0;
-  for (let i = 0; i < TODOS.length; i++) if (TODOS[i].tipo === tipo) s += TODOS[i].qtd * TODOS[i].val;
+  if (_somasVersao !== versaoUps) { _somas = {}; _somasVersao = versaoUps; }
+  let s = _somas[tipo];
+  if (s === undefined) {
+    s = 0;
+    for (let i = 0; i < TODOS.length; i++) if (TODOS[i].tipo === tipo) s += TODOS[i].qtd * TODOS[i].val;
+    _somas[tipo] = s;
+  }
   return s;
 }
 
@@ -1550,7 +1569,15 @@ const multSecreto    = () => 1 + somaEfeito("radar");
 // 1 = velocidade normal da fusão; cada Turbo da Fusão soma em cima disso
 const velFusao       = () => Math.min(9, 1 + somaEfeito("fusaoVel"));
 
-const raridadesLiberadas = () => modoLivre() ? RARIDADES : RARIDADES.filter(r => recorde >= r.desbloqueio);
+let _rarLista = null, _rarRecorde = -1;
+function raridadesLiberadas() {          // só refaz a lista quando o recorde muda
+  if (modoLivre()) return RARIDADES;
+  if (!_rarLista || _rarRecorde !== recorde) {
+    _rarLista = RARIDADES.filter(r => recorde >= r.desbloqueio);
+    _rarRecorde = recorde;
+  }
+  return _rarLista;
+}
 const tiposLiberados = () => TIPOS.filter(t => recorde >= t.desbloqueio);
 
 // quanto vale, em média, um emoji que sai agora (sem os multiplicadores de venda)
@@ -1629,8 +1656,14 @@ function janelaDaTemporada(t, agora) {
   }
   return null;
 }
-function temporadaAtiva() {
-  const agora = Date.now();
+let _tempGuardada = null, _tempQuando = -1e9, _tempChave = "";
+function temporadaAtiva() {              // olha o calendário 1 vez por segundo, não a cada emoji
+  const agora = Date.now(), chave = temporadaForcada + "|" + primeiroDia;
+  if (chave === _tempChave && Math.abs(agora - _tempQuando) < 1000) return _tempGuardada;
+  _tempGuardada = acharTemporada(agora); _tempQuando = agora; _tempChave = chave;
+  return _tempGuardada;
+}
+function acharTemporada(agora) {
   if (temporadaForcada) {
     const t = TEMPORADAS.find(x => x.id === temporadaForcada);
     if (t) return { t, ini: agora, fim: agora + 3 * DIA, forcada: true };
@@ -1671,8 +1704,9 @@ function ganharPontos(n, motivo) {
   if (motivo === "secreto") {
     [880, 1174, 1568, 2093].forEach((x, i) => setTimeout(() => bip(x, .16), i * 90));
   }
-  if (painelAtual === "temp") montarTemporada();
+  tempSuja = true;        // o painel é redesenhado no laço de 250ms, não a cada emoji
 }
+let tempSuja = false;
 function premioDoPasse(t, nivel) {
   const d = PASSE[nivel];
   if (d.tipo === "dinheiro") return { ic:"💵", txt:"R$ " + fmt(Math.max(5000, recorde * d.mult)) };
@@ -1879,7 +1913,7 @@ function sprite(tipo, r, dourado) {
   const chave = tipo.chave + "|" + r.toFixed(1) + (dourado ? "d" : "") + "|" + skinAtual;
   let s = sprites.get(chave);
   if (s) return s;
-  if (sprites.size > 260) sprites.clear();      // não deixa a memória crescer sem limite
+  if (sprites.size > 600) sprites.delete(sprites.keys().next().value);   // memória com limite: sai o mais velho
   const nit = 2, meio = r + 6, lado = Math.ceil(meio * 2 * nit);
   const c = document.createElement("canvas");
   c.width = c.height = lado;
@@ -1995,7 +2029,8 @@ class Bola {
       return;
     }
     if (this.dormindo) return;
-    this.vx += gx; this.vy += gy;
+    if (fundoAberto) this.vy += GRAV;       // vendendo, cai pra baixo mesmo com o celular virado
+    else { this.vx += gx; this.vy += gy; }
     if (gIma) this.vx += (L / 2 - this.x) * gIma;
     this.x += this.vx; this.y += this.vy;
     this.vx *= ATRITO; this.vy *= ATRITO;
@@ -2135,15 +2170,38 @@ function nascer(tipo, x) {
   else { const p = pontoDeEntrada(x); bolas.push(new Bola(p[0], p[1], tipo)); }
 }
 
+/* Fabrica n emojis sem travar. Os primeiros são sorteados um por um (os que
+   aparecem na caixa e mais MAX_UM_A_UM pro depósito); o que passar disso entra
+   no depósito de uma vez só, valendo a média do que saiu agora. Antes um
+   clique de 100 mil emojis sorteava os 100 mil e a tela congelava. */
+const MAX_UM_A_UM = 300;
+function produzir(n, x) {
+  let vagas = limite() - bolas.length - deposito;
+  if (!(n >= 1) || !(vagas >= 1)) return 0;
+  const dup = chanceDuplo();
+  const umAUm = Math.max(0, MAX_FISICOS - bolas.length) + MAX_UM_A_UM;
+  const fisicosAntes = bolas.length, valorDepAntes = depositoValor;
+  let feitos = 0;
+  while (n >= 1 && vagas >= 1 && feitos < umAUm) {
+    nascer(sortearTipo(), x); n--; vagas--; feitos++;
+    if (vagas >= 1 && Math.random() < dup) { nascer(sortearTipo(), x); vagas--; feitos++; }
+  }
+  if (n >= 1 && vagas >= 1) {
+    const resto = Math.min(vagas, Math.round(n * (1 + dup)));
+    let soma = depositoValor - valorDepAntes;
+    for (let i = fisicosAntes; i < bolas.length; i++) soma += bolas[i].valor;
+    deposito += resto;
+    depositoValor += resto * (soma / feitos);
+    estat.dourados += Math.round(resto * chanceDourado());
+    feitos += resto;
+  }
+  return feitos;
+}
+
 function fabricar(n, x) {
   if (fundoAberto) return 0;
-  const lim = limite(), dup = chanceDuplo();
-  let feitos = 0;
-  for (let i = 0; i < n; i++) {
-    if (bolas.length + deposito >= lim) break;
-    nascer(sortearTipo(), x); feitos++;
-    if (Math.random() < dup && bolas.length + deposito < lim) { nascer(sortearTipo(), x); feitos++; }
-  }
+  const lim = limite();
+  const feitos = produzir(n, x);
   estat.feitos += feitos;
   if (feitos) bip(420 + Math.random() * 260);
   else {
@@ -2433,7 +2491,7 @@ function montarTemas() {
   [...el("skinGrid").children].forEach(b => b.onclick = () => comprarSkin(b.dataset.k));
 }
 
-let vendendo = 0;
+let vendendo = 0, inicioVenda = 0;
 function vender() {
   if ((!bolas.length && !deposito) || fundoAberto) return;
   const quantos = bolas.length + deposito;
@@ -2444,7 +2502,7 @@ function vender() {
   ultimaVendaAuto = Date.now();          // vender na mão também reinicia o relógio
   deposito = 0; depositoValor = 0;
   if (!bolas.length) { terminarVenda(); return; }   // só tinha depósito
-  fundoAberto = true;
+  fundoAberto = true; inicioVenda = performance.now();
   cancelarFusoes();
   bolas.forEach(b => { b.acordar(); b.vy += 3 + Math.random() * 3; b.vx += (Math.random() - .5) * 4; });
   bip(660); setTimeout(() => bip(880), 90); setTimeout(() => bip(1100), 180);
@@ -2910,7 +2968,22 @@ function puxarAdm() {
    11. LOOPS
    ========================================================================== */
 let contaQuadros = 0;
+/* Se der qualquer erro no meio de um quadro, o próximo quadro é pedido do
+   mesmo jeito. Antes um erro só parava o desenho pra sempre e a caixa
+   congelava até recarregar a página. */
 function quadro() {
+  try { passoDoQuadro(); }
+  catch (e) {
+    console.error(e);
+    try {                                 // tira o que estiver estragado pra não repetir o erro
+      bolas = bolas.filter(b => b && isFinite(b.x) && isFinite(b.y) && b.sprite && b.sprite.cv.width > 0);
+      cancelarFusoes(); flashes = [];
+      ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+    } catch (e2) {}
+  }
+  requestAnimationFrame(quadro);
+}
+function passoDoQuadro() {
   const gIma = forcaIma();
   for (let i = 0; i < bolas.length; i++) bolas[i].passo(gIma);
   colidir();
@@ -2932,6 +3005,8 @@ function quadro() {
 
   if (fundoAberto) {
     bolas = bolas.filter(b => b.y < A + 60);
+    // se algum emoji ficar preso, a venda termina sozinha em vez de travar o jogo
+    if (bolas.length && performance.now() - inicioVenda > 6000) bolas = [];
     if (!bolas.length) terminarVenda();
   } else {
     for (let i = 0; i < bolas.length; i++) {
@@ -3014,7 +3089,6 @@ function quadro() {
     el("btVender").textContent = txt;
     desenharBuffs();
   }
-  requestAnimationFrame(quadro);
 }
 
 function desenharBuffs() {
@@ -3043,15 +3117,11 @@ setInterval(() => {
   const porSeg = porSegundoChuva();
   if (!modoAtual || !porSeg || fundoAberto) return;
   chuvaAcum += porSeg / 10;
-  const lim = limite();
-  let n = 0;
-  while (chuvaAcum >= 1 && n < 400) {
-    chuvaAcum--; n++;
-    if (bolas.length + deposito >= lim) { estat.encheu = true; break; }
-    nascer(sortearTipo());
-    estat.feitos++;
-  }
-  if (chuvaAcum > 1e4) chuvaAcum = 0;
+  if (!(chuvaAcum >= 1)) { if (!(chuvaAcum >= 0)) chuvaAcum = 0; return; }
+  const n = Math.floor(chuvaAcum);
+  chuvaAcum -= n;
+  estat.feitos += produzir(n);
+  if (bolas.length + deposito >= limite()) { estat.encheu = true; chuvaAcum = 0; }
 }, 100);
 
 /* ---------- estrela de bônus, conquistas e missões ---------- */
@@ -3077,6 +3147,7 @@ setInterval(() => {
 
 setInterval(() => {
   render();
+  if (tempSuja) { tempSuja = false; if (painelAtual === "temp") montarTemporada(); }
   atualizarLista();
   if (painelAtual === "stat") montarStats();
   if (combo && Date.now() - ultimoClique > 1500) combo = 0;
