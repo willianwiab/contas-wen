@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quem instalou o ShareX?!</title>
+<meta name="claude:search" content="Animação do meme do El Gato e o ShareX, contada como aconteceu: numa live, o El Gato, em desenho, cria um jogo com o Claude, um robozinho de IA que conversa com ele,, o jogo trava, a IA avisa que o ShareX está usando 28 GB de RAM, ele grita &quot;Quem instalou o ShareX no meu computador?!&quot;, acha mais de 8 mil prints do rato tirados de madrugada e descobre que foi a IA testando o jogo. Tem chat da live, versão normal e versão estourada com aviso de som alto.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  html,body{height:100%}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:#16213a;color:#fff;overflow-x:hidden;
+    display:flex;flex-direction:column;align-items:center;
+    padding:14px 12px 24px;user-select:none;-webkit-tap-highlight-color:transparent;
+  }
+  body.frito{background:#3a0b0b}
+  h1{font-size:clamp(1.4rem,5.5vw,2.3rem);font-weight:900;text-align:center;line-height:1.1;
+     text-shadow:0 3px 0 #e8364f;margin-bottom:10px}
+
+  #palco{position:relative;width:min(94vw,520px);aspect-ratio:520/560;transform-origin:50% 60%}
+  body.frito #monitor{border-color:#a01020}
+
+  /* ---------- monitor ---------- */
+  #monitor{position:absolute;left:8%;top:0;width:84%;height:42%;
+    background:#222;border:8px solid #2b2b31;border-bottom-width:14px;border-radius:12px;
+    box-shadow:0 8px 0 #111}
+  #pe{position:absolute;left:44%;top:41.5%;width:12%;height:6%;background:#2b2b31;
+    clip-path:polygon(25% 0,75% 0,100% 100%,0 100%)}
+  #tela{position:absolute;inset:0;overflow:hidden;background:#1e7bd6;border-radius:3px;font-size:clamp(9px,2.6vw,13px)}
+  .janela{position:absolute;inset:4% 4% 4% 4%;background:#f2f2f2;color:#111;border-radius:6px;
+    box-shadow:0 4px 14px rgba(0,0,0,.4);overflow:hidden;display:none}
+  .janela.on{display:block}
+  .barra{background:#fff;color:#222;padding:3px 8px;font-weight:700;display:flex;justify-content:space-between;border-bottom:1px solid #ccc}
+  .barra b{color:#c00}
+
+  /* jogo */
+  #jogo .campo{position:absolute;inset:22px 0 0 0;background:linear-gradient(#9be06b,#5fae3a)}
+  #rato{position:absolute;bottom:18%;width:22%;left:10%}
+  #travou{position:absolute;inset:22px 0 0 0;background:rgba(255,255,255,.55);display:none;
+    align-items:center;justify-content:center;font-weight:800;font-size:1.3em;color:#333}
+  #travou.on{display:flex}
+  .gira{width:1.4em;height:1.4em;border:4px solid #1e7bd6;border-top-color:transparent;border-radius:50%;
+    margin-right:.5em;animation:gira .8s linear infinite}
+  @keyframes gira{to{transform:rotate(360deg)}}
+
+  /* gerenciador */
+  #tarefas table{width:100%;border-collapse:collapse}
+  #tarefas td{padding:5px 8px;border-bottom:1px solid #ddd}
+  #tarefas td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+  #linhaSX td{background:#ffd8d8}
+  #linhaSX.pisca td{background:#ff3b3b;color:#fff}
+  .ram{margin:8px;height:14px;background:#ddd;border-radius:7px;overflow:hidden}
+  .ram i{display:block;height:100%;width:30%;background:#e8364f}
+
+  /* prints */
+  #prints .grade{position:absolute;inset:22px 0 0 0;display:grid;grid-template-columns:repeat(6,1fr);gap:3px;padding:4px;align-content:start}
+  #prints .grade div{aspect-ratio:4/3;background:#9be06b;border:1px solid #fff;display:flex;align-items:center;justify-content:center}
+  #prints .grade svg{width:70%}
+  #contador{position:absolute;right:8px;bottom:6px;background:#111;color:#ffd23f;font-weight:900;
+    padding:4px 10px;border-radius:6px;font-size:1.3em}
+
+  /* 28 gigas */
+  #gigas .num{position:absolute;inset:22px 0 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:#111;color:#ff3b3b;font-weight:900}
+  #gigas .num b{font-size:4.2em;line-height:1}
+  #gigas .num span{color:#fff;font-size:1.2em}
+
+  /* deletar */
+  #deletar{background:#0b3fa8;color:#fff}
+  #deletar .msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:10px}
+  #deletar .msg b{font-size:1.6em}
+  #btnDel{background:#e8364f;color:#fff;font-weight:900;padding:8px 22px;border-radius:6px;font-size:1.3em}
+  #btnDel.apertado{transform:scale(.85);background:#900}
+
+  /* ---------- gato e mesa ---------- */
+  #gato{position:absolute;left:61%;bottom:9%;width:70%;transform:translateX(-50%)}
+  #gato svg{width:100%;overflow:visible;display:block}
+  #mesa{position:absolute;left:0;right:0;bottom:0;height:13%;background:#7a4a24;border-top:8px solid #a3683a;border-radius:6px 6px 0 0}
+  #teclado{position:absolute;left:30%;bottom:9%;width:40%;height:4%;background:#333;border-radius:4px;box-shadow:0 3px 0 #111}
+
+  /* fala */
+  #fala{position:absolute;left:50%;bottom:1%;transform:translateX(-50%) scale(0);
+    width:92%;background:#fff;color:#111;border:4px solid #111;border-radius:18px;padding:8px 12px;
+    font-weight:900;text-align:center;font-size:clamp(1rem,4.6vw,1.6rem);line-height:1.1;
+    transition:transform .12s;z-index:5}
+  #fala.on{transform:translateX(-50%) scale(1)}
+  #fala.apagado{opacity:.55;transform:translateX(-50%) scale(.9)}
+  #falaClaude.apagado{opacity:.55}
+  #fala::after{content:"";position:absolute;left:50%;top:-28px;border:12px solid transparent;border-bottom-color:#111;transform:translateX(-50%)}
+
+  /* controles */
+  .controles{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+  button{font:inherit;font-weight:800;font-size:1.1rem;padding:12px 22px;border:0;border-radius:999px;cursor:pointer;
+    min-height:44px;background:#ffd23f;color:#1b1033;box-shadow:0 5px 0 #b88c00}
+  button:active{transform:translateY(3px);box-shadow:0 2px 0 #b88c00}
+  button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  #btnModo{background:#3a4a70;color:#fff;box-shadow:0 5px 0 #1b2440}
+  #btnModo.on{background:#e8364f;box-shadow:0 5px 0 #8a1020}
+  #btnLoop{background:#3a4a70;color:#fff;box-shadow:0 5px 0 #1b2440}
+  #btnLoop.on{background:#2fb7e8;color:#0b2030;box-shadow:0 5px 0 #157a9e}
+  .sinc{display:flex;gap:10px;align-items:center;margin-top:12px;text-align:center;font-size:.9rem;line-height:1.2}
+  .sinc button{padding:8px 14px;font-size:1rem;background:#3a4a70;color:#fff;box-shadow:0 4px 0 #1b2440}
+  .sinc small{opacity:.6}
+  #sincro{position:fixed;inset:0;background:rgba(10,12,30,.92);display:none;z-index:31;align-items:center;justify-content:center;padding:16px}
+  #sincro.on{display:flex}
+  .sc{width:min(100%,460px);text-align:center;color:#fff}
+  .sc h2{font-size:1.6rem;margin-bottom:8px}
+  .scDica{opacity:.8;margin-bottom:12px}
+  .scQuem{font-weight:800;color:#ffd23f;font-size:1.1rem}
+  .scFrase{font-weight:900;font-size:clamp(1.3rem,6vw,2rem);line-height:1.15;margin:6px 0 18px;min-height:2.4em}
+  #scAgora{width:100%;min-height:120px;font-size:2.4rem;background:#e8364f;color:#fff;box-shadow:0 8px 0 #8a1020;border-radius:24px}
+  #scAgora:active{transform:translateY(6px);box-shadow:0 2px 0 #8a1020}
+  .scConta{margin-top:14px;opacity:.7}
+  .scBts{display:flex;gap:10px;justify-content:center;margin-top:12px}
+  .scBts button{background:#3a4a70;color:#fff;box-shadow:0 5px 0 #1b2440}
+  #editor{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;z-index:30;align-items:flex-end;justify-content:center}
+  #editor.on{display:flex}
+  .ed{background:#fff;color:#1b1033;width:min(100%,560px);max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px}
+  .ed h2{font-size:1.4rem;margin-bottom:4px}
+  .edDica{font-size:.9rem;opacity:.75;margin-bottom:10px}
+  .edTopo{display:flex;gap:12px;align-items:center;margin-bottom:10px;position:sticky;top:-16px;background:#fff;padding:6px 0}
+  #edTempo{font-weight:900;font-size:1.3rem;font-variant-numeric:tabular-nums}
+  .linha{display:grid;grid-template-columns:auto 4.2em auto minmax(0,1fr) auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid #eee}
+  .linha select,.linha input{font:inherit;font-size:16px;padding:8px;border:2px solid #ccc;border-radius:8px;min-height:44px;width:100%}
+  .linha button{padding:8px 10px;font-size:1rem;min-height:44px}
+  .linha .del{background:#eee;box-shadow:0 3px 0 #bbb}
+  .edBts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px}
+  #edRestaurar{background:#eee;box-shadow:0 5px 0 #bbb}
+  @media(max-width:480px){.linha{grid-template-columns:auto 4.2em auto auto}.linha input[type=text]{grid-column:1/-1;grid-row:2}}
+  .dica{margin-top:10px;opacity:.6;font-size:.85rem;text-align:center}
+
+  /* aviso */
+  #aviso{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+  #aviso.on{display:flex}
+  #aviso .caixa{background:#ffd23f;color:#1b1033;border:5px solid #1b1033;border-radius:18px;padding:20px;max-width:380px;text-align:center}
+  #aviso h2{font-size:1.8rem;margin-bottom:8px}
+  #aviso p{font-size:1.05rem;margin-bottom:16px;line-height:1.35}
+  #aviso .bts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  #aviso .sim{background:#e8364f;color:#fff;box-shadow:0 5px 0 #8a1020}
+  #aviso .nao{background:#fff;box-shadow:0 5px 0 #999}
+
+  /* aviso da IA dentro do jogo */
+  #ia{position:absolute;right:3%;bottom:4%;width:62%;background:#fff;color:#111;border-radius:8px;
+    box-shadow:0 4px 12px rgba(0,0,0,.45);padding:6px 8px;display:none;z-index:3;border-left:5px solid #d97757}
+  #ia.on{display:block}
+  #ia small{display:block;font-weight:800;color:#d97757;margin-bottom:2px}
+  #ia p{font-weight:600;line-height:1.25}
+  #limite{display:none;margin-top:5px;background:#ffe1e1;color:#b00;font-weight:800;padding:3px 6px;border-radius:4px}
+  #limite.on{display:block}
+  #prints .info{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.8);color:#fff;padding:3px 8px;border-radius:6px;font-weight:700}
+  #prints .grade div span{position:absolute;font-size:.6em;color:#fff;background:rgba(0,0,0,.5);bottom:0;left:0;padding:0 2px}
+  #prints .grade div{position:relative}
+
+  /* live */
+  #aovivo{position:absolute;left:1%;top:-4%;z-index:6;background:#e8364f;color:#fff;font-weight:900;
+    padding:3px 10px;border-radius:6px;font-size:.85rem;display:flex;gap:6px;align-items:center}
+  #aovivo i{width:8px;height:8px;border-radius:50%;background:#fff;animation:pisca 1s infinite}
+  @keyframes pisca{50%{opacity:.2}}
+  #chat{position:absolute;right:0;top:40%;bottom:16%;width:22%;pointer-events:none;z-index:4;overflow:hidden}
+  .msgChat{position:absolute;right:0;max-width:100%;background:rgba(10,14,30,.85);border-radius:8px;padding:3px 8px;
+    font-size:.78rem;font-weight:700;animation:subir 3s linear forwards;white-space:nowrap}
+  .msgChat b{margin-right:4px}
+  @keyframes subir{from{bottom:0;opacity:1}85%{opacity:1}to{bottom:100%;opacity:0}}
+  /* Claude */
+  #claude{position:absolute;left:0;bottom:10%;width:28%;z-index:4}
+  #claude svg{width:100%;display:block;overflow:visible}
+  #falaClaude{position:absolute;left:1%;bottom:40%;width:40%;z-index:6;background:#fff4ec;color:#3a1a0c;
+    border:4px solid #d97757;border-radius:16px;padding:7px 10px;font-weight:800;font-size:clamp(.72rem,3vw,1rem);line-height:1.2;
+    transform:scale(0);transform-origin:12% 100%;transition:transform .12s}
+  #falaClaude.on{transform:scale(1)}
+  #falaClaude small{display:block;color:#d97757;font-size:.75em;margin-bottom:1px}
+  #falaClaude::after{content:"";position:absolute;left:14%;bottom:-20px;border:10px solid transparent;border-top-color:#d97757}
+  #falaClaude .lim{display:block;margin-top:4px;background:#ffd9d9;color:#b00;padding:2px 6px;border-radius:6px;font-size:.85em}
+  @media (prefers-reduced-motion:reduce){.gira{animation:none}}
+
+  /* ===== visual novo: quarto de streamer ===== */
+  body{font-family:"Nunito",system-ui,sans-serif;
+    background:radial-gradient(120% 70% at 50% 0%,#2a1d5c 0%,#141a3a 55%,#0b0f22 100%) fixed;}
+  body.frito{background:radial-gradient(120% 70% at 50% 0%,#6b1020 0%,#2a0810 60%,#12040a 100%) fixed}
+  h1{position:relative;z-index:10;font-family:"Bungee",system-ui,sans-serif;font-weight:400;letter-spacing:.01em;
+     color:#fff;text-shadow:0 0 18px rgba(255,64,160,.6),0 4px 0 #e8364f;margin-bottom:12px}
+  #palco{border-radius:22px;overflow:visible;
+    background:
+      linear-gradient(90deg,transparent 0 6%,rgba(0,0,0,.18) 6% 7%,transparent 7% 93%,rgba(0,0,0,.18) 93% 94%,transparent 94%),
+      repeating-linear-gradient(90deg,#1b2147 0 34px,#20285a 34px 68px),
+      #1b2147;
+    box-shadow:0 20px 50px rgba(0,0,0,.55), inset 0 0 0 3px rgba(255,255,255,.06)}
+  /* fita de LED no alto da parede */
+  #palco::before{content:"";position:absolute;left:3%;right:3%;top:-2px;height:6px;border-radius:6px;z-index:1;
+    background:linear-gradient(90deg,#ff3fa4,#7b5cff,#2fd4ff,#7b5cff,#ff3fa4);background-size:200% 100%;
+    box-shadow:0 0 18px #ff3fa4,0 0 36px #2fd4ff;animation:led 6s linear infinite}
+  @keyframes led{to{background-position:200% 0}}
+  #monitor{background:#0c0d12;border:6px solid #111318;border-bottom-width:12px;border-radius:14px;
+    box-shadow:0 0 0 2px #2a2d38,0 10px 30px rgba(0,0,0,.6),0 0 40px rgba(47,212,255,.25);top:3%}
+  #monitor::after{content:"";position:absolute;left:46%;bottom:-10px;width:8%;height:4px;border-radius:2px;background:#2fd4ff;box-shadow:0 0 8px #2fd4ff}
+  #pe{background:linear-gradient(#2a2d38,#15171e);top:44.5%}
+  #tela{border-radius:6px}
+  #mesa{background:linear-gradient(#4a2c18,#2e1b0f);border-top:7px solid #6b4426;border-radius:8px 8px 22px 22px;
+    box-shadow:inset 0 -6px 0 rgba(0,0,0,.25)}
+  #mesa::after{content:"";position:absolute;left:4%;right:4%;top:2px;height:3px;border-radius:3px;
+    background:linear-gradient(90deg,#ff3fa4,#2fd4ff);box-shadow:0 0 10px #ff3fa4;opacity:.8}
+  #teclado{background:linear-gradient(90deg,#ff3fa4,#ffd23f,#2fd4ff,#7b5cff);opacity:.95;border:3px solid #111;
+    box-shadow:0 3px 0 #000,0 0 14px rgba(123,92,255,.6)}
+  #mic{position:absolute;right:3%;bottom:12%;width:13%;z-index:3}
+  #aovivo{font-family:"Bungee",system-ui;font-weight:400;letter-spacing:.03em;box-shadow:0 0 14px rgba(232,54,79,.7);top:-3.5%}
+  .msgChat{background:rgba(12,10,30,.82);border:1px solid rgba(255,255,255,.08);backdrop-filter:none}
+  #fala{border-width:4px;border-radius:20px;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+  #falaClaude{box-shadow:0 6px 0 rgba(0,0,0,.3)}
+  .controles,.sinc{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:8px}
+  .sinc{border-radius:18px}
+  button{font-family:"Nunito",system-ui,sans-serif;font-weight:900}
+
+  /* ===== computador pegando fogo ===== */
+  #fogo{position:absolute;left:4%;top:-7%;width:92%;height:56%;pointer-events:none;z-index:5;opacity:0;transition:opacity .4s}
+  #palco.fogo #fogo{opacity:1}
+  #fogo svg{width:100%;height:100%;overflow:visible}
+  .chama{transform-box:fill-box;transform-origin:50% 100%;animation:chama .5s ease-in-out infinite alternate}
+  .chama:nth-child(2n){animation-duration:.37s}
+  .chama:nth-child(3n){animation-duration:.6s;animation-delay:-.2s}
+  @keyframes chama{from{transform:scale(1,1) skewX(-3deg)}to{transform:scale(.88,1.18) skewX(4deg)}}
+  .fumaca{fill:#3a3a44;opacity:.0;animation:fumaca 2.4s linear infinite}
+  .fumaca:nth-of-type(2){animation-delay:-.8s}.fumaca:nth-of-type(3){animation-delay:-1.6s}
+  @keyframes fumaca{0%{transform:translate(0,0) scale(.5);opacity:.0}20%{opacity:.75}100%{transform:translate(-14px,-90px) scale(1.6);opacity:0}}
+  .brasa{fill:#ffd23f;animation:brasa 1.4s linear infinite}
+  .brasa:nth-of-type(2n){animation-duration:1.1s;animation-delay:-.5s}
+  @keyframes brasa{from{transform:translate(0,0);opacity:1}to{transform:translate(10px,-80px);opacity:0}}
+  #quente{position:absolute;inset:0;display:none;z-index:4;align-items:center;justify-content:center;flex-direction:column;gap:4px;
+    background:radial-gradient(circle,#ff6a00 0%,#c4160c 55%,#3b0505 100%);color:#fff;text-align:center;font-weight:900}
+  #quente b{font-family:"Bungee",system-ui;font-weight:400;font-size:1.9em;text-shadow:0 3px 0 #5a0000}
+  #palco.fogo #quente{display:flex}
+  #palco.fogo #monitor{border-color:#3a0a05;box-shadow:0 0 0 2px #ff6a00,0 0 60px #ff4500,0 0 120px rgba(255,120,0,.6)}
+  #piii{position:absolute;left:50%;top:6%;transform:translate(-50%,0) scale(0);z-index:7;font-family:"Bungee",system-ui;
+    font-size:clamp(1.6rem,8vw,3rem);color:#fff;text-shadow:0 0 12px #2fd4ff,0 4px 0 #e8364f;white-space:nowrap;transition:transform .08s}
+  #piii.on{transform:translate(-50%,0) scale(1) rotate(-4deg)}
+  #flash{position:absolute;inset:0;border-radius:22px;background:#fff;opacity:0;pointer-events:none;z-index:8;transition:opacity .25s}
+  #contador{top:auto;bottom:34px;right:6px}
+  @media (prefers-reduced-motion:reduce){.chama,.fumaca,.brasa,#palco::before{animation:none}}
+
+  /* ===== El Gato de verdade (câmera) ===== */
+  #gato{left:55%;bottom:13.5%;width:50%;transform:translateX(-50%);z-index:3}
+  #gatoDesenho{display:none!important}
+  #cam{position:relative;aspect-ratio:440/370;border-radius:14px;overflow:hidden;background:#000;
+    border:4px solid #111318;box-shadow:0 0 0 2px #7b5cff,0 0 22px rgba(123,92,255,.7),0 10px 24px rgba(0,0,0,.6);transition:box-shadow .15s}
+  #camVideo{width:100%;height:100%;object-fit:cover;display:block;transition:filter .12s}
+  .camTag{position:absolute;left:6px;top:6px;font-family:"Bungee",system-ui;font-size:.7rem;background:rgba(0,0,0,.65);
+    padding:2px 8px;border-radius:6px;display:flex;align-items:center;gap:5px}
+  .camTag i{width:7px;height:7px;border-radius:50%;background:#e8364f;animation:pisca 1s infinite}
+
+  /* ===== tela do monitor (cara de Windows) ===== */
+  #tela{background:radial-gradient(60% 80% at 50% 70%,#7fb8ff 0%,#2d6fe0 35%,#0a2f8c 70%,#061a52 100%)}
+  #tela::before{content:"";position:absolute;inset:0;background:radial-gradient(40% 50% at 50% 78%,rgba(255,255,255,.35),transparent 70%);pointer-events:none}
+  .janela{inset:5% 5% 14% 5%;border-radius:10px;background:#f6f7fb;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.12)}
+  .janela.on{animation:abre .28s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes abre{from{transform:scale(.86) translateY(6%);opacity:0}to{transform:none;opacity:1}}
+  .barra{background:#eef1f7;border-bottom:1px solid #d8dce6;align-items:center;gap:6px;font-size:.92em;padding:3px 6px 3px 9px}
+  .barra span:first-child{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .barra::after{content:"–  ▢  ✕";white-space:pre;color:#555;font-weight:400;font-size:.9em;letter-spacing:.05em;margin-left:4px}
+  #barraTarefas{position:absolute;left:0;right:0;bottom:0;height:10%;background:rgba(235,240,250,.82);display:flex;align-items:center;justify-content:center;gap:4%;
+    border-top:1px solid rgba(255,255,255,.6);z-index:2;font-size:1em}
+  #barraTarefas i{font-style:normal;line-height:1;position:relative}
+  #barraTarefas .ini{width:1em;height:1em;background:conic-gradient(#0078d4 0 25%,#1a8cff 0 50%,#0078d4 0 75%,#1a8cff 0);border-radius:2px}
+  #icoSX::after{content:"";position:absolute;left:20%;right:20%;bottom:-4px;height:2px;border-radius:2px;background:#0078d4}
+  #icoSX.alerta{animation:treme .25s infinite}
+  @keyframes treme{50%{transform:translateY(-2px) rotate(-8deg)}}
+  #hora{position:absolute;right:3%;color:#111;font-weight:700;font-size:.85em}
+  /* jogo */
+  #jogo .campo{background:linear-gradient(#7cc8ff 0 62%,#6cc24a 62%);overflow:hidden}
+  #jogo .campo i{position:absolute;font-style:normal}
+  .sol{right:8%;top:8%;width:12%;aspect-ratio:1;border-radius:50%;background:#ffd23f;box-shadow:0 0 18px #ffe680}
+  .nuvem{height:12%;width:20%;background:#fff;border-radius:999px;box-shadow:12px -6px 0 -2px #fff;animation:nuvem 14s linear infinite}
+  .n1{top:12%;left:10%}.n2{top:28%;left:55%;animation-delay:-7s;transform:scale(.7)}
+  @keyframes nuvem{from{translate:-40% 0}to{translate:140% 0}}
+  .chao{left:0;right:0;bottom:0;height:38%;background:repeating-linear-gradient(90deg,#5fb33d 0 14px,#6cc24a 14px 28px)}
+  .queijo{right:14%;bottom:22%;font-size:1.6em;animation:pula 1s ease-in-out infinite}
+  .arvore{left:62%;bottom:30%;width:6%;height:30%;background:#7a4a24;border-radius:3px}
+  .arvore::before{content:"";position:absolute;left:-150%;top:-90%;width:400%;aspect-ratio:1;border-radius:50%;background:#2f9a3a;box-shadow:inset -6px -6px 0 rgba(0,0,0,.15)}
+  @keyframes pula{50%{transform:translateY(-15%)}}
+  #rato{bottom:18%;animation:pula .5s ease-in-out infinite;z-index:1}
+  #travou{background:rgba(255,255,255,.6);backdrop-filter:blur(1.5px) grayscale(.6)}
+  /* gerenciador */
+  #tarefas td{padding:4px 8px}
+  #tarefas td i{font-style:normal;margin-right:6px}
+  #tarefas tr.cab td{font-weight:700;font-size:.8em;color:#666;background:#eef1f7}
+  #tarefas td:last-child{transition:background .2s}
+  .ram{height:12px;margin:8px 10px}
+  .ram i{background:linear-gradient(90deg,#ffb020,#e8364f);transition:width .15s}
+  /* prints */
+  #prints .grade div{border-radius:3px;border:0;background:linear-gradient(#8fd8ff 0 55%,#7ccb52 55%);box-shadow:0 1px 2px rgba(0,0,0,.25)}
+  #clique{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:2}
+  #clique.on{animation:flashPrint .35s ease-out}
+  @keyframes flashPrint{from{opacity:.4}to{opacity:0}}
+  /* 28 gigas */
+  #gigas .num{background:radial-gradient(circle,#3a0508 0%,#120204 70%);gap:4px}
+  #gigas .num b{text-shadow:0 0 18px #ff2a2a;animation:batida .5s ease-in-out infinite}
+  #gigas .num span{background:#e8364f;color:#fff;padding:2px 10px;border-radius:6px;font-weight:900}
+  @keyframes batida{50%{filter:brightness(1.4)}}
+  /* deletar: janela de desinstalação */
+  #deletar{background:rgba(0,0,0,.35);box-shadow:none;inset:0;border-radius:0}
+  #deletar .msg{inset:12% 14% 22% 14%;background:#f6f7fb;color:#111;border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.5);gap:7px}
+  #deletar .msg b{font-size:1.4em;color:#c4160c}
+  #deletar .msg span{display:flex;align-items:center;gap:6px;font-weight:700}
+  .icoSX{font-style:normal;font-size:1.3em}
+  .prog{width:80%;height:8px;border-radius:4px;background:#dde2ec;overflow:hidden;display:none}
+  .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0078d4,#29a3ff)}
+  #deletar.desinst .prog{display:block}
+  #btnDel{background:#c4160c;border-radius:6px;padding:6px 20px;font-size:1.1em;box-shadow:0 3px 0 #7a0c05;transition:transform .08s}
+  #btnDel.apertado{transform:translateY(2px) scale(.94);box-shadow:0 1px 0 #7a0c05;background:#8a0f08}
+  #deletar.desinst #btnDel{background:#0078d4;box-shadow:0 3px 0 #00508f}
+  #deletar.pronto .msg b{color:#108a3a}
+  /* cursor do mouse */
+  #cursor{position:absolute;width:5%;aspect-ratio:3/4;z-index:6;pointer-events:none;display:none;transition:left .5s ease,top .5s ease;
+    background:#fff;clip-path:polygon(0 0,0 80%,22% 62%,38% 100%,52% 94%,37% 58%,70% 58%);filter:drop-shadow(0 0 1px #000) drop-shadow(1px 1px 0 #000)}
+  #cursor.on{display:block}
+  @media (prefers-reduced-motion:reduce){.janela.on,.nuvem,.queijo,#rato,#gigas .num b,#icoSX.alerta{animation:none}}
+  .sinc[hidden]{display:none!important}
+  #chat{width:25%;right:.5%}
+  .msgChat{white-space:normal;font-size:.7rem;line-height:1.15;padding:3px 6px;word-break:break-word}
+</style>
+</head>
+<body>
+
+<h1>QUEM INSTALOU O SHAREX?!</h1>
+
+<div id="palco">
+  <div id="aovivo"><i></i>AO VIVO</div>
+  <div id="chat"></div>
+  <div id="pe"></div>
+  <div id="monitor"><div id="tela">
+    <div id="quente"><b>🔥 PEGOU FOGO 🔥</b><span>ShareX: 28 GB · memória cheia</span></div>
+
+    <div class="janela on" id="jogo">
+      <div class="barra"><span>🐭 Jogo do Rato</span><span id="tituloJogo"></span></div>
+      <div class="campo"><i class="sol"></i><i class="nuvem n1"></i><i class="nuvem n2"></i><i class="chao"></i><i class="queijo">🧀</i><i class="arvore"></i></div>
+      <svg id="rato" viewBox="0 0 100 60"><use href="#svgRato"/></svg>
+      <div id="travou"><div class="gira"></div>Não está respondendo</div>
+    </div>
+
+    <div class="janela" id="tarefas">
+      <div class="barra"><span>📊 Gerenciador de Tarefas</span><span>Memória</span></div>
+      <table>
+        <tr class="cab"><td>Nome</td><td>Memória</td></tr>
+        <tr><td><i>🐭</i>Jogo do Rato</td><td>1,2 GB</td></tr>
+        <tr><td><i>🌐</i>Navegador</td><td>2,1 GB</td></tr>
+        <tr id="linhaSX"><td><i>📸</i>ShareX</td><td id="ramSX">0 GB</td></tr>
+      </table>
+      <div class="ram"><i id="ramBarra"></i></div>
+    </div>
+
+    <div class="janela" id="prints">
+      <div class="barra"><span>📁 Prints do ShareX</span><span>madrugada</span></div><div id="clique"></div>
+      <div class="grade" id="grade"></div>
+      <div id="contador">0 prints</div>
+      <div class="info" id="doRato">0 do rato</div>
+    </div>
+
+    <div class="janela" id="gigas">
+      <div class="barra"><span>⚠️ Memória RAM</span><b>CRÍTICO</b></div>
+      <div class="num"><b id="gigasNum">28 GB</b><span>ShareX</span></div>
+    </div>
+
+    <div class="janela" id="deletar">
+      <div class="msg" id="msgDel"><b>É VÍRUS?!</b><span><i class="icoSX">📸</i>Desinstalar ShareX?</span><div class="prog"><i id="progDel"></i></div><div id="btnDel">DELETAR</div></div>
+    </div>
+
+    <div id="cursor"></div>
+    <div id="barraTarefas"><i class="ini"></i><i>📁</i><i>🌐</i><i>🐭</i><i id="icoSX">📸</i><span id="hora">03:12</span></div>
+    <div id="ia"><small>Claude (IA)</small><p id="iaTexto"></p><div id="limite">Você atingiu o limite do seu plano</div></div>
+  </div></div>
+
+  <div id="fogo" aria-hidden="true">
+    <svg viewBox="0 0 400 260" preserveAspectRatio="none">
+      <g>
+        <circle class="fumaca" cx="120" cy="70" r="26"/><circle class="fumaca" cx="210" cy="60" r="30"/><circle class="fumaca" cx="300" cy="72" r="24"/>
+      </g>
+      <g>
+        <path class="chama" d="M30 120 C10 90 40 70 35 40 C60 60 70 85 60 120 Z" fill="#ff4500"/>
+        <path class="chama" d="M80 110 C60 70 95 50 85 5 C125 40 125 80 112 110 Z" fill="#ff6a00"/>
+        <path class="chama" d="M150 108 C130 60 175 40 165 -10 C215 35 210 80 195 108 Z" fill="#ff4500"/>
+        <path class="chama" d="M220 108 C205 65 245 45 240 0 C280 40 280 80 262 108 Z" fill="#ff6a00"/>
+        <path class="chama" d="M290 110 C272 72 305 55 300 15 C340 50 338 85 325 110 Z" fill="#ff4500"/>
+        <path class="chama" d="M345 120 C330 90 360 75 358 45 C390 70 385 100 375 120 Z" fill="#ff6a00"/>
+        <path class="chama" d="M95 112 C85 85 108 72 104 45 C128 70 126 92 118 112 Z" fill="#ffd23f"/>
+        <path class="chama" d="M170 110 C160 80 185 65 182 30 C210 65 206 90 198 110 Z" fill="#ffd23f"/>
+        <path class="chama" d="M245 110 C235 82 258 68 256 38 C282 68 278 92 270 110 Z" fill="#ffd23f"/>
+        <path class="chama" d="M305 112 C298 88 318 76 316 52 C338 78 334 96 328 112 Z" fill="#ffd23f"/>
+        <path class="chama" d="M10 240 C-5 210 20 190 12 160 C40 185 42 215 32 240 Z" fill="#ff4500"/>
+        <path class="chama" d="M370 240 C356 210 380 192 376 162 C404 188 402 216 392 240 Z" fill="#ff4500"/>
+      </g>
+      <g><circle class="brasa" cx="100" cy="100" r="3"/><circle class="brasa" cx="180" cy="95" r="2.5"/><circle class="brasa" cx="260" cy="100" r="3"/><circle class="brasa" cx="330" cy="105" r="2.5"/><circle class="brasa" cx="140" cy="105" r="2"/><circle class="brasa" cx="220" cy="100" r="2"/></g>
+    </svg>
+  </div>
+  <div id="piii">PIIIIIIIII!</div>
+  <div id="flash"></div>
+  <svg id="mic" viewBox="0 0 60 110" aria-hidden="true">
+    <path d="M30 110 L30 80 L50 50" stroke="#2a2d38" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <rect x="34" y="8" width="26" height="46" rx="13" fill="#2a2d38" stroke="#111" stroke-width="3" transform="rotate(20 47 31)"/>
+    <rect x="38" y="14" width="18" height="20" rx="9" fill="#555b6e" transform="rotate(20 47 31)"/>
+  </svg>
+  <div id="fala"></div>
+
+  <div id="gato">
+    <div id="cam">
+      <video id="camVideo" poster="elgato.jpg" muted playsinline preload="auto" aria-label="El Gato na câmera da live"><source src="elgato.mp4" type="video/mp4"><source src="elgato.webm" type="video/webm"></video>
+      <div class="camTag"><i></i>EL GATO</div>
+    </div>
+    <svg id="gatoDesenho" viewBox="0 0 400 300" aria-hidden="true">
+      <defs>
+        <symbol id="svgRato" viewBox="0 0 100 60">
+          <path d="M8 40 C0 40 0 30 10 32" stroke="#555" stroke-width="3" fill="none"/>
+          <ellipse cx="45" cy="38" rx="34" ry="18" fill="#9a9aa6" stroke="#333" stroke-width="3"/>
+          <circle cx="72" cy="22" r="11" fill="#c9c9d3" stroke="#333" stroke-width="3"/>
+          <circle cx="80" cy="38" r="4" fill="#ff7fa0"/>
+          <circle cx="70" cy="34" r="3" fill="#111"/>
+          <path d="M84 40 l14 -3 M84 42 l14 3" stroke="#333" stroke-width="1.5"/>
+        </symbol>
+      </defs>
+      <!-- cadeira gamer -->
+      <path d="M95 300 L105 70 Q110 40 200 38 Q290 40 295 70 L305 300 Z" fill="#3a3f4b" stroke="#0b0c10" stroke-width="5"/>
+      <path d="M118 290 L126 80 M282 290 L274 80" stroke="#c4242f" stroke-width="10" stroke-linecap="round"/>
+      <g id="corpo">
+        <!-- pescoço e camisa -->
+        <rect x="178" y="205" width="44" height="45" fill="#b97c55"/>
+        <path d="M70 300 Q75 240 150 232 L178 228 L200 285 L222 228 L250 232 Q325 240 330 300 Z" fill="#1e2229" stroke="#0b0c10" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M178 228 L200 285 L222 228" fill="#b97c55" stroke="#0b0c10" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M178 228 L165 250 L190 262 M222 228 L235 250 L210 262" fill="none" stroke="#2d333d" stroke-width="5"/>
+        <circle cx="200" cy="292" r="3.5" fill="#d9d9d9"/>
+        <g id="cabeca">
+          <g id="arrepio"></g>
+          <!-- rosto -->
+          <ellipse cx="200" cy="140" rx="68" ry="86" fill="#c48963" stroke="#3a2416" stroke-width="5"/>
+          <ellipse id="rubor" cx="200" cy="150" rx="62" ry="74" fill="#ff2a2a" opacity="0"/>
+          <!-- cabelo espetado -->
+          <path d="M132 120 Q126 60 160 44 L156 28 L178 40 L182 18 L198 36 L210 14 L220 36 L238 20 L236 42 L258 34 L250 54 Q275 75 268 120 Q262 92 238 84 Q205 74 168 86 Q140 94 132 120 Z"
+                fill="#1d1714" stroke="#0b0806" stroke-width="4" stroke-linejoin="round"/>
+          <!-- sobrancelhas normais -->
+          <g id="sobrN" stroke="#1d1714" stroke-width="9" stroke-linecap="round">
+            <path d="M152 114 Q168 104 186 112"/><path d="M248 114 Q232 104 214 112"/>
+          </g>
+          <!-- sobrancelhas bravas -->
+          <g id="sobr" opacity="0" stroke="#1d1714" stroke-width="10" stroke-linecap="round">
+            <path d="M150 106 L186 120"/><path d="M250 106 L214 120"/>
+          </g>
+          <!-- olhos -->
+          <g id="olhoE"><ellipse cx="170" cy="132" rx="15" ry="10" fill="#fff" stroke="#3a2416" stroke-width="3"/>
+            <circle class="pupila" cx="170" cy="132" r="7" fill="#2b1608"/></g>
+          <g id="olhoD"><ellipse cx="230" cy="132" rx="15" ry="10" fill="#fff" stroke="#3a2416" stroke-width="3"/>
+            <circle class="pupila" cx="230" cy="132" r="7" fill="#2b1608"/></g>
+          <rect id="palpE" x="153" y="120" width="34" height="0" fill="#c48963"/>
+          <rect id="palpD" x="213" y="120" width="34" height="0" fill="#c48963"/>
+          <!-- nariz -->
+          <path d="M200 135 Q196 160 188 166 Q200 172 212 166" fill="none" stroke="#3a2416" stroke-width="4" stroke-linecap="round"/>
+          <!-- bigodinho -->
+          <path d="M182 180 Q200 174 218 180" fill="none" stroke="#3b2a20" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+          <!-- boca -->
+          <ellipse id="boca" cx="200" cy="192" rx="16" ry="3" fill="#4a0f18" stroke="#3a2416" stroke-width="4"/>
+          <ellipse id="lingua" cx="200" cy="198" rx="9" ry="0" fill="#e0607a"/>
+          <path id="suor" d="M262 110 q10 18 0 25 q-10 -7 0 -25" fill="#7fd0ff" stroke="#2a6f9e" stroke-width="3" opacity="0"/>
+          <!-- fone branco -->
+          <path d="M128 140 Q120 40 200 34 Q280 40 272 140" fill="none" stroke="#eef3f7" stroke-width="16" stroke-linecap="round"/>
+          <path d="M128 140 Q120 40 200 34 Q280 40 272 140" fill="none" stroke="#b9c6d2" stroke-width="4" stroke-linecap="round" transform="translate(0 6)"/>
+          <rect x="108" y="112" width="38" height="70" rx="17" fill="#eef3f7" stroke="#8a9aa8" stroke-width="4"/>
+          <rect x="254" y="112" width="38" height="70" rx="17" fill="#eef3f7" stroke="#8a9aa8" stroke-width="4"/>
+          <rect x="114" y="130" width="8" height="34" rx="4" fill="#5fd0ff"/>
+          <rect x="278" y="130" width="8" height="34" rx="4" fill="#5fd0ff"/>
+        </g>
+        <!-- mãos -->
+        <g id="pataE"><ellipse cx="135" cy="288" rx="30" ry="18" fill="#c48963" stroke="#3a2416" stroke-width="5"/></g>
+        <g id="pataD"><ellipse cx="265" cy="288" rx="30" ry="18" fill="#c48963" stroke="#3a2416" stroke-width="5"/></g>
+      </g>
+    </svg>
+  </div>
+
+  <div id="falaClaude"><small>Claude (IA)</small><span id="falaClaudeTxt"></span></div>
+  <div id="claude">
+    <svg viewBox="0 0 120 150" aria-label="Claude, a IA">
+      <ellipse id="cSombra" cx="60" cy="142" rx="30" ry="5" fill="#000" opacity=".35"/>
+      <g id="claudeCorpo">
+        <g id="cEstrela" fill="#d97757">
+          <path d="M63.0 68.0 L64.8 24.0 Q60.0 18.7 55.2 24.0 L57.0 68.0 Z"/>
+          <path d="M62.6 69.5 L81.6 38.9 Q80.3 32.8 74.4 34.7 L57.4 66.5 Z"/>
+          <path d="M61.6 70.5 L101.2 47.0 Q103.0 40.1 96.0 38.9 L58.4 65.5 Z"/>
+          <path d="M60.1 71.0 L94.1 71.0 Q98.6 66.7 93.8 62.6 L59.9 65.0 Z"/>
+          <path d="M58.8 70.8 L98.6 89.6 Q105.4 87.3 102.4 80.8 L61.2 65.2 Z"/>
+          <path d="M57.6 69.8 L80.1 100.5 Q86.2 101.6 86.7 95.4 L62.4 66.2 Z"/>
+          <path d="M57.0 68.5 L63.3 114.1 Q68.9 118.5 72.7 112.5 L63.0 67.5 Z"/>
+          <path d="M57.1 67.1 L45.2 100.0 Q47.8 105.7 53.2 102.6 L62.9 68.9 Z"/>
+          <path d="M57.9 65.8 L24.3 95.8 Q23.8 102.9 31.0 102.7 L62.1 70.2 Z"/>
+          <path d="M59.1 65.1 L27.3 74.2 Q24.2 79.6 29.9 82.2 L60.9 70.9 Z"/>
+          <path d="M60.5 65.0 L15.5 55.3 Q9.5 59.1 13.9 64.7 L59.5 71.0 Z"/>
+          <path d="M61.9 65.7 L33.9 41.5 Q27.7 41.8 28.6 48.0 L58.1 70.3 Z"/>
+          <path d="M62.7 66.8 L47.3 27.7 Q40.8 24.8 38.5 31.6 L57.3 69.2 Z"/>
+          <circle cx="60" cy="68" r="9"/>
+        </g>
+        <!-- carinha -->
+        <g id="cRosto" style="display:none">
+          <ellipse id="cOlhoE" cx="53" cy="64" rx="3.2" ry="4.2" fill="#2a120a"/>
+          <ellipse id="cOlhoD" cx="67" cy="64" rx="3.2" ry="4.2" fill="#2a120a"/>
+          <ellipse id="cBoca" cx="60" cy="75" rx="5" ry="2" fill="#2a120a"/>
+        </g>
+        <path id="cSuor" d="M98 30 q9 14 0 20 q-9 -6 0 -20" fill="#7fd0ff" stroke="#2a6f9e" stroke-width="2.5" opacity="0"/>
+        <path id="antena" d="M0 0" fill="none"/><g id="cBraco"></g>
+      </g>
+    </svg>
+  </div>
+  <div id="teclado"></div>
+  <div id="mesa"></div>
+</div>
+
+<div class="controles">
+  <button id="btnPlay">▶ Tocar</button>
+  <button id="btnModo">💥 Estourado</button>
+  <button id="btnLoop" class="on" title="Repetir">🔁</button>
+</div>
+<div class="sinc" hidden><button id="btnSinc">🎯 Sincronizar</button><button id="btnEditar">✏️ Editar falas</button></div>
+<p class="dica">na live, o jogo travou… e o ShareX estava comendo 28 gigas</p>
+
+<div id="aviso" role="dialog" aria-modal="true" aria-labelledby="avisoT">
+  <div class="caixa">
+    <h2 id="avisoT">⚠️ AVISO ⚠️</h2>
+    <p>A versão <b>ESTOURADA</b> é MUITO alta e distorcida.<br>Abaixe o volume e tire o fone de ouvido antes de tocar!</p>
+    <div class="bts">
+      <button class="sim" id="avisoSim">Já abaixei, pode tocar</button>
+      <button class="nao" id="avisoNao">Melhor não</button>
+    </div>
+  </div>
+</div>
+
+<div id="sincro" role="dialog" aria-modal="true" aria-labelledby="sincT">
+  <div class="sc">
+    <h2 id="sincT">🎯 Sincronizar</h2>
+    <p class="scDica" id="scDica">Aperte o botão grande <b>na hora em que ouvir</b> a frase:</p>
+    <p class="scQuem" id="scQuem"></p>
+    <p class="scFrase" id="scFrase"></p>
+    <button id="scAgora">AGORA!</button>
+    <p class="scConta" id="scConta"></p>
+    <div class="scBts"><button id="scRecomecar">↺ Recomeçar</button><button id="scSair">Sair</button></div>
+  </div>
+</div>
+
+<div id="editor" role="dialog" aria-modal="true" aria-labelledby="edT">
+  <div class="ed">
+    <h2 id="edT">✏️ Editar falas</h2>
+    <p class="edDica">Toque ▶ e aperte <b>⏱</b> na hora em que a fala começa. O segundo e o texto ficam salvos.</p>
+    <div class="edTopo"><button id="edPlay">▶ Tocar</button><span id="edTempo">0,0s</span></div>
+    <div id="edLista"></div>
+    <div class="edBts">
+      <button id="edMais">+ fala</button>
+      <button id="edRestaurar">Restaurar</button>
+      <button id="edFechar">Pronto</button>
+    </div>
+  </div>
+</div>
+
+<audio id="normal" src="el-gato-completo.mp3" preload="auto" loop></audio>
+<audio id="frito" src="estourado-completo.mp3" preload="auto" loop></audio>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const sons = { normal: $('normal'), frito: $('frito') };
+let modo = 'normal';
+const som = () => sons[modo];
+
+const palco = $('palco'), fala = $('fala');
+const cabeca = $('cabeca'), corpo = $('corpo'), pataE = $('pataE'), pataD = $('pataD');
+const boca = $('boca'), lingua = $('lingua'), sobr = $('sobr'), arrepio = $('arrepio'), suor = $('suor'), rubor = $('rubor');
+const palpE = $('palpE'), palpD = $('palpD');
+const pupilas = document.querySelectorAll('.pupila');
+const janelas = ['jogo','tarefas','prints','gigas','deletar'].map($);
+const reduzir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// grade de prints do rato
+$('grade').innerHTML = Array.from({length: 30}, (_, i) => `<div style="visibility:hidden"><svg viewBox="0 0 100 60"><use href="#svgRato"/></svg><span>0${2 + (i / 12 | 0)}:${String(i * 7 % 60).padStart(2, '0')}</span></div>`).join('');
+const fotos = [...$('grade').children];
+
+// cenas no ritmo do áudio (segundos)
+// tempos tirados do vídeo da live (o que ele faz em cada segundo do áudio)
+const cenas = [
+  { de: 0,     ate: 3.4,  tela: 'jogo' },
+  { de: 3.4,   ate: 8.4,  tela: 'tarefas' },
+  { de: 8.4,   ate: 10.2, tela: 'prints' },
+  { de: 10.2,  ate: 13.35,tela: 'gigas' },
+  { de: 13.35, ate: 17.1, tela: 'prints' },
+  { de: 17.1,  ate: 21.65,tela: 'tarefas' },
+  { de: 21.65, ate: 29.7, tela: 'prints' },
+  { de: 29.7,  ate: 999,  tela: 'deletar' },
+];
+// falas (segundos do áudio); dá pra mudar no ✏️ Editar falas
+// texto tirado do próprio áudio (transcrição automática) + pausas da voz
+// (boca fechada = é a voz do Claude falando)
+const FALAS_PADRAO = [
+  { quem: 'claude', seg: 0.2,  txt: 'Só que a build travou. O ShareX tá comendo 28 gigas.' },
+  { quem: 'gato',   seg: 3.6,  txt: 'QUEM TÁ COMENDO 28 GIGAS?!' },
+  { quem: 'gato',   seg: 7.25, txt: 'QUEM É O SHAREX?!' },
+  { quem: 'claude', seg: 8.4,  txt: 'O ShareX é o programa de captura de tela.' },
+  { quem: 'gato',   seg: 10.5, txt: 'QUEM É O SHAREX?!' },
+  { quem: 'claude', seg: 13.35, txt: 'É o ShareX, o app que tira print e grava tela.' },
+  { quem: 'gato',   seg: 17.1, txt: 'QUEM INSTALOU SHAREX NO MEU COMPUTADOR?!' },
+  { quem: 'claude', seg: 21.65, txt: 'Vou descobrir.' },
+  { quem: 'gato',   seg: 29.7, txt: 'O SHAREX É UM VÍRUS!' },
+  { quem: 'claude', seg: 33.4, txt: 'Não é vírus, é ferramenta de print.' },
+  { quem: 'gato',   seg: 36.1, txt: 'EU NUNCA QUIS! EU NUNCA QUIS SHAREX NO MEU COMPUTADOR!' },
+  { quem: 'gato',   seg: 40.7, txt: 'DELETA ELE AGORA!' },
+  { quem: 'claude', seg: 44.1, txt: 'Isso remove de vez.' },
+  { quem: 'gato',   seg: 47.3, txt: 'DELETA O SHAREX AGORA!' },
+  { quem: 'claude', seg: 49.6, txt: 'Já tá no forno.' },
+  { quem: 'claude', seg: 51.6, txt: 'Instalado em 8 de julho, de noite, com o admin.' },
+  { quem: 'claude', seg: 56.5, txt: 'Aberto desde 21 de novembro.' },
+  { quem: 'claude', seg: 58.6, txt: 'Não desinstalei ainda.' },
+  { quem: 'gato',   seg: 61.8, txt: 'POIS DESINSTALA AGORA!' },
+  { quem: 'claude', seg: 65.0, txt: 'Desinstalando.' },
+  { quem: 'gato',   seg: 69.3, txt: 'ISSO É COISA DO CLAUDE!' },
+  { quem: 'claude', seg: 72.4, txt: 'Pode ser.' },
+  { quem: 'gato',   seg: 73.1, txt: 'É CLARO! É ELE QUE FICA TIRANDO 10 MIL PRINTS! É ELE, NÃO SOU EU!' },
+];
+const CHAVE = 'elgato-falas11';
+let falas;
+if (!Array.isArray(falas)) falas = FALAS_PADRAO.map(f => ({ ...f }));
+function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(falas)); } catch (e) {} }
+let sincronizado = false;
+try { sincronizado = localStorage.getItem('elgato-sinc11') === '1'; } catch (e) {}
+const antes = () => 0; // falas padrão: meio segundo depois do começo da voz
+// cada balão fica até a próxima fala da mesma pessoa (máx. 7s), pra dar tempo de ler;
+// quem está falando agora fica em destaque
+function falaAtiva(quem, t) {
+  const todas = falas.filter(f => f.txt).sort((a, b) => a.seg - b.seg);
+  const minhas = todas.filter(f => f.quem === quem);
+  let f = null, i = -1;
+  minhas.forEach((g, k) => { if (g.seg - antes() <= t) { f = g; i = k; } });
+  if (!f || t > f.seg + 10) return null;
+  let atual = null; todas.forEach(g => { if (g.seg - antes() <= t) atual = g; });
+  return { f, ultima: i === minhas.length - 1, agora: atual === f };
+}
+const num = v => v.toFixed(1).replace('.', ',');
+function desenharEditor() {
+  const L = $('edLista'); L.textContent = '';
+  falas.sort((a, b) => a.seg - b.seg).forEach((f, i) => {
+    const d = document.createElement('div'); d.className = 'linha';
+    const sel = document.createElement('select');
+    [['gato', 'El Gato'], ['claude', 'Claude']].forEach(([v, n]) => { const o = new Option(n, v); o.selected = f.quem === v; sel.add(o); });
+    sel.onchange = () => { f.quem = sel.value; salvar(); };
+    const seg = document.createElement('input'); seg.type = 'number'; seg.step = '0.1'; seg.min = '0'; seg.value = f.seg; seg.setAttribute('aria-label', 'segundo');
+    seg.onchange = () => { f.seg = Math.max(0, parseFloat(seg.value) || 0); salvar(); desenharEditor(); };
+    const agora = document.createElement('button'); agora.textContent = '⏱'; agora.title = 'Marcar agora';
+    agora.onclick = () => { f.seg = Math.round(som().currentTime * 10) / 10; salvar(); desenharEditor(); };
+    const txt = document.createElement('input'); txt.type = 'text'; txt.value = f.txt; txt.setAttribute('aria-label', 'texto da fala');
+    txt.oninput = () => { f.txt = txt.value; salvar(); };
+    const del = document.createElement('button'); del.className = 'del'; del.textContent = '🗑'; del.title = 'Apagar';
+    del.onclick = () => { falas.splice(falas.indexOf(f), 1); salvar(); desenharEditor(); };
+    d.append(sel, seg, agora, txt, del); L.append(d);
+  });
+}
+// 🎯 sincronizar: toca do começo e a pessoa aperta AGORA em cada frase
+let scIdx = 0, scLista = [];
+function scMostrar() {
+  const f = scLista[scIdx];
+  if (!f) {
+    $('scDica').textContent = 'Pronto! As falas agora seguem o áudio.';
+    $('scQuem').textContent = ''; $('scFrase').textContent = '✅';
+    $('scAgora').style.display = 'none';
+    $('scConta').textContent = '';
+    return;
+  }
+  $('scAgora').style.display = '';
+  $('scDica').innerHTML = 'Aperte o botão grande <b>na hora em que ouvir</b> a frase:';
+  $('scQuem').textContent = f.quem === 'gato' ? 'El Gato' : 'Claude (o El Gato lê)';
+  $('scFrase').textContent = f.txt;
+  $('scConta').textContent = `frase ${scIdx + 1} de ${scLista.length}`;
+}
+async function scComecar() {
+  scLista = falas.filter(f => f.txt).sort((a, b) => a.seg - b.seg);
+  scIdx = 0; scMostrar();
+  som().pause(); som().currentTime = 0;
+  await tocar();
+}
+$('btnSinc').onclick = () => { $('sincro').classList.add('on'); scComecar(); };
+$('scAgora').onclick = () => {
+  const f = scLista[scIdx]; if (!f) return;
+  f.seg = Math.max(0, Math.round((som().currentTime - 0.25) * 100) / 100); // -0,25s: tempo de reação
+  sincronizado = true; try { localStorage.setItem('elgato-sinc11', '1'); } catch (e) {}
+  salvar(); scIdx++; scMostrar();
+};
+$('scRecomecar').onclick = scComecar;
+$('scSair').onclick = () => { $('sincro').classList.remove('on'); som().pause(); som().currentTime = 0; $('btnSinc').focus(); };
+
+$('btnEditar').onclick = () => { desenharEditor(); $('editor').classList.add('on'); };
+$('edFechar').onclick = () => { $('editor').classList.remove('on'); $('btnEditar').focus(); };
+$('edMais').onclick = () => { falas.push({ quem: 'gato', seg: Math.round(som().currentTime * 10) / 10, txt: '' }); salvar(); desenharEditor(); };
+$('edRestaurar').onclick = () => { sincronizado = false; try { localStorage.removeItem('elgato-sinc11'); } catch (e) {} falas = FALAS_PADRAO.map(f => ({ ...f })); salvar(); desenharEditor(); };
+$('edPlay').onclick = () => som().paused ? tocar() : som().pause();
+
+const frasesChat = ['KKKKKKK','KKKKKKKKKKKKK','SHAREX 💀','28 GIGAS','quem instalou?','o rato 🐭','F no PC','é vírus??','a IA tirou print kkk','8 mil prints','DELETA','SHEREX','GG',
+  'XEREX KKKKK','😂😂😂','ele tá bravo','calma gato','isso é clipe','CLIPA ISSO','alguém clipou?','o Claude tá com medo','tadinho do Claude','LMAO','💀💀💀',
+  'eu uso sharex kkk','sharex é bom mano','não é vírus gato','primeira vez aqui kkk','QUEM É O SHAREX','o rato é famoso','print do rato 🐭📸','meu deus','socorro kkkkk',
+  'ele não sabe o que é sharex','manda o claude embora','o pc vai explodir','RIP PC','pede desculpa claude','tá doido','EL GATO PISTOLA','👀','que live','hahahaha','oi chat'];
+// mensagens que combinam com cada parte da live
+const chatMomento = [
+  [0, 3.4, ['travou 💀','F no jogo','de novo travou?','o jogo do rato 🐭','28 gigas???']],
+  [3.4, 17, ['QUEM É O SHAREX','XEREX KKKKKK','sharex é de print','ele não sabe kkkk','28 GIGAS 💀','QUEM TÁ COMENDO','kkkkkkk sherex']],
+  [17, 26.9, ['QUEM INSTALOU','foi o claude','foi a IA kkk','vai descobrir 👀','QUEM INSTALOU SHAREX NO MEU COMPUTADOR']],
+  [26.9, 33.4, ['PEGOU FOGO 🔥','🔥🔥🔥','PIIIIII','o pc tá apitando','CHAMA OS BOMBEIROS','O PC EXPLODIU','é vírus 💀','VÍRUS KKKKK']],
+  [33.4, 47.3, ['não é vírus kkkk','ele nunca quis kkkk','DELETA','DELETA ELE','eu nunca quis 😭','apaga logo']],
+  [47.3, 61.8, ['DELETA O SHAREX','já tá no forno 🔥','8 de julho 👀','com o admin kkk','instalado de noite','o claude entregou tudo']],
+  [61.8, 69.3, ['DESINSTALA','tchau sharex 👋','RIP SHAREX','desinstalando...','F sharex']],
+  [69.3, 99, ['COISA DO CLAUDE','foi o claude mesmo','10 MIL PRINTS','pode ser KKKKKK','"pode ser" 💀','o claude assumiu kkk','não foi ele kkkk']],
+];
+const nomes = ['gatinho22','ratao','pedrin','luizinha','zé_pc','bia.gg','xx_mito','fã_n1','kauã_br','mariazinha','joaogamer','lulu.exe','dudu_007','manu_ttv','rafinha99',
+  'rato_oficial','print_master','sharex_fan','gabi','thiaguinho','neto.zip','vivi_gamer','tutu','leozin','carol_pc','davizinho','julinha','pedro.exe','bruninho','nick_br',
+  'mod_gato','sub_gold','anaclara','fefe','ruan_play','zezé','pietra','enzo2012','vitor_dev','lari.mp4'];
+const cores = ['#ffd23f','#2fb7e8','#ff7fa0','#9be06b','#c9a7ff','#ff9f43','#5ef1c2','#ff6b6b','#74b9ff','#fd79a8'];
+let proxChat = 0;
+function msgChat(intenso) {
+  const d = document.createElement('div');
+  d.className = 'msgChat';
+  const b = document.createElement('b');
+  b.style.color = cores[Math.random() * cores.length | 0];
+  b.textContent = nomes[Math.random() * nomes.length | 0] + ':';
+  const t = som().currentTime;
+  const m = chatMomento.find(c => t >= c[0] && t < c[1]);
+  const lista = m && Math.random() < 0.6 ? m[2] : frasesChat;
+  d.append(b, lista[Math.random() * lista.length | 0]);
+  $('chat').append(d);
+  setTimeout(() => d.remove(), 3000);
+}
+
+// áudio toca direto (sem passar pelo analisador do navegador, que acelerava o som em alguns celulares)
+// volume da voz calculado antes: 20 valores por segundo, de 0 a 35
+const VOL = 'acdfhpgculbfnqggdgmrhchtmdbeb8cddlmoglkjih98aj8agdhhccb8ghikhqofeighfg9ejeddccrofdtafrrlrsikihfdcdptia8dc9fhfaakkb897cab888bb8c9ade9ccabdddhfecffewzkhhkmokkc87889665888etxm9kzlsmsxplk8jf89hzqxfjb8ktlkfcdba99acacb8logglup98abjjmzopm56bda98856677877687987979a98988aabebhtwziijorrqqn9a778cbbebb9dkzxmkkanaenjgsmq99gtzwffdfhgliiekjaanljhfhb9b8abbjoqofb9tuskzxdbblmqrprqo50000005458hcd967bdzn65975c8psgalzvzg75544666555787865867667888988covpmiiddrplmrmhbabddcabdhecccjhgdbehigjdfjheihfiffiijjlmkgginlmlihnhklnkkmgmhkokjffljdfidhilknkkeilmjhmhkmjjojgkomnnjjgknjkfelkdeigijcgmgkmqkihjjjmnlhlfijjlkijjjimvimxovtvsj58aabufabcgnnpipzzxvpa6557675457767567757757778698898878caa98aejzidkonfrusehfabbb8aa9acdgefqz8mzzrwuoq9lfke7chqhgbjdcczppoaanon9dzejlqvortmooniecjzwb779a979vd87anpkmfbdbsssnrovqk555abb8897tzk6ad9ab7zvca9vzyn74iqc9srwm65gikqss9ml76rqyqmhmqrqpqpmh855654564667898777898899997adc9iokgitrozvfghgnkugetlda8a7aabaa99ccccc9cbcddcgdecfdegfhfikggkgeijzvmuuqqe5cegirptqqtb5ap8cxxtokqutm964555565667778777798a887a79bcjqkecistjb9opmutsma99acab9aab98cecaabgfbdcdmkgfdgkuzw6bptuqknfyzzxwwndrjpunnsuoquhbbbkrvyxqppbiejgbabfmljmfjmlgnlknlmmonkktququytqeckftxqgdcennfkgjonmggllejnhjcefdbdgbdgbgstuoghcggecnoopqqkiheccccbbcacbcdcdhgcecekjhdceihmifiootzteafmifeh98vvksqg7vxwqtjrqrsrpia8645666566557689887678776a998jzoszq6bbkqilnqfi98a979a8aaaadcececb9afefcbchefhhggifieiljkggmjchjfijllojlfgomedjjhhcilwcbsvjzibc8jyvosrpa5dturqqpsob76555666666766667978787897889bacjiejbchoolgbcewm6auyxtsrohdtuphgrjnzqcsdhhlxvi997tsse778spb8lww8erutvtzn9gdecfxseeli95321';
+const volume = t => { const c = VOL[Math.floor(t * 20)]; return c ? parseInt(c, 36) / 35 : 0; };
+async function tocar() {
+  try { await som().play(); } catch (e) {}
+}
+$('btnPlay').onclick = () => som().paused ? tocar() : som().pause();
+for (const a of Object.values(sons)) {
+  a.onplay = a.onpause = () => $('btnPlay').textContent = $('edPlay').textContent = som().paused ? '▶ Tocar' : '⏸ Pausar';
+}
+
+$('btnModo').onclick = () => {
+  if (modo === 'frito') return trocar('normal');
+  $('aviso').classList.add('on'); $('avisoSim').focus();
+};
+$('avisoSim').onclick = () => { $('aviso').classList.remove('on'); trocar('frito', true); };
+$('avisoNao').onclick = () => { $('aviso').classList.remove('on'); $('btnModo').focus(); };
+
+function trocar(novo, tocarJa) {
+  const tocando = !som().paused || tocarJa;
+  const t = som().currentTime;
+  som().pause();
+  modo = novo;
+  som().currentTime = Math.min(t, 76);
+  $('btnModo').classList.toggle('on', modo === 'frito');
+  $('btnModo').textContent = modo === 'frito' ? '😌 Normal' : '💥 Estourado';
+  document.body.classList.toggle('frito', modo === 'frito');
+  if (tocando) tocar();
+}
+
+$('btnLoop').onclick = () => {
+  const l = !sons.normal.loop;
+  sons.normal.loop = sons.frito.loop = l;
+  $('btnLoop').classList.toggle('on', l);
+};
+
+// animação
+let virar = 0, nivel = 0, anterior = performance.now(), piscar = 0, proxPiscar = 2;
+function quadro(agora) {
+  const dt = Math.min(0.05, (agora - anterior) / 1000); anterior = agora;
+  const a = som();
+  const tocando = !a.paused;
+  const t = a.currentTime; // telas
+  // desconta o atraso do som no aparelho (fone Bluetooth, celular)
+  const ta = a.currentTime;   // falas
+  if ($('editor').classList.contains('on')) $('edTempo').textContent = num(ta) + 's';
+  const fG = tocando ? falaAtiva('gato', ta) : null, fC = tocando ? falaAtiva('claude', ta) : null;
+  const cena = cenas.find(c => t < c.ate) || cenas[cenas.length - 1];
+  const lt = t - cena.de;
+  const relogio = agora / 1000;
+
+  // volume
+  const alvo = tocando ? volume(a.currentTime) * 1.1 : 0;
+  nivel += (Math.min(1, alvo) - nivel) * 0.4;
+  const fr = modo === 'frito' ? 1.8 : 1;
+
+  // tela
+  janelas.forEach(j => j.classList.toggle('on', j.id === cena.tela));
+  if (cena.tela === 'jogo') {
+    const travado = true;
+    $('travou').classList.toggle('on', travado);
+    $('tituloJogo').textContent = travado ? '(Não está respondendo)' : '';
+    if (!travado) $('rato').style.left = (10 + (Math.sin(relogio * 2) + 1) * 30) + '%';
+  }
+  if (cena.tela === 'tarefas') {
+    const p = Math.min(1, lt / 1.2);
+    $('ramSX').textContent = (28 * p).toFixed(1).replace('.', ',') + ' GB';
+    $('ramBarra').style.width = (30 + 70 * p) + '%';
+    $('linhaSX').classList.toggle('pisca', p >= 1 && Math.floor(relogio * 6) % 2 === 0);
+  }
+  if (cena.tela === 'prints') {
+    const p = t > 13.35 ? 1 : Math.max(0, Math.min(1, lt / 1.5));
+    fotos.forEach((f, i) => f.style.visibility = i < p * fotos.length ? 'visible' : 'hidden');
+    $('contador').textContent = (p >= 1 ? 'mais de 8.000' : Math.round(p * 8000).toLocaleString('pt-BR')) + ' prints';
+    $('doRato').textContent = (p >= 1 ? 'quase 6.000' : Math.round(p * 5900).toLocaleString('pt-BR')) + ' do rato · de madrugada';
+  }
+  if (cena.tela === 'gigas') {
+    $('gigasNum').style.transform = `scale(${1 + nivel * 0.4 * fr})`;
+  }
+  if (cena.tela === 'deletar') {
+    $('btnDel').classList.toggle('apertado', t > 47.3 && t < 61.8);
+    const desinst = t >= 61.8;
+    const pr = Math.min(100, Math.max(0, (t - 61.8) / 6 * 100));
+    $('msgDel').firstElementChild.textContent = desinst ? (pr >= 100 ? 'SHAREX DESINSTALADO' : 'DESINSTALANDO…') : 'É VÍRUS?!';
+    $('btnDel').textContent = desinst ? (pr >= 100 ? 'OK' : Math.round(pr) + '%') : 'DELETAR';
+    $('progDel').style.width = pr + '%';
+    $('deletar').classList.toggle('desinst', desinst);
+    $('deletar').classList.toggle('pronto', pr >= 100);
+  }
+
+  // computador pegando fogo na parte dos apitos (piii) do computador
+  // o apito (piiiii, 2375 Hz) toca de 26,9s a 29,8s no áudio
+  const tReal = a.currentTime;
+  palco.classList.toggle('fogo', tocando && tReal >= 26.9 && tReal < 33.4);
+  const apitando = tocando && tReal >= 26.9 && tReal < 29.85;
+  $('piii').classList.toggle('on', apitando);
+  $('piii').style.transform = apitando ? `translate(-50%,0) scale(${1 + Math.sin(relogio * 30) * 0.06}) rotate(${Math.sin(relogio * 22) * 4}deg)` : '';
+  $('flash').style.opacity = tocando && tReal >= 26.9 && tReal < 27.05 ? '.6' : '0';
+
+  // cursor do mouse vai até DELETAR e clica quando ele grita
+  const cur = $('cursor');
+  const mostraCursor = tocando && cena.tela === 'deletar' && t < 61.8;
+  cur.classList.toggle('on', mostraCursor);
+  if (mostraCursor) {
+    const noBotao = t > 46.6;
+    cur.style.left = noBotao ? '52%' : (40 + Math.sin(relogio * 1.3) * 18) + '%';
+    cur.style.top = noBotao ? '66%' : (45 + Math.cos(relogio * 1.1) * 15) + '%';
+  }
+  $('icoSX').classList.toggle('alerta', tocando && t > 3.4 && t < 61.8);
+  // flash de print quando aparece um novo
+  if (cena.tela === 'prints') {
+    const n = fotos.filter(f => f.style.visibility === 'visible').length;
+    if (n !== quadro.nPrints) { quadro.nPrints = n; const c = $('clique'); c.classList.remove('on'); void c.offsetWidth; c.classList.add('on'); }
+  }
+  const hh = 3 + Math.floor(t / 60), mm = Math.floor(12 + t) % 60;
+  $('hora').textContent = '0' + hh + ':' + String(mm).padStart(2, '0');
+
+  // aviso da IA
+  const iaTxt = cena.ia || '';
+  $('ia').classList.remove('on');
+  if ($('iaTexto').textContent !== iaTxt) $('iaTexto').textContent = iaTxt;
+  $('limite').classList.toggle('on', !!cena.limite);
+
+  // chat da live: mais rápido quando ele grita
+  if (tocando && relogio > proxChat) {
+    msgChat();
+    proxChat = relogio + (fG && fG.agora ? 0.18 : 0.5) / (modo === 'frito' ? 2 : 1);
+  }
+
+  // Claude falando
+  const cTxt = fC ? fC.f.txt : '';
+  const cFalaAgora = fC && fC.agora;
+  const fc = $('falaClaude');
+  fc.classList.toggle('on', !!cTxt);
+  fc.classList.toggle('apagado', !!fC && !fC.agora);
+  const cHtml = cTxt;
+  if (fc.dataset.t !== cHtml) {
+    fc.dataset.t = cHtml;
+    $('falaClaudeTxt').textContent = cTxt;
+  }
+  const cFala = cFalaAgora ? Math.abs(Math.sin(relogio * 16)) : 0;
+  $('cBoca').setAttribute('ry', (1.5 + cFala * 4).toFixed(1));
+  const medo = fG && fG.agora ? 1 : 0;
+  $('cSuor').setAttribute('opacity', medo);
+  const ct = medo && !reduzir ? (Math.random() - .5) * 4 : 0;
+  const flutua = reduzir ? 0 : Math.sin(relogio * 2.2) * 3;
+  $('claudeCorpo').setAttribute('transform', `translate(${ct} ${flutua - (cFalaAgora ? Math.abs(Math.sin(relogio * 8)) * 3 : 0)}) ${medo ? 'translate(60 130) scale(.92) translate(-60 -130)' : ''}`);
+  $('cSombra').setAttribute('rx', (30 - flutua * 1.5).toFixed(1));
+  ['cOlhoE', 'cOlhoD'].forEach(id => { $(id).setAttribute('ry', medo ? 5.5 : (Math.sin(relogio * 2.3) > .97 ? 0.6 : 4.2)); $(id).setAttribute('rx', medo ? 4.2 : 3.2); });
+  $('cBraco').setAttribute('transform', cFalaAgora ? `rotate(${Math.sin(relogio * 6) * 18} 82 106)` : (medo ? 'rotate(-30 82 106)' : ''));
+  $('cEstrela').setAttribute('transform', `rotate(${relogio * (cFalaAgora ? 60 : 12) % 360} 60 68) translate(60 68) scale(${1 + cFala * 0.08}) translate(-60 -68)`);
+  $('antena').setAttribute('fill', cFalaAgora ? (Math.floor(relogio * 4) % 2 ? '#ffd23f' : '#fff') : '#ffd23f');
+
+  // fala
+  const gTxt = fG ? fG.f.txt : '';
+  if (gTxt && fala.textContent !== gTxt) fala.textContent = gTxt;
+  fala.classList.toggle('on', !!gTxt);
+  fala.classList.toggle('apagado', !!fG && !fG.agora);
+
+  // gato
+  const bravo = fG && fG.agora ? (fG.ultima ? 2 : 1) : 0;
+  const tremor = reduzir ? 0 : bravo * nivel * 9 * fr;
+  const tx = (Math.random() - .5) * tremor, ty = (Math.random() - .5) * tremor;
+  // olha pra tela (cima) no começo, pra gente quando grita
+  const olhaTela = tocando && !bravo ? 1 : 0;
+  const giro = tocando && !bravo ? Math.sin(relogio * 3) * 3 : (bravo ? (Math.random() - .5) * nivel * 10 * fr : Math.sin(relogio * 1.5) * 2);
+  virar += ((cFalaAgora ? 1 : 0) - virar) * 0.25;
+  cabeca.setAttribute('transform', `translate(${tx - virar * 18} ${ty - bravo * nivel * 14}) rotate(${giro - virar * 8} 200 240) translate(200 0) scale(${1 - virar * 0.12} 1) translate(-200 0)`);
+  corpo.setAttribute('transform', `translate(0 ${-bravo * nivel * 10})`);
+  pupilas.forEach(p => p.setAttribute('transform', `translate(${-virar * 6} ${olhaTela ? -3 : 0})`));
+  sobr.setAttribute('opacity', bravo ? 1 : 0);
+  $('sobrN').setAttribute('opacity', bravo ? 0 : 1);
+  arrepio.setAttribute('opacity', bravo >= 1 ? 1 : 0);
+  const pegandoFogo = palco.classList.contains('fogo');
+  suor.setAttribute('opacity', tocando && (pegandoFogo || cena.tela === 'tarefas' || cena.tela === 'prints') ? 1 : 0);
+  rubor.setAttribute('opacity', (bravo * nivel * 0.35 * fr).toFixed(2));
+
+  // patas: digitam no jogo, batem na mesa quando bravo
+  const bate = bravo ? Math.abs(Math.sin(relogio * 14)) * nivel * 30 * fr : (tocando ? Math.abs(Math.sin(relogio * 18)) * 6 : 0);
+  pataE.setAttribute('transform', `translate(0 ${-bate})`);
+  pataD.setAttribute('transform', `translate(0 ${-(bravo ? Math.abs(Math.cos(relogio * 14)) * nivel * 30 * fr : bate)})`);
+
+  // vídeo de verdade do El Gato, sincronizado com o áudio
+  const cv = $('camVideo');
+  if (tocando) {
+    if (Math.abs(cv.currentTime - a.currentTime) > 0.25) cv.currentTime = a.currentTime;
+    if (cv.paused) cv.play().catch(() => {});
+  } else if (!cv.paused) cv.pause();
+
+  // boca
+  const abre = tocando ? Math.min(1, nivel * 1.6) : 0;
+  boca.setAttribute('ry', (3 + abre * 16).toFixed(1));
+  boca.setAttribute('rx', (16 + abre * 6).toFixed(1));
+  boca.setAttribute('cy', (192 + abre * 6).toFixed(1));
+  lingua.setAttribute('ry', (abre * 6).toFixed(1));
+  lingua.setAttribute('cy', (196 + abre * 12).toFixed(1));
+
+  // piscar (só quando calmo)
+  proxPiscar -= dt;
+  if (proxPiscar <= 0) { piscar = 1; proxPiscar = 2 + Math.random() * 3; }
+  piscar = Math.max(0, piscar - dt * 6);
+  const fecha = bravo ? 0 : Math.sin(piscar * Math.PI) * 24;
+  palpE.setAttribute('height', fecha); palpD.setAttribute('height', fecha);
+
+  // palco treme no estourado
+  const sacode = reduzir ? 0 : (modo === 'frito' && tocando ? nivel * 10 : bravo * nivel * 3);
+  palco.style.transform = `translate(${(Math.random() - .5) * sacode}px, ${(Math.random() - .5) * sacode}px)`;
+
+  requestAnimationFrame(quadro);
+}
+requestAnimationFrame(quadro);
+}
+</script>
+</body>
+</html>
