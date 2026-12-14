@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quem instalou o ShareX?!</title>
-<meta name="claude:search" content="Animação do meme do El Gato e o ShareX: um gato laranja de desenho no computador vê o jogo travar, descobre que o ShareX está comendo 28 GB de RAM e tirou milhares de prints de um rato, e grita &quot;Quem instalou o ShareX no meu computador?!&quot; no ritmo do áudio. Tem a versão normal e a versão estourada, com aviso de som alto.">
+<meta name="claude:search" content="Animação do meme do El Gato e o ShareX, contada como aconteceu: numa live, um gato laranja de desenho cria um jogo com uma IA, o jogo trava, a IA avisa que o ShareX está usando 28 GB de RAM, ele grita &quot;Quem instalou o ShareX no meu computador?!&quot;, acha mais de 8 mil prints do rato tirados de madrugada e descobre que foi a IA testando o jogo. Tem chat da live, versão normal e versão estourada com aviso de som alto.">
 <style>
   *{box-sizing:border-box;margin:0;padding:0;min-width:0}
   html,body{height:100%}
@@ -72,8 +72,6 @@
   #deletar .msg b{font-size:1.6em}
   #btnDel{background:#e8364f;color:#fff;font-weight:900;padding:8px 22px;border-radius:6px;font-size:1.3em}
   #btnDel.apertado{transform:scale(.85);background:#900}
-  #rachado{position:absolute;inset:0;display:none}
-  #rachado.on{display:block}
 
   /* ---------- gato e mesa ---------- */
   #gato{position:absolute;left:50%;bottom:11%;width:62%;transform:translateX(-50%)}
@@ -111,6 +109,28 @@
   #aviso .sim{background:#e8364f;color:#fff;box-shadow:0 5px 0 #8a1020}
   #aviso .nao{background:#fff;box-shadow:0 5px 0 #999}
 
+  /* aviso da IA dentro do jogo */
+  #ia{position:absolute;right:3%;bottom:4%;width:62%;background:#fff;color:#111;border-radius:8px;
+    box-shadow:0 4px 12px rgba(0,0,0,.45);padding:6px 8px;display:none;z-index:3;border-left:5px solid #d97757}
+  #ia.on{display:block}
+  #ia small{display:block;font-weight:800;color:#d97757;margin-bottom:2px}
+  #ia p{font-weight:600;line-height:1.25}
+  #limite{display:none;margin-top:5px;background:#ffe1e1;color:#b00;font-weight:800;padding:3px 6px;border-radius:4px}
+  #limite.on{display:block}
+  #prints .info{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.8);color:#fff;padding:3px 8px;border-radius:6px;font-weight:700}
+  #prints .grade div span{position:absolute;font-size:.6em;color:#fff;background:rgba(0,0,0,.5);bottom:0;left:0;padding:0 2px}
+  #prints .grade div{position:relative}
+
+  /* live */
+  #aovivo{position:absolute;left:1%;top:-4%;z-index:6;background:#e8364f;color:#fff;font-weight:900;
+    padding:3px 10px;border-radius:6px;font-size:.85rem;display:flex;gap:6px;align-items:center}
+  #aovivo i{width:8px;height:8px;border-radius:50%;background:#fff;animation:pisca 1s infinite}
+  @keyframes pisca{50%{opacity:.2}}
+  #chat{position:absolute;right:0;top:46%;bottom:14%;width:30%;pointer-events:none;z-index:4;overflow:hidden}
+  .msgChat{position:absolute;right:0;max-width:100%;background:rgba(10,14,30,.85);border-radius:8px;padding:3px 8px;
+    font-size:.78rem;font-weight:700;animation:subir 3s linear forwards;white-space:nowrap}
+  .msgChat b{margin-right:4px}
+  @keyframes subir{from{bottom:0;opacity:1}85%{opacity:1}to{bottom:100%;opacity:0}}
   @media (prefers-reduced-motion:reduce){.gira{animation:none}}
 </style>
 </head>
@@ -119,6 +139,8 @@
 <h1>QUEM INSTALOU O SHAREX?!</h1>
 
 <div id="palco">
+  <div id="aovivo"><i></i>AO VIVO</div>
+  <div id="chat"></div>
   <div id="pe"></div>
   <div id="monitor"><div id="tela">
 
@@ -143,6 +165,7 @@
       <div class="barra"><span>Pasta: Prints do ShareX</span><span>madrugada</span></div>
       <div class="grade" id="grade"></div>
       <div id="contador">0 prints</div>
+      <div class="info" id="doRato">0 do rato</div>
     </div>
 
     <div class="janela" id="gigas">
@@ -152,12 +175,9 @@
 
     <div class="janela" id="deletar">
       <div class="msg" id="msgDel"><b>É VÍRUS?!</b><span>Desinstalar ShareX?</span><div id="btnDel">DELETAR</div></div>
-      <svg id="rachado" viewBox="0 0 100 60" preserveAspectRatio="none">
-        <path d="M50 30 L20 0 M50 30 L85 2 M50 30 L100 40 M50 30 L70 60 M50 30 L10 60 M50 30 L0 25 M35 15 L28 22 M68 14 L76 20 M60 45 L52 52"
-              stroke="#fff" stroke-width=".8" fill="none"/>
-      </svg>
     </div>
 
+    <div id="ia"><small>Claude (IA)</small><p id="iaTexto"></p><div id="limite">Você atingiu o limite do seu plano</div></div>
   </div></div>
 
   <div id="fala"></div>
@@ -232,7 +252,7 @@
   <button id="btnModo">💥 Estourado</button>
   <button id="btnLoop" class="on" title="Repetir">🔁</button>
 </div>
-<p class="dica">aperte tocar e veja o gato descobrir quem está comendo 28 gigas</p>
+<p class="dica">na live, o jogo travou… e o ShareX estava comendo 28 gigas</p>
 
 <div id="aviso" role="dialog" aria-modal="true" aria-labelledby="avisoT">
   <div class="caixa">
@@ -264,20 +284,35 @@ const janelas = ['jogo','tarefas','prints','gigas','deletar'].map($);
 const reduzir = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // grade de prints do rato
-$('grade').innerHTML = Array.from({length: 30}, () =>
-  '<div style="visibility:hidden"><svg viewBox="0 0 100 60"><use href="#svgRato"/></svg></div>').join('');
+$('grade').innerHTML = Array.from({length: 30}, (_, i) => `<div style="visibility:hidden"><svg viewBox="0 0 100 60"><use href="#svgRato"/></svg><span>0${2 + (i / 12 | 0)}:${String(i * 7 % 60).padStart(2, '0')}</span></div>`).join('');
 const fotos = [...$('grade').children];
 
 // cenas no ritmo do áudio (segundos)
 const cenas = [
-  { ate: 5.7,  tela: 'jogo',    fala: '' },
+  { ate: 3.2,  tela: 'jogo',    fala: '' },
+  { ate: 5.7,  tela: 'jogo',    fala: '', ia: 'O jogo travou. O ShareX está usando 28 GB de memória RAM.' },
   { ate: 7.2,  tela: 'tarefas', fala: '' },
-  { ate: 11.7, tela: 'tarefas', fala: 'QUEM INSTALOU O SHAREX NO MEU COMPUTADOR?!', bravo: 1 },
+  { ate: 10.1, tela: 'tarefas', fala: 'QUEM INSTALOU O SHAREX NO MEU COMPUTADOR?!', bravo: 1 },
+  { ate: 11.7, tela: 'deletar', fala: 'É VÍRUS?! DELETA!', bravo: 2 },
   { ate: 13.2, tela: 'prints',  fala: '' },
   { ate: 16.8, tela: 'gigas',   fala: 'QUEM TÁ COMENDO 28 GIGAS?!', bravo: 1 },
-  { ate: 19.9, tela: 'deletar', fala: 'DELETA! DELETA ISSO!', bravo: 2 },
-  { ate: 99,   tela: 'deletar', fala: '' },
+  { ate: 19.9, tela: 'prints',  fala: '😡😡😡', bravo: 2, ia: 'Fui eu: testei o seu jogo e tirei os prints da tela.', limite: 1 },
+  { ate: 99,   tela: 'prints',  fala: '', ia: 'Fui eu: testei o seu jogo e tirei os prints da tela.', limite: 1 },
 ];
+const frasesChat = ['KKKKKKK','SHAREX 💀','28 GIGAS','quem instalou?','o rato 🐭','F no PC','é vírus??','a IA tirou print kkk','8 mil prints','DELETA','SHEREX','GG'];
+const nomes = ['gatinho22','ratao','pedrin','luizinha','zé_pc','bia.gg','xx_mito','fã_n1'];
+const cores = ['#ffd23f','#2fb7e8','#ff7fa0','#9be06b','#c9a7ff'];
+let proxChat = 0;
+function msgChat(intenso) {
+  const d = document.createElement('div');
+  d.className = 'msgChat';
+  const b = document.createElement('b');
+  b.style.color = cores[Math.random() * cores.length | 0];
+  b.textContent = nomes[Math.random() * nomes.length | 0] + ':';
+  d.append(b, frasesChat[Math.random() * frasesChat.length | 0]);
+  $('chat').append(d);
+  setTimeout(() => d.remove(), 3000);
+}
 
 // áudio + analisador
 let ctx, analyser, dados;
@@ -362,16 +397,26 @@ function quadro(agora) {
   if (cena.tela === 'prints') {
     const p = Math.max(0, Math.min(1, (t - 11.7) / 1.4));
     fotos.forEach((f, i) => f.style.visibility = i < p * fotos.length ? 'visible' : 'hidden');
-    $('contador').textContent = Math.round(p * 8000).toLocaleString('pt-BR') + ' prints';
+    $('contador').textContent = Math.round(p * 8127).toLocaleString('pt-BR') + ' prints';
+    $('doRato').textContent = Math.round(p * 5914).toLocaleString('pt-BR') + ' do rato · de madrugada';
   }
   if (cena.tela === 'gigas') {
     $('gigasNum').style.transform = `scale(${1 + nivel * 0.4 * fr})`;
   }
   if (cena.tela === 'deletar') {
-    const apertou = t > 18;
-    $('btnDel').classList.toggle('apertado', apertou && t < 19.9);
-    $('rachado').classList.toggle('on', t > 19.9);
-    $('msgDel').firstElementChild.textContent = t > 19.9 ? 'TCHAU SHAREX' : 'É VÍRUS?!';
+    $('btnDel').classList.toggle('apertado', t > 10.9);
+  }
+
+  // aviso da IA
+  const iaTxt = cena.ia || '';
+  $('ia').classList.toggle('on', !!iaTxt && (cena.tela !== 'jogo' || t > 3.6));
+  if ($('iaTexto').textContent !== iaTxt) $('iaTexto').textContent = iaTxt;
+  $('limite').classList.toggle('on', !!cena.limite);
+
+  // chat da live: mais rápido quando ele grita
+  if (tocando && relogio > proxChat) {
+    msgChat();
+    proxChat = relogio + (cena.bravo ? 0.25 : 0.9) / (modo === 'frito' ? 2 : 1);
   }
 
   // fala
