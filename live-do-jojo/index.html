@@ -193,8 +193,9 @@
           <div class="linha"><input id="proxData2" type="datetime-local"><button class="cinza" id="bProgramar2">Avisar</button></div>
         </div>
       </div>
-      <div class="ctrl" id="ctrlVer" hidden>
-        <button class="rosa" id="bSom">🔊 Ligar o som</button>
+      <div id="ctrlVer" hidden>
+        <div class="ctrl"><button class="rosa" id="bSom">🔊 Ligar o som</button></div>
+        <div class="mic" id="somVer"><span id="somVerTxt">🔈 Voz do Jojo</span><div class="barra"><i id="somVerNivel"></i></div></div>
       </div>
     </div>
     <aside class="chat">
@@ -532,6 +533,30 @@ const amostra = new Uint8Array(512);
   requestAnimationFrame(loopMic);
 })();
 
+// medidor de quem assiste: mostra se a voz do Jojo está chegando
+let anChegada = null, ctxVer = null;
+function medirChegada(s) {
+  const t = s.getAudioTracks()[0];
+  if (!t) { $('somVerTxt').textContent = '🔇 A live está sem microfone'; return; }
+  try {
+    ctxVer = ctxVer || new AudioContext();
+    const src = ctxVer.createMediaStreamSource(new MediaStream([t]));
+    anChegada = ctxVer.createAnalyser(); anChegada.fftSize = 512; src.connect(anChegada);
+    ctxVer.resume().catch(() => {});
+  } catch (e) {}
+}
+const amostraVer = new Uint8Array(512);
+(function loopVer() {
+  if (anChegada && !souDono) {
+    if (ctxVer.state !== 'running') ctxVer.resume().catch(() => {});
+    anChegada.getByteTimeDomainData(amostraVer);
+    let pico = 0; for (const v of amostraVer) pico = Math.max(pico, Math.abs(v - 128));
+    $('somVerNivel').style.width = Math.min(100, pico / 70 * 100) + '%';
+    $('somVerTxt').textContent = $('video').muted ? '🔇 Som desligado: toque em Ligar o som' : '🔈 Voz do Jojo';
+  }
+  requestAnimationFrame(loopVer);
+})();
+
 /* ---------- QUEM ASSISTE ---------- */
 let esperando = null;
 function entrar() {
@@ -555,6 +580,7 @@ function tentarEntrar() {
     const v = $('video'); v.srcObject = streamRecebido; v.muted = false;
     aviso(''); $('selo').hidden = false;
     v.play().then(() => somLigado(true)).catch(() => { v.muted = true; v.play().catch(() => {}); somLigado(false); });
+    medirChegada(streamRecebido);
   };
   peer.on('open', () => {
     conexao = peer.connect(CANAL, { metadata: { nome }, reliable: true });
@@ -595,7 +621,7 @@ function somLigado(lig) {
   $('bOuvir').hidden = lig || souDono;
 }
 $('bSom').onclick = () => { const v = $('video'); const lig = v.muted; somLigado(lig); v.play().catch(() => {}); };
-$('bOuvir').onclick = () => { somLigado(true); $('video').play().catch(() => {}); };
+$('bOuvir').onclick = () => { ctxVer?.resume().catch(() => {}); somLigado(true); $('video').play().catch(() => {}); };
 
 window.addEventListener('beforeunload', () => { if (souDono) enviarTodos({ t: 'fim' }); peer?.destroy(); });
 }
