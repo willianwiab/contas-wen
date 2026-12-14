@@ -308,7 +308,7 @@
       <g><circle class="brasa" cx="100" cy="100" r="3"/><circle class="brasa" cx="180" cy="95" r="2.5"/><circle class="brasa" cx="260" cy="100" r="3"/><circle class="brasa" cx="330" cy="105" r="2.5"/><circle class="brasa" cx="140" cy="105" r="2"/><circle class="brasa" cx="220" cy="100" r="2"/></g>
     </svg>
   </div>
-  <div id="piii">PIIIIII!</div>
+  <div id="piii">PIIIIIIIII!</div>
   <div id="flash"></div>
   <svg id="mic" viewBox="0 0 60 110" aria-hidden="true">
     <path d="M30 110 L30 80 L50 50" stroke="#2a2d38" stroke-width="6" fill="none" stroke-linecap="round"/>
@@ -682,12 +682,13 @@ function quadro(agora) {
   }
 
   // computador pegando fogo na parte dos apitos (piii) do computador
-  const APITOS = [58.72, 63.73, 68.73];
+  // o apito (piiiii, 2375 Hz) toca de 26,9s a 29,8s no áudio
   const tReal = a.currentTime;
-  palco.classList.toggle('fogo', tocando && tReal >= 58.3 && tReal < 72.6);
-  const apitando = tocando && APITOS.some(x => tReal >= x && tReal < x + 0.45);
+  palco.classList.toggle('fogo', tocando && tReal >= 26.9 && tReal < 33.4);
+  const apitando = tocando && tReal >= 26.9 && tReal < 29.85;
   $('piii').classList.toggle('on', apitando);
-  $('flash').style.opacity = tocando && APITOS.some(x => tReal >= x && tReal < x + 0.12) ? '.55' : '0';
+  $('piii').style.transform = apitando ? `translate(-50%,0) scale(${1 + Math.sin(relogio * 30) * 0.06}) rotate(${Math.sin(relogio * 22) * 4}deg)` : '';
+  $('flash').style.opacity = tocando && tReal >= 26.9 && tReal < 27.05 ? '.6' : '0';
 
   // aviso da IA
   const iaTxt = cena.ia || '';
