@@ -70,6 +70,12 @@
   .aviso .gira{width:42px;height:42px;border:5px solid var(--rosa);border-top-color:transparent;border-radius:50%;margin:0 auto 12px;animation:gira .9s linear infinite}
   @keyframes gira{to{transform:rotate(360deg)}}
   .aviso .conta{max-width:320px;margin:12px auto 0}
+  .ouvir{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:1.2rem;padding:16px 24px;border-radius:999px;z-index:2;animation:pulsa 1.2s ease-in-out infinite}
+  @keyframes pulsa{50%{transform:translate(-50%,-50%) scale(1.06)}}
+  .mic{display:flex;align-items:center;gap:10px;margin-top:12px;background:var(--card);padding:10px 12px;border-radius:14px;font-weight:800}
+  .mic .barra{flex:1;height:12px;border-radius:6px;background:#0b0920;overflow:hidden}
+  .mic .barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--verde),var(--amarelo),var(--verm));transition:width .08s}
+  .mic.mudo{color:var(--verm)}
   .coracoes{position:absolute;right:16px;bottom:10px;width:60px;height:70%;pointer-events:none}
   .coracoes span{position:absolute;bottom:0;font-size:1.6rem;animation:voa 2.6s ease-out forwards}
   @keyframes voa{from{transform:translateY(0) scale(.6);opacity:1}to{transform:translateY(-260px) translateX(var(--x)) scale(1.2);opacity:0}}
@@ -167,6 +173,7 @@
         <div class="ver" id="ver">👀 0</div>
         <div class="oficial" id="selo" hidden>✅ Live oficial do Jojo</div>
         <div class="coracoes" id="coracoes"></div>
+        <button class="rosa ouvir" id="bOuvir" hidden>🔊 Toque para ouvir o Jojo</button>
         <div class="aviso" id="aviso"><div><div class="gira"></div><span id="avisoTxt">Conectando…</span><div class="conta" id="contaEspera" hidden></div></div></div>
       </div>
       <div class="info"><h2 id="tituloLive">Live do Jojo</h2><span class="quem" id="quemLive"></span></div>
@@ -177,6 +184,7 @@
           <button class="cinza" id="bTroca">🖥️ Mostrar a tela</button>
           <button class="verm" id="bFim">⏹ Encerrar live</button>
         </div>
+        <div class="mic" id="mic"><span id="micTxt">🎤 Seu microfone</span><div class="barra"><i id="micNivel"></i></div></div>
         <div class="painel">
           <div class="linha"><span>🔗</span><input id="link" readonly aria-label="Link do canal"><button class="azul" id="bCopiar">Copiar link</button></div>
         </div>
@@ -373,7 +381,8 @@ async function pegarMidia(tela) {
     t.getVideoTracks()[0].onended = () => { if (souDono) trocar(false); };
     return s;
   }
-  return navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720, facingMode: 'user' }, audio: true });
+  try { return await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720, facingMode: 'user' }, audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch (e) { return navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720, facingMode: 'user' } }); }
 }
 
 async function comecar(tela) {
@@ -394,6 +403,7 @@ async function comecar(tela) {
   $('bTroca').textContent = tela ? '📷 Voltar pra câmera' : '🖥️ Mostrar a tela';
   $('bTroca').dataset.tela = tela ? '1' : '';
   aviso('Abrindo a live…');
+  medirMic();
   abrirCanal(0);
 }
 
@@ -474,7 +484,8 @@ async function trocar(tela) {
   velho.getTracks().forEach(t => t.stop());
   $('bTroca').textContent = tela ? '📷 Voltar pra câmera' : '🖥️ Mostrar a tela';
   $('bTroca').dataset.tela = tela ? '1' : '';
-  $('bMic').classList.remove('off'); $('bCam').classList.remove('off');
+  $('bMic').classList.remove('off'); $('bCam').classList.remove('off'); $('bMic').textContent = '🎤 Microfone';
+  medirMic();
 }
 $('bCamera').onclick = () => comecar(false);
 $('bTela').onclick = () => comecar(true);
@@ -492,6 +503,34 @@ $('bFim').onclick = () => {
   souDono = false; espectadores.clear();
   fimModal('Live encerrada', 'Sua live acabou. Valeu! 💜');
 };
+
+// barrinha do microfone (só pra quem faz a live ver que o som está indo)
+let ctxAudio = null, fonteMic = null, analisador = null;
+function medirMic() {
+  const t = stream?.getAudioTracks()[0];
+  if (!t) { $('mic').classList.add('mudo'); $('micTxt').textContent = '🔇 Sem microfone: libere o microfone no cadeado do site'; $('micNivel').style.width = '0'; return; }
+  $('mic').classList.remove('mudo'); $('micTxt').textContent = '🎤 Seu microfone';
+  try {
+    ctxAudio = ctxAudio || new AudioContext();
+    ctxAudio.resume().catch(() => {});
+    try { fonteMic?.disconnect(); } catch (e) {}
+    fonteMic = ctxAudio.createMediaStreamSource(new MediaStream([t]));
+    analisador = ctxAudio.createAnalyser(); analisador.fftSize = 512;
+    fonteMic.connect(analisador);
+  } catch (e) {}
+}
+const amostra = new Uint8Array(512);
+(function loopMic() {
+  if (analisador && souDono) {
+    analisador.getByteTimeDomainData(amostra);
+    let pico = 0; for (const v of amostra) pico = Math.max(pico, Math.abs(v - 128));
+    const ligado = stream?.getAudioTracks()[0]?.enabled;
+    $('micNivel').style.width = (ligado ? Math.min(100, pico / 70 * 100) : 0) + '%';
+    if (stream?.getAudioTracks()[0]) $('micTxt').textContent = ligado ? '🎤 Seu microfone' : '🔇 Você está no mudo';
+    $('mic').classList.toggle('mudo', !ligado);
+  }
+  requestAnimationFrame(loopMic);
+})();
 
 /* ---------- QUEM ASSISTE ---------- */
 let esperando = null;
@@ -513,8 +552,9 @@ function tentarEntrar() {
   peer = new Peer(ICE);
   const mostrarVideo = () => {
     if (!verificado || !streamRecebido) return;
-    const v = $('video'); v.srcObject = streamRecebido; v.muted = $('bSom').dataset.som !== '1';
-    v.play().catch(() => {}); aviso(''); $('selo').hidden = false;
+    const v = $('video'); v.srcObject = streamRecebido; v.muted = false;
+    aviso(''); $('selo').hidden = false;
+    v.play().then(() => somLigado(true)).catch(() => { v.muted = true; v.play().catch(() => {}); somLigado(false); });
   };
   peer.on('open', () => {
     conexao = peer.connect(CANAL, { metadata: { nome }, reliable: true });
@@ -549,7 +589,13 @@ function tentarEntrar() {
   });
 }
 $('bEntrar').onclick = entrar;
-$('bSom').onclick = () => { const v = $('video'); v.muted = !v.muted; $('bSom').dataset.som = v.muted ? '' : '1'; v.play().catch(() => {}); $('bSom').textContent = v.muted ? '🔊 Ligar o som' : '🔇 Desligar o som'; };
+function somLigado(lig) {
+  $('video').muted = !lig;
+  $('bSom').textContent = lig ? '🔇 Desligar o som' : '🔊 Ligar o som';
+  $('bOuvir').hidden = lig || souDono;
+}
+$('bSom').onclick = () => { const v = $('video'); const lig = v.muted; somLigado(lig); v.play().catch(() => {}); };
+$('bOuvir').onclick = () => { somLigado(true); $('video').play().catch(() => {}); };
 
 window.addEventListener('beforeunload', () => { if (souDono) enviarTodos({ t: 'fim' }); peer?.destroy(); });
 }
