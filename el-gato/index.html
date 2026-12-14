@@ -383,38 +383,41 @@ const fotos = [...$('grade').children];
 // cenas no ritmo do áudio (segundos)
 // tempos tirados do vídeo da live (o que ele faz em cada segundo do áudio)
 const cenas = [
-  { de: 0,    ate: 4.1,  tela: 'jogo' },
-  { de: 4.1,  ate: 8.2,  tela: 'tarefas' },
-  { de: 8.2,  ate: 10.4, tela: 'prints' },
-  { de: 10.4, ate: 11.75,tela: 'gigas' },
-  { de: 11.75,ate: 13.2, tela: 'prints' },
-  { de: 13.2, ate: 23.4, tela: 'deletar' },
-  ...Array.from({ length: 10 }, (_, i) => ({ de: 23.4 + i * 6, ate: 29.4 + i * 6, tela: ['tarefas', 'prints', 'gigas', 'deletar'][i % 4] })),
-  { de: 83.4, ate: 999, tela: 'deletar' },
+  { de: 0,     ate: 3.4,  tela: 'jogo' },
+  { de: 3.4,   ate: 8.4,  tela: 'tarefas' },
+  { de: 8.4,   ate: 10.2, tela: 'prints' },
+  { de: 10.2,  ate: 13.35,tela: 'gigas' },
+  { de: 13.35, ate: 17.1, tela: 'prints' },
+  { de: 17.1,  ate: 21.65,tela: 'tarefas' },
+  { de: 21.65, ate: 39.65,tela: 'prints' },
+  { de: 39.65, ate: 999,  tela: 'deletar' },
 ];
 // falas (segundos do áudio); dá pra mudar no ✏️ Editar falas
+// tempos medidos: pausas da voz no áudio + quando a boca do El Gato mexe no vídeo
+// (boca fechada = é a voz do Claude falando)
 const FALAS_PADRAO = [
   { quem: 'claude', seg: 0.2,  txt: 'Só que a build travou, o ShareX tá comendo 28 gigas, fecha ele e eu—' },
   { quem: 'gato',   seg: 3.4,  txt: 'QUEM TÁ COMENDO 28 GIGAS?!' },
   { quem: 'claude', seg: 5.65, txt: 'O ShareX, é o programa de captura de tela.' },
   { quem: 'gato',   seg: 7.25, txt: 'QUEM É O SHAREX?!' },
   { quem: 'claude', seg: 8.4,  txt: 'É o ShareX, o app que tira print e grava a tela.' },
-  { quem: 'gato',   seg: 10.65,txt: 'QUEM É O SHAREX?!' },
-  { quem: 'gato',   seg: 13.35,txt: 'QUEM INSTALOU SHAREX NO MEU COMPUTADOR?!' },
-  { quem: 'claude', seg: 14.0, txt: 'Vou descobrir.' },
-  { quem: 'gato',   seg: 14.65,txt: 'O SHAREX É UM VÍRUS!' },
-  { quem: 'claude', seg: 16.7, txt: 'Não é vírus. É ferramenta de print.' },
-  { quem: 'gato',   seg: 17.1, txt: 'EU NUNCA QUIS, EU NUNCA QUIS SHAREX NO MEU COMPUTADOR, DELETA ELE AGORA!!!' },
-  { quem: 'claude', seg: 20.15,txt: 'Isso remove de vez.' },
-  { quem: 'gato',   seg: 21.65,txt: 'DELETA O SHAREX AGORA!' },
+  { quem: 'gato',   seg: 10.2, txt: 'QUEM É O SHAREX?!' },
+  { quem: 'claude', seg: 13.35,txt: 'É o ShareX, o app que tira print e grava a tela.' },
+  { quem: 'gato',   seg: 17.1, txt: 'QUEM INSTALOU SHAREX NO MEU COMPUTADOR?!' },
+  { quem: 'claude', seg: 21.65,txt: 'Vou descobrir.' },
+  { quem: 'gato',   seg: 39.65,txt: 'O SHAREX É UM VÍRUS!' },
+  { quem: 'claude', seg: 44.1, txt: 'Não é vírus. É ferramenta de print.' },
+  { quem: 'gato',   seg: 47.3, txt: 'EU NUNCA QUIS, EU NUNCA QUIS SHAREX NO MEU COMPUTADOR, DELETA ELE AGORA!!!' },
+  { quem: 'claude', seg: 50.55,txt: 'Isso remove de vez.' },
+  { quem: 'gato',   seg: 61.8, txt: 'DELETA O SHAREX AGORA!' },
 ];
-const CHAVE = 'elgato-falas6';
+const CHAVE = 'elgato-falas7';
 let falas;
 try { falas = JSON.parse(localStorage.getItem(CHAVE)); } catch (e) {}
 if (!Array.isArray(falas)) falas = FALAS_PADRAO.map(f => ({ ...f }));
 function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(falas)); } catch (e) {} }
 let sincronizado = false;
-try { sincronizado = localStorage.getItem('elgato-sinc6') === '1'; } catch (e) {}
+try { sincronizado = localStorage.getItem('elgato-sinc7') === '1'; } catch (e) {}
 const antes = () => 0; // falas padrão: meio segundo depois do começo da voz
 // cada balão fica até a próxima fala da mesma pessoa (máx. 7s), pra dar tempo de ler;
 // quem está falando agora fica em destaque
@@ -423,7 +426,7 @@ function falaAtiva(quem, t) {
   const minhas = todas.filter(f => f.quem === quem);
   let f = null, i = -1;
   minhas.forEach((g, k) => { if (g.seg - antes() <= t) { f = g; i = k; } });
-  if (!f || t > f.seg + 7) return null;
+  if (!f || t > f.seg + 8) return null;
   let atual = null; todas.forEach(g => { if (g.seg - antes() <= t) atual = g; });
   return { f, ultima: i === minhas.length - 1, agora: atual === f };
 }
@@ -473,7 +476,7 @@ $('btnSinc').onclick = () => { $('sincro').classList.add('on'); scComecar(); };
 $('scAgora').onclick = () => {
   const f = scLista[scIdx]; if (!f) return;
   f.seg = Math.max(0, Math.round((som().currentTime - 0.25) * 100) / 100); // -0,25s: tempo de reação
-  sincronizado = true; try { localStorage.setItem('elgato-sinc6', '1'); } catch (e) {}
+  sincronizado = true; try { localStorage.setItem('elgato-sinc7', '1'); } catch (e) {}
   salvar(); scIdx++; scMostrar();
 };
 $('scRecomecar').onclick = scComecar;
@@ -482,7 +485,7 @@ $('scSair').onclick = () => { $('sincro').classList.remove('on'); som().pause();
 $('btnEditar').onclick = () => { desenharEditor(); $('editor').classList.add('on'); };
 $('edFechar').onclick = () => { $('editor').classList.remove('on'); $('btnEditar').focus(); };
 $('edMais').onclick = () => { falas.push({ quem: 'gato', seg: Math.round(som().currentTime * 10) / 10, txt: '' }); salvar(); desenharEditor(); };
-$('edRestaurar').onclick = () => { sincronizado = false; try { localStorage.removeItem('elgato-sinc6'); } catch (e) {} falas = FALAS_PADRAO.map(f => ({ ...f })); salvar(); desenharEditor(); };
+$('edRestaurar').onclick = () => { sincronizado = false; try { localStorage.removeItem('elgato-sinc7'); } catch (e) {} falas = FALAS_PADRAO.map(f => ({ ...f })); salvar(); desenharEditor(); };
 $('edPlay').onclick = () => som().paused ? tocar() : som().pause();
 
 const frasesChat = ['KKKKKKK','SHAREX 💀','28 GIGAS','quem instalou?','o rato 🐭','F no PC','é vírus??','a IA tirou print kkk','8 mil prints','DELETA','SHEREX','GG'];
@@ -572,7 +575,7 @@ function quadro(agora) {
     $('linhaSX').classList.toggle('pisca', p >= 1 && Math.floor(relogio * 6) % 2 === 0);
   }
   if (cena.tela === 'prints') {
-    const p = t > 11 && t < 23.4 ? 1 : Math.max(0, Math.min(1, lt / 1.5));
+    const p = t > 13.35 ? 1 : Math.max(0, Math.min(1, lt / 1.5));
     fotos.forEach((f, i) => f.style.visibility = i < p * fotos.length ? 'visible' : 'hidden');
     $('contador').textContent = (p >= 1 ? 'mais de 8.000' : Math.round(p * 8000).toLocaleString('pt-BR')) + ' prints';
     $('doRato').textContent = (p >= 1 ? 'quase 6.000' : Math.round(p * 5900).toLocaleString('pt-BR')) + ' do rato · de madrugada';
@@ -581,7 +584,7 @@ function quadro(agora) {
     $('gigasNum').style.transform = `scale(${1 + nivel * 0.4 * fr})`;
   }
   if (cena.tela === 'deletar') {
-    $('btnDel').classList.toggle('apertado', t > 18.3 && t < 23.4);
+    $('btnDel').classList.toggle('apertado', t > 61.8);
   }
 
   // aviso da IA
