@@ -238,6 +238,26 @@
   #flash{position:absolute;inset:0;border-radius:22px;background:#fff;opacity:0;pointer-events:none;z-index:8;transition:opacity .25s}
   #contador{top:auto;bottom:34px;right:6px}
   @media (prefers-reduced-motion:reduce){.chama,.fumaca,.brasa,#palco::before{animation:none}}
+
+  /* ===== El Gato de verdade (câmera) ===== */
+  #gato{left:55%;bottom:13.5%;width:50%;transform:translateX(-50%);z-index:3}
+  #gatoDesenho{display:none!important}
+  #cam{position:relative;aspect-ratio:440/370;border-radius:14px;overflow:hidden;background:#000;
+    border:4px solid #111318;box-shadow:0 0 0 2px #7b5cff,0 0 22px rgba(123,92,255,.7),0 10px 24px rgba(0,0,0,.6);transition:box-shadow .15s}
+  #camVideo{width:100%;height:100%;object-fit:cover;display:block;transition:filter .12s}
+  .camTag{position:absolute;left:6px;top:6px;font-family:"Bungee",system-ui;font-size:.7rem;background:rgba(0,0,0,.65);
+    padding:2px 8px;border-radius:6px;display:flex;align-items:center;gap:5px}
+  .camTag i{width:7px;height:7px;border-radius:50%;background:#e8364f;animation:pisca 1s infinite}
+  #raio{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;transition:opacity .1s;
+    background:radial-gradient(ellipse at 50% 110%,rgba(255,120,0,.9),transparent 55%),
+      radial-gradient(ellipse at 50% 40%,transparent 40%,rgba(255,30,0,.55) 100%)}
+  #laser{position:absolute;left:-5%;right:-5%;top:var(--olho,27%);height:7%;transform:translateY(-50%) scaleY(0);pointer-events:none;
+    background:linear-gradient(#ff2a00 0,#fff 42%,#fff 58%,#ff2a00 100%);border-radius:50%;
+    box-shadow:0 0 12px 4px #ff1a00,0 0 30px 10px rgba(255,40,0,.7);transition:transform .08s}
+  #gato.grita #camVideo{filter:sepia(1) saturate(7) hue-rotate(-40deg) contrast(1.25) brightness(.95)}
+  #gato.grita #raio{opacity:1}
+  #gato.grita #cam{box-shadow:0 0 0 3px #ff3b00,0 0 30px #ff2a00,0 0 70px rgba(255,60,0,.8)}
+  #gato.laser #laser{transform:translateY(-50%) scaleY(1)}
 </style>
 </head>
 <body>
@@ -319,7 +339,13 @@
   <div id="fala"></div>
 
   <div id="gato">
-    <svg viewBox="0 0 400 300" aria-label="El Gato no computador">
+    <div id="cam">
+      <video id="camVideo" poster="elgato.jpg" muted playsinline preload="auto" aria-label="El Gato na câmera da live"><source src="elgato.mp4" type="video/mp4"><source src="elgato.webm" type="video/webm"></video>
+      <div id="raio"></div>
+      <div id="laser"></div>
+      <div class="camTag"><i></i>EL GATO</div>
+    </div>
+    <svg id="gatoDesenho" viewBox="0 0 400 300" aria-hidden="true">
       <defs>
         <symbol id="svgRato" viewBox="0 0 100 60">
           <path d="M8 40 C0 40 0 30 10 32" stroke="#555" stroke-width="3" fill="none"/>
@@ -388,45 +414,33 @@
 
   <div id="falaClaude"><small>Claude (IA)</small><span id="falaClaudeTxt"></span></div>
   <div id="claude">
-    <svg viewBox="0 0 120 150" aria-label="Claude, a IA, como um robozinho">
-      <defs>
-        <radialGradient id="cCabeca" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#f09a74"/><stop offset="1" stop-color="#c8603d"/></radialGradient>
-        <linearGradient id="cVisor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2418"/><stop offset="1" stop-color="#1c100a"/></linearGradient>
-        <filter id="cBrilho" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-      </defs>
-      <ellipse id="cSombra" cx="60" cy="144" rx="30" ry="5" fill="#000" opacity=".35"/>
+    <svg viewBox="0 0 120 150" aria-label="Claude, a IA">
+      <ellipse id="cSombra" cx="60" cy="142" rx="30" ry="5" fill="#000" opacity=".35"/>
       <g id="claudeCorpo">
-        <!-- antena com estrela -->
-        <path d="M60 26 Q58 16 62 8" stroke="#7a3a22" stroke-width="4" fill="none" stroke-linecap="round"/>
-        <path id="antena" d="M62 -2 l3 6 6 1 -4.5 4.5 1 6.5 -5.5 -3 -5.5 3 1 -6.5 -4.5 -4.5 6 -1 z" fill="#ffd23f" stroke="#7a3a22" stroke-width="2" stroke-linejoin="round" filter="url(#cBrilho)"/>
-        <!-- orelhas -->
-        <rect x="2" y="46" width="12" height="26" rx="6" fill="#b85d3e" stroke="#6b3019" stroke-width="3"/>
-        <rect x="106" y="46" width="12" height="26" rx="6" fill="#b85d3e" stroke="#6b3019" stroke-width="3"/>
-        <!-- cabeça -->
-        <rect x="10" y="24" width="100" height="74" rx="32" fill="url(#cCabeca)" stroke="#6b3019" stroke-width="4"/>
-        <path d="M26 34 Q40 28 56 29" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".35" fill="none"/>
-        <!-- visor -->
-        <rect x="22" y="38" width="76" height="48" rx="22" fill="url(#cVisor)" stroke="#6b3019" stroke-width="3"/>
-        <g filter="url(#cBrilho)" fill="#ffe2b8">
-          <ellipse id="cOlhoE" cx="46" cy="58" rx="6" ry="8"/>
-          <ellipse id="cOlhoD" cx="74" cy="58" rx="6" ry="8"/>
-          <ellipse id="cBoca" cx="60" cy="75" rx="9" ry="2"/>
+        <g id="cEstrela" fill="#d97757">
+          <path d="M63.0 68.0 L64.8 24.0 Q60.0 18.7 55.2 24.0 L57.0 68.0 Z"/>
+          <path d="M62.6 69.5 L81.6 38.9 Q80.3 32.8 74.4 34.7 L57.4 66.5 Z"/>
+          <path d="M61.6 70.5 L101.2 47.0 Q103.0 40.1 96.0 38.9 L58.4 65.5 Z"/>
+          <path d="M60.1 71.0 L94.1 71.0 Q98.6 66.7 93.8 62.6 L59.9 65.0 Z"/>
+          <path d="M58.8 70.8 L98.6 89.6 Q105.4 87.3 102.4 80.8 L61.2 65.2 Z"/>
+          <path d="M57.6 69.8 L80.1 100.5 Q86.2 101.6 86.7 95.4 L62.4 66.2 Z"/>
+          <path d="M57.0 68.5 L63.3 114.1 Q68.9 118.5 72.7 112.5 L63.0 67.5 Z"/>
+          <path d="M57.1 67.1 L45.2 100.0 Q47.8 105.7 53.2 102.6 L62.9 68.9 Z"/>
+          <path d="M57.9 65.8 L24.3 95.8 Q23.8 102.9 31.0 102.7 L62.1 70.2 Z"/>
+          <path d="M59.1 65.1 L27.3 74.2 Q24.2 79.6 29.9 82.2 L60.9 70.9 Z"/>
+          <path d="M60.5 65.0 L15.5 55.3 Q9.5 59.1 13.9 64.7 L59.5 71.0 Z"/>
+          <path d="M61.9 65.7 L33.9 41.5 Q27.7 41.8 28.6 48.0 L58.1 70.3 Z"/>
+          <path d="M62.7 66.8 L47.3 27.7 Q40.8 24.8 38.5 31.6 L57.3 69.2 Z"/>
+          <circle cx="60" cy="68" r="9"/>
         </g>
-        <ellipse cx="30" cy="74" rx="5" ry="3" fill="#ff7fa0" opacity=".55"/>
-        <ellipse cx="90" cy="74" rx="5" ry="3" fill="#ff7fa0" opacity=".55"/>
-        <path id="cSuor" d="M104 22 q9 14 0 20 q-9 -6 0 -20" fill="#7fd0ff" stroke="#2a6f9e" stroke-width="2.5" opacity="0"/>
-        <!-- corpo -->
-        <rect x="36" y="98" width="48" height="34" rx="14" fill="url(#cCabeca)" stroke="#6b3019" stroke-width="4"/>
-        <circle cx="60" cy="114" r="7" fill="#1c100a" stroke="#6b3019" stroke-width="2"/>
-        <circle cx="60" cy="114" r="3.5" fill="#ffd23f" filter="url(#cBrilho)"/>
-        <!-- braços -->
-        <path d="M38 106 Q24 112 22 126" stroke="#6b3019" stroke-width="9" fill="none" stroke-linecap="round"/>
-        <path d="M38 106 Q24 112 22 126" stroke="#d97757" stroke-width="5" fill="none" stroke-linecap="round"/>
-        <g id="cBraco">
-          <path d="M82 106 Q98 100 102 86" stroke="#6b3019" stroke-width="9" fill="none" stroke-linecap="round"/>
-          <path d="M82 106 Q98 100 102 86" stroke="#d97757" stroke-width="5" fill="none" stroke-linecap="round"/>
-          <circle cx="102" cy="84" r="5" fill="#f09a74" stroke="#6b3019" stroke-width="2.5"/>
+        <!-- carinha -->
+        <g id="cRosto" style="display:none">
+          <ellipse id="cOlhoE" cx="53" cy="64" rx="3.2" ry="4.2" fill="#2a120a"/>
+          <ellipse id="cOlhoD" cx="67" cy="64" rx="3.2" ry="4.2" fill="#2a120a"/>
+          <ellipse id="cBoca" cx="60" cy="75" rx="5" ry="2" fill="#2a120a"/>
         </g>
+        <path id="cSuor" d="M98 30 q9 14 0 20 q-9 -6 0 -20" fill="#7fd0ff" stroke="#2a6f9e" stroke-width="2.5" opacity="0"/>
+        <path id="antena" d="M0 0" fill="none"/><g id="cBraco"></g>
       </g>
     </svg>
   </div>
@@ -510,41 +524,44 @@ const cenas = [
   { de: 10.2,  ate: 13.35,tela: 'gigas' },
   { de: 13.35, ate: 17.1, tela: 'prints' },
   { de: 17.1,  ate: 21.65,tela: 'tarefas' },
-  { de: 21.65, ate: 23.5, tela: 'prints' },
-  { de: 23.5,  ate: 999,  tela: 'deletar' },
+  { de: 21.65, ate: 29.7, tela: 'prints' },
+  { de: 29.7,  ate: 999,  tela: 'deletar' },
 ];
 // falas (segundos do áudio); dá pra mudar no ✏️ Editar falas
-// tempos medidos: pausas da voz no áudio + quando a boca do El Gato mexe no vídeo
+// texto tirado do próprio áudio (transcrição automática) + pausas da voz
 // (boca fechada = é a voz do Claude falando)
 const FALAS_PADRAO = [
-  { quem: 'claude', seg: 0.2,  txt: 'Só que a build travou, o ShareX tá comendo 28 gigas, fecha ele e eu—' },
-  { quem: 'gato',   seg: 3.4,  txt: 'QUEM TÁ COMENDO 28 GIGAS?!' },
-  { quem: 'claude', seg: 5.65, txt: 'O ShareX, é o programa de captura de tela.' },
+  { quem: 'claude', seg: 0.2,  txt: 'Só que a build travou. O ShareX tá comendo 28 gigas.' },
+  { quem: 'gato',   seg: 3.6,  txt: 'QUEM TÁ COMENDO 28 GIGAS?!' },
   { quem: 'gato',   seg: 7.25, txt: 'QUEM É O SHAREX?!' },
-  { quem: 'claude', seg: 8.4,  txt: 'É o ShareX, o app que tira print e grava a tela.' },
-  { quem: 'gato',   seg: 10.2, txt: 'QUEM É O SHAREX?!' },
-  { quem: 'claude', seg: 13.35,txt: 'É o ShareX, o app que tira print e grava a tela.' },
+  { quem: 'claude', seg: 8.4,  txt: 'O ShareX é o programa de captura de tela.' },
+  { quem: 'gato',   seg: 10.5, txt: 'QUEM É O SHAREX?!' },
+  { quem: 'claude', seg: 13.35, txt: 'É o ShareX, o app que tira print e grava tela.' },
   { quem: 'gato',   seg: 17.1, txt: 'QUEM INSTALOU SHAREX NO MEU COMPUTADOR?!' },
-  { quem: 'claude', seg: 21.65,txt: 'Vou descobrir.' },
-  { quem: 'gato',   seg: 23.5, txt: 'O SHAREX É UM VÍRUS!' },
-  { quem: 'claude', seg: 31.4, txt: 'Não é vírus. É ferramenta de print.' },
-  { quem: 'gato',   seg: 33.4, txt: 'EU NUNCA QUIS, EU NUNCA QUIS SHAREX NO MEU COMPUTADOR, DELETA ELE AGORA!!!' },
+  { quem: 'claude', seg: 21.65, txt: 'Vou descobrir.' },
+  { quem: 'gato',   seg: 29.7, txt: 'O SHAREX É UM VÍRUS!' },
+  { quem: 'claude', seg: 33.4, txt: 'Não é vírus, é ferramenta de print.' },
+  { quem: 'gato',   seg: 36.1, txt: 'EU NUNCA QUIS! EU NUNCA QUIS SHAREX NO MEU COMPUTADOR!' },
+  { quem: 'gato',   seg: 40.7, txt: 'DELETA ELE AGORA!' },
   { quem: 'claude', seg: 44.1, txt: 'Isso remove de vez.' },
   { quem: 'gato',   seg: 47.3, txt: 'DELETA O SHAREX AGORA!' },
-  { quem: 'claude', seg: 50.55, txt: 'Antes de apagar: achei mais de 8 mil prints na pasta.' },
-  { quem: 'claude', seg: 53.0, txt: 'Quase 6 mil são do rato, tirados de madrugada, enquanto eu testava o jogo.' },
+  { quem: 'claude', seg: 49.6, txt: 'Já tá no forno.' },
+  { quem: 'claude', seg: 51.6, txt: 'Instalado em 8 de julho, de noite, com o admin.' },
+  { quem: 'claude', seg: 56.5, txt: 'Aberto desde 21 de novembro.' },
+  { quem: 'claude', seg: 58.6, txt: 'Não desinstalei ainda.' },
   { quem: 'gato',   seg: 61.8, txt: 'POIS DESINSTALA AGORA!' },
-  { quem: 'claude', seg: 65.0, txt: 'Ok. Desinstalando o ShareX…' },
-  { quem: 'gato',   seg: 69.3, txt: 'APAGA OS PRINTS TAMBÉM!' },
-  { quem: 'gato',   seg: 72.45, txt: 'NUNCA MAIS INSTALA NADA NO MEU COMPUTADOR, ENTENDEU?!' },
+  { quem: 'claude', seg: 65.0, txt: 'Desinstalando.' },
+  { quem: 'gato',   seg: 69.3, txt: 'ISSO É COISA DO CLAUDE!' },
+  { quem: 'claude', seg: 72.4, txt: 'Pode ser.' },
+  { quem: 'gato',   seg: 73.1, txt: 'É CLARO! É ELE QUE FICA TIRANDO 10 MIL PRINTS! É ELE, NÃO SOU EU!' },
 ];
-const CHAVE = 'elgato-falas10';
+const CHAVE = 'elgato-falas11';
 let falas;
 try { falas = JSON.parse(localStorage.getItem(CHAVE)); } catch (e) {}
 if (!Array.isArray(falas)) falas = FALAS_PADRAO.map(f => ({ ...f }));
 function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(falas)); } catch (e) {} }
 let sincronizado = false;
-try { sincronizado = localStorage.getItem('elgato-sinc10') === '1'; } catch (e) {}
+try { sincronizado = localStorage.getItem('elgato-sinc11') === '1'; } catch (e) {}
 const antes = () => 0; // falas padrão: meio segundo depois do começo da voz
 // cada balão fica até a próxima fala da mesma pessoa (máx. 7s), pra dar tempo de ler;
 // quem está falando agora fica em destaque
@@ -603,7 +620,7 @@ $('btnSinc').onclick = () => { $('sincro').classList.add('on'); scComecar(); };
 $('scAgora').onclick = () => {
   const f = scLista[scIdx]; if (!f) return;
   f.seg = Math.max(0, Math.round((som().currentTime - 0.25) * 100) / 100); // -0,25s: tempo de reação
-  sincronizado = true; try { localStorage.setItem('elgato-sinc10', '1'); } catch (e) {}
+  sincronizado = true; try { localStorage.setItem('elgato-sinc11', '1'); } catch (e) {}
   salvar(); scIdx++; scMostrar();
 };
 $('scRecomecar').onclick = scComecar;
@@ -612,7 +629,7 @@ $('scSair').onclick = () => { $('sincro').classList.remove('on'); som().pause();
 $('btnEditar').onclick = () => { desenharEditor(); $('editor').classList.add('on'); };
 $('edFechar').onclick = () => { $('editor').classList.remove('on'); $('btnEditar').focus(); };
 $('edMais').onclick = () => { falas.push({ quem: 'gato', seg: Math.round(som().currentTime * 10) / 10, txt: '' }); salvar(); desenharEditor(); };
-$('edRestaurar').onclick = () => { sincronizado = false; try { localStorage.removeItem('elgato-sinc10'); } catch (e) {} falas = FALAS_PADRAO.map(f => ({ ...f })); salvar(); desenharEditor(); };
+$('edRestaurar').onclick = () => { sincronizado = false; try { localStorage.removeItem('elgato-sinc11'); } catch (e) {} falas = FALAS_PADRAO.map(f => ({ ...f })); salvar(); desenharEditor(); };
 $('edPlay').onclick = () => som().paused ? tocar() : som().pause();
 
 const frasesChat = ['KKKKKKK','SHAREX 💀','28 GIGAS','quem instalou?','o rato 🐭','F no PC','é vírus??','a IA tirou print kkk','8 mil prints','DELETA','SHEREX','GG'];
@@ -751,15 +768,16 @@ function quadro(agora) {
     $('falaClaudeTxt').textContent = cTxt;
   }
   const cFala = cFalaAgora ? Math.abs(Math.sin(relogio * 16)) : 0;
-  $('cBoca').setAttribute('ry', (2 + cFala * 7).toFixed(1));
+  $('cBoca').setAttribute('ry', (1.5 + cFala * 4).toFixed(1));
   const medo = fG && fG.agora ? 1 : 0;
   $('cSuor').setAttribute('opacity', medo);
   const ct = medo && !reduzir ? (Math.random() - .5) * 4 : 0;
   const flutua = reduzir ? 0 : Math.sin(relogio * 2.2) * 3;
   $('claudeCorpo').setAttribute('transform', `translate(${ct} ${flutua - (cFalaAgora ? Math.abs(Math.sin(relogio * 8)) * 3 : 0)}) ${medo ? 'translate(60 130) scale(.92) translate(-60 -130)' : ''}`);
   $('cSombra').setAttribute('rx', (30 - flutua * 1.5).toFixed(1));
-  ['cOlhoE', 'cOlhoD'].forEach(id => { $(id).setAttribute('ry', medo ? 10 : (Math.sin(relogio * 2.3) > .97 ? 1 : 8)); $(id).setAttribute('rx', medo ? 7.5 : 6); });
+  ['cOlhoE', 'cOlhoD'].forEach(id => { $(id).setAttribute('ry', medo ? 5.5 : (Math.sin(relogio * 2.3) > .97 ? 0.6 : 4.2)); $(id).setAttribute('rx', medo ? 4.2 : 3.2); });
   $('cBraco').setAttribute('transform', cFalaAgora ? `rotate(${Math.sin(relogio * 6) * 18} 82 106)` : (medo ? 'rotate(-30 82 106)' : ''));
+  $('cEstrela').setAttribute('transform', `rotate(${relogio * (cFalaAgora ? 60 : 12) % 360} 60 68) translate(60 68) scale(${1 + cFala * 0.08}) translate(-60 -68)`);
   $('antena').setAttribute('fill', cFalaAgora ? (Math.floor(relogio * 4) % 2 ? '#ffd23f' : '#fff') : '#ffd23f');
 
   // fala
@@ -790,6 +808,16 @@ function quadro(agora) {
   const bate = bravo ? Math.abs(Math.sin(relogio * 14)) * nivel * 30 * fr : (tocando ? Math.abs(Math.sin(relogio * 18)) * 6 : 0);
   pataE.setAttribute('transform', `translate(0 ${-bate})`);
   pataD.setAttribute('transform', `translate(0 ${-(bravo ? Math.abs(Math.cos(relogio * 14)) * nivel * 30 * fr : bate)})`);
+
+  // vídeo de verdade do El Gato, sincronizado com o áudio
+  const cv = $('camVideo');
+  if (tocando) {
+    if (Math.abs(cv.currentTime - a.currentTime) > 0.25) cv.currentTime = a.currentTime;
+    if (cv.paused) cv.play().catch(() => {});
+  } else if (!cv.paused) cv.pause();
+  const grita = !!(tocando && fG && fG.agora && (nivel > 0.35 || modo === 'frito'));
+  $('gato').classList.toggle('grita', grita || palco.classList.contains('fogo'));
+  $('gato').classList.toggle('laser', grita && nivel > 0.6 && !reduzir);
 
   // boca
   const abre = tocando ? Math.min(1, nivel * 1.6) : 0;
