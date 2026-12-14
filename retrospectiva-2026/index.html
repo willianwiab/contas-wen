@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 Foi Assim</title>
+<meta name="description" content="Uma música sobre tudo o que aconteceu em 2026: memes, coisas que ficaram famosas e os jogos do Jojo. Com o Tung Tung Tung Sahur voando no céu.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A5%81%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:17px/1.45 "Trebuchet MS",system-ui,sans-serif;color:#1d1b33;background:#fff7ed;overflow-x:hidden}
+button{font:inherit;cursor:pointer;border:0}
+/* ---------- Céu ---------- */
+.ceu{position:relative;height:100vh;min-height:560px;overflow:hidden;background:linear-gradient(#3b82f6,#7cc4ff 55%,#ffd6a5);cursor:pointer;touch-action:manipulation}
+.ceu.noite{background:linear-gradient(#0b1033,#29307a 60%,#7b4fa3)}
+.nuvem{position:absolute;width:180px;height:60px;background:#fff;border-radius:60px;opacity:.9;animation:nuvem linear infinite}
+.nuvem::before,.nuvem::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.nuvem::before{width:80px;height:80px;top:-40px;left:25px}
+.nuvem::after{width:100px;height:100px;top:-55px;left:70px}
+@keyframes nuvem{from{transform:translateX(-260px)}to{transform:translateX(calc(100vw + 260px))}}
+.titulo{position:absolute;left:0;right:0;top:7vh;text-align:center;color:#fff;z-index:3;pointer-events:none;padding:0 12px}
+.titulo h1{font-size:clamp(46px,11vw,120px);line-height:.95;font-weight:900;letter-spacing:-2px;text-shadow:0 5px 0 #e11d48,0 10px 30px rgba(0,0,0,.25)}
+.titulo p{font-weight:800;font-size:clamp(16px,2.6vw,22px);margin-top:10px;text-shadow:0 2px 6px rgba(0,0,0,.35)}
+#sahur{position:absolute;left:0;top:0;width:150px;z-index:4;will-change:transform}
+#sahur svg{width:100%;overflow:visible;display:block}
+#sahur .taco{transform-origin:118px 150px;animation:taco 1s ease-in-out infinite}
+@keyframes taco{50%{transform:rotate(-40deg)}}
+#sahur.bate .taco{animation:bate .18s 3}
+@keyframes bate{50%{transform:rotate(-80deg)}}
+#sahur .perna{animation:perna .5s ease-in-out infinite alternate}
+#sahur .perna2{animation-delay:-.5s}
+@keyframes perna{to{transform:rotate(18deg)}}
+.tung{position:absolute;z-index:5;font-weight:900;color:#fff;font-size:clamp(26px,5vw,46px);-webkit-text-stroke:2px #7c2d12;pointer-events:none;animation:tung 1s ease-out forwards;white-space:nowrap}
+@keyframes tung{from{transform:translate(-50%,-50%) scale(.3) rotate(-10deg);opacity:1}to{transform:translate(-50%,-160%) scale(1.3) rotate(8deg);opacity:0}}
+.rastro{position:absolute;z-index:3;width:14px;height:14px;border-radius:50%;background:#fff;pointer-events:none;animation:rastro 1s forwards}
+@keyframes rastro{to{transform:scale(0);opacity:0}}
+.dica{position:absolute;bottom:22px;left:0;right:0;text-align:center;z-index:3;color:#fff;font-weight:800;text-shadow:0 2px 4px rgba(0,0,0,.4);pointer-events:none}
+.dica b{display:inline-block;animation:pulsa 1.4s infinite}
+@keyframes pulsa{50%{transform:translateY(6px)}}
+/* ---------- Conteúdo ---------- */
+section{max-width:960px;margin:0 auto;padding:56px 18px}
+h2{font-size:clamp(30px,5vw,46px);font-weight:900;margin-bottom:8px;color:#e11d48}
+.sub{color:#6b5b73;margin-bottom:22px}
+/* Música */
+.player{background:#1d1b33;color:#fff;border-radius:28px;padding:22px;box-shadow:0 14px 0 #e11d48}
+.controles{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.bt{background:#fff;color:#1d1b33;border-radius:16px;padding:10px 18px;font-weight:900;box-shadow:0 4px 0 #f9a8d4}
+.bt:active{transform:translateY(3px);box-shadow:0 1px 0 #f9a8d4}
+.bt.play{background:#facc15;font-size:20px}
+.bt.link{background:#ef4444;color:#fff;box-shadow:0 4px 0 #7f1d1d;text-decoration:none;display:inline-block}
+.barra{flex:1;min-width:120px;height:10px;border-radius:10px;background:#3b3760;overflow:hidden}
+.barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,#facc15,#f472b6)}
+.letra{height:340px;overflow:hidden;position:relative;mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
+.letra ol{list-style:none;transition:transform .5s ease;padding:150px 0}
+.letra li{font-size:clamp(19px,3.2vw,27px);font-weight:800;opacity:.35;padding:6px 4px;transition:opacity .3s,transform .3s,color .3s;transform-origin:left center;cursor:pointer}
+.letra li.parte{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:#f9a8d4;opacity:.7;padding-top:18px;cursor:default}
+.letra li.agora{opacity:1;color:#facc15;transform:scale(1.04)}
+.aviso{font-size:13px;color:#a8a3c7;margin-top:12px}
+/* Cartas */
+.cartas{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.carta{perspective:900px;height:210px;cursor:pointer}
+.carta>div{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.carta.virada>div{transform:rotateY(180deg)}
+.frente,.verso{position:absolute;inset:0;border-radius:22px;padding:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;box-shadow:0 7px 0 rgba(0,0,0,.18)}
+.frente span{font-size:64px;line-height:1.1}
+.frente b{font-size:19px;margin-top:8px}
+.frente small{opacity:.7;font-size:12px;margin-top:4px}
+.verso{transform:rotateY(180deg);background:#1d1b33;color:#fff;font-size:15px}
+.carta:hover .frente{box-shadow:0 9px 0 rgba(0,0,0,.22)}
+.estrela .frente{outline:4px dashed #facc15;outline-offset:-10px}
+/* Linha do tempo */
+.tempo{position:relative;padding-left:28px}
+.tempo::before{content:"";position:absolute;left:9px;top:4px;bottom:4px;width:4px;border-radius:4px;background:linear-gradient(#f472b6,#facc15,#38bdf8)}
+.mes{position:relative;margin-bottom:22px}
+.mes::before{content:"";position:absolute;left:-26px;top:6px;width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid #e11d48}
+.mes h3{font-size:22px}
+.mes p{color:#4b4560}
+.fim{text-align:center;padding:60px 18px 90px;background:linear-gradient(#fff7ed,#fde68a)}
+.fim h2{font-size:clamp(34px,7vw,70px)}
+.fim a{color:#e11d48;font-weight:800}
+.fontes{font-size:12px;color:#8a7f95;margin-top:28px}
+.fontes a{color:#8a7f95}
+@media (prefers-reduced-motion:reduce){.nuvem{animation:none}}
+</style>
+</head>
+<body>
+
+<header class="ceu" id="ceu">
+  <div class="titulo">
+    <h1>2026<br>foi assim</h1>
+    <p>uma música sobre o ano inteiro 🎶 (toque no céu!)</p>
+  </div>
+  <div id="sahur" aria-label="Tung Tung Tung Sahur voando">
+    <svg viewBox="0 0 160 230">
+      <!-- rastro de vento -->
+      <g stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"><path d="M-30 90h-40"/><path d="M-20 120h-55"/><path d="M-30 150h-35"/></g>
+      <!-- pernas -->
+      <g stroke="#3b2414" stroke-width="7" stroke-linecap="round" fill="none">
+        <path class="perna" d="M55 178l-8 38" style="transform-origin:55px 178px"/>
+        <path class="perna perna2" d="M88 178l8 38" style="transform-origin:88px 178px"/>
+      </g>
+      <!-- corpo de tronco -->
+      <rect x="28" y="10" width="88" height="172" rx="40" fill="#b07a4a" stroke="#3b2414" stroke-width="5"/>
+      <ellipse cx="72" cy="16" rx="40" ry="11" fill="#d9a46c" stroke="#3b2414" stroke-width="4"/>
+      <ellipse cx="72" cy="16" rx="22" ry="5" fill="none" stroke="#8a5a32" stroke-width="2.5"/>
+      <g stroke="#8a5a32" stroke-width="3" fill="none" stroke-linecap="round">
+        <path d="M40 120q6 20 0 44"/><path d="M104 112q-6 24 0 50"/><path d="M60 150q4 12 0 24"/>
+      </g>
+      <!-- rosto -->
+      <ellipse cx="55" cy="62" rx="14" ry="16" fill="#fff" stroke="#3b2414" stroke-width="3"/>
+      <ellipse cx="91" cy="62" rx="14" ry="16" fill="#fff" stroke="#3b2414" stroke-width="3"/>
+      <circle cx="58" cy="65" r="6" fill="#1d1b33"/><circle cx="88" cy="65" r="6" fill="#1d1b33"/>
+      <path d="M44 42l20 6M102 42l-20 6" stroke="#3b2414" stroke-width="5" stroke-linecap="round"/>
+      <path d="M48 96q24 22 48 0z" fill="#3b2414"/>
+      <path d="M54 98h36" stroke="#fff" stroke-width="5"/>
+      <!-- braço com o taco -->
+      <path d="M32 110q-18 14-10 32" stroke="#3b2414" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <g class="taco">
+        <path d="M112 112q10 18 6 38" stroke="#3b2414" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <path d="M116 150l26-96" stroke="#3b2414" stroke-width="20" stroke-linecap="round"/>
+        <path d="M116 150l26-96" stroke="#e6c08a" stroke-width="13" stroke-linecap="round"/>
+        <path d="M118 140l4-14" stroke="#3b2414" stroke-width="10" stroke-linecap="round"/>
+      </g>
+    </svg>
+  </div>
+  <div class="dica">Toque no Tung Tung Tung Sahur! <b>👇</b></div>
+</header>
+
+<section id="musica">
+  <h2>🎤 A música</h2>
+  <p class="sub">Letra nova, feita pra cantar no ritmo de <b>As It Was</b>. Aperte o play: a batida toca e a letra vai acendendo. Se quiser a música de verdade, abra ela no YouTube e cante a letra por cima!</p>
+  <div class="player">
+    <div class="controles">
+      <button class="bt play" id="play">▶ Tocar</button>
+      <button class="bt" id="voltar">⏮ Do começo</button>
+      <a class="bt link" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=Harry+Styles+As+It+Was+official+video">▶ As It Was no YouTube</a>
+      <div class="barra"><i id="progresso"></i></div>
+    </div>
+    <div class="letra"><ol id="letra"></ol></div>
+    <p class="aviso">A batida é feita na hora pelo navegador. Toque numa linha para pular para ela.</p>
+  </div>
+</section>
+
+<section id="memes">
+  <h2>😂 Os memes do ano</h2>
+  <p class="sub">Toque em cada carta para ver o que foi.</p>
+  <div class="cartas" id="cartasMemes"></div>
+</section>
+
+<section id="coisas">
+  <h2>🧸 Coisas que ficaram famosas</h2>
+  <p class="sub">O que todo mundo queria ter (ou apertar) em 2026.</p>
+  <div class="cartas" id="cartasCoisas"></div>
+</section>
+
+<section id="jojo">
+  <h2>🎮 E no site do Jojo…</h2>
+  <p class="sub">O ano em que saíram mais de 60 jogos e sites.</p>
+  <div class="tempo" id="tempo"></div>
+</section>
+
+<footer class="fim">
+  <h2>Tchau, 2026! 👋</h2>
+  <p>Que venha 2027 com mais memes (e mais jogos).</p>
+  <p style="margin-top:14px"><a href="../jogos-do-jojo/index.html">← Voltar para os Jogos do Jojo</a></p>
+  <p class="fontes">Memes e coisas famosas tirados das retrospectivas de 2026 do Google, TikTok e Kwai e de sites de notícias, como
+  <a href="https://www.cnnbrasil.com.br/pop/google-divulga-os-memes-mais-pesquisados-pelos-brasileiros-em-2026/" target="_blank" rel="noopener">CNN Brasil</a>,
+  <a href="https://www.techtudo.com.br/listas/2026/12/memes-de-2026-relembre-20-videos-e-frases-que-fizeram-sucesso-nas-redes-edsoftwares.ghtml" target="_blank" rel="noopener">TechTudo</a> e
+  <a href="https://www.trambicast.com.br/2026/11/kwai-retrospectiva-2026-memes-trends-receitas-criadores.html" target="_blank" rel="noopener">Trambicast</a>.
+  As It Was é uma música do Harry Styles; esta página só tem uma letra nova feita por fã, sem a música original.</p>
+</footer>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+
+/* ================= Som ================= */
+let ac=null,mestre=null;
+function audio(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();mestre=ac.createGain();mestre.gain.value=.5;mestre.connect(ac.destination)}if(ac.state==='suspended')ac.resume();return ac}
+function ruido(dur){const b=ac.createBuffer(1,ac.sampleRate*dur,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=ac.createBufferSource();s.buffer=b;return s}
+function bumbo(t,f=150,vol=.9){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(40,t+.18);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(mestre);o.start(t);o.stop(t+.4)}
+function caixa(t){const s=ruido(.2),f=ac.createBiquadFilter(),g=ac.createGain();f.type='highpass';f.frequency.value=1200;g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);s.connect(f).connect(g).connect(mestre);s.start(t);s.stop(t+.2)}
+function chimbal(t,v=.08){const s=ruido(.05),f=ac.createBiquadFilter(),g=ac.createGain();f.type='highpass';f.frequency.value=7000;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.04);s.connect(f).connect(g).connect(mestre);s.start(t);s.stop(t+.05)}
+function nota(t,freq,dur,tipo,vol){const o=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();o.type=tipo;o.frequency.value=freq;f.type='lowpass';f.frequency.value=1800;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(f).connect(g).connect(mestre);o.start(t);o.stop(t+dur+.05)}
+/* o "tung tung tung" de madeira */
+function tung(n=3){audio();const t=ac.currentTime;for(let i=0;i<n;i++){bumbo(t+i*.16,240,.8);nota(t+i*.16,180,.12,'triangle',.25)}}
+
+/* ================= Céu e Tung Tung Tung Sahur ================= */
+const ceu=$('ceu'),sahur=$('sahur');
+const h=new Date().getHours();if(h<6||h>=19)ceu.classList.add('noite');
+for(let i=0;i<6;i++){const n=document.createElement('div');n.className='nuvem';n.style.top=(8+Math.random()*70)+'%';n.style.transform='scale('+(.5+Math.random()*.7)+')';n.style.animationDuration=(25+Math.random()*30)+'s';n.style.animationDelay=(-Math.random()*50)+'s';ceu.appendChild(n)}
+let alvo={x:200,y:200},pos={x:-200,y:260},vel={x:0,y:0},ultimoRastro=0,virado=false;
+function novoAlvo(){const r=ceu.getBoundingClientRect();alvo={x:40+Math.random()*(r.width-200),y:120+Math.random()*(r.height-380)}}
+novoAlvo();setInterval(novoAlvo,2600);
+let t0=performance.now();
+function voa(t){
+  const dt=Math.min(.05,(t-t0)/1000);t0=t;
+  vel.x+=(alvo.x-pos.x)*2.2*dt;vel.y+=(alvo.y-pos.y)*2.2*dt;vel.x*=.97;vel.y*=.97;
+  pos.x+=vel.x*dt*2;pos.y+=vel.y*dt*2;
+  if(Math.abs(vel.x)>15)virado=vel.x<0;
+  const balanco=Math.sin(t/300)*8,giro=Math.max(-25,Math.min(25,vel.x*.08));
+  sahur.style.transform=`translate(${pos.x}px,${pos.y+balanco}px) rotate(${giro}deg) scaleX(${virado?-1:1})`;
+  if(t-ultimoRastro>90&&Math.hypot(vel.x,vel.y)>60){ultimoRastro=t;const r=document.createElement('span');r.className='rastro';r.style.left=(pos.x+75)+'px';r.style.top=(pos.y+200+balanco)+'px';ceu.appendChild(r);setTimeout(()=>r.remove(),1000)}
+  requestAnimationFrame(voa);
+}
+requestAnimationFrame(voa);
+function textoTung(x,y,txt){const s=document.createElement('div');s.className='tung';s.textContent=txt;s.style.left=x+'px';s.style.top=y+'px';ceu.appendChild(s);setTimeout(()=>s.remove(),1000)}
+const FALAS=['TUNG TUNG TUNG','SAHUR!','TUNG!','TUNG TUNG','SAAAHUR'];
+sahur.addEventListener('click',e=>{
+  e.stopPropagation();tung(3);sahur.classList.remove('bate');void sahur.offsetWidth;sahur.classList.add('bate');
+  for(let i=0;i<3;i++)setTimeout(()=>textoTung(pos.x+75+(Math.random()*80-40),pos.y+40+i*-30,FALAS[Math.floor(Math.random()*FALAS.length)]),i*160);
+  vel.y-=500;vel.x+=(Math.random()-.5)*600;
+});
+ceu.addEventListener('click',e=>{
+  const r=ceu.getBoundingClientRect();alvo={x:e.clientX-r.left-75,y:e.clientY-r.top-110};
+  tung(1);textoTung(e.clientX-r.left,e.clientY-r.top,'tung');
+});
+
+/* ================= A letra ================= */
+const LETRA=[
+ ['Começo'],
+ ['Ei, ei… é 2026!'],
+ ['Parte 1'],
+ ['Acordei e o mundo só falava "seis-sete"'],
+ ['Mãozinha pra cima e pra baixo, todo mundo repete'],
+ ['Morango cravejado brilhando na tela'],
+ ['Ninguém sabe o porquê, mas todo mundo quer ela'],
+ ['Antes do refrão'],
+ ['E o ano passou voando, nem deu pra piscar'],
+ ['Teve Copa, teve meme, teve gato a miar'],
+ ['Refrão'],
+ ['Foi assim, foi assim, dois mil e vinte e seis'],
+ ['Cada meme que bombou volta outra vez'],
+ ['Foi assim, foi assim, aperta o play'],
+ ['O ano acabou, mas o meme ficou, eu sei'],
+ ['Parte 2'],
+ ['Haaland virou montagem feita com IA'],
+ ['Mbappé de ditador aparecia todo dia'],
+ ['"Cala a boca, arrogante" virou bordão'],
+ ['E pra vergonha alheia a gente só dizia "son"'],
+ ['Antes do refrão'],
+ ['Na Copa do Mundo a foto antiga voltou'],
+ ['Messi com o Lamine bebê, a internet chorou'],
+ ['Refrão'],
+ ['Foi assim, foi assim, dois mil e vinte e seis'],
+ ['Cada meme que bombou volta outra vez'],
+ ['Foi assim, foi assim, aperta o play'],
+ ['O ano acabou, mas o meme ficou, eu sei'],
+ ['Tung Tung Tung!'],
+ ['Olha pro céu, quem tá voando ali?'],
+ ['É o Tung Tung Tung Sahur com o taco, eu vi!'],
+ ['Tung, tung, tung, ele bate no tambor'],
+ ['Sahur lá no céu, o rei do brainrot chegou'],
+ ['Ponte'],
+ ['Squishy de apertar, NeeDoh na mão'],
+ ['Labubu pendurada em todo mochilão'],
+ ['O macaquinho Punch abraçado na pelúcia'],
+ ['Capivara tranquila, sem nenhuma angústia'],
+ ['Gatinho dançando feito por IA'],
+ ['"2026 é o novo 2016"… Será?'],
+ ['Parte 3'],
+ ['E no site do Jojo também teve história'],
+ ['Fábrica de Emojis, Pokégotchi na memória'],
+ ['O El Gato gritou: "quem instalou o ShareX?"'],
+ ['E a contagem do Natal congelou de vez'],
+ ['Refrão final'],
+ ['Foi assim, foi assim, dois mil e vinte e seis'],
+ ['Cada meme que bombou volta outra vez'],
+ ['Foi assim, foi assim, aperta o play'],
+ ['O ano acabou, mas o meme ficou, eu sei'],
+ ['Tung, tung, tung… foi assim. 🥁'],
+];
+const PARTES=new Set(['Começo','Parte 1','Antes do refrão','Refrão','Parte 2','Tung Tung Tung!','Ponte','Parte 3','Refrão final']);
+const ol=$('letra'),linhas=[];
+LETRA.forEach(([t])=>{const li=document.createElement('li');li.textContent=t;if(PARTES.has(t))li.className='parte';else{li.dataset.i=linhas.length;linhas.push(li);li.onclick=()=>pular(+li.dataset.i)}ol.appendChild(li)});
+
+/* ================= A batida (174 batidas por minuto, 2 compassos por linha) ================= */
+const BPM=174,BATIDA=60/BPM,POR_LINHA=8;
+const ACORDES=[[174.6,220,261.6],[196,246.9,293.7],[164.8,196,246.9],[220,261.6,329.6]]; // Fá, Sol, Mi menor, Lá menor
+let tocando=false,inicio=0,proxBatida=0,batidaN=0,linhaAtual=-1,agenda=0;
+function marcaLinha(i){
+  if(i===linhaAtual)return;linhaAtual=i;
+  linhas.forEach((l,k)=>l.classList.toggle('agora',k===i));
+  const l=linhas[i];if(l)ol.style.transform=`translateY(${-(l.offsetTop-150)+20}px)`;
+  $('progresso').style.width=(i/(linhas.length-1)*100)+'%';
+  if(l&&/tung/i.test(l.textContent)&&tocando){tung(3)}
+}
+function agendar(){
+  while(proxBatida<ac.currentTime+.15){
+    const t=proxBatida,b=batidaN%4,compasso=Math.floor(batidaN/4),acorde=ACORDES[compasso%4];
+    if(b===0||b===2)bumbo(t);
+    if(b===1||b===3)caixa(t);
+    chimbal(t);chimbal(t+BATIDA/2,.05);
+    nota(t,acorde[0]/2,BATIDA*.9,'sawtooth',.12);
+    if(b===0)acorde.forEach(f=>nota(t,f,BATIDA*3.8,'triangle',.05));
+    proxBatida+=BATIDA;batidaN++;
+  }
+  const linha=Math.floor((ac.currentTime-inicio)/(BATIDA*POR_LINHA));
+  if(linha>=linhas.length){parar(true);return}
+  marcaLinha(Math.max(0,linha));
+}
+function tocar(daLinha=0){
+  audio();tocando=true;inicio=ac.currentTime+.05-daLinha*BATIDA*POR_LINHA;proxBatida=ac.currentTime+.05;batidaN=daLinha*POR_LINHA;linhaAtual=-1;
+  clearInterval(agenda);agenda=setInterval(agendar,25);$('play').textContent='⏸ Pausar';
+}
+function parar(fim){tocando=false;clearInterval(agenda);$('play').textContent='▶ Tocar';if(fim){marcaLinha(linhas.length-1);tung(3)}}
+function pular(i){tocar(i)}
+$('play').onclick=()=>tocando?parar():tocar(Math.max(0,linhaAtual===linhas.length-1?0:linhaAtual));
+$('voltar').onclick=()=>tocar(0);
+marcaLinha(0);
+
+/* ================= Cartas ================= */
+const MEMES=[
+ ['🥁','Tung Tung Tung Sahur','o rei do brainrot','O tronco de madeira com um taco que faz "tung tung tung". Começou em 2025 e em 2026 continuou em todo lugar, com os outros personagens do brainrot italiano.','#fde68a',1],
+ ['🖐️','Seis-sete (67)','o mais buscado no Google','O número que todo mundo falava mexendo as mãos pra cima e pra baixo. Foi o meme mais pesquisado pelos brasileiros no Google em 2026.','#fecaca'],
+ ['🍓','Morango cravejado','nº 1 no TikTok','O morango "cravejado" que ficou em primeiro na retrospectiva do TikTok no Brasil.','#fbcfe8'],
+ ['⚽','Haaland com IA','Copa do Mundo','Montagens do Haaland feitas com inteligência artificial tomaram conta das redes durante a Copa.','#bfdbfe'],
+ ['🎖️','Mbappé ditador','montagem','Montagens do Mbappé como ditador ficaram entre os memes mais buscados do ano.','#c7d2fe'],
+ ['🤫','"Cala a boca, arrogante"','bordão','Bordão que nasceu de imitações do Neymar e foi parar na lista dos memes mais buscados.','#bbf7d0'],
+ ['😬','"Son"','pra vergonha alheia','A palavra que virou jeito de mostrar espanto ou vergonha alheia.','#ddd6fe'],
+ ['👶','Messi e Lamine bebê','foto antiga','A foto antiga do Messi segurando o Lamine Yamal bebê voltou a viralizar na Copa.','#a5f3fc'],
+ ['🤔','"Será?"','Kwai','O bordão "Será?" ganhou força no Kwai a partir de agosto.','#fed7aa'],
+ ['⚡','Sabor energético','top 10 do Google','A expressão "sabor energético" também entrou no top 10 de memes mais buscados.','#fef08a'],
+ ['📼','2026 é o novo 2016','nostalgia','A trend de voltar pro jeito de 2016: fotos, músicas e memes daquela época voltaram.','#e9d5ff'],
+ ['🐈','El Gato e o ShareX','meme do Jojo','"Quem instalou o ShareX?!" O El Gato surtando virou até jogo no site do Jojo.','#fecdd3'],
+];
+const COISAS=[
+ ['🫓','Squishy','o brinquedo do ano','Brinquedo macio de apertar. Virou a febre do Dia das Crianças, com modelos de pão, manteiga e dumpling.','#fef3c7'],
+ ['🧊','NeeDoh','aperta e solta','Os brinquedos de apertar NeeDoh explodiram nas redes e as vendas quase triplicaram.','#cffafe'],
+ ['🧸','Labubu','pendurada na mochila','A pelúcia colecionável de dentinhos que todo mundo pendurava na mochila e na bolsa.','#fce7f3'],
+ ['🐒','O macaquinho Punch','o bichinho do ano','Um filhote de macaco num zoológico do Japão que ficava abraçado na sua pelúcia. Todo mundo se apaixonou.','#ffedd5'],
+ ['🦫','Capivara tranquila','nada abala','Capivaras calmonas com músicas dramáticas por cima: a cara de quem não liga pra nada.','#d9f99d'],
+ ['💃','Gatinhos dançando','feitos por IA','Vídeos de gatos dançando feitos por inteligência artificial em todo lugar.','#e0e7ff'],
+ ['🏆','Figurinhas da Copa','Copa do Mundo','Ano de Copa do Mundo: álbum, figurinha e futebol em todo canto.','#dcfce7'],
+ ['🃏','Cartas Pokémon','colecionáveis','Cartas e colecionáveis de Pokémon seguiram entre os brinquedos mais procurados.','#fef9c3'],
+];
+function cartas(lista,onde){
+  lista.forEach(([e,n,s,txt,cor,estrela])=>{
+    const c=document.createElement('div');c.className='carta'+(estrela?' estrela':'');
+    c.innerHTML=`<div><div class="frente" style="background:${cor}"><span>${e}</span><b>${n}</b><small>${s}</small></div><div class="verso">${txt}</div></div>`;
+    c.onclick=()=>{c.classList.toggle('virada');if(estrela){tung(3)}};
+    $(onde).appendChild(c);
+  });
+}
+cartas(MEMES,'cartasMemes');cartas(COISAS,'cartasCoisas');
+
+/* ================= Linha do tempo do site do Jojo ================= */
+const TEMPO=[
+ ['Agosto','Nasce o Jogos do JoJo, o site com todos os jogos.'],
+ ['Setembro','O mês mais cheio: Fábrica de Emojis (1, 2 e da China), Cat City, Clipy, JojoOS, ButterPoke, Quem é esse Pokémon?, Pokégotchi, Pescaria Pokémon e o Pokémon Andarilho.'],
+ ['Outubro','Vírus Falso, Jornal do Jojo, Raivômetro, Turma do CLB, DearNite, CofreNite, GoatSim e Stop VS.'],
+ ['Novembro','Bolhas da Tabuada, Quiz de Gênio, Cifra de Trusk, Palavra Secreta e o blog de Roblox de 2016.'],
+ ['Dezembro','Crie um espectrograma, Miaugo, El Gato e o ShareX, Live do Jojo, Contagem para o Natal e a volta do Pokégotchi.'],
+];
+$('tempo').innerHTML=TEMPO.map(([m,t])=>`<div class="mes"><h3>${m}</h3><p>${t}</p></div>`).join('');
+</script>
+</body>
+</html>
