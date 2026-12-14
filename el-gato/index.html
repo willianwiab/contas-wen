@@ -315,6 +315,9 @@
     background:#fff;clip-path:polygon(0 0,0 80%,22% 62%,38% 100%,52% 94%,37% 58%,70% 58%);filter:drop-shadow(0 0 1px #000) drop-shadow(1px 1px 0 #000)}
   #cursor.on{display:block}
   @media (prefers-reduced-motion:reduce){.janela.on,.nuvem,.queijo,#rato,#gigas .num b,#icoSX.alerta{animation:none}}
+  .sinc[hidden]{display:none!important}
+  #chat{width:25%;right:.5%}
+  .msgChat{white-space:normal;font-size:.7rem;line-height:1.15;padding:3px 6px;word-break:break-word}
 </style>
 </head>
 <body>
@@ -511,7 +514,7 @@
   <button id="btnModo">💥 Estourado</button>
   <button id="btnLoop" class="on" title="Repetir">🔁</button>
 </div>
-<div class="sinc"><button id="btnSinc">🎯 Sincronizar</button><button id="btnEditar">✏️ Editar falas</button></div>
+<div class="sinc" hidden><button id="btnSinc">🎯 Sincronizar</button><button id="btnEditar">✏️ Editar falas</button></div>
 <p class="dica">na live, o jogo travou… e o ShareX estava comendo 28 gigas</p>
 
 <div id="aviso" role="dialog" aria-modal="true" aria-labelledby="avisoT">
@@ -615,7 +618,6 @@ const FALAS_PADRAO = [
 ];
 const CHAVE = 'elgato-falas11';
 let falas;
-try { falas = JSON.parse(localStorage.getItem(CHAVE)); } catch (e) {}
 if (!Array.isArray(falas)) falas = FALAS_PADRAO.map(f => ({ ...f }));
 function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(falas)); } catch (e) {} }
 let sincronizado = false;
@@ -690,9 +692,25 @@ $('edMais').onclick = () => { falas.push({ quem: 'gato', seg: Math.round(som().c
 $('edRestaurar').onclick = () => { sincronizado = false; try { localStorage.removeItem('elgato-sinc11'); } catch (e) {} falas = FALAS_PADRAO.map(f => ({ ...f })); salvar(); desenharEditor(); };
 $('edPlay').onclick = () => som().paused ? tocar() : som().pause();
 
-const frasesChat = ['KKKKKKK','SHAREX 💀','28 GIGAS','quem instalou?','o rato 🐭','F no PC','é vírus??','a IA tirou print kkk','8 mil prints','DELETA','SHEREX','GG'];
-const nomes = ['gatinho22','ratao','pedrin','luizinha','zé_pc','bia.gg','xx_mito','fã_n1'];
-const cores = ['#ffd23f','#2fb7e8','#ff7fa0','#9be06b','#c9a7ff'];
+const frasesChat = ['KKKKKKK','KKKKKKKKKKKKK','SHAREX 💀','28 GIGAS','quem instalou?','o rato 🐭','F no PC','é vírus??','a IA tirou print kkk','8 mil prints','DELETA','SHEREX','GG',
+  'XEREX KKKKK','😂😂😂','ele tá bravo','calma gato','isso é clipe','CLIPA ISSO','alguém clipou?','o Claude tá com medo','tadinho do Claude','LMAO','💀💀💀',
+  'eu uso sharex kkk','sharex é bom mano','não é vírus gato','primeira vez aqui kkk','QUEM É O SHAREX','o rato é famoso','print do rato 🐭📸','meu deus','socorro kkkkk',
+  'ele não sabe o que é sharex','manda o claude embora','o pc vai explodir','RIP PC','pede desculpa claude','tá doido','EL GATO PISTOLA','👀','que live','hahahaha','oi chat'];
+// mensagens que combinam com cada parte da live
+const chatMomento = [
+  [0, 3.4, ['travou 💀','F no jogo','de novo travou?','o jogo do rato 🐭','28 gigas???']],
+  [3.4, 17, ['QUEM É O SHAREX','XEREX KKKKKK','sharex é de print','ele não sabe kkkk','28 GIGAS 💀','QUEM TÁ COMENDO','kkkkkkk sherex']],
+  [17, 26.9, ['QUEM INSTALOU','foi o claude','foi a IA kkk','vai descobrir 👀','QUEM INSTALOU SHAREX NO MEU COMPUTADOR']],
+  [26.9, 33.4, ['PEGOU FOGO 🔥','🔥🔥🔥','PIIIIII','o pc tá apitando','CHAMA OS BOMBEIROS','O PC EXPLODIU','é vírus 💀','VÍRUS KKKKK']],
+  [33.4, 47.3, ['não é vírus kkkk','ele nunca quis kkkk','DELETA','DELETA ELE','eu nunca quis 😭','apaga logo']],
+  [47.3, 61.8, ['DELETA O SHAREX','já tá no forno 🔥','8 de julho 👀','com o admin kkk','instalado de noite','o claude entregou tudo']],
+  [61.8, 69.3, ['DESINSTALA','tchau sharex 👋','RIP SHAREX','desinstalando...','F sharex']],
+  [69.3, 99, ['COISA DO CLAUDE','foi o claude mesmo','10 MIL PRINTS','pode ser KKKKKK','"pode ser" 💀','o claude assumiu kkk','não foi ele kkkk']],
+];
+const nomes = ['gatinho22','ratao','pedrin','luizinha','zé_pc','bia.gg','xx_mito','fã_n1','kauã_br','mariazinha','joaogamer','lulu.exe','dudu_007','manu_ttv','rafinha99',
+  'rato_oficial','print_master','sharex_fan','gabi','thiaguinho','neto.zip','vivi_gamer','tutu','leozin','carol_pc','davizinho','julinha','pedro.exe','bruninho','nick_br',
+  'mod_gato','sub_gold','anaclara','fefe','ruan_play','zezé','pietra','enzo2012','vitor_dev','lari.mp4'];
+const cores = ['#ffd23f','#2fb7e8','#ff7fa0','#9be06b','#c9a7ff','#ff9f43','#5ef1c2','#ff6b6b','#74b9ff','#fd79a8'];
 let proxChat = 0;
 function msgChat(intenso) {
   const d = document.createElement('div');
@@ -700,7 +718,10 @@ function msgChat(intenso) {
   const b = document.createElement('b');
   b.style.color = cores[Math.random() * cores.length | 0];
   b.textContent = nomes[Math.random() * nomes.length | 0] + ':';
-  d.append(b, frasesChat[Math.random() * frasesChat.length | 0]);
+  const t = som().currentTime;
+  const m = chatMomento.find(c => t >= c[0] && t < c[1]);
+  const lista = m && Math.random() < 0.6 ? m[2] : frasesChat;
+  d.append(b, lista[Math.random() * lista.length | 0]);
   $('chat').append(d);
   setTimeout(() => d.remove(), 3000);
 }
@@ -832,7 +853,7 @@ function quadro(agora) {
   // chat da live: mais rápido quando ele grita
   if (tocando && relogio > proxChat) {
     msgChat();
-    proxChat = relogio + (fG ? 0.25 : 0.9) / (modo === 'frito' ? 2 : 1);
+    proxChat = relogio + (fG && fG.agora ? 0.18 : 0.5) / (modo === 'frito' ? 2 : 1);
   }
 
   // Claude falando
