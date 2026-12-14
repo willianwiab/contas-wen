@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compartilhar a live com o Claude</title>
+<style>
+:root{color-scheme:dark;--red:#e4002b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0e0e0e;color:#f2f2f2;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0 0 6px;border-top:8px solid #f2f2f2;padding-top:12px}
+p{color:#bbb;margin:0 0 14px;max-width:70ch}
+#palco{position:relative;aspect-ratio:16/9;background:#18181c;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:none}
+#palco.ao video{display:block}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#flash.on{animation:fl .3s}
+@keyframes fl{from{opacity:.8}to{opacity:0}}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+button,a.b{font:700 17px system-ui,sans-serif;min-height:52px;padding:0 20px;border-radius:10px;border:2px solid #f2f2f2;background:#0e0e0e;color:#f2f2f2;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button.r{background:var(--red);border-color:var(--red);color:#fff;font-size:20px;flex:1 1 260px;justify-content:center}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,a.b:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#msg{margin-top:12px;font-weight:700;min-height:1.5em}
+ol{color:#bbb;padding-left:22px}
+</style>
+</head>
+<body>
+<main>
+<h1>Compartilhar a live com o Claude</h1>
+<p>Compartilha a aba da live aqui. Quando quiser saber o que está acontecendo, aperta <b>Capturar</b> (ou a barra de espaço) e cola no narrador com Ctrl+V.</p>
+
+<div id="palco"><div id="vazio">Nenhuma tela compartilhada ainda</div><video id="v" autoplay muted playsinline></video><div id="flash"></div></div>
+
+<div class="row">
+  <button id="bTela">Compartilhar tela</button>
+  <button id="bCap" class="r" disabled>📸 Capturar e copiar</button>
+  <a class="b" href="https://claude.ai/artifact/9jVUiZbQMwp2XZekXF3GsH" target="claude-narrador" rel="noopener">Abrir o narrador</a>
+</div>
+<div id="msg"></div>
+
+<ol>
+  <li>Aperta <b>Compartilhar tela</b> e escolhe a aba ou janela da live.</li>
+  <li>Abre o <b>narrador</b> numa outra aba (botão de cima).</li>
+  <li>Aqui, aperta <b>Capturar</b>. Lá no narrador, <b>Ctrl+V</b>: o Claude explica e fala.</li>
+</ol>
+<p>Funciona no Chrome ou Edge do computador. No celular, o navegador não deixa compartilhar a tela.</p>
+</main>
+<script>
+{
+const v=document.getElementById('v'),palco=document.getElementById('palco'),msg=document.getElementById('msg'),bCap=document.getElementById('bCap'),bTela=document.getElementById('bTela');
+let stream=null;
+const diz=t=>{msg.textContent=t};
+if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){bTela.disabled=true;diz('Este navegador não deixa compartilhar a tela. Usa o Chrome ou Edge no computador.')}
+bTela.addEventListener('click',async()=>{
+  try{
+    if(stream){stream.getTracks().forEach(t=>t.stop());return}
+    stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:false});
+    v.srcObject=stream;palco.classList.add('ao');bCap.disabled=false;bTela.textContent='Parar de compartilhar';diz('Compartilhando! Agora é só capturar.');
+    stream.getVideoTracks()[0].addEventListener('ended',()=>{stream=null;v.srcObject=null;palco.classList.remove('ao');bCap.disabled=true;bTela.textContent='Compartilhar tela';diz('Parou de compartilhar.')});
+  }catch(e){diz('Não compartilhou. Tenta de novo e escolhe a aba da live.')}
+});
+async function captura(){
+  if(!stream||!v.videoWidth)return;
+  const c=document.createElement('canvas');
+  const k=Math.min(1,1600/v.videoWidth);
+  c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);
+  c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  const f=document.getElementById('flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+  try{
+    await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+    diz('Copiado! Vai no narrador e aperta Ctrl+V.');
+  }catch(e){
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='live.png';a.click();
+    diz('Não deu pra copiar, então baixei a imagem. Arrasta ela pro narrador.');
+  }
+}
+bCap.addEventListener('click',captura);
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&stream&&e.target===document.body){e.preventDefault();captura()}});
+}
+</script>
+</body>
+</html>
