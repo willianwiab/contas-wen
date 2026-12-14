@@ -12,7 +12,7 @@ O **Jogos do JoJo** reúne todos os jogos criados pelo JoJo em um único lugar, 
 
 - 🏠 **Página inicial** com fundo animado de partículas, destaques, estatísticas e linha do tempo
 - 🎮 **Página de jogos** com pesquisa, filtro por categoria/status e ordenação
-- 📄 **Página individual** para cada jogo: banner, trailer, galeria, história, controles, curiosidades, changelog, ranking e área de comentários (preparada para o futuro)
+- 📄 **Página individual** para cada jogo: banner, trailer, galeria, história, controles, curiosidades, changelog, ranking, botão de curtir e comentários de verdade
 - 🕹️ **Sobre Mim** com uma entrevista interativa em formato de chat que **gera a biografia automaticamente**
 - 🌙 Tema escuro gamer com detalhes vibrantes, animações suaves e design responsivo
 

@@ -13,7 +13,7 @@
    isso apaga o cache antigo e obriga o app a baixar tudo de novo.
    ============================================================ */
 
-const VERSAO = 'jojo-v36';
+const VERSAO = 'jojo-v37';
 const CACHE = `jogos-do-jojo-${VERSAO}`;
 
 /* Tudo o que o app precisa para abrir offline.
@@ -31,6 +31,7 @@ const ARQUIVOS_BASE = [
   './js/home.js',
   './js/games.js',
   './js/game.js',
+  './js/comentarios.js',
   './js/about.js',
   './components/header.js',
   './components/footer.js',
