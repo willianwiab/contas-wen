@@ -248,16 +248,6 @@
   .camTag{position:absolute;left:6px;top:6px;font-family:"Bungee",system-ui;font-size:.7rem;background:rgba(0,0,0,.65);
     padding:2px 8px;border-radius:6px;display:flex;align-items:center;gap:5px}
   .camTag i{width:7px;height:7px;border-radius:50%;background:#e8364f;animation:pisca 1s infinite}
-  #raio{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;transition:opacity .1s;
-    background:radial-gradient(ellipse at 50% 110%,rgba(255,120,0,.9),transparent 55%),
-      radial-gradient(ellipse at 50% 40%,transparent 40%,rgba(255,30,0,.55) 100%)}
-  #laser{position:absolute;left:-5%;right:-5%;top:var(--olho,27%);height:7%;transform:translateY(-50%) scaleY(0);pointer-events:none;
-    background:linear-gradient(#ff2a00 0,#fff 42%,#fff 58%,#ff2a00 100%);border-radius:50%;
-    box-shadow:0 0 12px 4px #ff1a00,0 0 30px 10px rgba(255,40,0,.7);transition:transform .08s}
-  #gato.grita #camVideo{filter:sepia(1) saturate(7) hue-rotate(-40deg) contrast(1.25) brightness(.95)}
-  #gato.grita #raio{opacity:1}
-  #gato.grita #cam{box-shadow:0 0 0 3px #ff3b00,0 0 30px #ff2a00,0 0 70px rgba(255,60,0,.8)}
-  #gato.laser #laser{transform:translateY(-50%) scaleY(1)}
 </style>
 </head>
 <body>
@@ -341,8 +331,6 @@
   <div id="gato">
     <div id="cam">
       <video id="camVideo" poster="elgato.jpg" muted playsinline preload="auto" aria-label="El Gato na câmera da live"><source src="elgato.mp4" type="video/mp4"><source src="elgato.webm" type="video/webm"></video>
-      <div id="raio"></div>
-      <div id="laser"></div>
       <div class="camTag"><i></i>EL GATO</div>
     </div>
     <svg id="gatoDesenho" viewBox="0 0 400 300" aria-hidden="true">
@@ -815,9 +803,6 @@ function quadro(agora) {
     if (Math.abs(cv.currentTime - a.currentTime) > 0.25) cv.currentTime = a.currentTime;
     if (cv.paused) cv.play().catch(() => {});
   } else if (!cv.paused) cv.pause();
-  const grita = !!(tocando && fG && fG.agora && (nivel > 0.35 || modo === 'frito'));
-  $('gato').classList.toggle('grita', grita || palco.classList.contains('fogo'));
-  $('gato').classList.toggle('laser', grita && nivel > 0.6 && !reduzir);
 
   // boca
   const abre = tocando ? Math.min(1, nivel * 1.6) : 0;
