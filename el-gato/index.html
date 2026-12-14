@@ -382,17 +382,15 @@ let falas;
 try { falas = JSON.parse(localStorage.getItem(CHAVE)); } catch (e) {}
 if (!Array.isArray(falas)) falas = FALAS_PADRAO.map(f => ({ ...f }));
 function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(falas)); } catch (e) {} }
+const ANTES = 0.3; // balão aparece um pouquinho antes da voz
 function falaAtiva(quem, t) {
-  const lista = falas.filter(f => f.quem === quem && f.txt).sort((a, b) => a.seg - b.seg);
-  for (let i = lista.length - 1; i >= 0; i--) {
-    const f = lista[i];
-    if (t >= f.seg) {
-      const prox = lista[i + 1] ? lista[i + 1].seg : 99;
-      const outro = falas.filter(g => g.quem !== quem && g.txt && g.seg > f.seg).reduce((m, g) => Math.min(m, g.seg), 99);
-      return t < Math.min(prox, outro + 0.6, f.seg + 4.5) ? { f, ultima: i === lista.length - 1 } : null;
-    }
-  }
-  return null;
+  // só uma fala por vez: a última que já começou
+  const lista = falas.filter(f => f.txt).sort((a, b) => a.seg - b.seg);
+  let atual = null, idx = -1;
+  lista.forEach((f, i) => { if (f.seg - ANTES <= t) { atual = f; idx = i; } });
+  if (!atual || atual.quem !== quem || t > atual.seg + 4.5) return null;
+  const doGato = lista.filter(f => f.quem === 'gato');
+  return { f: atual, ultima: atual === doGato[doGato.length - 1] };
 }
 const num = v => v.toFixed(1).replace('.', ',');
 function desenharEditor() {
