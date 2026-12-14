@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Mapinha</title>
+<link rel="stylesheet" href="leaflet/leaflet.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font-family: system-ui, -apple-system, sans-serif; }
+  #mapa { position: fixed; inset: 0; }
+
+  .cartao {
+    background: #fff; border-radius: 14px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.18);
+  }
+
+  /* busca */
+  #topo {
+    position: fixed; top: 12px; left: 12px; z-index: 1000;
+    width: min(380px, calc(100% - 24px));
+  }
+  #busca { display: flex; align-items: center; padding: 4px 4px 4px 14px; gap: 6px; }
+  #busca .logo { font-weight: 800; color: #0a8f5a; font-size: 17px; white-space: nowrap; }
+  #busca input {
+    flex: 1; min-width: 0; border: 0; outline: 0; font-size: 16px; padding: 10px 4px;
+  }
+  #busca button {
+    border: 0; background: #0a8f5a; color: #fff; border-radius: 10px;
+    padding: 9px 12px; font-size: 15px; cursor: pointer;
+  }
+  #resultados { margin-top: 8px; overflow: hidden; display: none; }
+  #resultados.aberto { display: block; }
+  #resultados div {
+    padding: 11px 14px; cursor: pointer; font-size: 14px; border-top: 1px solid #eee; line-height: 1.3;
+  }
+  #resultados div:first-child { border-top: 0; }
+  #resultados div:hover { background: #f1f8f4; }
+  #resultados b { display: block; font-size: 15px; }
+  #resultados small { color: #777; }
+
+  /* botões da direita */
+  #botoes {
+    position: fixed; right: 12px; bottom: 28px; z-index: 1000;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .botao {
+    width: 50px; height: 50px; border: 0; cursor: pointer; font-size: 22px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .botao.ativo { background: #0a8f5a; }
+
+  /* painel de lugares favoritos */
+  #painel {
+    position: fixed; left: 12px; bottom: 28px; z-index: 1000;
+    width: min(300px, calc(100% - 90px)); max-height: 45vh; overflow: auto;
+    padding: 12px 14px; display: none;
+  }
+  #painel.aberto { display: block; }
+  #painel h3 { margin: 0 0 8px; font-size: 16px; }
+  #painel .vazio { color: #888; font-size: 14px; }
+  .lugar {
+    display: flex; align-items: center; gap: 8px; padding: 8px 0;
+    border-top: 1px solid #eee; font-size: 15px;
+  }
+  .lugar span.nome { flex: 1; cursor: pointer; }
+  .lugar span.nome:hover { color: #0a8f5a; }
+  .lugar button { border: 0; background: none; cursor: pointer; font-size: 16px; color: #aaa; }
+  .lugar button:hover { color: #d33; }
+
+  /* aviso */
+  #aviso {
+    position: fixed; left: 50%; top: 80px; transform: translateX(-50%); z-index: 1100;
+    background: #333; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px;
+    opacity: 0; transition: opacity .3s; pointer-events: none; text-align: center;
+  }
+  #aviso.mostra { opacity: 1; }
+
+  /* marcadores */
+  .pino { font-size: 30px; line-height: 1; text-align: center; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
+  .eu {
+    width: 18px; height: 18px; border-radius: 50%; background: #1a73e8;
+    border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(26,115,232,.25);
+  }
+
+  /* janela de salvar lugar */
+  .salvar { font-size: 14px; min-width: 200px; }
+  .salvar input { width: 100%; padding: 8px; font-size: 15px; border: 1px solid #ccc; border-radius: 8px; margin: 6px 0; }
+  .salvar .emojis { display: flex; flex-wrap: wrap; gap: 2px; margin-bottom: 8px; }
+  .salvar .emojis button {
+    border: 2px solid transparent; background: #f4f4f4; border-radius: 8px;
+    font-size: 18px; padding: 3px 5px; cursor: pointer;
+  }
+  .salvar .emojis button.escolhido { border-color: #0a8f5a; background: #e3f5ec; }
+  .salvar .ok {
+    width: 100%; border: 0; background: #0a8f5a; color: #fff; padding: 9px;
+    border-radius: 8px; font-size: 15px; cursor: pointer;
+  }
+  .leaflet-popup-content-wrapper { border-radius: 12px; }
+</style>
+</head>
+<body>
+<div id="mapa"></div>
+
+<div id="topo">
+  <form id="busca" class="cartao">
+    <span class="logo">Mapinha</span>
+    <input id="campo" type="search" placeholder="Procurar um lugar…" autocomplete="off">
+    <button type="submit" title="Procurar">🔍</button>
+  </form>
+  <div id="resultados" class="cartao"></div>
+</div>
+
+<div id="botoes">
+  <button id="btnLugares" class="botao cartao" title="Meus lugares">⭐</button>
+  <button id="btnSatelite" class="botao cartao" title="Visão de satélite">🛰️</button>
+  <button id="btnEu" class="botao cartao" title="Onde eu estou">📍</button>
+</div>
+
+<div id="painel" class="cartao">
+  <h3>⭐ Meus lugares</h3>
+  <div id="lista"></div>
+</div>
+
+<div id="aviso"></div>
+
+<script src="leaflet/leaflet.js"></script>
+<script>
+  // ---------- mapa ----------
+  const ultimaVista = JSON.parse(localStorage.getItem('mapinha-vista') || 'null');
+  const mapa = L.map('mapa', { zoomControl: false })
+    .setView(ultimaVista ? ultimaVista.c : [-15.8, -47.9], ultimaVista ? ultimaVista.z : 4);
+  L.control.zoom({ position: 'topright' }).addTo(mapa);
+
+  const ruas = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  }).addTo(mapa);
+  const satelite = L.layerGroup([
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19, attribution: 'Imagens &copy; Esri'
+    }),
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19
+    })
+  ]);
+
+  mapa.on('moveend', () => {
+    const c = mapa.getCenter();
+    localStorage.setItem('mapinha-vista', JSON.stringify({ c: [c.lat, c.lng], z: mapa.getZoom() }));
+  });
+
+  function avisar(texto) {
+    const a = document.getElementById('aviso');
+    a.textContent = texto;
+    a.classList.add('mostra');
+    clearTimeout(avisar.t);
+    avisar.t = setTimeout(() => a.classList.remove('mostra'), 2800);
+  }
+
+  function pino(emoji) {
+    return L.divIcon({ className: '', html: `<div class="pino">${emoji}</div>`, iconSize: [34, 34], iconAnchor: [17, 32], popupAnchor: [0, -28] });
+  }
+
+  function escapar(t) {
+    return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  // ---------- satélite ----------
+  const btnSatelite = document.getElementById('btnSatelite');
+  btnSatelite.onclick = () => {
+    if (mapa.hasLayer(ruas)) {
+      mapa.removeLayer(ruas); satelite.addTo(mapa);
+      btnSatelite.textContent = '🗺️'; btnSatelite.title = 'Mapa normal';
+    } else {
+      mapa.removeLayer(satelite); ruas.addTo(mapa);
+      btnSatelite.textContent = '🛰️'; btnSatelite.title = 'Visão de satélite';
+    }
+  };
+
+  // ---------- onde eu estou ----------
+  let marcaEu = null;
+  document.getElementById('btnEu').onclick = () => {
+    if (!navigator.geolocation) return avisar('Seu navegador não sabe onde você está.');
+    avisar('Procurando você…');
+    navigator.geolocation.getCurrentPosition(pos => {
+      const p = [pos.coords.latitude, pos.coords.longitude];
+      if (marcaEu) marcaEu.remove();
+      marcaEu = L.marker(p, { icon: L.divIcon({ className: '', html: '<div class="eu"></div>', iconSize: [24, 24], iconAnchor: [12, 12] }) })
+        .addTo(mapa).bindPopup('Você está aqui!');
+      mapa.flyTo(p, 16);
+      avisar('Achei você!');
+    }, () => avisar('Não deu pra achar você. Precisa deixar o site ver sua localização.'),
+    { enableHighAccuracy: true, timeout: 15000 });
+  };
+
+  // ---------- busca ----------
+  const campo = document.getElementById('campo');
+  const resultados = document.getElementById('resultados');
+  let marcaBusca = null;
+
+  document.getElementById('busca').onsubmit = async (e) => {
+    e.preventDefault();
+    const q = campo.value.trim();
+    if (!q) return;
+    resultados.innerHTML = '<div><small>Procurando…</small></div>';
+    resultados.classList.add('aberto');
+    try {
+      const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=6&accept-language=pt-BR&q=' + encodeURIComponent(q);
+      const lista = await (await fetch(url)).json();
+      if (!lista.length) {
+        resultados.innerHTML = '<div><small>Não achei nada com esse nome.</small></div>';
+        return;
+      }
+      resultados.innerHTML = '';
+      lista.forEach(r => {
+        const partes = r.display_name.split(', ');
+        const item = document.createElement('div');
+        item.innerHTML = `<b>${escapar(partes[0])}</b><small>${escapar(partes.slice(1).join(', '))}</small>`;
+        item.onclick = () => irPara(r, partes[0]);
+        resultados.appendChild(item);
+      });
+    } catch {
+      resultados.innerHTML = '<div><small>Ops, a busca não funcionou. Tente de novo.</small></div>';
+    }
+  };
+
+  function irPara(r, nome) {
+    resultados.classList.remove('aberto');
+    const p = [parseFloat(r.lat), parseFloat(r.lon)];
+    if (marcaBusca) marcaBusca.remove();
+    marcaBusca = L.marker(p, { icon: pino('📌') }).addTo(mapa)
+      .bindPopup(`<b>${escapar(nome)}</b><br><small>Clique no mapa para salvar um lugar ⭐</small>`).openPopup();
+    if (r.boundingbox) {
+      const b = r.boundingbox.map(Number);
+      mapa.flyToBounds([[b[0], b[2]], [b[1], b[3]]], { maxZoom: 17 });
+    } else {
+      mapa.flyTo(p, 15);
+    }
+  }
+
+  campo.addEventListener('focus', () => { if (resultados.innerHTML) resultados.classList.add('aberto'); });
+  mapa.on('movestart', () => resultados.classList.remove('aberto'));
+
+  // ---------- meus lugares ----------
+  const EMOJIS = ['⭐', '🏠', '🏫', '🍕', '🍦', '⚽', '🌳', '🏖️', '🎮', '❤️', '🐱', '🛒'];
+  let lugares = JSON.parse(localStorage.getItem('mapinha-lugares') || '[]');
+  const marcas = {};
+
+  function guardar() {
+    localStorage.setItem('mapinha-lugares', JSON.stringify(lugares));
+    desenharLista();
+  }
+
+  function colocarMarca(l) {
+    marcas[l.id] = L.marker([l.lat, l.lng], { icon: pino(l.emoji) }).addTo(mapa)
+      .bindPopup(`<b>${l.emoji} ${escapar(l.nome)}</b>`);
+  }
+
+  function desenharLista() {
+    const lista = document.getElementById('lista');
+    if (!lugares.length) {
+      lista.innerHTML = '<div class="vazio">Nenhum lugar ainda. Clique em qualquer ponto do mapa para salvar um!</div>';
+      return;
+    }
+    lista.innerHTML = '';
+    lugares.forEach(l => {
+      const linha = document.createElement('div');
+      linha.className = 'lugar';
+      linha.innerHTML = `<span>${l.emoji}</span><span class="nome">${escapar(l.nome)}</span><button title="Apagar">✕</button>`;
+      linha.querySelector('.nome').onclick = () => { mapa.flyTo([l.lat, l.lng], 16); marcas[l.id].openPopup(); };
+      linha.querySelector('button').onclick = () => {
+        marcas[l.id].remove(); delete marcas[l.id];
+        lugares = lugares.filter(x => x.id !== l.id);
+        guardar();
+      };
+      lista.appendChild(linha);
+    });
+  }
+
+  lugares.forEach(colocarMarca);
+  desenharLista();
+
+  document.getElementById('btnLugares').onclick = (e) => {
+    document.getElementById('painel').classList.toggle('aberto');
+    e.currentTarget.classList.toggle('ativo');
+  };
+
+  mapa.on('click', (e) => {
+    resultados.classList.remove('aberto');
+    let emoji = EMOJIS[0];
+    const caixa = document.createElement('div');
+    caixa.className = 'salvar';
+    caixa.innerHTML = `<b>Salvar este lugar</b>
+      <input placeholder="Nome do lugar" maxlength="40">
+      <div class="emojis">${EMOJIS.map((x, i) => `<button type="button" class="${i ? '' : 'escolhido'}">${x}</button>`).join('')}</div>
+      <button type="button" class="ok">Salvar ⭐</button>`;
+    const nome = caixa.querySelector('input');
+    caixa.querySelectorAll('.emojis button').forEach(b => b.onclick = () => {
+      caixa.querySelectorAll('.emojis button').forEach(o => o.classList.remove('escolhido'));
+      b.classList.add('escolhido'); emoji = b.textContent;
+    });
+    const salvar = () => {
+      const l = { id: Date.now(), nome: nome.value.trim() || 'Meu lugar', emoji, lat: e.latlng.lat, lng: e.latlng.lng };
+      lugares.push(l);
+      colocarMarca(l);
+      guardar();
+      mapa.closePopup();
+      avisar(`${l.emoji} ${l.nome} foi salvo!`);
+    };
+    caixa.querySelector('.ok').onclick = salvar;
+    nome.addEventListener('keydown', k => { if (k.key === 'Enter') salvar(); });
+    L.popup().setLatLng(e.latlng).setContent(caixa).openOn(mapa);
+    setTimeout(() => nome.focus(), 50);
+  });
+</script>
+</body>
+</html>
