@@ -165,9 +165,9 @@
   .msgChat b{margin-right:4px}
   @keyframes subir{from{bottom:0;opacity:1}85%{opacity:1}to{bottom:100%;opacity:0}}
   /* Claude */
-  #claude{position:absolute;left:1%;bottom:11%;width:23%;z-index:4}
+  #claude{position:absolute;left:0;bottom:10%;width:28%;z-index:4}
   #claude svg{width:100%;display:block;overflow:visible}
-  #falaClaude{position:absolute;left:1%;bottom:30%;width:40%;z-index:6;background:#fbeee6;color:#3a1a0c;
+  #falaClaude{position:absolute;left:1%;bottom:40%;width:40%;z-index:6;background:#fff4ec;color:#3a1a0c;
     border:4px solid #d97757;border-radius:16px;padding:7px 10px;font-weight:800;font-size:clamp(.72rem,3vw,1rem);line-height:1.2;
     transform:scale(0);transform-origin:12% 100%;transition:transform .12s}
   #falaClaude.on{transform:scale(1)}
@@ -236,6 +236,7 @@
     font-size:clamp(1.6rem,8vw,3rem);color:#fff;text-shadow:0 0 12px #2fd4ff,0 4px 0 #e8364f;white-space:nowrap;transition:transform .08s}
   #piii.on{transform:translate(-50%,0) scale(1) rotate(-4deg)}
   #flash{position:absolute;inset:0;border-radius:22px;background:#fff;opacity:0;pointer-events:none;z-index:8;transition:opacity .25s}
+  #contador{top:auto;bottom:34px;right:6px}
   @media (prefers-reduced-motion:reduce){.chama,.fumaca,.brasa,#palco::before{animation:none}}
 </style>
 </head>
@@ -387,19 +388,45 @@
 
   <div id="falaClaude"><small>Claude (IA)</small><span id="falaClaudeTxt"></span></div>
   <div id="claude">
-    <svg viewBox="0 0 120 130" aria-label="Claude, a IA, como um robozinho">
-      <line x1="60" y1="8" x2="60" y2="26" stroke="#7a3a22" stroke-width="5"/>
-      <circle id="antena" cx="60" cy="8" r="8" fill="#ffd23f" stroke="#7a3a22" stroke-width="4"/>
+    <svg viewBox="0 0 120 150" aria-label="Claude, a IA, como um robozinho">
+      <defs>
+        <radialGradient id="cCabeca" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#f09a74"/><stop offset="1" stop-color="#c8603d"/></radialGradient>
+        <linearGradient id="cVisor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2418"/><stop offset="1" stop-color="#1c100a"/></linearGradient>
+        <filter id="cBrilho" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <ellipse id="cSombra" cx="60" cy="144" rx="30" ry="5" fill="#000" opacity=".35"/>
       <g id="claudeCorpo">
-        <rect x="14" y="26" width="92" height="74" rx="26" fill="#d97757" stroke="#7a3a22" stroke-width="5"/>
-        <rect x="26" y="40" width="68" height="44" rx="16" fill="#fbeee6"/>
-        <ellipse id="cOlhoE" cx="46" cy="58" rx="6" ry="8" fill="#3a1a0c"/>
-        <ellipse id="cOlhoD" cx="74" cy="58" rx="6" ry="8" fill="#3a1a0c"/>
-        <ellipse id="cBoca" cx="60" cy="74" rx="8" ry="2" fill="#7a3a22"/>
-        <path id="cSuor" d="M98 36 q8 13 0 18 q-8 -5 0 -18" fill="#7fd0ff" stroke="#2a6f9e" stroke-width="2.5" opacity="0"/>
-        <rect x="34" y="100" width="14" height="22" rx="6" fill="#b85d3e" stroke="#7a3a22" stroke-width="4"/>
-        <rect x="72" y="100" width="14" height="22" rx="6" fill="#b85d3e" stroke="#7a3a22" stroke-width="4"/>
-        <path id="cBraco" d="M106 64 q16 -4 14 -22" fill="none" stroke="#7a3a22" stroke-width="7" stroke-linecap="round"/>
+        <!-- antena com estrela -->
+        <path d="M60 26 Q58 16 62 8" stroke="#7a3a22" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path id="antena" d="M62 -2 l3 6 6 1 -4.5 4.5 1 6.5 -5.5 -3 -5.5 3 1 -6.5 -4.5 -4.5 6 -1 z" fill="#ffd23f" stroke="#7a3a22" stroke-width="2" stroke-linejoin="round" filter="url(#cBrilho)"/>
+        <!-- orelhas -->
+        <rect x="2" y="46" width="12" height="26" rx="6" fill="#b85d3e" stroke="#6b3019" stroke-width="3"/>
+        <rect x="106" y="46" width="12" height="26" rx="6" fill="#b85d3e" stroke="#6b3019" stroke-width="3"/>
+        <!-- cabeça -->
+        <rect x="10" y="24" width="100" height="74" rx="32" fill="url(#cCabeca)" stroke="#6b3019" stroke-width="4"/>
+        <path d="M26 34 Q40 28 56 29" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".35" fill="none"/>
+        <!-- visor -->
+        <rect x="22" y="38" width="76" height="48" rx="22" fill="url(#cVisor)" stroke="#6b3019" stroke-width="3"/>
+        <g filter="url(#cBrilho)" fill="#ffe2b8">
+          <ellipse id="cOlhoE" cx="46" cy="58" rx="6" ry="8"/>
+          <ellipse id="cOlhoD" cx="74" cy="58" rx="6" ry="8"/>
+          <ellipse id="cBoca" cx="60" cy="75" rx="9" ry="2"/>
+        </g>
+        <ellipse cx="30" cy="74" rx="5" ry="3" fill="#ff7fa0" opacity=".55"/>
+        <ellipse cx="90" cy="74" rx="5" ry="3" fill="#ff7fa0" opacity=".55"/>
+        <path id="cSuor" d="M104 22 q9 14 0 20 q-9 -6 0 -20" fill="#7fd0ff" stroke="#2a6f9e" stroke-width="2.5" opacity="0"/>
+        <!-- corpo -->
+        <rect x="36" y="98" width="48" height="34" rx="14" fill="url(#cCabeca)" stroke="#6b3019" stroke-width="4"/>
+        <circle cx="60" cy="114" r="7" fill="#1c100a" stroke="#6b3019" stroke-width="2"/>
+        <circle cx="60" cy="114" r="3.5" fill="#ffd23f" filter="url(#cBrilho)"/>
+        <!-- braços -->
+        <path d="M38 106 Q24 112 22 126" stroke="#6b3019" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <path d="M38 106 Q24 112 22 126" stroke="#d97757" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <g id="cBraco">
+          <path d="M82 106 Q98 100 102 86" stroke="#6b3019" stroke-width="9" fill="none" stroke-linecap="round"/>
+          <path d="M82 106 Q98 100 102 86" stroke="#d97757" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <circle cx="102" cy="84" r="5" fill="#f09a74" stroke="#6b3019" stroke-width="2.5"/>
+        </g>
       </g>
     </svg>
   </div>
@@ -718,10 +745,12 @@ function quadro(agora) {
   const medo = fG && fG.agora ? 1 : 0;
   $('cSuor').setAttribute('opacity', medo);
   const ct = medo && !reduzir ? (Math.random() - .5) * 4 : 0;
-  $('claudeCorpo').setAttribute('transform', `translate(${ct} ${cTxt ? -Math.abs(Math.sin(relogio * 8)) * 3 : 0}) ${medo ? 'translate(60 100) scale(.92) translate(-60 -100)' : ''}`);
-  ['cOlhoE', 'cOlhoD'].forEach(id => $(id).setAttribute('ry', medo ? 9 : (Math.sin(relogio * 2.3) > .97 ? 1 : 8)));
-  $('cBraco').setAttribute('transform', cTxt ? `rotate(${Math.sin(relogio * 6) * 15} 106 64)` : '');
-  $('antena').setAttribute('fill', cTxt ? (Math.floor(relogio * 4) % 2 ? '#ffd23f' : '#fff') : '#ffd23f');
+  const flutua = reduzir ? 0 : Math.sin(relogio * 2.2) * 3;
+  $('claudeCorpo').setAttribute('transform', `translate(${ct} ${flutua - (cFalaAgora ? Math.abs(Math.sin(relogio * 8)) * 3 : 0)}) ${medo ? 'translate(60 130) scale(.92) translate(-60 -130)' : ''}`);
+  $('cSombra').setAttribute('rx', (30 - flutua * 1.5).toFixed(1));
+  ['cOlhoE', 'cOlhoD'].forEach(id => { $(id).setAttribute('ry', medo ? 10 : (Math.sin(relogio * 2.3) > .97 ? 1 : 8)); $(id).setAttribute('rx', medo ? 7.5 : 6); });
+  $('cBraco').setAttribute('transform', cFalaAgora ? `rotate(${Math.sin(relogio * 6) * 18} 82 106)` : (medo ? 'rotate(-30 82 106)' : ''));
+  $('antena').setAttribute('fill', cFalaAgora ? (Math.floor(relogio * 4) % 2 ? '#ffd23f' : '#fff') : '#ffd23f');
 
   // fala
   const gTxt = fG ? fG.f.txt : '';
