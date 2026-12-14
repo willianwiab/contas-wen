@@ -227,7 +227,7 @@
     const linhas = [
       ['🎯 Objetivo', j.objetivo],
       ['⚙️ Como funciona', j.comoFunciona],
-      ['🧩 Mecânicas', (j.mecanicas || []).join(', ')],
+      ['🧩 Mecânicas', (j.mecanicas || []).join('\u0001')],
       ['💻 Plataforma', j.plataforma],
       ['📅 Ano de criação', String(j.ano)],
       ['🚦 Estado', j.status],
@@ -241,7 +241,16 @@
       <section class="panel ficha reveal">
         <h2>📄 Ficha técnica</h2>
         <dl>
-          ${linhas.map(([rotulo, valor]) => `<div><dt>${rotulo}</dt><dd>${esc(valor)}</dd></div>`).join('')}
+          ${linhas
+            .map(([rotulo, valor]) =>
+              String(valor).includes('\u0001') || rotulo.includes('Mecânicas')
+                ? `<div><dt>${rotulo}</dt><dd class="ficha-chips">${String(valor)
+                    .split('\u0001')
+                    .map((m) => `<span>${esc(m)}</span>`)
+                    .join('')}</dd></div>`
+                : `<div><dt>${rotulo}</dt><dd>${esc(valor)}</dd></div>`
+            )
+            .join('')}
         </dl>
       </section>`;
   }

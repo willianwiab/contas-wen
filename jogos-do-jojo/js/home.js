@@ -111,8 +111,8 @@ const MINIMO_PARA_SEPARAR_SECOES = 4;
             ${porAno[ano]
               .map(
                 (j) =>
-                  `<a href="pages/jogo.html?id=${encodeURIComponent(j.slug)}">${esc(j.nome)}</a>
-                   <span class="tag" style="margin-left:6px;">${esc(j.status)}</span>`
+                  `<a class="tl-pill" href="pages/jogo.html?id=${encodeURIComponent(j.slug)}">${esc(j.nome)}
+                   <small>${esc(j.status)}</small></a>`
               )
               .join('<br>')}
           </div>
