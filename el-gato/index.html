@@ -332,8 +332,8 @@
   </div>
 </div>
 
-<audio id="normal" src="el-gato.mp3" preload="auto" loop></audio>
-<audio id="frito" src="estourado.mp3" preload="auto" loop></audio>
+<audio id="normal" src="el-gato-completo.mp3" preload="auto" loop></audio>
+<audio id="frito" src="estourado-completo.mp3" preload="auto" loop></audio>
 
 <script>
 {
@@ -376,13 +376,15 @@ const FALAS_PADRAO = [
   { quem: 'gato',   seg: 13.2, txt: 'O SHAREX É UM VÍRUS!' },
   { quem: 'claude', seg: 14.3, txt: 'Não é vírus. É ferramenta de print.' },
   { quem: 'gato',   seg: 16.9, txt: 'EU NUNCA QUIS, EU NUNCA QUIS SHAREX NO MEU COMPUTADOR, DELETA ELE AGORA!!!' },
+  { quem: 'claude', seg: 20.2, txt: 'Isso remove de vez.' },
+  { quem: 'gato',   seg: 21.3, txt: 'DELETA O SHAREX AGORA!' },
 ];
-const CHAVE = 'elgato-falas2';
+const CHAVE = 'elgato-falas3';
 let falas;
 try { falas = JSON.parse(localStorage.getItem(CHAVE)); } catch (e) {}
 if (!Array.isArray(falas)) falas = FALAS_PADRAO.map(f => ({ ...f }));
 function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(falas)); } catch (e) {} }
-const ANTES = 0.3; // balão aparece um pouquinho antes da voz
+const ANTES = 0; // balão aparece um pouquinho antes da voz
 function falaAtiva(quem, t) {
   // só uma fala por vez: a última que já começou
   const lista = falas.filter(f => f.txt).sort((a, b) => a.seg - b.seg);
@@ -465,7 +467,7 @@ function trocar(novo, tocarJa) {
   const t = som().currentTime;
   som().pause();
   modo = novo;
-  som().currentTime = Math.min(t, 20);
+  som().currentTime = Math.min(t, 22);
   $('btnModo').classList.toggle('on', modo === 'frito');
   $('btnModo').textContent = modo === 'frito' ? '😌 Normal' : '💥 Estourado';
   document.body.classList.toggle('frito', modo === 'frito');
