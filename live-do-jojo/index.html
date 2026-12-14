@@ -493,7 +493,7 @@ function roleta(nomes, venc) {
     setTimeout(() => r.hidden = true, 5000);
   })();
 }
-function somPronto() { try { ctxEf = ctxEf || new AudioContext(); ctxEf.resume().catch(() => {}); return !$('video').muted || souDono ? ctxEf : null; } catch (e) { return null; } }
+function somPronto() { try { ctxEf = ctxEf || new AudioContext(); ctxEf.resume().catch(() => {}); return somOn || souDono ? ctxEf : null; } catch (e) { return null; } }
 function nota(ctx, f, t0, dur, tipo = 'square', vol = .12) {
   const o = ctx.createOscillator(), g = ctx.createGain(); o.type = tipo; o.frequency.value = f;
   g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + dur);
@@ -757,15 +757,21 @@ const amostra = new Uint8Array(512);
 })();
 
 // medidor de quem assiste: mostra se a voz do Jojo está chegando
-let anChegada = null, ctxVer = null;
+let anChegada = null, ctxVer = null, saida = null, fonteVer = null, somOn = false;
+function destravaAudio() {
+  try { ctxVer = ctxVer || new (window.AudioContext || window.webkitAudioContext)(); ctxVer.resume().catch(() => {}); } catch (e) {}
+}
 function medirChegada(s) {
   const t = s.getAudioTracks()[0];
   if (!t) { $('somVerTxt').textContent = '🔇 A live está sem microfone'; return; }
   try {
-    ctxVer = ctxVer || new AudioContext();
-    const src = ctxVer.createMediaStreamSource(new MediaStream([t]));
-    anChegada = ctxVer.createAnalyser(); anChegada.fftSize = 512; src.connect(anChegada);
-    ctxVer.resume().catch(() => {});
+    destravaAudio();
+    try { fonteVer?.disconnect(); } catch (e) {}
+    fonteVer = ctxVer.createMediaStreamSource(new MediaStream([t]));
+    anChegada = ctxVer.createAnalyser(); anChegada.fftSize = 512; fonteVer.connect(anChegada);
+    saida = saida || ctxVer.createGain(); saida.gain.value = somOn ? 1 : 0;
+    try { saida.disconnect(); } catch (e) {}
+    fonteVer.connect(saida); saida.connect(ctxVer.destination);
   } catch (e) {}
 }
 const amostraVer = new Uint8Array(512);
@@ -775,7 +781,7 @@ const amostraVer = new Uint8Array(512);
     anChegada.getByteTimeDomainData(amostraVer);
     let pico = 0; for (const v of amostraVer) pico = Math.max(pico, Math.abs(v - 128));
     $('somVerNivel').style.width = Math.min(100, pico / 70 * 100) + '%';
-    $('somVerTxt').textContent = $('video').muted ? '🔇 Som desligado: toque em Ligar o som' : '🔈 Voz do Jojo';
+    $('somVerTxt').textContent = !somOn ? '🔇 Som desligado: toque em Ligar o som' : '🔈 Voz do Jojo';
   }
   requestAnimationFrame(loopVer);
 })();
@@ -789,7 +795,7 @@ const mesmaMaquina = () => !souDono && Date.now() - ultimoSinalDono < 5000;
 function checaEco() {
   if (!mesmaMaquina()) { $('avisoEco').hidden = true; return; }
   $('avisoEco').hidden = false;
-  if (!$('video').muted) somLigado(false);
+  if (somOn) somLigado(false);
   $('bOuvir').hidden = true;
 }
 setInterval(checaEco, 2000);
@@ -797,6 +803,7 @@ setInterval(checaEco, 2000);
 /* ---------- QUEM ASSISTE ---------- */
 let esperando = null;
 function entrar() {
+  destravaAudio();
   guarda('livejojo-nome', meuNome());
   mostra('tLive'); $('ctrlVer').hidden = false; $('bSouJojo').hidden = true;
   tentarEntrar();
@@ -814,11 +821,12 @@ function tentarEntrar() {
   peer = new Peer(ICE);
   const mostrarVideo = () => {
     if (!verificado || !streamRecebido) return;
-    const v = $('video'); v.srcObject = streamRecebido; v.muted = false;
+    const v = $('video'); v.srcObject = streamRecebido; v.muted = true;
     aviso(''); $('selo').hidden = false;
-    if (mesmaMaquina()) { v.muted = true; v.play().catch(() => {}); somLigado(false); checaEco(); medirChegada(streamRecebido); return; }
-    v.play().then(() => somLigado(true)).catch(() => { v.muted = true; v.play().catch(() => {}); somLigado(false); });
+    v.play().catch(() => {});
     medirChegada(streamRecebido);
+    if (mesmaMaquina()) { somLigado(false); checaEco(); return; }
+    somLigado(!!ctxVer && ctxVer.state === 'running');
   };
   peer.on('open', () => {
     conexao = peer.connect(CANAL, { metadata: { nome }, reliable: true });
@@ -855,12 +863,14 @@ function tentarEntrar() {
 }
 $('bEntrar').onclick = entrar;
 function somLigado(lig) {
-  $('video').muted = !lig;
+  somOn = lig;
+  if (saida) saida.gain.value = lig ? 1 : 0;
+  if (lig) ctxVer?.resume().catch(() => {});
   $('bSom').textContent = lig ? '🔇 Desligar o som' : '🔊 Ligar o som';
   $('bOuvir').hidden = lig || souDono;
 }
-$('bSom').onclick = () => { const v = $('video'); const lig = v.muted; if (lig && mesmaMaquina()) return checaEco(); somLigado(lig); v.play().catch(() => {}); };
-$('bOuvir').onclick = () => { if (mesmaMaquina()) return checaEco(); ctxVer?.resume().catch(() => {}); somLigado(true); $('video').play().catch(() => {}); };
+$('bSom').onclick = () => { const lig = !somOn; if (lig && mesmaMaquina()) return checaEco(); destravaAudio(); somLigado(lig); $('video').play().catch(() => {}); };
+$('bOuvir').onclick = () => { if (mesmaMaquina()) return checaEco(); destravaAudio(); somLigado(true); $('video').play().catch(() => {}); };
 
 window.addEventListener('beforeunload', () => { if (souDono) enviarTodos({ t: 'fim' }); peer?.destroy(); });
 }
