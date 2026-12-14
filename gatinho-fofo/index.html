@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gatinho fofo</title>
-<meta name="claude:search" content="Uma página de pegadinha que parece mostrar o vídeo de um gatinho fofo. Ao tocar em qualquer lugar, a página entra em tela cheia, toca um áudio muito alto e distorcido em loop e a tela começa a piscar. Estilo trollagem ou susto entre amigos.">
+<meta name="claude:search" content="Uma página de pegadinha que parece mostrar o vídeo de um gatinho fofo. Ao tocar em qualquer lugar, a página entra em tela cheia, toca um áudio muito alto e distorcido em loop e a tela pisca com o vídeo do El Gato falando, tremendo. Estilo trollagem ou susto entre amigos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -21,10 +21,12 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #boom{position:fixed;inset:0;display:none;place-items:center;background:#ff0000;color:#fff;font-weight:800;font-size:clamp(48px,16vw,180px);line-height:.9;text-align:center;text-shadow:6px 6px 0 #000}
 body.on #boom{display:grid;animation:flash .12s steps(1) infinite}
 body.on #boom span{display:block;animation:shake .07s infinite}
-body.on #boom .cat{width:min(60vw,320px);animation:shake .05s infinite}
+#boom video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(3) contrast(1.6);opacity:.8}
+body.on #boom video{animation:shake .06s infinite}
+#boom span{position:relative}
 @keyframes flash{0%{background:#ff0000}33%{background:#ffea00;color:#000}66%{background:#000;color:#ff0}}
 @keyframes shake{0%{transform:translate(-8px,5px) rotate(-4deg) scale(1.1)}50%{transform:translate(9px,-6px) rotate(5deg) scale(.95)}100%{transform:translate(-5px,-4px) rotate(-2deg) scale(1.15)}}
-@media(prefers-reduced-motion:reduce){body.on #boom,body.on #boom span,body.on #boom .cat{animation:none}}
+@media(prefers-reduced-motion:reduce){body.on #boom,body.on #boom span,body.on #boom video{animation:none}}
 </style>
 </head>
 <body>
@@ -47,26 +49,36 @@ body.on #boom .cat{width:min(60vw,320px);animation:shake .05s infinite}
   </div>
 </main>
 <div id="boom" aria-hidden="true">
-  <div>
-    <svg class="cat" viewBox="0 0 200 170"><path d="M40 70 L52 18 L86 52 Z M160 70 L148 18 L114 52 Z" fill="#000"/><ellipse cx="100" cy="98" rx="72" ry="62" fill="#000"/><circle cx="72" cy="96" r="16" fill="#fff"/><circle cx="128" cy="96" r="16" fill="#fff"/><circle cx="72" cy="96" r="5" fill="#f00"/><circle cx="128" cy="96" r="5" fill="#f00"/><ellipse cx="100" cy="135" rx="24" ry="16" fill="#f00"/></svg>
-    <span>EL GATO</span>
-  </div>
+  <video id="gato" poster="../el-gato/elgato.jpg" muted loop playsinline preload="auto"><source src="../el-gato/elgato.mp4" type="video/mp4"><source src="../el-gato/elgato.webm" type="video/webm"></video>
+  <span>EL GATO</span>
 </div>
-<audio id="som" src="som.mp3" preload="auto" loop></audio>
+<audio id="som" src="../el-gato/estourado-completo.mp3" preload="auto" loop></audio>
 <script>
 {
   const som = document.getElementById('som');
+  const gato = document.getElementById('gato');
+  const RAPIDO = 1.5;               // som e vídeo 1,5x mais rápidos, juntos
+  for (const m of [som, gato]) { m.playbackRate = RAPIDO; m.preservesPitch = false; m.webkitPreservesPitch = false; }
+  const ligar = () => {
+    document.body.classList.add('on');
+    for (const m of [som, gato]) m.playbackRate = RAPIDO;
+    gato.currentTime = som.currentTime;
+    gato.play().catch(() => {});
+  };
+  // mantém a boca do El Gato junto com a voz
+  setInterval(() => { if (!som.paused && Math.abs(gato.currentTime - som.currentTime) > 0.2) gato.currentTime = som.currentTime; }, 500);
   const go = () => {
     if (document.body.classList.contains('on')) return;
-    const el = document.documentElement;
-    const fs = el.requestFullscreen || el.webkitRequestFullscreen;
-    if (fs) { try { const r = fs.call(el); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
     som.volume = 1;
     som.currentTime = 0;
-    som.play().then(() => document.body.classList.add('on')).catch(() => {});
+    som.play().then(ligar).catch(() => {});      // toca antes da tela cheia (a tela cheia gasta o toque)
+    gato.play().catch(() => {});
+    const el = document.documentElement;
+    const fs = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (fs) setTimeout(() => { try { const r = fs.call(el); if (r && r.catch) r.catch(() => {}); } catch (e) {} }, 0);
   };
   // tenta tocar sozinho ao abrir (o navegador geralmente só deixa depois de um toque)
-  som.play().then(() => document.body.classList.add('on')).catch(() => {});
+  som.play().then(ligar).catch(() => {});
   addEventListener('pointerdown', go);
   addEventListener('keydown', go);
   addEventListener('touchstart', go, {passive: true});
