@@ -2,7 +2,7 @@
    JOGOS DO JOJO — game.js
    Página individual: encontra o jogo pelo ?id= (slug) e monta
    banner, trailer, galeria, história, controles, changelog,
-   ranking e a área de comentários (preparada para o futuro).
+   ranking, curtidas e comentários.
    ============================================================ */
 
 (async function iniciarPaginaDoJogo() {
@@ -33,6 +33,7 @@
   alvo.innerHTML = montarPagina(jogo);
   ativarReveal();
   ativarLightbox();
+  ativarComentarios(jogo.slug);
 
   /* ---------- Montagem da página ---------- */
 
@@ -217,19 +218,9 @@
     );
   }
 
-  /* Área de comentários — placeholder pronto para implementação futura
-     (ex.: giscus/utterances via GitHub Discussions, sem backend próprio) */
+  /* Área de comentários de verdade (ver js/comentarios.js) */
   function secaoComentarios() {
-    return secao(
-      '💬',
-      'Comentários',
-      `<div class="comments-placeholder" id="area-comentarios">
-         <p>🚧 Os comentários chegam em uma atualização futura!</p>
-         <p style="font-size:0.85rem; margin-top:8px;">
-           Dica: dá para integrar <strong>giscus</strong> ou <strong>utterances</strong> aqui usando o GitHub, sem backend.
-         </p>
-       </div>`
-    );
+    return secao('💬', 'Comentários', htmlComentarios());
   }
 
   function fichaTecnica(j) {
