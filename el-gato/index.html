@@ -531,15 +531,20 @@ const FALAS_PADRAO = [
   { quem: 'gato',   seg: 33.4, txt: 'EU NUNCA QUIS, EU NUNCA QUIS SHAREX NO MEU COMPUTADOR, DELETA ELE AGORA!!!' },
   { quem: 'claude', seg: 44.1, txt: 'Isso remove de vez.' },
   { quem: 'gato',   seg: 47.3, txt: 'DELETA O SHAREX AGORA!' },
+  { quem: 'claude', seg: 50.55, txt: 'Antes de apagar: achei mais de 8 mil prints na pasta.' },
+  { quem: 'claude', seg: 53.0, txt: 'Quase 6 mil são do rato, tirados de madrugada, enquanto eu testava o jogo.' },
   { quem: 'gato',   seg: 61.8, txt: 'POIS DESINSTALA AGORA!' },
+  { quem: 'claude', seg: 65.0, txt: 'Ok. Desinstalando o ShareX…' },
+  { quem: 'gato',   seg: 69.3, txt: 'APAGA OS PRINTS TAMBÉM!' },
+  { quem: 'gato',   seg: 72.45, txt: 'NUNCA MAIS INSTALA NADA NO MEU COMPUTADOR, ENTENDEU?!' },
 ];
-const CHAVE = 'elgato-falas9';
+const CHAVE = 'elgato-falas10';
 let falas;
 try { falas = JSON.parse(localStorage.getItem(CHAVE)); } catch (e) {}
 if (!Array.isArray(falas)) falas = FALAS_PADRAO.map(f => ({ ...f }));
 function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(falas)); } catch (e) {} }
 let sincronizado = false;
-try { sincronizado = localStorage.getItem('elgato-sinc9') === '1'; } catch (e) {}
+try { sincronizado = localStorage.getItem('elgato-sinc10') === '1'; } catch (e) {}
 const antes = () => 0; // falas padrão: meio segundo depois do começo da voz
 // cada balão fica até a próxima fala da mesma pessoa (máx. 7s), pra dar tempo de ler;
 // quem está falando agora fica em destaque
@@ -598,7 +603,7 @@ $('btnSinc').onclick = () => { $('sincro').classList.add('on'); scComecar(); };
 $('scAgora').onclick = () => {
   const f = scLista[scIdx]; if (!f) return;
   f.seg = Math.max(0, Math.round((som().currentTime - 0.25) * 100) / 100); // -0,25s: tempo de reação
-  sincronizado = true; try { localStorage.setItem('elgato-sinc9', '1'); } catch (e) {}
+  sincronizado = true; try { localStorage.setItem('elgato-sinc10', '1'); } catch (e) {}
   salvar(); scIdx++; scMostrar();
 };
 $('scRecomecar').onclick = scComecar;
@@ -607,7 +612,7 @@ $('scSair').onclick = () => { $('sincro').classList.remove('on'); som().pause();
 $('btnEditar').onclick = () => { desenharEditor(); $('editor').classList.add('on'); };
 $('edFechar').onclick = () => { $('editor').classList.remove('on'); $('btnEditar').focus(); };
 $('edMais').onclick = () => { falas.push({ quem: 'gato', seg: Math.round(som().currentTime * 10) / 10, txt: '' }); salvar(); desenharEditor(); };
-$('edRestaurar').onclick = () => { sincronizado = false; try { localStorage.removeItem('elgato-sinc9'); } catch (e) {} falas = FALAS_PADRAO.map(f => ({ ...f })); salvar(); desenharEditor(); };
+$('edRestaurar').onclick = () => { sincronizado = false; try { localStorage.removeItem('elgato-sinc10'); } catch (e) {} falas = FALAS_PADRAO.map(f => ({ ...f })); salvar(); desenharEditor(); };
 $('edPlay').onclick = () => som().paused ? tocar() : som().pause();
 
 const frasesChat = ['KKKKKKK','SHAREX 💀','28 GIGAS','quem instalou?','o rato 🐭','F no PC','é vírus??','a IA tirou print kkk','8 mil prints','DELETA','SHEREX','GG'];
