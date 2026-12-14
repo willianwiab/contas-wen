@@ -4,181 +4,128 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contagem para o Natal</title>
-<meta name="claude:search" content="Contagem regressiva para o Natal com dias, horas, minutos e segundos que faltam até 25 de dezembro. Mostra quantas noites de sono faltam, um calendário de dezembro marcando os dias que já passaram, uma árvore de Natal desenhada e neve caindo. Parecido com um calendário do Advento ou um relógio de contagem para a festa.">
+<meta name="claude:search" content="Contagem regressiva para o Natal congelada dentro de um bloco de gelo que ocupa a tela inteira, mostrando dias, horas, minutos e segundos. Quando chega 25 de dezembro o gelo racha e se quebra em pedaços que caem, revelando a mensagem Feliz Natal. Parecido com um relógio de contagem ou cronômetro de festa com efeito de vidro quebrando.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@600;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#b3122e,#5c0916);--deep:light-dark(#8a0c22,#3d0610);--pine:light-dark(#0f5a3a,#0a3d28);--gold:#ffc94a;--ink:#fff8ef;--card:light-dark(#fff8ef,#1d0c10);--cardink:light-dark(#3a0a14,#ffeede)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--frost:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600' preserveAspectRatio='none'%3E%3Cfilter id='f' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .04' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 -.12'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23f)'/%3E%3C/svg%3E")}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
-#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-main,footer{position:relative;z-index:1}
-.hero{min-height:100svh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;gap:24px;max-width:1240px;margin:auto;padding:32px 20px}
-h1{font:700 clamp(40px,7vw,72px)/1.05 "Mountains of Christmas",cursive;margin:0 0 6px;color:var(--gold)}
-.sub{margin:0 0 28px;font-size:18px;opacity:.92}
-.clock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.u{background:var(--deep);border-radius:18px;padding:16px 6px 12px;text-align:center;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18)}
-.u b{display:block;font:900 clamp(34px,7vw,64px)/1 Nunito,sans-serif;font-variant-numeric:tabular-nums}
-.u span{font-size:14px;opacity:.85}
-.sleeps{margin:22px 0 0;font-size:19px}
-.sleeps strong{color:var(--gold);font-size:26px}
-.tree{width:100%;max-height:78svh}
-.star{transform-origin:200px 52px;animation:glow 2.4s ease-in-out infinite}
-.bulb{animation:blink 1.6s ease-in-out infinite}
-@keyframes glow{50%{transform:scale(1.12)}}
-@keyframes blink{50%{opacity:.35}}
-.cal{background:var(--pine);padding:48px 20px 56px}
-.cal>div{max-width:1240px;margin:auto}
-h2{font:700 clamp(32px,5vw,46px)/1.05 "Mountains of Christmas",cursive;margin:0 0 6px;color:var(--gold)}
-.cal p{margin:0 0 22px;opacity:.9}
-.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px;list-style:none;margin:0;padding:0}
-.days li{aspect-ratio:1;border-radius:14px;display:grid;place-items:center;font:900 22px Nunito,sans-serif;background:rgba(255,255,255,.1);border:2px dashed rgba(255,255,255,.3)}
-.days li.past{background:rgba(0,0,0,.22);border-color:transparent;color:rgba(255,255,255,.55)}
-.days li.past::after{content:"✓";position:absolute;font-size:13px;transform:translate(16px,16px);color:var(--gold)}
-.days li{position:relative}
-.days li.today{background:var(--gold);color:#3a0a14;border:0;transform:scale(1.08)}
-.days li.xmas{background:var(--bg);border:3px solid var(--gold);color:var(--gold)}
-.party{display:none;text-align:center}
-body.natal .party{display:block}
-body.natal .count{display:none}
-.party h1{font-size:clamp(56px,11vw,110px)}
-footer{background:var(--deep);text-align:center;padding:22px 20px;font-size:15px;opacity:.95}
-@media(max-width:760px){.hero{grid-template-columns:1fr;min-height:auto;padding-top:28px}.tree{max-height:46svh}.clock{gap:8px}.u{padding:12px 2px 10px}}
-@media(prefers-reduced-motion:reduce){.star,.bulb{animation:none}#snow{display:none}}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font-family:Nunito,system-ui,sans-serif;background:#a50f2b}
+.ice{position:fixed;inset:0;background:var(--frost),radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.75),transparent 55%),radial-gradient(ellipse at 80% 85%,rgba(255,255,255,.4),transparent 50%),linear-gradient(160deg,#e9f8ff 0%,#b5e2f7 35%,#7cc3e6 70%,#4f9fcf 100%);background-size:100% 100%,100% 100%,100% 100%,100% 100%}
+#ice{display:grid;place-items:center;padding:16px}
+#ice::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 120px,rgba(255,255,255,.18) 121px,transparent 123px 260px);pointer-events:none}
+.clock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2.5vw,28px);width:min(100%,960px);position:relative;z-index:1}
+.u{text-align:center}
+.u b{display:block;font:900 clamp(48px,13vw,150px)/1 Nunito,sans-serif;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.92);text-shadow:0 2px 0 #9fd4ee,0 4px 0 #7bbfe3,0 0 24px rgba(255,255,255,.9),0 10px 30px rgba(20,80,130,.35)}
+.u span{font:600 clamp(13px,2vw,18px)/1.4 Nunito,sans-serif;color:#1d5f8a}
+#natal{position:fixed;inset:0;display:grid;place-items:center;text-align:center;color:#ffc94a;background:radial-gradient(circle at 50% 45%,#d81f3f,#8a0c22 75%)}
+#natal h1{font:700 clamp(56px,13vw,150px)/1.05 "Mountains of Christmas",cursive;margin:0;opacity:0;transform:scale(.85);transition:opacity 1s .2s,transform 1s .2s}
+body.open #natal h1{opacity:1;transform:none}
+#cracks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#cracks path{fill:none;stroke:rgba(255,255,255,.95);stroke-width:2;filter:drop-shadow(0 0 2px rgba(30,90,140,.8))}
+.shard{position:fixed;inset:0;will-change:transform;z-index:3}
+.shake{animation:shake .35s linear 3}
+@keyframes shake{25%{transform:translate(4px,-3px)}50%{transform:translate(-4px,2px)}75%{transform:translate(3px,3px)}}
 </style>
 </head>
 <body>
-<canvas id="snow" aria-hidden="true"></canvas>
-<main>
-<section class="hero">
-  <div>
-    <div class="count">
-      <h1>Falta pouco pro Natal!</h1>
-      <p class="sub" id="sub">Contagem até 25 de dezembro, meia-noite.</p>
-      <div class="clock" role="timer" aria-live="off">
-        <div class="u"><b id="d">--</b><span>dias</span></div>
-        <div class="u"><b id="h">--</b><span>horas</span></div>
-        <div class="u"><b id="m">--</b><span>minutos</span></div>
-        <div class="u"><b id="s">--</b><span>segundos</span></div>
-      </div>
-      <p class="sleeps" id="sleeps"></p>
-    </div>
-    <div class="party">
-      <h1>Feliz Natal!</h1>
-      <p class="sub">Hoje é dia 25 de dezembro. Aproveite com quem você ama!</p>
-    </div>
+<div id="natal"><h1>Feliz Natal!</h1></div>
+<div id="ice" class="ice">
+  <div class="clock" role="timer" aria-label="Tempo até o Natal">
+    <div class="u"><b id="d">--</b><span>dias</span></div>
+    <div class="u"><b id="h">--</b><span>horas</span></div>
+    <div class="u"><b id="m">--</b><span>min</span></div>
+    <div class="u"><b id="s">--</b><span>seg</span></div>
   </div>
-  <svg class="tree" viewBox="0 0 400 520" role="img" aria-label="Árvore de Natal enfeitada com presentes">
-    <rect x="178" y="410" width="44" height="50" rx="4" fill="#6b3a1e"/>
-    <polygon points="200,70 300,210 100,210" fill="#1a7a4c"/>
-    <polygon points="200,140 330,300 70,300" fill="#168048"/>
-    <polygon points="200,220 360,415 40,415" fill="#12733f"/>
-    <path d="M120 200 Q200 240 285 195" stroke="#ffc94a" stroke-width="5" fill="none"/>
-    <path d="M95 290 Q200 340 315 285" stroke="#ffc94a" stroke-width="5" fill="none"/>
-    <path d="M70 400 Q200 455 335 395" stroke="#ffc94a" stroke-width="5" fill="none"/>
-    <g>
-      <circle class="bulb" cx="160" cy="180" r="10" fill="#ff3b5c"/>
-      <circle class="bulb" cx="235" cy="172" r="10" fill="#4fc3ff" style="animation-delay:.4s"/>
-      <circle class="bulb" cx="130" cy="270" r="11" fill="#ffc94a" style="animation-delay:.8s"/>
-      <circle class="bulb" cx="200" cy="262" r="11" fill="#ff3b5c" style="animation-delay:.2s"/>
-      <circle class="bulb" cx="275" cy="275" r="11" fill="#fff" style="animation-delay:1s"/>
-      <circle class="bulb" cx="100" cy="385" r="12" fill="#4fc3ff" style="animation-delay:.6s"/>
-      <circle class="bulb" cx="170" cy="360" r="12" fill="#fff" style="animation-delay:1.2s"/>
-      <circle class="bulb" cx="245" cy="372" r="12" fill="#ffc94a" style="animation-delay:.3s"/>
-      <circle class="bulb" cx="310" cy="380" r="12" fill="#ff3b5c" style="animation-delay:.9s"/>
-    </g>
-    <polygon class="star" points="200,22 211,46 237,48 217,64 224,90 200,76 176,90 183,64 163,48 189,46" fill="#ffc94a"/>
-    <rect x="70" y="440" width="80" height="62" rx="6" fill="#ff3b5c"/>
-    <rect x="104" y="440" width="12" height="62" fill="#ffc94a"/>
-    <rect x="70" y="462" width="80" height="12" fill="#ffc94a"/>
-    <rect x="240" y="452" width="96" height="50" rx="6" fill="#4fc3ff"/>
-    <rect x="282" y="452" width="12" height="50" fill="#fff"/>
-    <rect x="240" y="470" width="96" height="10" fill="#fff"/>
-    <rect x="160" y="470" width="70" height="32" rx="5" fill="#ffc94a"/>
-    <rect x="189" y="470" width="10" height="32" fill="#ff3b5c"/>
-  </svg>
-</section>
-<section class="cal">
-  <div>
-    <h2>Dezembro até o Natal</h2>
-    <p id="calmsg">Cada quadradinho é um dia. Os que já passaram ganham um visto.</p>
-    <ol class="days" id="days"></ol>
-  </div>
-</section>
-</main>
-<footer>Feito com carinho para esperar o Natal. A contagem usa o relógio do seu aparelho.</footer>
+</div>
+<svg id="cracks" aria-hidden="true"></svg>
 <script>
 {
   const $ = id => document.getElementById(id);
   const pad = n => String(n).padStart(2, '0');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const test = location.hash === '#teste';
+  const start = new Date();
+  let broken = false;
 
   function target(now) {
+    if (test) return new Date(start.getTime() + 6000);
     let t = new Date(now.getFullYear(), 11, 25);
     if (now.getMonth() === 11 && now.getDate() > 25) t = new Date(now.getFullYear() + 1, 11, 25);
     return t;
   }
+  const isXmas = now => !test && now.getMonth() === 11 && now.getDate() === 25;
 
-  let lastDay = -1;
   function tick() {
+    if (broken) return;
     const now = new Date();
-    const isXmas = now.getMonth() === 11 && now.getDate() === 25;
-    document.body.classList.toggle('natal', isXmas);
-    if (now.getDate() !== lastDay) { lastDay = now.getDate(); drawDays(now); }
-    if (isXmas) return;
-    const t = target(now);
-    let diff = Math.max(0, t - now);
+    let diff = isXmas(now) ? 0 : Math.max(0, target(now) - now);
     const d = Math.floor(diff / 864e5); diff -= d * 864e5;
     const h = Math.floor(diff / 36e5); diff -= h * 36e5;
     const m = Math.floor(diff / 6e4); diff -= m * 6e4;
     const s = Math.floor(diff / 1e3);
-    $('d').textContent = d; $('h').textContent = pad(h); $('m').textContent = pad(m); $('s').textContent = pad(s);
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const sleeps = Math.round((t - today) / 864e5);
-    $('sleeps').innerHTML = sleeps === 1
-      ? 'Só falta <strong>1</strong> noite de sono! Hoje é véspera de Natal.'
-      : `Faltam <strong>${sleeps}</strong> noites de sono até o Natal.`;
-    $('sub').textContent = `Contagem até 25 de dezembro de ${t.getFullYear()}, meia-noite.`;
+    $('d').textContent = pad(d); $('h').textContent = pad(h); $('m').textContent = pad(m); $('s').textContent = pad(s);
+    if (d + h + m + s === 0) { broken = true; setTimeout(shatter, 700); }
   }
 
-  function drawDays(now) {
-    const inDec = now.getMonth() === 11 && now.getDate() <= 25;
-    const td = inDec ? now.getDate() : 0;
-    $('days').innerHTML = Array.from({length: 25}, (_, i) => i + 1).map(n => {
-      const c = n === 25 ? 'xmas' : n === td ? 'today' : n < td ? 'past' : '';
-      return `<li class="${c}" aria-label="Dia ${n}${n === td ? ', hoje' : ''}">${n}</li>`;
-    }).join('');
-    $('calmsg').textContent = inDec
-      ? `Hoje é dia ${td}. Os dias que já passaram ganham um visto.`
-      : 'Em dezembro os dias vão ganhando um visto até chegar o Natal.';
+  function shatter() {
+    const W = innerWidth, H = innerHeight, cx = W / 2, cy = H / 2;
+    const R = Math.hypot(W, H) / 2 + 40;
+    const A = 14, rings = [0, R * .16, R * .36, R * .62, R * 1.05];
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const P = rings.map((r, i) => Array.from({length: A}, (_, j) => {
+      if (i === 0) return [cx, cy];
+      const a = (j + rnd(-.3, .3)) / A * Math.PI * 2;
+      const rr = i === rings.length - 1 ? r : r * rnd(.85, 1.15);
+      return [cx + Math.cos(a) * rr, cy + Math.sin(a) * rr];
+    }));
+    const pt = p => p.map(Math.round).join(' ');
+
+    // rachaduras: linhas que saem do centro e anéis
+    const paths = [];
+    for (let j = 0; j < A; j++) paths.push({d: 'M' + P.map(r => pt(r[j])).join(' L'), w: 0});
+    for (let i = 1; i < rings.length - 1; i++) paths.push({d: 'M' + P[i].map(pt).join(' L') + ' Z', w: i});
+    const svg = $('cracks');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.innerHTML = paths.map(p => `<path d="${p.d}"/>`).join('');
+    if (!calm) svg.querySelectorAll('path').forEach((el, k) => {
+      const L = el.getTotalLength();
+      el.style.strokeDasharray = L;
+      el.animate([{strokeDashoffset: L}, {strokeDashoffset: 0}], {duration: 700, delay: paths[k].w * 220, fill: 'both', easing: 'ease-out'});
+    });
+    $('ice').classList.add('shake');
+
+    setTimeout(() => {
+      const shards = [];
+      for (let i = 0; i < rings.length - 1; i++) for (let j = 0; j < A; j++) {
+        const q = [P[i][j], P[i][(j + 1) % A], P[i + 1][(j + 1) % A], P[i + 1][j]];
+        const el = document.createElement('div');
+        el.className = 'shard ice';
+        el.style.clipPath = `polygon(${q.map(p => `${p[0].toFixed(1)}px ${p[1].toFixed(1)}px`).join(',')})`;
+        const mx = q.reduce((s, p) => s + p[0], 0) / 4 - cx, my = q.reduce((s, p) => s + p[1], 0) / 4 - cy;
+        shards.push({el, mx, my, i});
+      }
+      shards.forEach(s => document.body.appendChild(s.el));
+      $('ice').remove(); svg.remove();
+      document.body.classList.add('open');
+      shards.forEach(({el, mx, my, i}) => {
+        const dur = calm ? 600 : rnd(1300, 2100);
+        const frames = calm ? [{opacity: 1}, {opacity: 0}] : [
+          {transform: 'none', opacity: 1},
+          {transform: `translate(${mx * .25}px, ${my * .25 - 30}px) rotate(${rnd(-20, 20)}deg)`, opacity: 1, offset: .2},
+          {transform: `translate(${mx * .8 + rnd(-80, 80)}px, ${H * 1.2}px) rotate(${rnd(-160, 160)}deg)`, opacity: .9}
+        ];
+        el.style.transformOrigin = `${cx + mx}px ${cy + my}px`;
+        el.animate(frames, {duration: dur, delay: calm ? 0 : i * 90 + rnd(0, 120), easing: 'cubic-bezier(.4,0,.8,.6)', fill: 'forwards'})
+          .onfinish = () => el.remove();
+      });
+    }, calm ? 200 : 1300);
   }
 
   tick();
   setInterval(tick, 1000);
-
-  const cv = $('snow'), cx = cv.getContext('2d');
-  let flakes = [];
-  function size() {
-    cv.width = innerWidth; cv.height = innerHeight;
-    flakes = Array.from({length: Math.min(140, Math.floor(innerWidth / 8))}, () => ({
-      x: Math.random() * cv.width, y: Math.random() * cv.height,
-      r: 1 + Math.random() * 3, v: .4 + Math.random() * 1.2, w: Math.random() * 6
-    }));
-  }
-  function fall() {
-    cx.clearRect(0, 0, cv.width, cv.height);
-    cx.fillStyle = 'rgba(255,255,255,.85)';
-    for (const f of flakes) {
-      f.y += f.v; f.w += .01; f.x += Math.sin(f.w) * .4;
-      if (f.y > cv.height) { f.y = -5; f.x = Math.random() * cv.width; }
-      cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 7); cx.fill();
-    }
-    requestAnimationFrame(fall);
-  }
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    size(); addEventListener('resize', size); fall();
-  }
 }
 </script>
 </body>
