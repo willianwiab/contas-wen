@@ -100,6 +100,20 @@
   .sinc{display:flex;gap:10px;align-items:center;margin-top:12px;text-align:center;font-size:.9rem;line-height:1.2}
   .sinc button{padding:8px 14px;font-size:1rem;background:#3a4a70;color:#fff;box-shadow:0 4px 0 #1b2440}
   .sinc small{opacity:.6}
+  #editor{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;z-index:30;align-items:flex-end;justify-content:center}
+  #editor.on{display:flex}
+  .ed{background:#fff;color:#1b1033;width:min(100%,560px);max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px}
+  .ed h2{font-size:1.4rem;margin-bottom:4px}
+  .edDica{font-size:.9rem;opacity:.75;margin-bottom:10px}
+  .edTopo{display:flex;gap:12px;align-items:center;margin-bottom:10px;position:sticky;top:-16px;background:#fff;padding:6px 0}
+  #edTempo{font-weight:900;font-size:1.3rem;font-variant-numeric:tabular-nums}
+  .linha{display:grid;grid-template-columns:auto 4.2em auto minmax(0,1fr) auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid #eee}
+  .linha select,.linha input{font:inherit;font-size:16px;padding:8px;border:2px solid #ccc;border-radius:8px;min-height:44px;width:100%}
+  .linha button{padding:8px 10px;font-size:1rem;min-height:44px}
+  .linha .del{background:#eee;box-shadow:0 3px 0 #bbb}
+  .edBts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px}
+  #edRestaurar{background:#eee;box-shadow:0 5px 0 #bbb}
+  @media(max-width:480px){.linha{grid-template-columns:auto 4.2em auto auto}.linha input[type=text]{grid-column:1/-1;grid-row:2}}
   .dica{margin-top:10px;opacity:.6;font-size:.85rem;text-align:center}
 
   /* aviso */
@@ -290,11 +304,7 @@
   <button id="btnModo">💥 Estourado</button>
   <button id="btnLoop" class="on" title="Repetir">🔁</button>
 </div>
-<div class="sinc">
-  <button id="atrasar" title="Animação mais tarde">⏪</button>
-  <span>animação <b id="ajusteTxt"></b><br><small>⏩ se ainda estiver atrasada</small></span>
-  <button id="adiantar" title="Animação mais cedo">⏩</button>
-</div>
+<div class="sinc"><button id="btnEditar">✏️ Editar falas</button></div>
 <p class="dica">na live, o jogo travou… e o ShareX estava comendo 28 gigas</p>
 
 <div id="aviso" role="dialog" aria-modal="true" aria-labelledby="avisoT">
@@ -304,6 +314,20 @@
     <div class="bts">
       <button class="sim" id="avisoSim">Já abaixei, pode tocar</button>
       <button class="nao" id="avisoNao">Melhor não</button>
+    </div>
+  </div>
+</div>
+
+<div id="editor" role="dialog" aria-modal="true" aria-labelledby="edT">
+  <div class="ed">
+    <h2 id="edT">✏️ Editar falas</h2>
+    <p class="edDica">Toque ▶ e aperte <b>⏱</b> na hora em que a fala começa. O segundo e o texto ficam salvos.</p>
+    <div class="edTopo"><button id="edPlay">▶ Tocar</button><span id="edTempo">0,0s</span></div>
+    <div id="edLista"></div>
+    <div class="edBts">
+      <button id="edMais">+ fala</button>
+      <button id="edRestaurar">Restaurar</button>
+      <button id="edFechar">Pronto</button>
     </div>
   </div>
 </div>
@@ -342,6 +366,56 @@ const cenas = [
   { de: 17.3, ate: 22.4, tela: 'deletar', fala: 'QUEM INSTALOU O SHAREX NO MEU COMPUTADOR?!', bravo: 2, medo: 1, claude: 'Hã… fui eu 😅 Testei o seu jogo e tirei os prints.' },
   { de: 22.4, ate: 99,   tela: 'prints',  fala: '', claude: 'Fui eu… desculpa!', limite: 1 },
 ];
+// falas (segundos do áudio); dá pra mudar no ✏️ Editar falas
+const FALAS_PADRAO = [
+  { quem: 'claude', seg: 0,    txt: 'O jogo travou. O ShareX está usando 28 GB de memória RAM.' },
+  { quem: 'gato',   seg: 4.75, txt: 'QUEM QUE TÁ COMENDO 28 GIGAS?!' },
+  { quem: 'claude', seg: 9.3,  txt: 'Achei mais de 8 mil prints tirados de madrugada. Quase 6 mil são do rato.' },
+  { quem: 'gato',   seg: 10.85,txt: 'É VÍRUS?! DELETA!' },
+  { quem: 'claude', seg: 11.6, txt: 'O ShareX não é vírus: é um programa que tira prints e grava a tela.' },
+  { quem: 'gato',   seg: 14.8, txt: 'QUEM INSTALOU O SHAREX NO MEU COMPUTADOR?!' },
+];
+const CHAVE = 'elgato-falas1';
+let falas;
+try { falas = JSON.parse(localStorage.getItem(CHAVE)); } catch (e) {}
+if (!Array.isArray(falas)) falas = FALAS_PADRAO.map(f => ({ ...f }));
+function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(falas)); } catch (e) {} }
+function falaAtiva(quem, t) {
+  const lista = falas.filter(f => f.quem === quem && f.txt).sort((a, b) => a.seg - b.seg);
+  for (let i = lista.length - 1; i >= 0; i--) {
+    const f = lista[i];
+    if (t >= f.seg) {
+      const prox = lista[i + 1] ? lista[i + 1].seg : 99;
+      return t < Math.min(prox, f.seg + 4.5) ? { f, ultima: i === lista.length - 1 } : null;
+    }
+  }
+  return null;
+}
+const num = v => v.toFixed(1).replace('.', ',');
+function desenharEditor() {
+  const L = $('edLista'); L.textContent = '';
+  falas.sort((a, b) => a.seg - b.seg).forEach((f, i) => {
+    const d = document.createElement('div'); d.className = 'linha';
+    const sel = document.createElement('select');
+    [['gato', 'El Gato'], ['claude', 'Claude']].forEach(([v, n]) => { const o = new Option(n, v); o.selected = f.quem === v; sel.add(o); });
+    sel.onchange = () => { f.quem = sel.value; salvar(); };
+    const seg = document.createElement('input'); seg.type = 'number'; seg.step = '0.1'; seg.min = '0'; seg.value = f.seg; seg.setAttribute('aria-label', 'segundo');
+    seg.onchange = () => { f.seg = Math.max(0, parseFloat(seg.value) || 0); salvar(); desenharEditor(); };
+    const agora = document.createElement('button'); agora.textContent = '⏱'; agora.title = 'Marcar agora';
+    agora.onclick = () => { f.seg = Math.round(som().currentTime * 10) / 10; salvar(); desenharEditor(); };
+    const txt = document.createElement('input'); txt.type = 'text'; txt.value = f.txt; txt.setAttribute('aria-label', 'texto da fala');
+    txt.oninput = () => { f.txt = txt.value; salvar(); };
+    const del = document.createElement('button'); del.className = 'del'; del.textContent = '🗑'; del.title = 'Apagar';
+    del.onclick = () => { falas.splice(falas.indexOf(f), 1); salvar(); desenharEditor(); };
+    d.append(sel, seg, agora, txt, del); L.append(d);
+  });
+}
+$('btnEditar').onclick = () => { desenharEditor(); $('editor').classList.add('on'); };
+$('edFechar').onclick = () => { $('editor').classList.remove('on'); $('btnEditar').focus(); };
+$('edMais').onclick = () => { falas.push({ quem: 'gato', seg: Math.round(som().currentTime * 10) / 10, txt: '' }); salvar(); desenharEditor(); };
+$('edRestaurar').onclick = () => { falas = FALAS_PADRAO.map(f => ({ ...f })); salvar(); desenharEditor(); };
+$('edPlay').onclick = () => som().paused ? tocar() : som().pause();
+
 const frasesChat = ['KKKKKKK','SHAREX 💀','28 GIGAS','quem instalou?','o rato 🐭','F no PC','é vírus??','a IA tirou print kkk','8 mil prints','DELETA','SHEREX','GG'];
 const nomes = ['gatinho22','ratao','pedrin','luizinha','zé_pc','bia.gg','xx_mito','fã_n1'];
 const cores = ['#ffd23f','#2fb7e8','#ff7fa0','#9be06b','#c9a7ff'];
@@ -375,7 +449,7 @@ async function tocar() {
 }
 $('btnPlay').onclick = () => som().paused ? tocar() : som().pause();
 for (const a of Object.values(sons)) {
-  a.onplay = a.onpause = () => $('btnPlay').textContent = som().paused ? '▶ Tocar' : '⏸ Pausar';
+  a.onplay = a.onpause = () => $('btnPlay').textContent = $('edPlay').textContent = som().paused ? '▶ Tocar' : '⏸ Pausar';
 }
 
 $('btnModo').onclick = () => {
@@ -404,24 +478,15 @@ $('btnLoop').onclick = () => {
 };
 
 // animação
-let ajuste = 2.5;
-try { const v = parseFloat(localStorage.getItem('elgato-ajuste4')); if (!isNaN(v)) ajuste = v; } catch (e) {}
-function mostrarAjuste() { $('ajusteTxt').textContent = (ajuste >= 0 ? '+' : '') + ajuste.toFixed(1).replace('.', ',') + 's'; }
-function mudarAjuste(d) {
-  ajuste = Math.round(Math.max(-3, Math.min(3, ajuste + d)) * 10) / 10;
-  try { localStorage.setItem('elgato-ajuste4', ajuste); } catch (e) {}
-  mostrarAjuste();
-}
-$('adiantar').onclick = () => mudarAjuste(0.2);
-$('atrasar').onclick = () => mudarAjuste(-0.2);
-mostrarAjuste();
-
 let virar = 0, nivel = 0, anterior = performance.now(), piscar = 0, proxPiscar = 2;
 function quadro(agora) {
   const dt = Math.min(0.05, (agora - anterior) / 1000); anterior = agora;
   const a = som();
   const tocando = !a.paused;
-  const t = a.currentTime + ajuste;
+  const t = a.currentTime + 2.5; // telas
+  const ta = a.currentTime;   // falas
+  if ($('editor').classList.contains('on')) $('edTempo').textContent = num(ta) + 's';
+  const fG = tocando ? falaAtiva('gato', ta) : null, fC = tocando ? falaAtiva('claude', ta) : null;
   const cena = cenas.find(c => t < c.ate) || cenas[cenas.length - 1];
   const lt = t - cena.de;
   const relogio = agora / 1000;
@@ -453,8 +518,8 @@ function quadro(agora) {
   if (cena.tela === 'prints') {
     const p = t > 7 ? 1 : Math.max(0, Math.min(1, lt / 1.3));
     fotos.forEach((f, i) => f.style.visibility = i < p * fotos.length ? 'visible' : 'hidden');
-    $('contador').textContent = Math.round(p * 8127).toLocaleString('pt-BR') + ' prints';
-    $('doRato').textContent = Math.round(p * 5914).toLocaleString('pt-BR') + ' do rato · de madrugada';
+    $('contador').textContent = (p >= 1 ? 'mais de 8.000' : Math.round(p * 8000).toLocaleString('pt-BR')) + ' prints';
+    $('doRato').textContent = (p >= 1 ? 'quase 6.000' : Math.round(p * 5900).toLocaleString('pt-BR')) + ' do rato · de madrugada';
   }
   if (cena.tela === 'gigas') {
     $('gigasNum').style.transform = `scale(${1 + nivel * 0.4 * fr})`;
@@ -472,22 +537,21 @@ function quadro(agora) {
   // chat da live: mais rápido quando ele grita
   if (tocando && relogio > proxChat) {
     msgChat();
-    proxChat = relogio + (cena.bravo ? 0.25 : 0.9) / (modo === 'frito' ? 2 : 1);
+    proxChat = relogio + (fG ? 0.25 : 0.9) / (modo === 'frito' ? 2 : 1);
   }
 
   // Claude falando
-  const cTxt = tocando ? (cena.claude || '') : '';
+  const cTxt = fC ? fC.f.txt : '';
   const fc = $('falaClaude');
   fc.classList.toggle('on', !!cTxt);
-  const cHtml = cTxt + (cena.limite ? '|lim' : '');
+  const cHtml = cTxt;
   if (fc.dataset.t !== cHtml) {
     fc.dataset.t = cHtml;
     $('falaClaudeTxt').textContent = cTxt;
-    if (cena.limite) { const l = document.createElement('span'); l.className = 'lim'; l.textContent = 'Você atingiu o limite do seu plano'; $('falaClaudeTxt').append(l); }
   }
   const cFala = cTxt ? Math.abs(Math.sin(relogio * 16)) : 0;
   $('cBoca').setAttribute('ry', (2 + cFala * 7).toFixed(1));
-  const medo = tocando && cena.medo ? 1 : 0;
+  const medo = fG ? 1 : 0;
   $('cSuor').setAttribute('opacity', medo);
   const ct = medo && !reduzir ? (Math.random() - .5) * 4 : 0;
   $('claudeCorpo').setAttribute('transform', `translate(${ct} ${cTxt ? -Math.abs(Math.sin(relogio * 8)) * 3 : 0}) ${medo ? 'translate(60 100) scale(.92) translate(-60 -100)' : ''}`);
@@ -496,12 +560,12 @@ function quadro(agora) {
   $('antena').setAttribute('fill', cTxt ? (Math.floor(relogio * 4) % 2 ? '#ffd23f' : '#fff') : '#ffd23f');
 
   // fala
-  const falando = tocando && cena.fala;
-  if (falando && fala.textContent !== cena.fala) fala.textContent = cena.fala;
-  fala.classList.toggle('on', !!falando);
+  const gTxt = fG ? fG.f.txt : '';
+  if (gTxt && fala.textContent !== gTxt) fala.textContent = gTxt;
+  fala.classList.toggle('on', !!gTxt);
 
   // gato
-  const bravo = tocando ? (cena.bravo || 0) : 0;
+  const bravo = fG ? (fG.ultima ? 2 : 1) : 0;
   const tremor = reduzir ? 0 : bravo * nivel * 9 * fr;
   const tx = (Math.random() - .5) * tremor, ty = (Math.random() - .5) * tremor;
   // olha pra tela (cima) no começo, pra gente quando grita
