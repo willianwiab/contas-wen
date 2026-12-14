@@ -362,7 +362,9 @@ const cenas = [
   { de: 8.2,  ate: 10.4, tela: 'prints' },
   { de: 10.4, ate: 11.75,tela: 'gigas' },
   { de: 11.75,ate: 13.2, tela: 'prints' },
-  { de: 13.2, ate: 99,   tela: 'deletar' },
+  { de: 13.2, ate: 23.4, tela: 'deletar' },
+  ...Array.from({ length: 10 }, (_, i) => ({ de: 23.4 + i * 6, ate: 29.4 + i * 6, tela: ['tarefas', 'prints', 'gigas', 'deletar'][i % 4] })),
+  { de: 83.4, ate: 999, tela: 'deletar' },
 ];
 // falas (segundos do áudio); dá pra mudar no ✏️ Editar falas
 const FALAS_PADRAO = [
@@ -467,7 +469,7 @@ function trocar(novo, tocarJa) {
   const t = som().currentTime;
   som().pause();
   modo = novo;
-  som().currentTime = Math.min(t, 22);
+  som().currentTime = Math.min(t, 76);
   $('btnModo').classList.toggle('on', modo === 'frito');
   $('btnModo').textContent = modo === 'frito' ? '😌 Normal' : '💥 Estourado';
   document.body.classList.toggle('frito', modo === 'frito');
@@ -519,7 +521,7 @@ function quadro(agora) {
     $('linhaSX').classList.toggle('pisca', p >= 1 && Math.floor(relogio * 6) % 2 === 0);
   }
   if (cena.tela === 'prints') {
-    const p = t > 11 ? 1 : Math.max(0, Math.min(1, lt / 1.5));
+    const p = t > 11 && t < 23.4 ? 1 : Math.max(0, Math.min(1, lt / 1.5));
     fotos.forEach((f, i) => f.style.visibility = i < p * fotos.length ? 'visible' : 'hidden');
     $('contador').textContent = (p >= 1 ? 'mais de 8.000' : Math.round(p * 8000).toLocaleString('pt-BR')) + ' prints';
     $('doRato').textContent = (p >= 1 ? 'quase 6.000' : Math.round(p * 5900).toLocaleString('pt-BR')) + ' do rato · de madrugada';
@@ -528,7 +530,7 @@ function quadro(agora) {
     $('gigasNum').style.transform = `scale(${1 + nivel * 0.4 * fr})`;
   }
   if (cena.tela === 'deletar') {
-    $('btnDel').classList.toggle('apertado', t > 18.3);
+    $('btnDel').classList.toggle('apertado', t > 18.3 && t < 23.4);
   }
 
   // aviso da IA
