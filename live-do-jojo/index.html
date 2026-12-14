@@ -76,6 +76,27 @@
   .mic .barra{flex:1;height:12px;border-radius:6px;background:#0b0920;overflow:hidden}
   .mic .barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--verde),var(--amarelo),var(--verm));transition:width .08s}
   .mic.mudo{color:var(--verm)}
+  .tempo{position:absolute;left:12px;top:46px;background:#000a;font-weight:900;padding:3px 9px;border-radius:8px;font-size:.8rem;font-variant-numeric:tabular-nums}
+  .fixada{position:absolute;left:50%;top:12px;transform:translateX(-50%);max-width:min(70%,460px);background:#ffd23fee;color:#1b1033;font-weight:900;padding:6px 12px;border-radius:12px;font-size:.9rem;box-shadow:0 4px 14px #0008;overflow-wrap:anywhere;z-index:2}
+  .fixada small{display:block;font-size:.72rem;opacity:.75}
+  .enquete{position:absolute;left:12px;bottom:44px;width:min(62%,330px);background:#120f2ae8;border:2px solid var(--azul);border-radius:14px;padding:10px;z-index:2}
+  .enquete h4{font-size:.95rem;margin-bottom:6px;overflow-wrap:anywhere}
+  .enquete button{display:block;width:100%;text-align:left;position:relative;overflow:hidden;background:#ffffff12;color:var(--ink);box-shadow:none;padding:6px 10px;min-height:36px;margin-top:5px;font-size:.88rem}
+  .enquete button i{position:absolute;inset:0 auto 0 0;background:#2fd4ff40;transition:width .3s}
+  .enquete button span{position:relative;display:flex;justify-content:space-between;gap:8px}
+  .enquete button.meu{outline:2px solid var(--azul)}
+  .enquete small{display:block;margin-top:6px;color:var(--dim);font-weight:800}
+  .roleta{position:absolute;inset:0;display:grid;place-items:center;background:#0b0920d9;z-index:3;text-align:center}
+  .roleta div{font:400 clamp(1.4rem,5vw,2.4rem) "Bungee";text-shadow:0 0 20px var(--rosa)}
+  .roleta small{display:block;font-family:"Nunito";font-weight:900;color:var(--amarelo);font-size:1rem;margin-bottom:6px}
+  .confete{position:absolute;top:-30px;font-size:1.5rem;pointer-events:none;animation:cai linear forwards;z-index:2}
+  @keyframes cai{to{transform:translateY(120vh) rotate(540deg)}}
+  .efeitos{display:flex;gap:8px;flex-wrap:wrap}
+  .efeitos button{padding:10px 12px}
+  .meta{display:flex;align-items:center;gap:8px;padding:0 12px 8px;font-weight:900;font-size:.85rem}
+  .meta .barra{flex:1;height:10px;border-radius:5px;background:#0b0920;overflow:hidden}
+  .meta .barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--rosa),var(--amarelo));transition:width .3s}
+  .msg.bot b{color:var(--azul)!important}
   .coracoes{position:absolute;right:16px;bottom:10px;width:60px;height:70%;pointer-events:none}
   .coracoes span{position:absolute;bottom:0;font-size:1.6rem;animation:voa 2.6s ease-out forwards}
   @keyframes voa{from{transform:translateY(0) scale(.6);opacity:1}to{transform:translateY(-260px) translateX(var(--x)) scale(1.2);opacity:0}}
@@ -172,6 +193,10 @@
         <div class="ao"><i></i>AO VIVO</div>
         <div class="ver" id="ver">👀 0</div>
         <div class="oficial" id="selo" hidden>✅ Live oficial do Jojo</div>
+        <div class="tempo" id="tempo" hidden>⏱ 00:00</div>
+        <div class="fixada" id="fixada" hidden><small>📌 Mensagem fixada</small><span id="fixadaTxt"></span></div>
+        <div class="enquete" id="enquete" hidden></div>
+        <div class="roleta" id="roleta" hidden><div><small>🎁 SORTEIO</small><span id="roletaNome"></span></div></div>
         <div class="coracoes" id="coracoes"></div>
         <button class="rosa ouvir" id="bOuvir" hidden>🔊 Toque para ouvir o Jojo</button>
         <div class="aviso" id="aviso"><div><div class="gira"></div><span id="avisoTxt">Conectando…</span><div class="conta" id="contaEspera" hidden></div></div></div>
@@ -183,6 +208,19 @@
           <button class="cinza" id="bCam">📷 Câmera</button>
           <button class="cinza" id="bTroca">🖥️ Mostrar a tela</button>
           <button class="verm" id="bFim">⏹ Encerrar live</button>
+        </div>
+        <div class="painel">
+          <label style="margin-top:0">✨ Coisas legais para a live</label>
+          <div class="efeitos">
+            <button class="azul" id="bEnquete">📊 Enquete</button>
+            <button class="rosa" id="bSorteio">🎁 Sorteio</button>
+            <button class="cinza" data-ef="confete">🎉 Confete</button>
+            <button class="cinza" data-ef="tambor">🥁 Tambor</button>
+            <button class="cinza" data-ef="palmas">👏 Palmas</button>
+            <button class="cinza" data-ef="buzina">📯 Buzina</button>
+            <button class="cinza" data-ef="vitoria">🏆 Vitória</button>
+            <button class="cinza" id="bDesfixar" hidden>📌 Tirar fixada</button>
+          </div>
         </div>
         <div class="mic" id="mic"><span id="micTxt">🎤 Seu microfone</span><div class="barra"><i id="micNivel"></i></div></div>
         <div class="painel">
@@ -199,7 +237,8 @@
       </div>
     </div>
     <aside class="chat">
-      <h3><span>Chat</span><span id="verChat">👀 0</span></h3>
+      <h3><span>Chat</span><span><span id="verChat">👀 0</span> · <span id="recorde" title="Recorde de pessoas">🏆 0</span></span></h3>
+      <div class="meta" id="meta"><span id="metaTxt">💜 0 / 50</span><div class="barra"><i id="metaNivel"></i></div></div>
       <div class="msgs" id="msgs" aria-live="polite"></div>
       <div class="reacoes"><button data-r="💜" aria-label="coração">💜</button><button data-r="😂" aria-label="risada">😂</button><button data-r="🔥" aria-label="fogo">🔥</button><button data-r="👏" aria-label="palmas">👏</button><button data-r="😮" aria-label="uau">😮</button></div>
       <div class="respondendo" id="resp" hidden><span id="respTxt"></span><button id="respX" aria-label="Cancelar resposta">✕</button></div>
@@ -213,6 +252,17 @@
   <form id="fSenha"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password">
   <div class="erro" id="senhaErro"></div>
   <div class="botoes"><button class="rosa">Entrar</button><button type="button" class="cinza" id="bSenhaX">Cancelar</button></div></form>
+</div></div>
+<div class="modal" id="mEnquete"><div class="caixa">
+  <h2>📊 Nova enquete</h2>
+  <form id="fEnquete">
+    <label for="ePerg">Pergunta</label><input id="ePerg" maxlength="80" placeholder="Qual jogo eu jogo agora?">
+    <label>Opções (de 2 a 4)</label>
+    <input class="eOp" maxlength="40" placeholder="Roblox"><input class="eOp" maxlength="40" placeholder="Minecraft" style="margin-top:6px">
+    <input class="eOp" maxlength="40" placeholder="(opcional)" style="margin-top:6px"><input class="eOp" maxlength="40" placeholder="(opcional)" style="margin-top:6px">
+    <div class="erro" id="eErro"></div>
+    <div class="botoes"><button class="azul">Começar enquete</button><button type="button" class="cinza" id="bEnqueteX">Cancelar</button></div>
+  </form>
 </div></div>
 <div class="modal" id="mFim"><div class="caixa"><h2 id="fimT">A live acabou</h2><p id="fimP">Obrigado por assistir!</p><div class="botoes"><button id="bVoltar">Voltar ao início</button></div></div></div>
 </main>
@@ -319,7 +369,7 @@ function addMsg(m) {
   const d = document.createElement('div');
   if (m.sis) { d.className = 'msg sis'; d.textContent = limpa(m.texto); }
   else {
-    d.className = 'msg';
+    d.className = 'msg' + (m.bot ? ' bot' : '');
     const nome = limpa(m.nome).slice(0, 20);
     if (m.resp && m.resp.nome) {
       const c = document.createElement('div'); c.className = 'cit';
@@ -342,6 +392,12 @@ function addMsg(m) {
       x.onclick = () => expulsar(m.de);
       topo.append(x);
     }
+    if (souDono) {
+      const f = document.createElement('button'); f.className = 'mini'; f.title = 'Fixar'; f.textContent = '📌';
+      f.setAttribute('aria-label', 'Fixar mensagem de ' + nome);
+      f.onclick = () => enviarTodos({ t: 'fixar', m: { nome, texto: m.texto } });
+      topo.append(f);
+    }
     d.append(topo);
   }
   const box = $('msgs');
@@ -363,13 +419,170 @@ $('fChat').onsubmit = e => {
   const texto = limpa($('texto').value).slice(0, 150); if (!texto) return;
   $('texto').value = '';
   const resp = respondendo; respondendo = null; $('resp').hidden = true;
-  if (souDono) enviarTodos({ t: 'chat', nome: meuNome(), cor: minhaCor, texto, dono: true, de: 'dono', resp });
+  if (souDono) { enviarTodos({ t: 'chat', nome: meuNome(), cor: minhaCor, texto, dono: true, de: 'dono', resp }); if (texto.startsWith('!')) jojoBot(texto, meuNome()); }
   else if (conexao?.open) conexao.send({ t: 'chat', texto, cor: minhaCor, resp });
 };
 document.querySelectorAll('.reacoes button').forEach(b => b.onclick = () => {
-  if (souDono) enviarTodos({ t: 'reacao', r: b.dataset.r });
+  if (souDono) { enviarTodos({ t: 'reacao', r: b.dataset.r }); contarReacao(); }
   else if (conexao?.open) conexao.send({ t: 'reacao', r: b.dataset.r });
 });
+
+/* ---------- coisas legais: enquete, sorteio, fixar, efeitos, tempo ---------- */
+let enquete = null, fixada = null, inicioLive = 0, ctxEf = null;
+const nomeOk = x => limpa(x).slice(0, 20);
+function desenhaEnquete() {
+  const box = $('enquete');
+  if (!enquete) { box.hidden = true; return; }
+  box.hidden = false;
+  const total = enquete.votos.reduce((a, b) => a + b, 0);
+  box.innerHTML = '';
+  const h = document.createElement('h4'); h.textContent = '📊 ' + enquete.pergunta; box.append(h);
+  enquete.opcoes.forEach((o, i) => {
+    const pct = total ? Math.round(enquete.votos[i] / total * 100) : 0;
+    const b = document.createElement('button');
+    if (enquete.meu === i) b.className = 'meu';
+    const barra = document.createElement('i'); barra.style.width = pct + '%';
+    const sp = document.createElement('span'); const a = document.createElement('b'); a.textContent = o; const c = document.createElement('em'); c.textContent = pct + '%';
+    sp.append(a, c); b.append(barra, sp);
+    b.disabled = souDono || enquete.fechada;
+    b.onclick = () => { enquete.meu = i; conexao?.open && conexao.send({ t: 'voto', id: enquete.id, i }); desenhaEnquete(); };
+    box.append(b);
+  });
+  const sm = document.createElement('small');
+  sm.textContent = enquete.fechada ? 'Enquete encerrada · ' + total + ' votos' : total + ' votos' + (souDono ? '' : ' · toque para votar');
+  box.append(sm);
+  if (souDono) {
+    const f = document.createElement('button'); f.textContent = enquete.fechada ? '✕ Tirar da tela' : '⏹ Encerrar enquete';
+    f.style.cssText = 'background:var(--card2);margin-top:8px;text-align:center';
+    f.onclick = () => enquete.fechada ? enviarTodos({ t: 'enquete', e: null }) : enviarTodos({ t: 'enquete', e: { ...enquete, fechada: true, votantes: undefined } });
+    box.append(f);
+  }
+}
+function aplicar(d) {
+  if (d.t === 'enquete') {
+    const e = d.e;
+    if (!e) { enquete = null; return desenhaEnquete(); }
+    const meu = enquete && enquete.id === e.id ? enquete.meu : undefined;
+    const votantes = enquete && enquete.id === e.id ? enquete.votantes : undefined;
+    enquete = { id: limpa(e.id).slice(0, 20), pergunta: limpa(e.pergunta).slice(0, 80), opcoes: (e.opcoes || []).slice(0, 4).map(o => limpa(o).slice(0, 40)),
+      votos: (e.votos || []).slice(0, 4).map(n => Math.max(0, +n | 0)), fechada: !!e.fechada, meu, votantes };
+    while (enquete.votos.length < enquete.opcoes.length) enquete.votos.push(0);
+    return desenhaEnquete();
+  }
+  if (d.t === 'fixar') {
+    fixada = d.m && d.m.texto ? { nome: nomeOk(d.m.nome), texto: limpa(d.m.texto).slice(0, 150) } : null;
+    $('fixada').hidden = !fixada; $('bDesfixar').hidden = !fixada || !souDono;
+    if (fixada) $('fixadaTxt').textContent = fixada.nome + ': ' + fixada.texto;
+    return;
+  }
+  if (d.t === 'sorteio') return roleta((d.nomes || []).slice(0, 40).map(nomeOk).filter(Boolean), nomeOk(d.vencedor));
+  if (d.t === 'efeito') return efeito(d.e);
+  if (d.t === 'meta') { reacoesTotal = Math.max(0, +d.n | 0); metaAlvo = Math.max(1, +d.alvo | 0); recorde = Math.max(0, +d.rec | 0); return desenhaMeta(); }
+  if (d.t === 'inicio') { inicioLive = Date.now() - Math.max(0, Math.min(864e5, +d.ha || 0)); $('tempo').hidden = false; }
+}
+function roleta(nomes, venc) {
+  if (!nomes.length || !venc) return;
+  const r = $('roleta'), n = $('roletaNome'); r.hidden = false;
+  let i = 0, passo = 60; const fim = Date.now() + 3200;
+  efeito('tambor');
+  (function gira() {
+    n.textContent = nomes[i++ % nomes.length];
+    if (Date.now() < fim) { passo *= 1.06; return setTimeout(gira, passo); }
+    n.textContent = '🎉 ' + venc + ' 🎉'; efeito('vitoria'); efeito('confete');
+    setTimeout(() => r.hidden = true, 5000);
+  })();
+}
+function somPronto() { try { ctxEf = ctxEf || new AudioContext(); ctxEf.resume().catch(() => {}); return !$('video').muted || souDono ? ctxEf : null; } catch (e) { return null; } }
+function nota(ctx, f, t0, dur, tipo = 'square', vol = .12) {
+  const o = ctx.createOscillator(), g = ctx.createGain(); o.type = tipo; o.frequency.value = f;
+  g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + dur);
+  o.connect(g).connect(ctx.destination); o.start(t0); o.stop(t0 + dur);
+}
+function ruido(ctx, t0, dur, vol = .3, filtro = 1200) {
+  const b = ctx.createBuffer(1, ctx.sampleRate * dur, ctx.sampleRate), x = b.getChannelData(0);
+  for (let i = 0; i < x.length; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / x.length);
+  const s = ctx.createBufferSource(), g = ctx.createGain(), f = ctx.createBiquadFilter(); f.frequency.value = filtro;
+  s.buffer = b; g.gain.value = vol; s.connect(f).connect(g).connect(ctx.destination); s.start(t0);
+}
+function efeito(e) {
+  if (e === 'confete') {
+    const box = $('coracoes').parentElement;
+    for (let i = 0; i < 40; i++) {
+      const c = document.createElement('span'); c.className = 'confete';
+      c.textContent = ['🎉','🎊','⭐','💜','✨','🟡','🔷'][i % 7];
+      c.style.left = Math.random() * 100 + '%'; c.style.animationDuration = (1.8 + Math.random() * 1.8) + 's'; c.style.animationDelay = Math.random() * .6 + 's';
+      box.append(c); setTimeout(() => c.remove(), 4500);
+    }
+    return;
+  }
+  const ctx = somPronto(); if (!ctx) return;
+  const t = ctx.currentTime + .02;
+  if (e === 'tambor') { for (let i = 0; i < 28; i++) ruido(ctx, t + i * .07, .09, .25 + i / 60, 300); ruido(ctx, t + 2, .5, .9, 800); }
+  if (e === 'palmas') { for (let i = 0; i < 14; i++) ruido(ctx, t + i * .12 + Math.random() * .05, .08, .5, 2500); }
+  if (e === 'buzina') { nota(ctx, 330, t, .5, 'sawtooth', .15); nota(ctx, 415, t, .5, 'sawtooth', .1); nota(ctx, 330, t + .55, .8, 'sawtooth', .15); }
+  if (e === 'vitoria') [523, 659, 784, 1047].forEach((f, i) => nota(ctx, f, t + i * .13, i === 3 ? .7 : .18));
+}
+setInterval(() => {
+  if (!inicioLive) return;
+  const s = (Date.now() - inicioLive) / 1000 | 0;
+  $('tempo').textContent = '⏱ ' + (s >= 3600 ? (s / 3600 | 0) + ':' : '') + String(s / 60 % 60 | 0).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+}, 1000);
+// botões do Jojo
+document.querySelectorAll('[data-ef]').forEach(b => b.onclick = () => enviarTodos({ t: 'efeito', e: b.dataset.ef }));
+$('bDesfixar').onclick = () => enviarTodos({ t: 'fixar', m: null });
+$('bEnquete').onclick = () => { $('eErro').textContent = ''; $('mEnquete').classList.add('on'); $('ePerg').focus(); };
+$('bEnqueteX').onclick = () => $('mEnquete').classList.remove('on');
+$('fEnquete').onsubmit = e => {
+  e.preventDefault();
+  const pergunta = limpa($('ePerg').value).slice(0, 80);
+  const opcoes = [...document.querySelectorAll('.eOp')].map(i => limpa(i.value).slice(0, 40)).filter(Boolean);
+  if (!pergunta || opcoes.length < 2) { $('eErro').textContent = 'Escreva a pergunta e pelo menos 2 opções.'; return; }
+  enquete = null;
+  enviarTodos({ t: 'enquete', e: { id: 'e' + Date.now(), pergunta, opcoes, votos: opcoes.map(() => 0) } });
+  enquete.votantes = new Map();
+  $('mEnquete').classList.remove('on'); $('ePerg').value = ''; document.querySelectorAll('.eOp').forEach(i => i.value = '');
+};
+$('bSorteio').onclick = () => {
+  const nomes = [...espectadores.values()].map(e => e.nome);
+  if (!nomes.length) return addMsg({ sis: true, texto: 'Precisa ter alguém assistindo para sortear.' });
+  const venc = nomes[crypto.getRandomValues(new Uint32Array(1))[0] % nomes.length];
+  enviarTodos({ t: 'sorteio', nomes: nomes.sort(() => Math.random() - .5), vencedor: venc });
+  enviarTodos({ t: 'sis', texto: '🎁 ' + venc + ' ganhou o sorteio!' });
+};
+function votar(peerId, d) {
+  if (!enquete || enquete.fechada || d.id !== enquete.id) return;
+  const i = +d.i; if (!(i >= 0 && i < enquete.opcoes.length)) return;
+  enquete.votantes = enquete.votantes || new Map();
+  const antes = enquete.votantes.get(peerId);
+  if (antes === i) return;
+  if (antes !== undefined) enquete.votos[antes]--;
+  enquete.votos[i]++; enquete.votantes.set(peerId, i);
+  clearTimeout(votar.t); votar.t = setTimeout(() => enviarTodos({ t: 'enquete', e: { ...enquete, votantes: undefined } }), 300);
+}
+
+/* ---------- JojoBot, meta de reações e recorde ---------- */
+const PIADAS = ['Por que o computador foi ao médico? Porque estava com vírus! 🤒','O que o zero disse pro oito? Que cinto bonito! 😎','Por que o livro de matemática estava triste? Porque tinha muitos problemas. 📚','Qual é o peixe que caiu do 10º andar? Aaaaaaatum! 🐟','O que a impressora falou pra outra? Essa folha é sua ou é impressão minha? 🖨️'];
+function jojoBot(texto, nome) {
+  const c = texto.toLowerCase().split(' ')[0];
+  let r = null;
+  if (c === '!dado') r = nome + ' rolou o dado: 🎲 ' + (1 + crypto.getRandomValues(new Uint32Array(1))[0] % 6);
+  if (c === '!moeda') r = nome + ' jogou a moeda: ' + (Math.random() < .5 ? '🪙 cara' : '🪙 coroa');
+  if (c === '!piada') r = PIADAS[Math.random() * PIADAS.length | 0];
+  if (c === '!oi') r = 'Oi, ' + nome + '! Bem-vindo à live do Jojo 💜';
+  if (c === '!comandos') r = 'Comandos: !dado  !moeda  !piada  !oi';
+  if (r) setTimeout(() => enviarTodos({ t: 'chat', nome: '🤖 JojoBot', cor: '#2fd4ff', texto: r, bot: true }), 400);
+}
+let reacoesTotal = 0, metaAlvo = 50, recorde = 0;
+function desenhaMeta() {
+  $('metaTxt').textContent = '💜 ' + reacoesTotal + ' / ' + metaAlvo;
+  $('metaNivel').style.width = Math.min(100, reacoesTotal / metaAlvo * 100) + '%';
+  $('recorde').textContent = '🏆 ' + recorde;
+}
+function contarReacao() {
+  reacoesTotal++;
+  if (reacoesTotal >= metaAlvo) { enviarTodos({ t: 'sis', texto: '🎉 Meta de ' + metaAlvo + ' reações batida!' }); enviarTodos({ t: 'efeito', e: 'confete' }); metaAlvo *= 2; }
+  enviarTodos({ t: 'meta', n: reacoesTotal, alvo: metaAlvo, rec: recorde });
+}
 
 /* ---------- JOJO FAZENDO A LIVE ---------- */
 async function pegarMidia(tela) {
@@ -413,6 +626,7 @@ function abrirCanal(tentativa) {
   peer.on('open', () => {
     aviso('');
     addMsg({ sis: true, texto: 'Sua live começou! Quem abrir o site do canal já entra. 🔴' });
+    if (!inicioLive) aplicar({ t: 'inicio', ha: 0 });
   });
   peer.on('connection', conn => {
     if (banidos.has(conn.peer)) { conn.on('open', () => { conn.send({ t: 'expulso' }); setTimeout(() => conn.close(), 300); }); return; }
@@ -427,12 +641,19 @@ function abrirCanal(tentativa) {
         espectadores.set(conn.peer, { conn, call, nome });
         conn.send({ t: 'info', titulo, dono: meuNome() });
         if (proxima) conn.send({ t: 'proxima', p: proxima });
+        conn.send({ t: 'inicio', ha: Date.now() - inicioLive });
+        conn.send({ t: 'meta', n: reacoesTotal, alvo: metaAlvo, rec: recorde });
+        if (fixada) conn.send({ t: 'fixar', m: fixada });
+        if (enquete) conn.send({ t: 'enquete', e: { ...enquete, votantes: undefined, meu: undefined } });
         enviarTodos({ t: 'sis', texto: nome + ' entrou na live 👋' });
         atualizaContagem();
         return;
       }
+      if (d.t === 'voto') return votar(conn.peer, d);
       const agora = Date.now(); if (agora - ultimo < 700) return; ultimo = agora; // sem spam
       const e = espectadores.get(conn.peer); if (!e) return;
+      if (d.t === 'chat' && limpa(d.texto).startsWith('!')) jojoBot(limpa(d.texto), e.nome);
+      if (d.t === 'reacao') contarReacao();
       if (d.t === 'chat') enviarTodos({ t: 'chat', nome: e.nome, cor: CORES.includes(d.cor) ? d.cor : '#fff', texto: limpa(d.texto).slice(0, 150), de: conn.peer, resp: limpaResp(d.resp) });
       if (d.t === 'reacao') enviarTodos({ t: 'reacao', r: d.r });
     });
@@ -465,10 +686,11 @@ function enviarTodos(d) {
   if (d.t === 'chat') addMsg({ ...d });
   else if (d.t === 'sis') addMsg({ sis: true, texto: d.texto });
   else if (d.t === 'reacao') coracao(d.r);
+  else aplicar(d);
   const pacote = { ...d }; delete pacote.de;
   for (const e of espectadores.values()) { try { e.conn.open && e.conn.send(pacote); } catch (x) {} }
 }
-function atualizaContagem() { const n = espectadores.size; contagem(n); for (const e of espectadores.values()) { try { e.conn.send({ t: 'conta', n }); } catch (x) {} } }
+function atualizaContagem() { const n = espectadores.size; contagem(n); if (n > recorde) { recorde = n; enviarTodos({ t: 'meta', n: reacoesTotal, alvo: metaAlvo, rec: recorde }); } for (const e of espectadores.values()) { try { e.conn.send({ t: 'conta', n }); } catch (x) {} } }
 
 async function trocar(tela) {
   let novo;
@@ -595,12 +817,13 @@ function tentarEntrar() {
       }
       if (!verificado) return;
       if (d.t === 'info') { $('tituloLive').textContent = limpa(d.titulo).slice(0, 60); $('quemLive').textContent = 'por ' + limpa(d.dono).slice(0, 20) + ' 👑'; }
-      if (d.t === 'chat') addMsg({ nome: d.nome, cor: d.cor, texto: d.texto, dono: !!d.dono, resp: limpaResp(d.resp) });
+      if (d.t === 'chat') addMsg({ nome: d.nome, cor: d.cor, texto: d.texto, dono: !!d.dono, bot: !!d.bot, resp: limpaResp(d.resp) });
       if (d.t === 'sis') addMsg({ sis: true, texto: d.texto });
       if (d.t === 'reacao') coracao(d.r);
       if (d.t === 'conta') contagem(+d.n || 0);
       if (d.t === 'proxima') definirProxima(d.p);
       if (d.t === 'expulso') { peer.destroy(); fimModal('Você saiu da live', 'O Jojo tirou você do chat.'); }
+      if (['enquete', 'fixar', 'sorteio', 'efeito', 'inicio', 'meta'].includes(d.t)) aplicar(d);
       if (d.t === 'fim') { peer.destroy(); fimModal('A live acabou', 'Obrigado por assistir! 💜'); }
     });
     conexao.on('close', () => { if (verificado && !$('mFim').classList.contains('on')) { $('selo').hidden = true; esperar(); } });
