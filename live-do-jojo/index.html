@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live do Jojo</title>
+<meta name="claude:search" content="Canal de live do Jojo: só o dono, com a senha, liga a câmera ou mostra a tela, e quem abre o site assiste ao vivo, conversa e responde no chat e manda reações. Mostra a próxima live programada com contagem regressiva e entra sozinho quando a live começa. Visual escuro de plataforma de streaming, parecido com Twitch.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{color-scheme:dark;--bg:#0e0b1f;--card:#1a1636;--card2:#241f4a;--ink:#f4f1ff;--dim:#a9a2d6;--rosa:#ff3fa4;--azul:#2fd4ff;--amarelo:#ffd23f;--verm:#ff3b55;--verde:#3ddc84}
+  *{box-sizing:border-box;min-width:0;margin:0;padding:0}
+  [hidden]{display:none!important}
+  body{background:radial-gradient(100% 60% at 50% 0,#2a1d5c,var(--bg) 70%) fixed;color:var(--ink);font:16px/1.45 "Nunito",system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+  header{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid #ffffff14}
+  header h1{font:400 clamp(1.3rem,5vw,1.8rem) "Bungee",system-ui;letter-spacing:.01em;flex:1}
+  header h1 b{color:var(--rosa);font-weight:400}
+  .logo{width:34px;height:34px;border-radius:10px;background:var(--rosa);display:grid;place-items:center;box-shadow:0 0 18px var(--rosa)}
+  .logo i{width:0;height:0;border-left:12px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:3px}
+  main{max-width:1200px;margin:0 auto;padding:16px}
+  .tela{display:none}.tela.on{display:block}
+  button{font:inherit;font-weight:900;border:0;border-radius:14px;padding:12px 18px;min-height:44px;cursor:pointer;color:#1b1033;background:var(--amarelo);box-shadow:0 4px 0 #b88c00}
+  button:active{transform:translateY(2px);box-shadow:0 2px 0 #b88c00}
+  button:focus-visible,input:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+  button.rosa{background:var(--rosa);color:#fff;box-shadow:0 4px 0 #a01e66}
+  button.azul{background:var(--azul);color:#062030;box-shadow:0 4px 0 #157a9e}
+  button.cinza{background:var(--card2);color:var(--ink);box-shadow:0 4px 0 #0b0920}
+  button.verm{background:var(--verm);color:#fff;box-shadow:0 4px 0 #8a1020}
+  button.link{background:none;box-shadow:none;color:var(--dim);padding:8px;font-weight:800;text-decoration:underline}
+  button.off{opacity:.55}
+  input{font:inherit;font-size:16px;width:100%;padding:12px 14px;border-radius:12px;border:2px solid #ffffff22;background:#0b0920;color:var(--ink);min-height:44px}
+  label{display:block;font-weight:800;margin:12px 0 6px;color:var(--dim)}
+  .erro{color:var(--verm);font-weight:800;margin-top:8px;min-height:1.4em}
+
+  /* início */
+  .inicio{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:center;padding:18px 0}
+  .poster{aspect-ratio:16/10;border-radius:22px;position:relative;overflow:hidden;background:
+    radial-gradient(60% 70% at 30% 30%,#ff3fa455,transparent 70%),radial-gradient(60% 70% at 80% 80%,#2fd4ff55,transparent 70%),#15112e;
+    box-shadow:0 20px 50px #0008,inset 0 0 0 2px #ffffff12}
+  .poster .tag{position:absolute;left:14px;top:14px;background:var(--verm);font:400 .85rem "Bungee";padding:4px 10px;border-radius:8px;display:flex;gap:6px;align-items:center}
+  .poster .tag i,.ao i{width:8px;height:8px;border-radius:50%;background:#fff;animation:pisca 1s infinite}
+  @keyframes pisca{50%{opacity:.2}}
+  .poster .grande{position:absolute;inset:0;display:grid;place-items:center;font:400 clamp(2.2rem,8vw,4.2rem)/1 "Bungee";text-align:center;text-shadow:0 0 30px var(--rosa),0 5px 0 #a01e66}
+  .poster .bal{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+  .poster .bal span{background:#0009;padding:4px 10px;border-radius:10px;font-weight:800;font-size:.85rem;animation:sobe 3s ease-in-out infinite alternate}
+  .poster .bal span:nth-child(2){animation-delay:-1s}.poster .bal span:nth-child(3){animation-delay:-2s}
+  @keyframes sobe{to{transform:translateY(-6px)}}
+  .caixa{background:var(--card);border-radius:20px;padding:20px;box-shadow:inset 0 0 0 1px #ffffff12}
+  .caixa h2{font:400 1.4rem "Bungee";margin-bottom:4px}
+  .caixa p{color:var(--dim)}
+  .botoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+  .proxima{margin-top:14px;background:var(--card2);border-radius:16px;padding:14px}
+  .proxima small{color:var(--dim);font-weight:800}
+  .proxima .quando{font:400 1.05rem "Bungee";margin:2px 0}
+  .conta{display:flex;gap:8px;margin-top:8px}
+  .conta div{flex:1;background:#0b0920;border-radius:12px;padding:8px 4px;text-align:center}
+  .conta b{display:block;font:400 1.4rem "Bungee";color:var(--amarelo)}
+  .conta span{font-size:.75rem;color:var(--dim);font-weight:800}
+  .seguranca{margin-top:16px;background:#ffd23f18;border:1px solid #ffd23f55;border-radius:14px;padding:12px 14px;font-size:.92rem}
+  .seguranca b{color:var(--amarelo)}
+
+  /* live */
+  .live{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}
+  .palco{position:relative;background:#000;border-radius:18px;overflow:hidden;aspect-ratio:16/9;box-shadow:0 14px 40px #0009}
+  .palco video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
+  .ao{position:absolute;left:12px;top:12px;background:var(--verm);font:400 .8rem "Bungee";padding:4px 10px;border-radius:8px;display:flex;gap:6px;align-items:center}
+  .ver{position:absolute;right:12px;top:12px;background:#000a;font-weight:900;padding:4px 10px;border-radius:8px;font-size:.85rem}
+  .oficial{position:absolute;left:12px;bottom:12px;background:#000a;color:var(--verde);font-weight:900;padding:4px 10px;border-radius:8px;font-size:.8rem}
+  .aviso{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;background:#0b0920f2;font-weight:800}
+  .aviso .gira{width:42px;height:42px;border:5px solid var(--rosa);border-top-color:transparent;border-radius:50%;margin:0 auto 12px;animation:gira .9s linear infinite}
+  @keyframes gira{to{transform:rotate(360deg)}}
+  .aviso .conta{max-width:320px;margin:12px auto 0}
+  .coracoes{position:absolute;right:16px;bottom:10px;width:60px;height:70%;pointer-events:none}
+  .coracoes span{position:absolute;bottom:0;font-size:1.6rem;animation:voa 2.6s ease-out forwards}
+  @keyframes voa{from{transform:translateY(0) scale(.6);opacity:1}to{transform:translateY(-260px) translateX(var(--x)) scale(1.2);opacity:0}}
+  .info{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+  .info h2{font:400 1.2rem "Bungee";flex:1}
+  .info .quem{color:var(--dim);font-weight:800}
+  .ctrl{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .painel{margin-top:12px;background:var(--card);padding:12px;border-radius:14px}
+  .painel .linha{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .painel input{flex:1 1 200px;width:auto}
+
+  .chat{background:var(--card);border-radius:18px;display:flex;flex-direction:column;height:min(70vh,560px);box-shadow:inset 0 0 0 1px #ffffff12}
+  .chat h3{font:400 1rem "Bungee";padding:12px 14px;border-bottom:1px solid #ffffff14;display:flex;justify-content:space-between}
+  .msgs{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+  .msg{background:#ffffff08;padding:6px 9px;border-radius:10px;overflow-wrap:anywhere}
+  .msg .topo{display:flex;gap:6px;align-items:flex-start}
+  .msg .topo span{flex:1}
+  .msg b{flex:none}
+  .msg.pra-mim{box-shadow:inset 3px 0 0 var(--amarelo);background:#ffd23f14}
+  .msg .cit{font-size:.8rem;color:var(--dim);border-left:2px solid #ffffff33;padding-left:6px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .msg.sis{background:transparent;color:var(--dim);font-size:.85rem;font-style:italic}
+  .msg .mini{flex:none;background:none;box-shadow:none;padding:0 4px;min-height:28px;font-size:.95rem;color:var(--dim)}
+  .msg .mini.exp{color:var(--verm)}
+  .respondendo{display:flex;gap:8px;align-items:center;margin:0 10px;padding:6px 10px;background:var(--card2);border-radius:10px;font-size:.85rem;color:var(--dim)}
+  .respondendo span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .respondendo button{background:none;box-shadow:none;color:var(--ink);padding:0 6px;min-height:28px}
+  .enviar{display:flex;gap:8px;padding:10px;border-top:1px solid #ffffff14}
+  .enviar button{padding:10px 14px}
+  .reacoes{display:flex;gap:6px;padding:0 10px 10px}
+  .reacoes button{flex:1;background:var(--card2);box-shadow:none;font-size:1.2rem;padding:6px}
+
+  .modal{position:fixed;inset:0;background:#000c;display:none;place-items:center;padding:16px;z-index:20}
+  .modal.on{display:grid}
+  .modal .caixa{max-width:420px;width:100%}
+
+  @media(max-width:860px){.live,.inicio{grid-template-columns:minmax(0,1fr)}.chat{height:440px}}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header><div class="logo"><i></i></div><h1>Live do <b>Jojo</b></h1><button class="link" id="bSouJojo">🔑 Sou o Jojo</button></header>
+<main>
+
+<!-- início -->
+<section class="tela on" id="tInicio">
+  <div class="inicio">
+    <div class="poster" aria-hidden="true">
+      <div class="tag"><i></i>AO VIVO</div>
+      <div class="grande">LIVE<br>DO JOJO</div>
+      <div class="bal"><span>💜 oi jojo!</span><span>🔥 que live</span><span>😂 kkkkk</span></div>
+    </div>
+    <div class="caixa">
+      <h2>Canal do Jojo</h2>
+      <p>Aqui você assiste às lives do Jojo, conversa no chat e manda reações.</p>
+      <label for="nome">Seu nome no chat</label>
+      <input id="nome" maxlength="20" placeholder="Seu apelido" autocomplete="off">
+      <div class="botoes"><button class="rosa" id="bEntrar">👀 Assistir a live</button></div>
+      <div class="proxima" id="cxProxima" hidden>
+        <small>📅 PRÓXIMA LIVE</small>
+        <div class="quando" id="proxQuando"></div>
+        <div id="proxTitulo"></div>
+        <div class="conta" id="contaInicio"></div>
+      </div>
+      <div class="seguranca">🛡️ <b>Fique seguro:</b> no chat, não fale seu endereço, sua escola, seu telefone nem seu nome completo.</div>
+    </div>
+  </div>
+</section>
+
+<!-- painel do Jojo antes de começar -->
+<section class="tela" id="tDono">
+  <div class="caixa" style="max-width:520px;margin:20px auto">
+    <h2>Começar live 🔴</h2>
+    <p>Escolha o nome da live e se vai mostrar a câmera ou a tela.</p>
+    <label for="titulo">Nome da live</label>
+    <input id="titulo" maxlength="60" placeholder="Jogando com os amigos!" autocomplete="off">
+    <div class="botoes">
+      <button class="rosa" id="bCamera">📷 Live com câmera</button>
+      <button class="azul" id="bTela">🖥️ Live da tela</button>
+    </div>
+    <label for="proxData">📅 Programar a próxima live</label>
+    <div class="botoes" style="margin-top:0"><input id="proxData" type="datetime-local" style="flex:1 1 200px;width:auto"><button class="cinza" id="bProgramar">Salvar</button></div>
+    <p id="progInfo" style="margin-top:8px;font-size:.9rem"></p>
+    <div class="seguranca">🛡️ Mande o link só para quem você conhece e peça para um adulto da sua casa saber que você está ao vivo.</div>
+    <div class="botoes"><button class="link" id="bSairDono">Sair</button></div>
+  </div>
+</section>
+
+<!-- live -->
+<section class="tela" id="tLive">
+  <div class="live">
+    <div>
+      <div class="palco">
+        <video id="video" playsinline autoplay></video>
+        <div class="ao"><i></i>AO VIVO</div>
+        <div class="ver" id="ver">👀 0</div>
+        <div class="oficial" id="selo" hidden>✅ Live oficial do Jojo</div>
+        <div class="coracoes" id="coracoes"></div>
+        <div class="aviso" id="aviso"><div><div class="gira"></div><span id="avisoTxt">Conectando…</span><div class="conta" id="contaEspera" hidden></div></div></div>
+      </div>
+      <div class="info"><h2 id="tituloLive">Live do Jojo</h2><span class="quem" id="quemLive"></span></div>
+      <div id="ctrlDono" hidden>
+        <div class="ctrl">
+          <button class="cinza" id="bMic">🎤 Microfone</button>
+          <button class="cinza" id="bCam">📷 Câmera</button>
+          <button class="cinza" id="bTroca">🖥️ Mostrar a tela</button>
+          <button class="verm" id="bFim">⏹ Encerrar live</button>
+        </div>
+        <div class="painel">
+          <div class="linha"><span>🔗</span><input id="link" readonly aria-label="Link do canal"><button class="azul" id="bCopiar">Copiar link</button></div>
+        </div>
+        <div class="painel">
+          <label for="proxData2" style="margin-top:0">📅 Avisar a próxima live para quem está assistindo</label>
+          <div class="linha"><input id="proxData2" type="datetime-local"><button class="cinza" id="bProgramar2">Avisar</button></div>
+        </div>
+      </div>
+      <div class="ctrl" id="ctrlVer" hidden>
+        <button class="rosa" id="bSom">🔊 Ligar o som</button>
+      </div>
+    </div>
+    <aside class="chat">
+      <h3><span>Chat</span><span id="verChat">👀 0</span></h3>
+      <div class="msgs" id="msgs" aria-live="polite"></div>
+      <div class="reacoes"><button data-r="💜" aria-label="coração">💜</button><button data-r="😂" aria-label="risada">😂</button><button data-r="🔥" aria-label="fogo">🔥</button><button data-r="👏" aria-label="palmas">👏</button><button data-r="😮" aria-label="uau">😮</button></div>
+      <div class="respondendo" id="resp" hidden><span id="respTxt"></span><button id="respX" aria-label="Cancelar resposta">✕</button></div>
+      <form class="enviar" id="fChat"><input id="texto" maxlength="150" placeholder="Mandar mensagem" autocomplete="off" aria-label="Mensagem"><button class="rosa">Enviar</button></form>
+    </aside>
+  </div>
+</section>
+
+<div class="modal" id="mSenha"><div class="caixa">
+  <h2>🔑 Sou o Jojo</h2><p>Digite sua senha secreta para fazer live.</p>
+  <form id="fSenha"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password">
+  <div class="erro" id="senhaErro"></div>
+  <div class="botoes"><button class="rosa">Entrar</button><button type="button" class="cinza" id="bSenhaX">Cancelar</button></div></form>
+</div></div>
+<div class="modal" id="mFim"><div class="caixa"><h2 id="fimT">A live acabou</h2><p id="fimP">Obrigado por assistir!</p><div class="botoes"><button id="bVoltar">Voltar ao início</button></div></div></div>
+</main>
+
+<script src="peerjs.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+// canal fixo do Jojo e a chave que prova que é ele (só quem tem a senha abre a chave)
+const CANAL = 'livedojojo-canal-1c0d4de45912c35df3';
+const CHAVE = {"pub": {"kty": "EC", "crv": "P-256", "x": "H8QD9RxIlgkkUNQhFN_rcpQRF4fQoS7y2VCdESUIkcQ", "y": "LYxGjrPjt-vLwTjWpbCBfDyJvZwUjBRhHWdCCles49w"}, "sal": "rh7t8Ub0JqsF4hX1v+/qlA==", "iv": "s+IrMFNEBgodlo64", "cif": "rDnEcxJo1HIEw4lSU3KVr10M6kPxdFtB5o7K8AST8ZAJanoVdLGZq3ZPTf4PRr2YHMhCBRLOgyVslFbBljv97suHy1lGgwAf4G7paGKiG6tqEPNzYJ5YTcKmdWAsaOxbwDKuYRYFaIYxBIVOYdomKhvjDaACTyRBTZEYpOtBxUHZKFXWFcdRgx/Vh3ilXr+XyeNWLyxAWr8qkQ=="};
+const CORES = ['#ffd23f','#2fd4ff','#ff7fa0','#9be06b','#c9a7ff','#ff9f43','#5ef1c2','#74b9ff'];
+const TESTE = location.hostname === 'localhost' ? { host: 'localhost', port: 9000, path: '/', secure: false } : {};
+const ICE = { ...TESTE, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] } };
+const limpa = s => String(s ?? '').replace(/[\u0000-\u001f​-‏‪-‮]/g, '').trim();
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const S = crypto.subtle;
+const guarda = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+const le = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+
+let peer = null, stream = null, souDono = false, chavePrivada = null, minhaCor = CORES[Math.random() * CORES.length | 0];
+const espectadores = new Map();
+const banidos = new Set();
+let conexao = null, titulo = '', respondendo = null, idMsg = 0, proxima = null;
+$('nome').value = le('livejojo-nome') || '';
+const meuNome = () => limpa($('nome').value).slice(0, 20) || (souDono ? 'Jojo' : 'Visitante' + (Math.random() * 900 + 100 | 0));
+
+function mostra(id) { document.querySelectorAll('.tela').forEach(t => t.classList.toggle('on', t.id === id)); }
+function aviso(txt, carregando = true, conta = false) {
+  $('aviso').hidden = !txt;
+  $('avisoTxt').textContent = txt || '';
+  $('aviso').querySelector('.gira').style.display = carregando ? '' : 'none';
+  $('contaEspera').hidden = !conta;
+}
+function contagem(n) { $('ver').textContent = '👀 ' + n; $('verChat').textContent = '👀 ' + n; }
+function fimModal(t, p) { $('fimT').textContent = t; $('fimP').textContent = p; $('mFim').classList.add('on'); }
+$('bVoltar').onclick = () => { location.reload(); };
+
+/* ---------- próxima live (contagem regressiva) ---------- */
+const DIAS = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+function quandoTxt(d) { return DIAS[d.getDay()] + ', ' + d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
+function desenhaConta(el, ms) {
+  const s = Math.max(0, ms / 1000 | 0);
+  const p = [[s / 86400 | 0, 'dias'], [s / 3600 % 24 | 0, 'horas'], [s / 60 % 60 | 0, 'min'], [s % 60, 'seg']];
+  el.innerHTML = p.map(([n, t]) => `<div><b>${String(n).padStart(2, '0')}</b><span>${t}</span></div>`).join('');
+}
+function definirProxima(p) {
+  if (!p || !p.quando) return;
+  const d = new Date(p.quando);
+  if (isNaN(d) || d < Date.now() - 3 * 3600e3) return;
+  if (proxima && new Date(proxima.quando) > d && new Date(proxima.quando) > Date.now()) return;
+  proxima = { quando: d.toISOString(), titulo: limpa(p.titulo).slice(0, 60) };
+  guarda('livejojo-proxima', JSON.stringify(proxima));
+}
+try { definirProxima(JSON.parse(le('livejojo-proxima'))); } catch (e) {}
+fetch('agenda.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(a => { if (a) definirProxima(a.proxima); }).catch(() => {});
+setInterval(() => {
+  const tem = proxima && new Date(proxima.quando) > Date.now() - 3 * 3600e3;
+  $('cxProxima').hidden = !tem;
+  if (!tem) return;
+  const d = new Date(proxima.quando), falta = d - Date.now();
+  $('proxQuando').textContent = quandoTxt(d);
+  $('proxTitulo').textContent = proxima.titulo || '';
+  desenhaConta($('contaInicio'), falta);
+  desenhaConta($('contaEspera'), falta);
+}, 500);
+
+/* ---------- prova de que é o Jojo ---------- */
+const PUB = S.importKey('jwk', { ...CHAVE.pub, ext: true }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+async function abrirChave(senha) {
+  const base = await S.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveKey']);
+  const k = await S.deriveKey({ name: 'PBKDF2', salt: b64(CHAVE.sal), iterations: 250000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const pk = await S.decrypt({ name: 'AES-GCM', iv: b64(CHAVE.iv) }, k, b64(CHAVE.cif));
+  return S.importKey('pkcs8', pk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+}
+const ALG = { name: 'ECDSA', hash: 'SHA-256' };
+async function assinar(desafio) { const sig = await S.sign(ALG, chavePrivada, new TextEncoder().encode(CANAL + '|' + desafio)); return btoa(String.fromCharCode(...new Uint8Array(sig))); }
+async function confere(desafio, sig) { try { return await S.verify(ALG, await PUB, b64(sig), new TextEncoder().encode(CANAL + '|' + desafio)); } catch (e) { return false; } }
+
+$('bSouJojo').onclick = () => { $('mSenha').classList.add('on'); $('senha').focus(); };
+$('bSenhaX').onclick = () => $('mSenha').classList.remove('on');
+$('fSenha').onsubmit = async e => {
+  e.preventDefault(); $('senhaErro').textContent = 'Conferindo…';
+  try {
+    chavePrivada = await abrirChave($('senha').value);
+    $('senha').value = ''; $('senhaErro').textContent = '';
+    $('mSenha').classList.remove('on'); mostra('tDono'); $('bSouJojo').hidden = true;
+    if (proxima) $('progInfo').textContent = 'Programada: ' + quandoTxt(new Date(proxima.quando));
+  } catch (x) { $('senhaErro').textContent = 'Senha errada.'; }
+};
+$('bSairDono').onclick = () => location.reload();
+function salvarProxima(inp) {
+  const d = new Date($(inp).value);
+  if (isNaN(d) || d < Date.now()) { $('progInfo').textContent = 'Escolha um dia e hora no futuro.'; return null; }
+  proxima = null; definirProxima({ quando: d.toISOString(), titulo: limpa($('titulo').value) });
+  $('progInfo').textContent = 'Programada: ' + quandoTxt(d) + '. Quem assistir à sua live vai ver a contagem.';
+  return proxima;
+}
+$('bProgramar').onclick = () => salvarProxima('proxData');
+$('bProgramar2').onclick = () => { const p = salvarProxima('proxData2'); if (p) { enviarTodos({ t: 'proxima', p }); enviarTodos({ t: 'sis', texto: '📅 Próxima live: ' + quandoTxt(new Date(p.quando)) }); } };
+
+/* ---------- chat ---------- */
+function addMsg(m) {
+  const d = document.createElement('div');
+  if (m.sis) { d.className = 'msg sis'; d.textContent = limpa(m.texto); }
+  else {
+    d.className = 'msg';
+    const nome = limpa(m.nome).slice(0, 20);
+    if (m.resp && m.resp.nome) {
+      const c = document.createElement('div'); c.className = 'cit';
+      c.textContent = '↩ ' + limpa(m.resp.nome).slice(0, 20) + ': ' + limpa(m.resp.texto).slice(0, 60);
+      d.append(c);
+      if (limpa(m.resp.nome) === meuNome()) d.classList.add('pra-mim');
+    }
+    const topo = document.createElement('div'); topo.className = 'topo';
+    const b = document.createElement('b');
+    b.style.color = CORES.includes(m.cor) ? m.cor : '#fff';
+    b.textContent = nome + (m.dono ? ' 👑' : '') + ':';
+    const s = document.createElement('span'); s.textContent = limpa(m.texto).slice(0, 150);
+    const r = document.createElement('button'); r.className = 'mini'; r.textContent = '↩️'; r.title = 'Responder';
+    r.setAttribute('aria-label', 'Responder ' + nome);
+    r.onclick = () => { respondendo = { nome, texto: limpa(m.texto).slice(0, 60) }; $('respTxt').textContent = 'Respondendo ' + nome + ': ' + respondendo.texto; $('resp').hidden = false; $('texto').focus(); };
+    topo.append(b, s, r);
+    if (souDono && m.de && m.de !== 'dono') {
+      const x = document.createElement('button'); x.className = 'mini exp'; x.title = 'Expulsar'; x.textContent = '🚫';
+      x.setAttribute('aria-label', 'Expulsar ' + nome);
+      x.onclick = () => expulsar(m.de);
+      topo.append(x);
+    }
+    d.append(topo);
+  }
+  const box = $('msgs');
+  const noFim = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  box.append(d);
+  while (box.children.length > 150) box.firstChild.remove();
+  if (noFim) box.scrollTop = box.scrollHeight;
+}
+$('respX').onclick = () => { respondendo = null; $('resp').hidden = true; };
+function coracao(r) {
+  if (!['💜','😂','🔥','👏','😮'].includes(r)) return;
+  const s = document.createElement('span'); s.textContent = r;
+  s.style.setProperty('--x', (Math.random() * 40 - 20) + 'px'); s.style.left = (Math.random() * 30) + 'px';
+  $('coracoes').append(s); setTimeout(() => s.remove(), 2700);
+}
+const limpaResp = r => r && typeof r === 'object' && r.nome ? { nome: limpa(r.nome).slice(0, 20), texto: limpa(r.texto).slice(0, 60) } : null;
+$('fChat').onsubmit = e => {
+  e.preventDefault();
+  const texto = limpa($('texto').value).slice(0, 150); if (!texto) return;
+  $('texto').value = '';
+  const resp = respondendo; respondendo = null; $('resp').hidden = true;
+  if (souDono) enviarTodos({ t: 'chat', nome: meuNome(), cor: minhaCor, texto, dono: true, de: 'dono', resp });
+  else if (conexao?.open) conexao.send({ t: 'chat', texto, cor: minhaCor, resp });
+};
+document.querySelectorAll('.reacoes button').forEach(b => b.onclick = () => {
+  if (souDono) enviarTodos({ t: 'reacao', r: b.dataset.r });
+  else if (conexao?.open) conexao.send({ t: 'reacao', r: b.dataset.r });
+});
+
+/* ---------- JOJO FAZENDO A LIVE ---------- */
+async function pegarMidia(tela) {
+  if (tela) {
+    if (!navigator.mediaDevices?.getDisplayMedia) throw new Error('tela');
+    const t = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: true });
+    let mic = null;
+    try { mic = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) {}
+    const s = new MediaStream([...t.getVideoTracks(), ...(mic ? mic.getAudioTracks() : t.getAudioTracks())]);
+    t.getVideoTracks()[0].onended = () => { if (souDono) trocar(false); };
+    return s;
+  }
+  return navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720, facingMode: 'user' }, audio: true });
+}
+
+async function comecar(tela) {
+  if (!chavePrivada) return;
+  souDono = true;
+  guarda('livejojo-nome', meuNome());
+  titulo = limpa($('titulo').value).slice(0, 60) || 'Live do Jojo';
+  mostra('tLive'); aviso('Pedindo a câmera…');
+  try { stream = await pegarMidia(tela); }
+  catch (e) {
+    souDono = false; mostra('tDono');
+    return fimModal('Não deu para ligar', tela ? 'Seu aparelho não deixou mostrar a tela. No celular, use a live com câmera.' : 'Precisa deixar o site usar a câmera e o microfone. Toque no cadeado perto do endereço do site e libere a câmera.');
+  }
+  const v = $('video'); v.srcObject = stream; v.muted = true; v.play().catch(() => {});
+  $('tituloLive').textContent = titulo; $('quemLive').textContent = 'por ' + meuNome() + ' 👑';
+  $('ctrlDono').hidden = false; $('selo').hidden = false;
+  $('link').value = location.origin + location.pathname;
+  $('bTroca').textContent = tela ? '📷 Voltar pra câmera' : '🖥️ Mostrar a tela';
+  $('bTroca').dataset.tela = tela ? '1' : '';
+  aviso('Abrindo a live…');
+  abrirCanal(0);
+}
+
+function abrirCanal(tentativa) {
+  peer = new Peer(CANAL, ICE);
+  peer.on('open', () => {
+    aviso('');
+    addMsg({ sis: true, texto: 'Sua live começou! Quem abrir o site do canal já entra. 🔴' });
+  });
+  peer.on('connection', conn => {
+    if (banidos.has(conn.peer)) { conn.on('open', () => { conn.send({ t: 'expulso' }); setTimeout(() => conn.close(), 300); }); return; }
+    let entrou = false, ultimo = 0;
+    conn.on('data', async d => {
+      if (!d || typeof d !== 'object') return;
+      if (d.t === 'desafio' && !entrou) {
+        entrou = true;
+        const nome = limpa(conn.metadata?.nome).slice(0, 20) || 'Visitante';
+        conn.send({ t: 'prova', sig: await assinar(limpa(d.d).slice(0, 64)) });
+        const call = peer.call(conn.peer, stream);
+        espectadores.set(conn.peer, { conn, call, nome });
+        conn.send({ t: 'info', titulo, dono: meuNome() });
+        if (proxima) conn.send({ t: 'proxima', p: proxima });
+        enviarTodos({ t: 'sis', texto: nome + ' entrou na live 👋' });
+        atualizaContagem();
+        return;
+      }
+      const agora = Date.now(); if (agora - ultimo < 700) return; ultimo = agora; // sem spam
+      const e = espectadores.get(conn.peer); if (!e) return;
+      if (d.t === 'chat') enviarTodos({ t: 'chat', nome: e.nome, cor: CORES.includes(d.cor) ? d.cor : '#fff', texto: limpa(d.texto).slice(0, 150), de: conn.peer, resp: limpaResp(d.resp) });
+      if (d.t === 'reacao') enviarTodos({ t: 'reacao', r: d.r });
+    });
+    conn.on('close', () => sair(conn.peer));
+    conn.on('error', () => sair(conn.peer));
+  });
+  peer.on('error', err => {
+    if (err.type === 'unavailable-id') {
+      peer.destroy();
+      if (tentativa < 12) { aviso('Abrindo o canal… (tentativa ' + (tentativa + 2) + ')'); return setTimeout(() => abrirCanal(tentativa + 1), 5000); }
+      return aviso('O canal está ocupado. Feche outras abas da live e tente de novo.', false);
+    }
+    if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(err.type)) aviso('Sem conexão com o servidor da live. Tentando de novo…');
+  });
+  peer.on('disconnected', () => { if (souDono && !peer.destroyed) setTimeout(() => { try { peer.reconnect(); aviso(''); } catch (e) {} }, 1500); });
+}
+function sair(id) {
+  const e = espectadores.get(id); if (!e) return;
+  espectadores.delete(id); try { e.call?.close(); } catch (x) {}
+  enviarTodos({ t: 'sis', texto: e.nome + ' saiu' }); atualizaContagem();
+}
+function expulsar(id) {
+  const e = espectadores.get(id); banidos.add(id);
+  if (!e) return;
+  try { e.conn.send({ t: 'expulso' }); } catch (x) {}
+  setTimeout(() => { try { e.conn.close(); } catch (x) {} sair(id); }, 300);
+  enviarTodos({ t: 'sis', texto: e.nome + ' foi expulso da live 🚫' });
+}
+function enviarTodos(d) {
+  if (d.t === 'chat') addMsg({ ...d });
+  else if (d.t === 'sis') addMsg({ sis: true, texto: d.texto });
+  else if (d.t === 'reacao') coracao(d.r);
+  const pacote = { ...d }; delete pacote.de;
+  for (const e of espectadores.values()) { try { e.conn.open && e.conn.send(pacote); } catch (x) {} }
+}
+function atualizaContagem() { const n = espectadores.size; contagem(n); for (const e of espectadores.values()) { try { e.conn.send({ t: 'conta', n }); } catch (x) {} } }
+
+async function trocar(tela) {
+  let novo;
+  try { novo = await pegarMidia(tela); } catch (e) { return addMsg({ sis: true, texto: tela ? 'Não deu para mostrar a tela neste aparelho.' : 'Não deu para ligar a câmera.' }); }
+  const velho = stream; stream = novo;
+  $('video').srcObject = stream;
+  for (const e of espectadores.values()) {
+    const pc = e.call?.peerConnection; if (!pc) continue;
+    for (const s of pc.getSenders()) {
+      const t = stream.getTracks().find(x => x.kind === s.track?.kind);
+      if (t) s.replaceTrack(t).catch(() => {});
+    }
+  }
+  velho.getTracks().forEach(t => t.stop());
+  $('bTroca').textContent = tela ? '📷 Voltar pra câmera' : '🖥️ Mostrar a tela';
+  $('bTroca').dataset.tela = tela ? '1' : '';
+  $('bMic').classList.remove('off'); $('bCam').classList.remove('off');
+}
+$('bCamera').onclick = () => comecar(false);
+$('bTela').onclick = () => comecar(true);
+$('bTroca').onclick = () => trocar(!$('bTroca').dataset.tela);
+$('bMic').onclick = () => { const t = stream?.getAudioTracks()[0]; if (!t) return; t.enabled = !t.enabled; $('bMic').classList.toggle('off', !t.enabled); $('bMic').textContent = t.enabled ? '🎤 Microfone' : '🔇 Mudo'; };
+$('bCam').onclick = () => { const t = stream?.getVideoTracks()[0]; if (!t) return; t.enabled = !t.enabled; $('bCam').classList.toggle('off', !t.enabled); $('bCam').textContent = t.enabled ? '📷 Câmera' : '🚫 Câmera desligada'; };
+$('bCopiar').onclick = async () => {
+  try { await navigator.clipboard.writeText($('link').value); $('bCopiar').textContent = 'Copiado!'; }
+  catch (e) { $('link').select(); $('bCopiar').textContent = 'Selecionado'; }
+  setTimeout(() => $('bCopiar').textContent = 'Copiar link', 1500);
+};
+$('bFim').onclick = () => {
+  enviarTodos({ t: 'fim' });
+  setTimeout(() => { peer?.destroy(); stream?.getTracks().forEach(t => t.stop()); }, 400);
+  souDono = false; espectadores.clear();
+  fimModal('Live encerrada', 'Sua live acabou. Valeu! 💜');
+};
+
+/* ---------- QUEM ASSISTE ---------- */
+let esperando = null;
+function entrar() {
+  guarda('livejojo-nome', meuNome());
+  mostra('tLive'); $('ctrlVer').hidden = false; $('bSouJojo').hidden = true;
+  tentarEntrar();
+}
+function esperar() {
+  aviso('O Jojo ainda não está ao vivo. Fique nesta página: quando a live começar, você entra sozinho.', true, !!proxima && new Date(proxima.quando) > Date.now());
+  clearTimeout(esperando); esperando = setTimeout(tentarEntrar, 8000);
+}
+function tentarEntrar() {
+  try { peer?.destroy(); } catch (e) {}
+  aviso('Procurando a live…');
+  const nome = meuNome();
+  const desafio = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+  let verificado = false, streamRecebido = null;
+  peer = new Peer(ICE);
+  const mostrarVideo = () => {
+    if (!verificado || !streamRecebido) return;
+    const v = $('video'); v.srcObject = streamRecebido; v.muted = $('bSom').dataset.som !== '1';
+    v.play().catch(() => {}); aviso(''); $('selo').hidden = false;
+  };
+  peer.on('open', () => {
+    conexao = peer.connect(CANAL, { metadata: { nome }, reliable: true });
+    const prazo = setTimeout(() => { if (!verificado) { try { peer.destroy(); } catch (e) {} esperar(); } }, 12000);
+    conexao.on('open', () => conexao.send({ t: 'desafio', d: desafio }));
+    conexao.on('data', async d => {
+      if (!d || typeof d !== 'object') return;
+      if (d.t === 'prova') {
+        if (await confere(desafio, d.sig)) { verificado = true; clearTimeout(prazo); mostrarVideo(); }
+        else { clearTimeout(prazo); peer.destroy(); aviso('⚠️ Essa live não é do Jojo de verdade. Não confie nela.', false); }
+        return;
+      }
+      if (!verificado) return;
+      if (d.t === 'info') { $('tituloLive').textContent = limpa(d.titulo).slice(0, 60); $('quemLive').textContent = 'por ' + limpa(d.dono).slice(0, 20) + ' 👑'; }
+      if (d.t === 'chat') addMsg({ nome: d.nome, cor: d.cor, texto: d.texto, dono: !!d.dono, resp: limpaResp(d.resp) });
+      if (d.t === 'sis') addMsg({ sis: true, texto: d.texto });
+      if (d.t === 'reacao') coracao(d.r);
+      if (d.t === 'conta') contagem(+d.n || 0);
+      if (d.t === 'proxima') definirProxima(d.p);
+      if (d.t === 'expulso') { peer.destroy(); fimModal('Você saiu da live', 'O Jojo tirou você do chat.'); }
+      if (d.t === 'fim') { peer.destroy(); fimModal('A live acabou', 'Obrigado por assistir! 💜'); }
+    });
+    conexao.on('close', () => { if (verificado && !$('mFim').classList.contains('on')) { $('selo').hidden = true; esperar(); } });
+  });
+  peer.on('call', call => {
+    call.answer();
+    call.on('stream', s => { streamRecebido = s; mostrarVideo(); });
+  });
+  peer.on('error', err => {
+    if (err.type === 'peer-unavailable') esperar();
+    else if (!verificado) { aviso('Problema de conexão. Tentando de novo…'); clearTimeout(esperando); esperando = setTimeout(tentarEntrar, 8000); }
+  });
+}
+$('bEntrar').onclick = entrar;
+$('bSom').onclick = () => { const v = $('video'); v.muted = !v.muted; $('bSom').dataset.som = v.muted ? '' : '1'; v.play().catch(() => {}); $('bSom').textContent = v.muted ? '🔊 Ligar o som' : '🔇 Desligar o som'; };
+
+window.addEventListener('beforeunload', () => { if (souDono) enviarTodos({ t: 'fim' }); peer?.destroy(); });
+}
+</script>
+</body>
+</html>
