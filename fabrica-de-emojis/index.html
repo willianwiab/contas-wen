@@ -1584,8 +1584,15 @@ function colidir() {
    6. SOM
    ========================================================================== */
 let ctxAudio = null, sonsRecentes = [];
+let bipsRecentes = [];
 function bip(f, dur = .06, tipo = "triangle", vol = .05) {
   if (mudo) return;
+  const agoraBip = performance.now();     // som demais de uma vez engasga o celular
+  if (bipsRecentes.length >= 14) {
+    if (agoraBip - bipsRecentes[0] < 1000) return;
+    bipsRecentes.shift();
+  }
+  bipsRecentes.push(agoraBip);
   try {
     ctxAudio = ctxAudio || new (window.AudioContext || window.webkitAudioContext)();
     const t = ctxAudio.currentTime, o = ctxAudio.createOscillator(), g = ctxAudio.createGain();
@@ -1738,7 +1745,7 @@ function pegarEstrela() {
   [880, 1174, 1568, 2093].forEach((f, i) => setTimeout(() => bip(f, .15), i * 80));
   b.pega();
   cv.classList.add("festa"); setTimeout(() => cv.classList.remove("festa"), 900);
-  sujo = true; salvar();
+  sujo = true; salvarLogo();
 }
 
 /* ==========================================================================
@@ -2001,7 +2008,7 @@ function terminarVenda() {
     ganharPontos(PONTOS_RARIDADE * (agora.length - antes));
     [660, 880, 1100, 1320].forEach((f, i) => setTimeout(() => bip(f, .12), i * 110));
   }
-  sujo = true; salvar();
+  sujo = true; salvarLogo();
 }
 
 /* ---------- turbo pago em cristais ---------- */
@@ -2112,7 +2119,7 @@ function comprar(u) {
   else if (u.moeda === "cristal") { if (cristais < p) return; cristais -= p; }
   else { if (dinheiro < p) return; dinheiro -= p; }
   u.qtd++; estat.ups++; bip(u.moeda === "cristal" ? 1200 : 900);
-  sujo = true; atualizarLista(); salvar();
+  sujo = true; atualizarLista(); salvarLogo();
 }
 function atualizarLista() {
   if (painelAtual !== "loja") return;
@@ -2431,7 +2438,7 @@ function puxarAdm() {
     "na caixa.....: " + bolas.length + " físicos + " + fmt(deposito) + " no depósito\n" +
     "valor pilha..: R$ " + fmt(valorPilha()) + "\n" +
     "por clique...: " + fmt(porClique()) + "   por segundo: " + fmt(porSegundoChuva());
-  montarLista(); render(); salvar();
+  montarLista(); render(); salvarLogo();
 }
 
 /* ==========================================================================
@@ -2453,7 +2460,23 @@ function quadro() {
   }
   requestAnimationFrame(quadro);
 }
+/* Aparelho fraco: se os quadros estão saindo devagar, a caixa passa a mostrar
+   menos emojis com física (o resto vai pro depósito e vale igual). */
+let ultimoQuadro = 0, mediaQuadro = 16, quadrosLentos = 0;
+function medirQuadro() {
+  const agora = performance.now(), dt = agora - ultimoQuadro;
+  ultimoQuadro = agora;
+  if (dt > 500 || document.hidden) return;            // voltou de outra aba: não conta
+  mediaQuadro += (dt - mediaQuadro) * .05;
+  if (mediaQuadro > 40 && bolas.length > 120) {
+    if (++quadrosLentos > 90 && MAX_FISICOS > 150) {
+      MAX_FISICOS = Math.max(150, Math.min(MAX_FISICOS, bolas.length) - 60);
+      quadrosLentos = 0; mediaQuadro = 16;
+    }
+  } else quadrosLentos = 0;
+}
 function passoDoQuadro() {
+  medirQuadro();
   const gIma = forcaIma();
   for (let i = 0; i < bolas.length; i++) bolas[i].passo(gIma);
   colidir();
@@ -2670,8 +2693,17 @@ function pacote() {
     ups: TODOS.filter(u => u.qtd).map(u => [u.id, u.qtd]),
   };
 }
+/* Gravar o jogo inteiro é lento no celular. Comprar, vender e pegar estrela
+   chamam o salvarLogo: ele grava na hora se faz tempo que não grava, senão
+   deixa pro salvamento automático (5s). Antes cada compra gravava tudo e
+   apertar comprar várias vezes seguidas travava a tela. */
+let ultimoSalvo = -1e9;
+function salvarLogo() {
+  if (performance.now() - ultimoSalvo > 2500) salvar();
+}
 function salvar() {
   if (!jogoAtual) return;                    // ninguém abriu um jogo ainda: não sobrescreve nada
+  ultimoSalvo = performance.now();
   try {
     localStorage.setItem(chaveDoJogo(jogoAtual.id), JSON.stringify(pacote()));
     jogoAtual.quando = Date.now();
@@ -2872,6 +2904,8 @@ function importarSave() {
 }
 setInterval(salvar, 5000);
 window.addEventListener("beforeunload", salvar);
+window.addEventListener("pagehide", salvar);             // no celular o beforeunload nem sempre vem
+document.addEventListener("visibilitychange", () => { if (document.hidden) salvar(); });
 
 /* ==========================================================================
    13. APLICATIVO — instalar no aparelho e funcionar sem internet
