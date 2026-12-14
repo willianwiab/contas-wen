@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quem instalou o ShareX?!</title>
-<meta name="claude:search" content="Animação do meme do El Gato e o ShareX, contada como aconteceu: numa live, o El Gato, em desenho, cria um jogo com uma IA, o jogo trava, a IA avisa que o ShareX está usando 28 GB de RAM, ele grita &quot;Quem instalou o ShareX no meu computador?!&quot;, acha mais de 8 mil prints do rato tirados de madrugada e descobre que foi a IA testando o jogo. Tem chat da live, versão normal e versão estourada com aviso de som alto.">
+<meta name="claude:search" content="Animação do meme do El Gato e o ShareX, contada como aconteceu: numa live, o El Gato, em desenho, cria um jogo com o Claude, um robozinho de IA que conversa com ele,, o jogo trava, a IA avisa que o ShareX está usando 28 GB de RAM, ele grita &quot;Quem instalou o ShareX no meu computador?!&quot;, acha mais de 8 mil prints do rato tirados de madrugada e descobre que foi a IA testando o jogo. Tem chat da live, versão normal e versão estourada com aviso de som alto.">
 <style>
   *{box-sizing:border-box;margin:0;padding:0;min-width:0}
   html,body{height:100%}
@@ -74,7 +74,7 @@
   #btnDel.apertado{transform:scale(.85);background:#900}
 
   /* ---------- gato e mesa ---------- */
-  #gato{position:absolute;left:50%;bottom:9%;width:76%;transform:translateX(-50%)}
+  #gato{position:absolute;left:61%;bottom:9%;width:70%;transform:translateX(-50%)}
   #gato svg{width:100%;overflow:visible;display:block}
   #mesa{position:absolute;left:0;right:0;bottom:0;height:13%;background:#7a4a24;border-top:8px solid #a3683a;border-radius:6px 6px 0 0}
   #teclado{position:absolute;left:30%;bottom:9%;width:40%;height:4%;background:#333;border-radius:4px;box-shadow:0 3px 0 #111}
@@ -129,11 +129,21 @@
     padding:3px 10px;border-radius:6px;font-size:.85rem;display:flex;gap:6px;align-items:center}
   #aovivo i{width:8px;height:8px;border-radius:50%;background:#fff;animation:pisca 1s infinite}
   @keyframes pisca{50%{opacity:.2}}
-  #chat{position:absolute;right:0;top:40%;bottom:16%;width:28%;pointer-events:none;z-index:4;overflow:hidden}
+  #chat{position:absolute;right:0;top:40%;bottom:16%;width:22%;pointer-events:none;z-index:4;overflow:hidden}
   .msgChat{position:absolute;right:0;max-width:100%;background:rgba(10,14,30,.85);border-radius:8px;padding:3px 8px;
     font-size:.78rem;font-weight:700;animation:subir 3s linear forwards;white-space:nowrap}
   .msgChat b{margin-right:4px}
   @keyframes subir{from{bottom:0;opacity:1}85%{opacity:1}to{bottom:100%;opacity:0}}
+  /* Claude */
+  #claude{position:absolute;left:1%;bottom:11%;width:23%;z-index:4}
+  #claude svg{width:100%;display:block;overflow:visible}
+  #falaClaude{position:absolute;left:1%;bottom:30%;width:40%;z-index:6;background:#fbeee6;color:#3a1a0c;
+    border:4px solid #d97757;border-radius:16px;padding:7px 10px;font-weight:800;font-size:clamp(.72rem,3vw,1rem);line-height:1.2;
+    transform:scale(0);transform-origin:12% 100%;transition:transform .12s}
+  #falaClaude.on{transform:scale(1)}
+  #falaClaude small{display:block;color:#d97757;font-size:.75em;margin-bottom:1px}
+  #falaClaude::after{content:"";position:absolute;left:14%;bottom:-20px;border:10px solid transparent;border-top-color:#d97757}
+  #falaClaude .lim{display:block;margin-top:4px;background:#ffd9d9;color:#b00;padding:2px 6px;border-radius:6px;font-size:.85em}
   @media (prefers-reduced-motion:reduce){.gira{animation:none}}
 </style>
 </head>
@@ -253,6 +263,24 @@
     </svg>
   </div>
 
+  <div id="falaClaude"><small>Claude (IA)</small><span id="falaClaudeTxt"></span></div>
+  <div id="claude">
+    <svg viewBox="0 0 120 130" aria-label="Claude, a IA, como um robozinho">
+      <line x1="60" y1="8" x2="60" y2="26" stroke="#7a3a22" stroke-width="5"/>
+      <circle id="antena" cx="60" cy="8" r="8" fill="#ffd23f" stroke="#7a3a22" stroke-width="4"/>
+      <g id="claudeCorpo">
+        <rect x="14" y="26" width="92" height="74" rx="26" fill="#d97757" stroke="#7a3a22" stroke-width="5"/>
+        <rect x="26" y="40" width="68" height="44" rx="16" fill="#fbeee6"/>
+        <ellipse id="cOlhoE" cx="46" cy="58" rx="6" ry="8" fill="#3a1a0c"/>
+        <ellipse id="cOlhoD" cx="74" cy="58" rx="6" ry="8" fill="#3a1a0c"/>
+        <ellipse id="cBoca" cx="60" cy="74" rx="8" ry="2" fill="#7a3a22"/>
+        <path id="cSuor" d="M98 36 q8 13 0 18 q-8 -5 0 -18" fill="#7fd0ff" stroke="#2a6f9e" stroke-width="2.5" opacity="0"/>
+        <rect x="34" y="100" width="14" height="22" rx="6" fill="#b85d3e" stroke="#7a3a22" stroke-width="4"/>
+        <rect x="72" y="100" width="14" height="22" rx="6" fill="#b85d3e" stroke="#7a3a22" stroke-width="4"/>
+        <path id="cBraco" d="M106 64 q16 -4 14 -22" fill="none" stroke="#7a3a22" stroke-width="7" stroke-linecap="round"/>
+      </g>
+    </svg>
+  </div>
   <div id="teclado"></div>
   <div id="mesa"></div>
 </div>
@@ -305,15 +333,14 @@ const fotos = [...$('grade').children];
 // cenas no ritmo do áudio (segundos)
 // tempos tirados do vídeo da live (o que ele faz em cada segundo do áudio)
 const cenas = [
-  { de: 0,    ate: 5.65, tela: 'jogo',    fala: '', ia: 'O jogo travou. O ShareX está usando 28 GB de memória RAM.' },
-  { de: 5.65, ate: 7.25, tela: 'tarefas', fala: '', vira: 1 },
-  { de: 7.25, ate: 9.4,  tela: 'tarefas', fala: 'QUEM QUE TÁ COMENDO 28 GIGAS?!', bravo: 1, vira: 1 },
-  { de: 9.4,  ate: 11.8, tela: 'gigas',   fala: 'QUEM QUE TÁ COMENDO 28 GIGAS?!', bravo: 1 },
-  { de: 11.8, ate: 13.35,tela: 'prints',  fala: '' },
-  { de: 13.35,ate: 15.7, tela: 'prints',  fala: 'É VÍRUS?! DELETA!', bravo: 1, ia: 'Fui eu: testei o seu jogo e tirei os prints da tela.' },
-  { de: 15.7, ate: 17.3, tela: 'deletar', fala: 'É VÍRUS?! DELETA!', bravo: 1, vira: 1 },
-  { de: 17.3, ate: 22.4, tela: 'deletar', fala: 'QUEM INSTALOU O SHAREX NO MEU COMPUTADOR?!', bravo: 2 },
-  { de: 22.4, ate: 99,   tela: 'prints',  fala: '', ia: 'Fui eu: testei o seu jogo e tirei os prints da tela.', limite: 1 },
+  { de: 0,    ate: 5.65, tela: 'jogo',    fala: '', claude: 'Opa… o jogo travou! O ShareX está usando 28 GB de memória RAM.' },
+  { de: 5.65, ate: 7.25, tela: 'tarefas', fala: '', vira: 1, claude: 'Olha aqui no Gerenciador de Tarefas: ShareX, 28 GB.' },
+  { de: 7.25, ate: 9.4,  tela: 'tarefas', fala: 'QUEM QUE TÁ COMENDO 28 GIGAS?!', bravo: 1, vira: 1, medo: 1 },
+  { de: 9.4,  ate: 11.8, tela: 'gigas',   fala: 'QUEM QUE TÁ COMENDO 28 GIGAS?!', bravo: 1, medo: 1 },
+  { de: 11.8, ate: 13.35,tela: 'prints',  fala: '', claude: 'Tem 8.127 prints aqui… 5.914 são do rato 🐭' },
+  { de: 13.35,ate: 17.3, tela: 'deletar', fala: 'É VÍRUS?! DELETA!', bravo: 1, medo: 1, claude: 'Calma! O ShareX não é vírus, ele só tira prints da tela!' },
+  { de: 17.3, ate: 22.4, tela: 'deletar', fala: 'QUEM INSTALOU O SHAREX NO MEU COMPUTADOR?!', bravo: 2, medo: 1, claude: 'Hã… fui eu 😅 Testei o seu jogo e tirei os prints.' },
+  { de: 22.4, ate: 99,   tela: 'prints',  fala: '', claude: 'Fui eu… desculpa!', limite: 1 },
 ];
 const frasesChat = ['KKKKKKK','SHAREX 💀','28 GIGAS','quem instalou?','o rato 🐭','F no PC','é vírus??','a IA tirou print kkk','8 mil prints','DELETA','SHEREX','GG'];
 const nomes = ['gatinho22','ratao','pedrin','luizinha','zé_pc','bia.gg','xx_mito','fã_n1'];
@@ -438,7 +465,7 @@ function quadro(agora) {
 
   // aviso da IA
   const iaTxt = cena.ia || '';
-  $('ia').classList.toggle('on', !!iaTxt && true);
+  $('ia').classList.remove('on');
   if ($('iaTexto').textContent !== iaTxt) $('iaTexto').textContent = iaTxt;
   $('limite').classList.toggle('on', !!cena.limite);
 
@@ -447,6 +474,26 @@ function quadro(agora) {
     msgChat();
     proxChat = relogio + (cena.bravo ? 0.25 : 0.9) / (modo === 'frito' ? 2 : 1);
   }
+
+  // Claude falando
+  const cTxt = tocando ? (cena.claude || '') : '';
+  const fc = $('falaClaude');
+  fc.classList.toggle('on', !!cTxt);
+  const cHtml = cTxt + (cena.limite ? '|lim' : '');
+  if (fc.dataset.t !== cHtml) {
+    fc.dataset.t = cHtml;
+    $('falaClaudeTxt').textContent = cTxt;
+    if (cena.limite) { const l = document.createElement('span'); l.className = 'lim'; l.textContent = 'Você atingiu o limite do seu plano'; $('falaClaudeTxt').append(l); }
+  }
+  const cFala = cTxt ? Math.abs(Math.sin(relogio * 16)) : 0;
+  $('cBoca').setAttribute('ry', (2 + cFala * 7).toFixed(1));
+  const medo = tocando && cena.medo ? 1 : 0;
+  $('cSuor').setAttribute('opacity', medo);
+  const ct = medo && !reduzir ? (Math.random() - .5) * 4 : 0;
+  $('claudeCorpo').setAttribute('transform', `translate(${ct} ${cTxt ? -Math.abs(Math.sin(relogio * 8)) * 3 : 0}) ${medo ? 'translate(60 100) scale(.92) translate(-60 -100)' : ''}`);
+  ['cOlhoE', 'cOlhoD'].forEach(id => $(id).setAttribute('ry', medo ? 9 : (Math.sin(relogio * 2.3) > .97 ? 1 : 8)));
+  $('cBraco').setAttribute('transform', cTxt ? `rotate(${Math.sin(relogio * 6) * 15} 106 64)` : '');
+  $('antena').setAttribute('fill', cTxt ? (Math.floor(relogio * 4) % 2 ? '#ffd23f' : '#fff') : '#ffd23f');
 
   // fala
   const falando = tocando && cena.fala;
