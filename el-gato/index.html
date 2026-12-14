@@ -389,7 +389,7 @@ let falas;
 try { falas = JSON.parse(localStorage.getItem(CHAVE)); } catch (e) {}
 if (!Array.isArray(falas)) falas = FALAS_PADRAO.map(f => ({ ...f }));
 function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(falas)); } catch (e) {} }
-const ANTES = 0.1; // balão aparece junto com a voz
+const ANTES = -0.5; // balão aparece meio segundo depois do começo da voz
 // cada balão fica até a próxima fala da mesma pessoa (máx. 7s), pra dar tempo de ler;
 // quem está falando agora fica em destaque
 function falaAtiva(quem, t) {
@@ -494,7 +494,9 @@ function quadro(agora) {
   const a = som();
   const tocando = !a.paused;
   const t = a.currentTime; // telas
-  const ta = a.currentTime;   // falas
+  // desconta o atraso do som no aparelho (fone Bluetooth, celular)
+  const atrasoSom = ctx ? (ctx.outputLatency || 0) + (ctx.baseLatency || 0) : 0;
+  const ta = Math.max(0, a.currentTime - atrasoSom);   // falas
   if ($('editor').classList.contains('on')) $('edTempo').textContent = num(ta) + 's';
   const fG = tocando ? falaAtiva('gato', ta) : null, fC = tocando ? falaAtiva('claude', ta) : null;
   const cena = cenas.find(c => t < c.ate) || cenas[cenas.length - 1];
