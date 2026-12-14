@@ -4,17 +4,52 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Site Branco</title>
+<!-- Segredo: você achou o código escondido do site! Tente digitar a palavra "branco" na página. -->
 <style>
-  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
-  /* texto escrito em branco no branco: só aparece se selecionar */
-  #escondido {
-    position: fixed; left: 0; right: 0; top: 22%; text-align: center;
-    font-family: system-ui, sans-serif; font-size: 22px; color: #fff; padding: 0 20px;
+  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; transition: background 0.6s; }
+  /* textos escritos em branco no branco: só aparecem se selecionar */
+  .escondido {
+    position: fixed; left: 0; right: 0; text-align: center;
+    font-family: system-ui, sans-serif; color: #fff; padding: 0 20px;
+    transition: color 0.6s;
   }
-  #escondido::selection { background: #333; color: #fff; }
+  .escondido::selection { background: #333; color: #fff; }
+  #escondido  { top: 22%; font-size: 22px; }
+  #escondido2 { bottom: 12px; font-size: 12px; }
+  #escondido3 { top: 60%; font-size: 16px; }
+  /* segredo da palavra: a página fica preta e os textos aparecem */
+  body.invertido { background: #000; }
+  body.invertido #revelado { opacity: 1; }
+  #revelado {
+    position: fixed; left: 0; right: 0; top: 40%; text-align: center;
+    font-family: system-ui, sans-serif; font-size: 26px; color: #fff;
+    opacity: 0; transition: opacity 0.6s; pointer-events: none; padding: 0 20px;
+  }
 </style>
 </head>
 <body>
-<div id="escondido">Ei! Você me achou! Esse texto estava aqui o tempo todo, escrito em branco no branco.</div>
+<div class="escondido" id="escondido">Ei! Você me achou! Esse texto estava aqui o tempo todo, escrito em branco no branco.</div>
+<div class="escondido" id="escondido3">Mais um! Será que ainda tem outros por aí?</div>
+<div class="escondido" id="escondido2">Último segredo pequenininho: o branco é a cor de todas as cores juntas.</div>
+<div id="revelado">Você digitou a palavra mágica!<br>Agora o branco virou preto.</div>
+<script>
+  // Segredo: digitar "branco" deixa tudo preto por alguns segundos
+  let digitado = '';
+  document.addEventListener('keydown', (e) => {
+    digitado = (digitado + e.key.toLowerCase()).slice(-6);
+    if (digitado === 'branco') {
+      document.body.classList.add('invertido');
+      setTimeout(() => document.body.classList.remove('invertido'), 4000);
+    }
+  });
+
+  // Segredo: sair da aba muda o título
+  document.addEventListener('visibilitychange', () => {
+    document.title = document.hidden ? 'Ei, volta aqui!' : 'Site Branco';
+  });
+
+  // Segredo: mensagem no console (F12)
+  console.log('%cPsiu! Você abriu o console. Tente digitar "branco" na página.', 'font-size:16px');
+</script>
 </body>
 </html>
