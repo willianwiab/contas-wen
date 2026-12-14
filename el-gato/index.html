@@ -3,313 +3,426 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>El Gato 🐱</title>
-<meta name="claude:search" content="Página com um gato laranja de desenho que dança e canta no ritmo de uma música de meme. O gato balança a cabeça, mexe as patinhas, abana o rabo e abre a boca conforme o volume, com luzes de festa coloridas ao fundo. Botão de tocar, repetir e toque no gato para ele pular.">
-<style>@media (prefers-reduced-motion: reduce){.nota{animation:none;display:none}}</style>
+<title>Quem instalou o ShareX?!</title>
+<meta name="claude:search" content="Animação do meme do El Gato e o ShareX: um gato laranja de desenho no computador vê o jogo travar, descobre que o ShareX está comendo 28 GB de RAM e tirou milhares de prints de um rato, e grita &quot;Quem instalou o ShareX no meu computador?!&quot; no ritmo do áudio. Tem a versão normal e a versão estourada, com aviso de som alto.">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; }
-  body {
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-    background: #120a24;
-    color: #fff;
-    overflow: hidden;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    -webkit-tap-highlight-color: transparent;
-    user-select: none;
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  html,body{height:100%}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:#16213a;color:#fff;overflow-x:hidden;
+    display:flex;flex-direction:column;align-items:center;
+    padding:14px 12px 24px;user-select:none;-webkit-tap-highlight-color:transparent;
   }
-  /* luzes de festa */
-  .luzes { position: fixed; inset: 0; pointer-events: none; }
-  .luz {
-    position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%;
-    filter: blur(60px); opacity: .25; transition: opacity .08s;
-  }
-  .luz.a { background: #ff3fa4; left: -20vmax; top: -20vmax; }
-  .luz.b { background: #3fd4ff; right: -20vmax; top: -10vmax; }
-  .luz.c { background: #ffd23f; left: 20vmax; bottom: -35vmax; }
+  body.frito{background:#3a0b0b}
+  h1{font-size:clamp(1.4rem,5.5vw,2.3rem);font-weight:900;text-align:center;line-height:1.1;
+     text-shadow:0 3px 0 #e8364f;margin-bottom:10px}
 
-  h1 {
-    position: relative; z-index: 2;
-    font-size: clamp(2.2rem, 9vw, 4.5rem); font-weight: 900; letter-spacing: .02em;
-    text-shadow: 0 4px 0 #ff3fa4, 0 8px 20px rgba(0,0,0,.5);
-    transform-origin: center;
-  }
-  .palco {
-    position: relative; z-index: 2;
-    width: min(88vw, 420px); aspect-ratio: 1 / 1.05;
-    margin: 8px 0 12px;
-  }
-  svg { width: 100%; height: 100%; overflow: visible; }
-  #corpo, #cabeca, #rabo, #patinhaE, #patinhaD { transform-box: view-box; }
+  #palco{position:relative;width:min(94vw,520px);aspect-ratio:520/560;transform-origin:50% 60%}
+  body.frito #palco{filter:saturate(3) contrast(1.6)}
 
-  .chao {
-    position: absolute; left: 50%; bottom: 2%;
-    width: 70%; height: 8%; transform: translateX(-50%);
-    background: radial-gradient(ellipse, rgba(0,0,0,.55), transparent 70%);
-  }
+  /* ---------- monitor ---------- */
+  #monitor{position:absolute;left:4%;top:0;width:92%;height:48%;
+    background:#222;border:8px solid #2b2b31;border-bottom-width:14px;border-radius:12px;
+    box-shadow:0 8px 0 #111}
+  #pe{position:absolute;left:44%;top:47.5%;width:12%;height:6%;background:#2b2b31;
+    clip-path:polygon(25% 0,75% 0,100% 100%,0 100%)}
+  #tela{position:absolute;inset:0;overflow:hidden;background:#1e7bd6;border-radius:3px;font-size:clamp(9px,2.6vw,13px)}
+  .janela{position:absolute;inset:4% 4% 4% 4%;background:#f2f2f2;color:#111;border-radius:6px;
+    box-shadow:0 4px 14px rgba(0,0,0,.4);overflow:hidden;display:none}
+  .janela.on{display:block}
+  .barra{background:#fff;color:#222;padding:3px 8px;font-weight:700;display:flex;justify-content:space-between;border-bottom:1px solid #ccc}
+  .barra b{color:#c00}
 
-  button {
-    position: relative; z-index: 2;
-    font: inherit; font-weight: 800; font-size: 1.25rem;
-    padding: 14px 34px; border: 0; border-radius: 999px;
-    background: #ffd23f; color: #2a1650; cursor: pointer;
-    box-shadow: 0 6px 0 #c99a00; transition: transform .1s;
-  }
-  button:active { transform: translateY(4px); box-shadow: 0 2px 0 #c99a00; }
-  .barra { position: relative; z-index: 2; display: flex; gap: 10px; align-items: center; }
-  .loop { font-size: 1rem; padding: 10px 16px; background: #3a2a66; color: #fff; box-shadow: 0 4px 0 #1d1340; }
-  .loop.on { background: #3fd4ff; color: #12203a; box-shadow: 0 4px 0 #1a8aa8; }
-  .dica { position: relative; z-index: 2; margin-top: 12px; opacity: .6; font-size: .9rem; }
+  /* jogo */
+  #jogo .campo{position:absolute;inset:22px 0 0 0;background:linear-gradient(#9be06b,#5fae3a)}
+  #rato{position:absolute;bottom:18%;width:22%;left:10%}
+  #travou{position:absolute;inset:22px 0 0 0;background:rgba(255,255,255,.55);display:none;
+    align-items:center;justify-content:center;font-weight:800;font-size:1.3em;color:#333}
+  #travou.on{display:flex}
+  .gira{width:1.4em;height:1.4em;border:4px solid #1e7bd6;border-top-color:transparent;border-radius:50%;
+    margin-right:.5em;animation:gira .8s linear infinite}
+  @keyframes gira{to{transform:rotate(360deg)}}
 
-  .nota {
-    position: fixed; z-index: 3; font-size: 2rem; pointer-events: none;
-    animation: sobe 1.6s ease-out forwards;
-  }
-  @keyframes sobe {
-    from { transform: translateY(0) rotate(0); opacity: 1; }
-    to   { transform: translateY(-160px) rotate(25deg); opacity: 0; }
-  }
+  /* gerenciador */
+  #tarefas table{width:100%;border-collapse:collapse}
+  #tarefas td{padding:5px 8px;border-bottom:1px solid #ddd}
+  #tarefas td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+  #linhaSX td{background:#ffd8d8}
+  #linhaSX.pisca td{background:#ff3b3b;color:#fff}
+  .ram{margin:8px;height:14px;background:#ddd;border-radius:7px;overflow:hidden}
+  .ram i{display:block;height:100%;width:30%;background:#e8364f}
+
+  /* prints */
+  #prints .grade{position:absolute;inset:22px 0 0 0;display:grid;grid-template-columns:repeat(6,1fr);gap:3px;padding:4px;align-content:start}
+  #prints .grade div{aspect-ratio:4/3;background:#9be06b;border:1px solid #fff;display:flex;align-items:center;justify-content:center}
+  #prints .grade svg{width:70%}
+  #contador{position:absolute;right:8px;bottom:6px;background:#111;color:#ffd23f;font-weight:900;
+    padding:4px 10px;border-radius:6px;font-size:1.3em}
+
+  /* 28 gigas */
+  #gigas .num{position:absolute;inset:22px 0 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:#111;color:#ff3b3b;font-weight:900}
+  #gigas .num b{font-size:4.2em;line-height:1}
+  #gigas .num span{color:#fff;font-size:1.2em}
+
+  /* deletar */
+  #deletar{background:#0b3fa8;color:#fff}
+  #deletar .msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:10px}
+  #deletar .msg b{font-size:1.6em}
+  #btnDel{background:#e8364f;color:#fff;font-weight:900;padding:8px 22px;border-radius:6px;font-size:1.3em}
+  #btnDel.apertado{transform:scale(.85);background:#900}
+  #rachado{position:absolute;inset:0;display:none}
+  #rachado.on{display:block}
+
+  /* ---------- gato e mesa ---------- */
+  #gato{position:absolute;left:50%;bottom:11%;width:62%;transform:translateX(-50%)}
+  #gato svg{width:100%;overflow:visible;display:block}
+  #mesa{position:absolute;left:0;right:0;bottom:0;height:13%;background:#7a4a24;border-top:8px solid #a3683a;border-radius:6px 6px 0 0}
+  #teclado{position:absolute;left:30%;bottom:9%;width:40%;height:4%;background:#333;border-radius:4px;box-shadow:0 3px 0 #111}
+
+  /* fala */
+  #fala{position:absolute;left:50%;top:44%;transform:translateX(-50%) scale(0);
+    width:92%;background:#fff;color:#111;border:4px solid #111;border-radius:18px;padding:8px 12px;
+    font-weight:900;text-align:center;font-size:clamp(1rem,4.6vw,1.6rem);line-height:1.1;
+    transition:transform .12s;z-index:5}
+  #fala.on{transform:translateX(-50%) scale(1)}
+  #fala::after{content:"";position:absolute;left:50%;bottom:-18px;border:12px solid transparent;border-top-color:#111;transform:translateX(-50%)}
+
+  /* controles */
+  .controles{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+  button{font:inherit;font-weight:800;font-size:1.1rem;padding:12px 22px;border:0;border-radius:999px;cursor:pointer;
+    min-height:44px;background:#ffd23f;color:#1b1033;box-shadow:0 5px 0 #b88c00}
+  button:active{transform:translateY(3px);box-shadow:0 2px 0 #b88c00}
+  button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  #btnModo{background:#3a4a70;color:#fff;box-shadow:0 5px 0 #1b2440}
+  #btnModo.on{background:#e8364f;box-shadow:0 5px 0 #8a1020}
+  #btnLoop{background:#3a4a70;color:#fff;box-shadow:0 5px 0 #1b2440}
+  #btnLoop.on{background:#2fb7e8;color:#0b2030;box-shadow:0 5px 0 #157a9e}
+  .dica{margin-top:10px;opacity:.6;font-size:.85rem;text-align:center}
+
+  /* aviso */
+  #aviso{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+  #aviso.on{display:flex}
+  #aviso .caixa{background:#ffd23f;color:#1b1033;border:5px solid #1b1033;border-radius:18px;padding:20px;max-width:380px;text-align:center}
+  #aviso h2{font-size:1.8rem;margin-bottom:8px}
+  #aviso p{font-size:1.05rem;margin-bottom:16px;line-height:1.35}
+  #aviso .bts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  #aviso .sim{background:#e8364f;color:#fff;box-shadow:0 5px 0 #8a1020}
+  #aviso .nao{background:#fff;box-shadow:0 5px 0 #999}
+
+  @media (prefers-reduced-motion:reduce){.gira{animation:none}}
 </style>
 </head>
 <body>
-<div class="luzes"><div class="luz a"></div><div class="luz b"></div><div class="luz c"></div></div>
 
-<h1 id="titulo">EL GATO</h1>
+<h1>QUEM INSTALOU O SHAREX?!</h1>
 
-<div class="palco" id="palco">
-  <div class="chao"></div>
-  <svg viewBox="0 0 400 420" aria-label="Gato dançando">
-    <defs>
-      <linearGradient id="pelo" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#ffb24a"/>
-        <stop offset="1" stop-color="#f08a1c"/>
-      </linearGradient>
-    </defs>
+<div id="palco">
+  <div id="pe"></div>
+  <div id="monitor"><div id="tela">
 
-    <!-- rabo -->
-    <g id="rabo">
-      <path d="M270 330 C 340 320, 360 250, 330 210 C 320 196, 300 204, 310 220 C 330 250, 315 295, 262 305 Z"
-            fill="url(#pelo)" stroke="#3a1e05" stroke-width="5" stroke-linejoin="round"/>
-      <path d="M318 214 l10 -6 M326 236 l12 -2 M322 262 l12 4" stroke="#c96a0c" stroke-width="6" stroke-linecap="round"/>
-    </g>
+    <div class="janela on" id="jogo">
+      <div class="barra"><span>Jogo do Rato</span><span id="tituloJogo"></span></div>
+      <div class="campo"></div>
+      <svg id="rato" viewBox="0 0 100 60"><use href="#svgRato"/></svg>
+      <div id="travou"><div class="gira"></div>Não está respondendo</div>
+    </div>
 
-    <g id="corpo">
-      <!-- corpo -->
-      <ellipse cx="200" cy="320" rx="95" ry="80" fill="url(#pelo)" stroke="#3a1e05" stroke-width="5"/>
-      <ellipse cx="200" cy="335" rx="55" ry="50" fill="#fff1dc"/>
-      <!-- pezinhos -->
-      <ellipse cx="160" cy="395" rx="30" ry="16" fill="#ffb24a" stroke="#3a1e05" stroke-width="5"/>
-      <ellipse cx="240" cy="395" rx="30" ry="16" fill="#ffb24a" stroke="#3a1e05" stroke-width="5"/>
+    <div class="janela" id="tarefas">
+      <div class="barra"><span>Gerenciador de Tarefas</span><span>Memória</span></div>
+      <table>
+        <tr><td>Jogo do Rato</td><td>1,2 GB</td></tr>
+        <tr><td>Navegador</td><td>2,1 GB</td></tr>
+        <tr id="linhaSX"><td>ShareX</td><td id="ramSX">0 GB</td></tr>
+      </table>
+      <div class="ram"><i id="ramBarra"></i></div>
+    </div>
 
-      <!-- patinhas -->
-      <g id="patinhaE">
-        <path d="M125 290 C 95 300, 85 330, 100 345" fill="none" stroke="#3a1e05" stroke-width="30" stroke-linecap="round"/>
-        <path d="M125 290 C 95 300, 85 330, 100 345" fill="none" stroke="#f9a23a" stroke-width="20" stroke-linecap="round"/>
-      </g>
-      <g id="patinhaD">
-        <path d="M275 290 C 305 300, 315 330, 300 345" fill="none" stroke="#3a1e05" stroke-width="30" stroke-linecap="round"/>
-        <path d="M275 290 C 305 300, 315 330, 300 345" fill="none" stroke="#f9a23a" stroke-width="20" stroke-linecap="round"/>
-      </g>
+    <div class="janela" id="prints">
+      <div class="barra"><span>Pasta: Prints do ShareX</span><span>madrugada</span></div>
+      <div class="grade" id="grade"></div>
+      <div id="contador">0 prints</div>
+    </div>
 
-      <!-- cabeça -->
-      <g id="cabeca">
-        <!-- orelhas -->
-        <path d="M110 130 L 105 40 L 175 95 Z" fill="url(#pelo)" stroke="#3a1e05" stroke-width="5" stroke-linejoin="round"/>
-        <path d="M290 130 L 295 40 L 225 95 Z" fill="url(#pelo)" stroke="#3a1e05" stroke-width="5" stroke-linejoin="round"/>
-        <path d="M120 112 L 117 62 L 158 95 Z" fill="#ff9fb8"/>
-        <path d="M280 112 L 283 62 L 242 95 Z" fill="#ff9fb8"/>
-        <!-- rosto -->
-        <ellipse cx="200" cy="160" rx="115" ry="95" fill="url(#pelo)" stroke="#3a1e05" stroke-width="5"/>
-        <!-- listrinhas -->
-        <path d="M185 72 l3 22 M200 70 v24 M215 72 l-3 22" stroke="#c96a0c" stroke-width="7" stroke-linecap="round"/>
-        <!-- focinho claro -->
-        <ellipse cx="200" cy="200" rx="62" ry="42" fill="#fff1dc"/>
-        <!-- bochechas -->
-        <ellipse id="bochE" cx="128" cy="195" rx="18" ry="10" fill="#ff7fa0" opacity=".55"/>
-        <ellipse id="bochD" cx="272" cy="195" rx="18" ry="10" fill="#ff7fa0" opacity=".55"/>
+    <div class="janela" id="gigas">
+      <div class="barra"><span>Memória RAM</span><b>CRÍTICO</b></div>
+      <div class="num"><b id="gigasNum">28 GB</b><span>ShareX</span></div>
+    </div>
 
-        <!-- olhos -->
-        <g id="olhos">
-          <g id="olhoE">
-            <ellipse cx="155" cy="148" rx="22" ry="26" fill="#fff" stroke="#3a1e05" stroke-width="4"/>
-            <circle class="pupila" cx="158" cy="150" r="14" fill="#1b1033"/>
-            <circle cx="163" cy="143" r="5" fill="#fff"/>
+    <div class="janela" id="deletar">
+      <div class="msg" id="msgDel"><b>É VÍRUS?!</b><span>Desinstalar ShareX?</span><div id="btnDel">DELETAR</div></div>
+      <svg id="rachado" viewBox="0 0 100 60" preserveAspectRatio="none">
+        <path d="M50 30 L20 0 M50 30 L85 2 M50 30 L100 40 M50 30 L70 60 M50 30 L10 60 M50 30 L0 25 M35 15 L28 22 M68 14 L76 20 M60 45 L52 52"
+              stroke="#fff" stroke-width=".8" fill="none"/>
+      </svg>
+    </div>
+
+  </div></div>
+
+  <div id="fala"></div>
+
+  <div id="gato">
+    <svg viewBox="0 0 400 300" aria-label="Gato no computador">
+      <defs>
+        <linearGradient id="pelo" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffb24a"/><stop offset="1" stop-color="#f08a1c"/>
+        </linearGradient>
+        <symbol id="svgRato" viewBox="0 0 100 60">
+          <path d="M8 40 C0 40 0 30 10 32" stroke="#555" stroke-width="3" fill="none"/>
+          <ellipse cx="45" cy="38" rx="34" ry="18" fill="#9a9aa6" stroke="#333" stroke-width="3"/>
+          <circle cx="72" cy="22" r="11" fill="#c9c9d3" stroke="#333" stroke-width="3"/>
+          <circle cx="80" cy="38" r="4" fill="#ff7fa0"/>
+          <circle cx="70" cy="34" r="3" fill="#111"/>
+          <path d="M84 40 l14 -3 M84 42 l14 3" stroke="#333" stroke-width="1.5"/>
+        </symbol>
+      </defs>
+      <g id="corpo">
+        <g id="cabeca">
+          <!-- pelo arrepiado -->
+          <g id="arrepio" opacity="0">
+            <path d="M95 120 l-25 -15 l18 -5 l-20 -20 l25 5 l-5 -25 l22 18 M305 120 l25 -15 l-18 -5 l20 -20 l-25 5 l5 -25 l-22 18"
+                  fill="#f08a1c" stroke="#3a1e05" stroke-width="4" stroke-linejoin="round"/>
           </g>
-          <g id="olhoD">
-            <ellipse cx="245" cy="148" rx="22" ry="26" fill="#fff" stroke="#3a1e05" stroke-width="4"/>
-            <circle class="pupila" cx="242" cy="150" r="14" fill="#1b1033"/>
-            <circle cx="247" cy="143" r="5" fill="#fff"/>
-          </g>
-          <!-- pálpebras (piscar) -->
+          <path d="M110 130 L105 40 L175 95 Z" fill="url(#pelo)" stroke="#3a1e05" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M290 130 L295 40 L225 95 Z" fill="url(#pelo)" stroke="#3a1e05" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M120 112 L117 62 L158 95 Z" fill="#ff9fb8"/>
+          <path d="M280 112 L283 62 L242 95 Z" fill="#ff9fb8"/>
+          <ellipse cx="200" cy="160" rx="115" ry="95" fill="url(#pelo)" stroke="#3a1e05" stroke-width="5"/>
+          <path d="M185 72 l3 22 M200 70 v24 M215 72 l-3 22" stroke="#c96a0c" stroke-width="7" stroke-linecap="round"/>
+          <ellipse cx="200" cy="200" rx="62" ry="42" fill="#fff1dc"/>
+          <ellipse id="rubor" cx="200" cy="170" rx="110" ry="80" fill="#ff2a2a" opacity="0"/>
+          <!-- olhos -->
+          <g id="olhoE"><ellipse cx="155" cy="148" rx="22" ry="26" fill="#fff" stroke="#3a1e05" stroke-width="4"/>
+            <circle class="pupila" cx="158" cy="150" r="14" fill="#1b1033"/></g>
+          <g id="olhoD"><ellipse cx="245" cy="148" rx="22" ry="26" fill="#fff" stroke="#3a1e05" stroke-width="4"/>
+            <circle class="pupila" cx="242" cy="150" r="14" fill="#1b1033"/></g>
           <rect id="palpE" x="130" y="120" width="50" height="0" fill="#f9a23a"/>
           <rect id="palpD" x="220" y="120" width="50" height="0" fill="#f9a23a"/>
+          <!-- sobrancelhas bravas -->
+          <g id="sobr" opacity="0" stroke="#3a1e05" stroke-width="9" stroke-linecap="round">
+            <path d="M128 112 L180 128"/><path d="M272 112 L220 128"/>
+          </g>
+          <!-- suor -->
+          <path id="suor" d="M300 110 q12 20 0 28 q-12 -8 0 -28" fill="#7fd0ff" stroke="#2a6f9e" stroke-width="3" opacity="0"/>
+          <path d="M190 180 h20 l-10 11 Z" fill="#ff5f8a" stroke="#3a1e05" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M200 191 v6" stroke="#3a1e05" stroke-width="4" stroke-linecap="round"/>
+          <ellipse id="boca" cx="200" cy="212" rx="14" ry="2" fill="#5a0f22" stroke="#3a1e05" stroke-width="4"/>
+          <ellipse id="lingua" cx="200" cy="220" rx="9" ry="0" fill="#ff6f91"/>
+          <g stroke="#3a1e05" stroke-width="3" stroke-linecap="round">
+            <path d="M140 195 l-55 -10 M140 205 l-55 5 M140 214 l-50 18"/>
+            <path d="M260 195 l55 -10 M260 205 l55 5 M260 214 l50 18"/>
+          </g>
         </g>
-
-        <!-- nariz -->
-        <path d="M190 180 h20 l-10 11 Z" fill="#ff5f8a" stroke="#3a1e05" stroke-width="3" stroke-linejoin="round"/>
-        <!-- boca -->
-        <path d="M200 191 v8 M200 199 q-12 10 -22 0 M200 199 q12 10 22 0" fill="none" stroke="#3a1e05" stroke-width="4" stroke-linecap="round"/>
-        <!-- boca aberta (cantando) -->
-        <g id="bocaAberta">
-          <ellipse id="boca" cx="200" cy="214" rx="14" ry="1" fill="#5a0f22" stroke="#3a1e05" stroke-width="4"/>
-          <ellipse id="lingua" cx="200" cy="218" rx="8" ry="0" fill="#ff6f91"/>
-        </g>
-        <!-- bigodes -->
-        <g stroke="#3a1e05" stroke-width="3" stroke-linecap="round">
-          <path d="M140 195 l-55 -10 M140 205 l-55 5 M140 214 l-50 18"/>
-          <path d="M260 195 l55 -10 M260 205 l55 5 M260 214 l50 18"/>
-        </g>
+        <!-- ombros -->
+        <path d="M95 300 Q100 245 160 245 L240 245 Q300 245 305 300 Z" fill="url(#pelo)" stroke="#3a1e05" stroke-width="5"/>
+        <!-- patas -->
+        <g id="pataE"><ellipse cx="135" cy="285" rx="34" ry="20" fill="#ffb24a" stroke="#3a1e05" stroke-width="5"/></g>
+        <g id="pataD"><ellipse cx="265" cy="285" rx="34" ry="20" fill="#ffb24a" stroke="#3a1e05" stroke-width="5"/></g>
       </g>
-    </g>
-  </svg>
+    </svg>
+  </div>
+
+  <div id="teclado"></div>
+  <div id="mesa"></div>
 </div>
 
-<div class="barra">
-  <button id="play">▶ Tocar</button>
-  <button id="loop" class="loop on" title="Repetir">🔁</button>
+<div class="controles">
+  <button id="btnPlay">▶ Tocar</button>
+  <button id="btnModo">💥 Estourado</button>
+  <button id="btnLoop" class="on" title="Repetir">🔁</button>
 </div>
-<p class="dica">toque no gato pra ele dar um pulinho</p>
+<p class="dica">aperte tocar e veja o gato descobrir quem está comendo 28 gigas</p>
 
-<audio id="som" src="el-gato.mp3" preload="auto" loop></audio>
+<div id="aviso" role="dialog" aria-modal="true" aria-labelledby="avisoT">
+  <div class="caixa">
+    <h2 id="avisoT">⚠️ AVISO ⚠️</h2>
+    <p>A versão <b>ESTOURADA</b> é MUITO alta e distorcida.<br>Abaixe o volume e tire o fone de ouvido antes de tocar!</p>
+    <div class="bts">
+      <button class="sim" id="avisoSim">Já abaixei, pode tocar</button>
+      <button class="nao" id="avisoNao">Melhor não</button>
+    </div>
+  </div>
+</div>
+
+<audio id="normal" src="el-gato.mp3" preload="auto" loop></audio>
+<audio id="frito" src="estourado.mp3" preload="auto" loop></audio>
 
 <script>
+{
 const $ = id => document.getElementById(id);
-const som = $('som'), btn = $('play'), btnLoop = $('loop');
-const cabeca = $('cabeca'), corpo = $('corpo'), rabo = $('rabo');
-const pE = $('patinhaE'), pD = $('patinhaD');
-const boca = $('boca'), lingua = $('lingua');
+const sons = { normal: $('normal'), frito: $('frito') };
+let modo = 'normal';
+const som = () => sons[modo];
+
+const palco = $('palco'), fala = $('fala');
+const cabeca = $('cabeca'), corpo = $('corpo'), pataE = $('pataE'), pataD = $('pataD');
+const boca = $('boca'), lingua = $('lingua'), sobr = $('sobr'), arrepio = $('arrepio'), suor = $('suor'), rubor = $('rubor');
 const palpE = $('palpE'), palpD = $('palpD');
-const titulo = $('titulo');
-const luzes = document.querySelectorAll('.luz');
 const pupilas = document.querySelectorAll('.pupila');
+const janelas = ['jogo','tarefas','prints','gigas','deletar'].map($);
+const reduzir = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-let ctx, analyser, dados, tocando = false;
-let nivel = 0, grave = 0, mediaGrave = 0, batida = 0, lado = 1, ultimaBatida = 0;
-let pulo = 0, piscar = 0, proxPiscar = 2;
+// grade de prints do rato
+$('grade').innerHTML = Array.from({length: 30}, () =>
+  '<div style="visibility:hidden"><svg viewBox="0 0 100 60"><use href="#svgRato"/></svg></div>').join('');
+const fotos = [...$('grade').children];
 
+// cenas no ritmo do áudio (segundos)
+const cenas = [
+  { ate: 5.7,  tela: 'jogo',    fala: '' },
+  { ate: 7.2,  tela: 'tarefas', fala: '' },
+  { ate: 11.7, tela: 'tarefas', fala: 'QUEM INSTALOU O SHAREX NO MEU COMPUTADOR?!', bravo: 1 },
+  { ate: 13.2, tela: 'prints',  fala: '' },
+  { ate: 16.8, tela: 'gigas',   fala: 'QUEM TÁ COMENDO 28 GIGAS?!', bravo: 1 },
+  { ate: 19.9, tela: 'deletar', fala: 'DELETA! DELETA ISSO!', bravo: 2 },
+  { ate: 99,   tela: 'deletar', fala: '' },
+];
+
+// áudio + analisador
+let ctx, analyser, dados;
 function prepararAudio() {
   if (ctx) return;
   ctx = new (window.AudioContext || window.webkitAudioContext)();
-  const fonte = ctx.createMediaElementSource(som);
   analyser = ctx.createAnalyser();
-  analyser.fftSize = 512;
-  analyser.smoothingTimeConstant = 0.6;
+  analyser.fftSize = 512; analyser.smoothingTimeConstant = 0.5;
   dados = new Uint8Array(analyser.frequencyBinCount);
-  fonte.connect(analyser);
+  for (const a of Object.values(sons)) ctx.createMediaElementSource(a).connect(analyser);
   analyser.connect(ctx.destination);
 }
-
-btn.onclick = async () => {
+async function tocar() {
   prepararAudio();
   if (ctx.state === 'suspended') await ctx.resume();
-  if (som.paused) { await som.play(); } else { som.pause(); }
-};
-som.onplay = () => { tocando = true; btn.textContent = '⏸ Pausar'; };
-som.onpause = () => { tocando = false; btn.textContent = '▶ Tocar'; };
-som.onended = () => { tocando = false; btn.textContent = '▶ Tocar'; };
-
-btnLoop.onclick = () => {
-  som.loop = !som.loop;
-  btnLoop.classList.toggle('on', som.loop);
-};
-
-$('palco').onclick = e => { pulo = 1; soltarNota(e.clientX, e.clientY); };
-
-function soltarNota(x, y) {
-  const n = document.createElement('div');
-  n.className = 'nota';
-  n.textContent = ['🎵','🎶','✨','💖'][Math.random() * 4 | 0];
-  n.style.left = (x - 16) + 'px';
-  n.style.top = (y - 16) + 'px';
-  document.body.appendChild(n);
-  setTimeout(() => n.remove(), 1600);
+  try { await som().play(); } catch (e) {}
+}
+$('btnPlay').onclick = () => som().paused ? tocar() : som().pause();
+for (const a of Object.values(sons)) {
+  a.onplay = a.onpause = () => $('btnPlay').textContent = som().paused ? '▶ Tocar' : '⏸ Pausar';
 }
 
-let t0 = performance.now(), anterior = t0;
+$('btnModo').onclick = () => {
+  if (modo === 'frito') return trocar('normal');
+  $('aviso').classList.add('on'); $('avisoSim').focus();
+};
+$('avisoSim').onclick = () => { $('aviso').classList.remove('on'); trocar('frito', true); };
+$('avisoNao').onclick = () => { $('aviso').classList.remove('on'); $('btnModo').focus(); };
+
+function trocar(novo, tocarJa) {
+  const tocando = !som().paused || tocarJa;
+  const t = som().currentTime;
+  som().pause();
+  modo = novo;
+  som().currentTime = Math.min(t, 20);
+  $('btnModo').classList.toggle('on', modo === 'frito');
+  $('btnModo').textContent = modo === 'frito' ? '😌 Normal' : '💥 Estourado';
+  document.body.classList.toggle('frito', modo === 'frito');
+  if (tocando) tocar();
+}
+
+$('btnLoop').onclick = () => {
+  const l = !sons.normal.loop;
+  sons.normal.loop = sons.frito.loop = l;
+  $('btnLoop').classList.toggle('on', l);
+};
+
+// animação
+let nivel = 0, anterior = performance.now(), piscar = 0, proxPiscar = 2;
 function quadro(agora) {
-  const dt = Math.min(0.05, (agora - anterior) / 1000);
-  anterior = agora;
-  const t = (agora - t0) / 1000;
+  const dt = Math.min(0.05, (agora - anterior) / 1000); anterior = agora;
+  const a = som();
+  const tocando = !a.paused;
+  const t = a.currentTime;
+  const cena = cenas.find(c => t < c.ate);
+  const relogio = agora / 1000;
 
-  // lê o som
-  let alvoNivel = 0, alvoGrave = 0;
+  // volume
+  let alvo = 0;
   if (analyser && tocando) {
-    analyser.getByteFrequencyData(dados);
-    let s = 0, g = 0;
-    for (let i = 0; i < 60; i++) s += dados[i];
-    for (let i = 1; i < 8; i++) g += dados[i];
-    alvoNivel = s / (60 * 255);
-    alvoGrave = g / (7 * 255);
+    analyser.getByteTimeDomainData(dados);
+    let s = 0; for (const v of dados) s += Math.abs(v - 128);
+    alvo = s / dados.length / (modo === 'frito' ? 60 : 22);
   }
-  nivel += (alvoNivel - nivel) * 0.35;
-  grave += (alvoGrave - grave) * 0.5;
-  mediaGrave += (grave - mediaGrave) * 0.05;
+  nivel += (Math.min(1, alvo) - nivel) * 0.4;
+  const fr = modo === 'frito' ? 1.8 : 1;
 
-  // detecta batida: grave sobe acima da média
-  if (tocando && grave > mediaGrave * 1.18 && grave > 0.25 && t - ultimaBatida > 0.22) {
-    ultimaBatida = t;
-    batida = 1;
-    lado = -lado;
-    if (Math.random() < 0.35) {
-      const r = $('palco').getBoundingClientRect();
-      soltarNota(r.left + r.width * (0.2 + Math.random() * 0.6), r.top + r.height * 0.2);
-    }
+  // tela
+  janelas.forEach(j => j.classList.toggle('on', j.id === cena.tela));
+  if (cena.tela === 'jogo') {
+    const travado = t > 3.2;
+    $('travou').classList.toggle('on', travado);
+    $('tituloJogo').textContent = travado ? '(Não está respondendo)' : '';
+    if (!travado) $('rato').style.left = (10 + (Math.sin(relogio * 2) + 1) * 30) + '%';
   }
-  batida = Math.max(0, batida - dt * 4);
-  pulo = Math.max(0, pulo - dt * 3);
+  if (cena.tela === 'tarefas') {
+    const p = Math.min(1, (t - 5.7) / 1.4);
+    $('ramSX').textContent = (28 * p).toFixed(1).replace('.', ',') + ' GB';
+    $('ramBarra').style.width = (30 + 70 * p) + '%';
+    $('linhaSX').classList.toggle('pisca', p >= 1 && Math.floor(relogio * 6) % 2 === 0);
+  }
+  if (cena.tela === 'prints') {
+    const p = Math.max(0, Math.min(1, (t - 11.7) / 1.4));
+    fotos.forEach((f, i) => f.style.visibility = i < p * fotos.length ? 'visible' : 'hidden');
+    $('contador').textContent = Math.round(p * 8000).toLocaleString('pt-BR') + ' prints';
+  }
+  if (cena.tela === 'gigas') {
+    $('gigasNum').style.transform = `scale(${1 + nivel * 0.4 * fr})`;
+  }
+  if (cena.tela === 'deletar') {
+    const apertou = t > 18;
+    $('btnDel').classList.toggle('apertado', apertou && t < 19.9);
+    $('rachado').classList.toggle('on', t > 19.9);
+    $('msgDel').firstElementChild.textContent = t > 19.9 ? 'TCHAU SHAREX' : 'É VÍRUS?!';
+  }
 
-  // quando parado, balança devagarinho
-  const parado = tocando ? 0 : 1;
-  const balanco = parado * Math.sin(t * 2) * 4;
+  // fala
+  const falando = tocando && cena.fala;
+  if (falando && fala.textContent !== cena.fala) fala.textContent = cena.fala;
+  fala.classList.toggle('on', !!falando);
 
-  // cabeça: inclina pro lado da batida, acompanha o volume
-  const incl = lado * (8 + nivel * 18) * (0.4 + batida * 0.6) + balanco;
-  const balançoCab = tocando ? Math.sin(t * 9) * nivel * 6 : 0;
-  const subida = -batida * 12 - pulo * 30;
-  cabeca.setAttribute('transform',
-    `translate(${incl * 1.2} ${subida * 0.4}) rotate(${incl + balançoCab} 200 230)`);
+  // gato
+  const bravo = tocando ? (cena.bravo || 0) : 0;
+  const tremor = reduzir ? 0 : bravo * nivel * 9 * fr;
+  const tx = (Math.random() - .5) * tremor, ty = (Math.random() - .5) * tremor;
+  // olha pra tela (cima) no começo, pra gente quando grita
+  const olhaTela = tocando && !bravo ? 1 : 0;
+  const giro = tocando && !bravo ? Math.sin(relogio * 3) * 3 : (bravo ? (Math.random() - .5) * nivel * 10 * fr : Math.sin(relogio * 1.5) * 2);
+  cabeca.setAttribute('transform', `translate(${tx} ${ty - bravo * nivel * 14}) rotate(${giro} 200 240)`);
+  corpo.setAttribute('transform', `translate(0 ${-bravo * nivel * 10})`);
+  pupilas.forEach(p => p.setAttribute('transform', `translate(0 ${olhaTela ? -8 : 0}) scale(${bravo ? 0.6 : 1})`));
+  pupilas.forEach(p => p.style.transformOrigin = 'center'), pupilas.forEach(p => p.style.transformBox = 'fill-box');
+  sobr.setAttribute('opacity', bravo ? 1 : 0);
+  arrepio.setAttribute('opacity', bravo >= 1 ? 1 : 0);
+  suor.setAttribute('opacity', tocando && (cena.tela === 'tarefas' || cena.tela === 'prints') ? 1 : 0);
+  rubor.setAttribute('opacity', (bravo * nivel * 0.35 * fr).toFixed(2));
 
-  // corpo: pulinho e esmagadinho
-  const esmaga = 1 - batida * 0.06 + pulo * 0.05;
-  corpo.setAttribute('transform',
-    `translate(0 ${subida * 0.6}) translate(200 400) scale(${2 - esmaga} ${esmaga}) translate(-200 -400) rotate(${-incl * 0.25} 200 400)`);
+  // patas: digitam no jogo, batem na mesa quando bravo
+  const bate = bravo ? Math.abs(Math.sin(relogio * 14)) * nivel * 30 * fr : (tocando ? Math.abs(Math.sin(relogio * 18)) * 6 : 0);
+  pataE.setAttribute('transform', `translate(0 ${-bate})`);
+  pataD.setAttribute('transform', `translate(0 ${-(bravo ? Math.abs(Math.cos(relogio * 14)) * nivel * 30 * fr : bate)})`);
 
-  // patinhas mexem alternadas
-  const ondaP = tocando ? Math.sin(t * 8) * (10 + nivel * 40) : Math.sin(t * 2) * 5;
-  pE.setAttribute('transform', `rotate(${ondaP + batida * 20 * (lado > 0 ? 1 : 0)} 125 290)`);
-  pD.setAttribute('transform', `rotate(${ondaP - batida * 20 * (lado < 0 ? 1 : 0)} 275 290)`);
+  // boca
+  const abre = tocando ? Math.min(1, nivel * 1.6) : 0;
+  boca.setAttribute('ry', (2 + abre * 26).toFixed(1));
+  boca.setAttribute('rx', (14 + abre * 14).toFixed(1));
+  boca.setAttribute('cy', (212 + abre * 10).toFixed(1));
+  lingua.setAttribute('ry', (abre * 9).toFixed(1));
+  lingua.setAttribute('cy', (220 + abre * 22).toFixed(1));
 
-  // rabo abana
-  rabo.setAttribute('transform', `translate(0 ${subida * 0.6}) rotate(${Math.sin(t * (tocando ? 7 : 2.5)) * (tocando ? 14 : 6)} 265 320)`);
-
-  // boca abre com o volume (cantando)
-  const abre = tocando ? Math.min(1, nivel * 2.6) : 0;
-  boca.setAttribute('ry', (1 + abre * 18).toFixed(1));
-  boca.setAttribute('rx', (14 + abre * 6).toFixed(1));
-  boca.setAttribute('cy', (210 + abre * 6).toFixed(1));
-  lingua.setAttribute('ry', (abre * 7).toFixed(1));
-  lingua.setAttribute('cy', (214 + abre * 13).toFixed(1));
-
-  // pupilas olham pro lado da cabeça
-  const olhar = Math.max(-5, Math.min(5, incl * 0.4));
-  pupilas.forEach(p => p.setAttribute('transform', `translate(${olhar} 0)`));
-
-  // piscar
+  // piscar (só quando calmo)
   proxPiscar -= dt;
   if (proxPiscar <= 0) { piscar = 1; proxPiscar = 2 + Math.random() * 3; }
   piscar = Math.max(0, piscar - dt * 6);
-  const fecha = Math.sin(piscar * Math.PI) * 56;
+  const fecha = bravo ? 0 : Math.sin(piscar * Math.PI) * 56;
   palpE.setAttribute('height', fecha); palpD.setAttribute('height', fecha);
 
-  // título e luzes
-  titulo.style.transform = `scale(${1 + batida * 0.12}) rotate(${lado * batida * 4}deg)`;
-  luzes.forEach((l, i) => {
-    l.style.opacity = (0.18 + (tocando ? (i === (lado > 0 ? 0 : 1) ? batida : nivel) * 0.5 : 0)).toFixed(2);
-  });
+  // palco treme no estourado
+  const sacode = reduzir ? 0 : (modo === 'frito' && tocando ? nivel * 10 : bravo * nivel * 3);
+  palco.style.transform = `translate(${(Math.random() - .5) * sacode}px, ${(Math.random() - .5) * sacode}px)`;
 
   requestAnimationFrame(quadro);
 }
 requestAnimationFrame(quadro);
+}
 </script>
 </body>
 </html>
