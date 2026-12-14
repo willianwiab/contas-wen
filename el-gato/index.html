@@ -97,6 +97,9 @@
   #btnModo.on{background:#e8364f;box-shadow:0 5px 0 #8a1020}
   #btnLoop{background:#3a4a70;color:#fff;box-shadow:0 5px 0 #1b2440}
   #btnLoop.on{background:#2fb7e8;color:#0b2030;box-shadow:0 5px 0 #157a9e}
+  .sinc{display:flex;gap:10px;align-items:center;margin-top:12px;text-align:center;font-size:.9rem;line-height:1.2}
+  .sinc button{padding:8px 14px;font-size:1rem;background:#3a4a70;color:#fff;box-shadow:0 4px 0 #1b2440}
+  .sinc small{opacity:.6}
   .dica{margin-top:10px;opacity:.6;font-size:.85rem;text-align:center}
 
   /* aviso */
@@ -252,6 +255,11 @@
   <button id="btnModo">💥 Estourado</button>
   <button id="btnLoop" class="on" title="Repetir">🔁</button>
 </div>
+<div class="sinc">
+  <button id="atrasar" title="Animação mais tarde">⏪</button>
+  <span>animação <b id="ajusteTxt"></b><br><small>⏩ se estiver atrasada</small></span>
+  <button id="adiantar" title="Animação mais cedo">⏩</button>
+</div>
 <p class="dica">na live, o jogo travou… e o ShareX estava comendo 28 gigas</p>
 
 <div id="aviso" role="dialog" aria-modal="true" aria-labelledby="avisoT">
@@ -361,12 +369,24 @@ $('btnLoop').onclick = () => {
 };
 
 // animação
+let ajuste = 0.8;
+try { const v = parseFloat(localStorage.getItem('elgato-ajuste')); if (!isNaN(v)) ajuste = v; } catch (e) {}
+function mostrarAjuste() { $('ajusteTxt').textContent = (ajuste >= 0 ? '+' : '') + ajuste.toFixed(1).replace('.', ',') + 's'; }
+function mudarAjuste(d) {
+  ajuste = Math.round(Math.max(-3, Math.min(3, ajuste + d)) * 10) / 10;
+  try { localStorage.setItem('elgato-ajuste', ajuste); } catch (e) {}
+  mostrarAjuste();
+}
+$('adiantar').onclick = () => mudarAjuste(0.2);
+$('atrasar').onclick = () => mudarAjuste(-0.2);
+mostrarAjuste();
+
 let nivel = 0, anterior = performance.now(), piscar = 0, proxPiscar = 2;
 function quadro(agora) {
   const dt = Math.min(0.05, (agora - anterior) / 1000); anterior = agora;
   const a = som();
   const tocando = !a.paused;
-  const t = a.currentTime;
+  const t = a.currentTime + ajuste;
   const cena = cenas.find(c => t < c.ate);
   const relogio = agora / 1000;
 
