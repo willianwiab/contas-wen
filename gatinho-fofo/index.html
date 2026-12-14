@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gatinho fofo</title>
+<meta name="claude:search" content="Uma página de pegadinha que parece mostrar o vídeo de um gatinho fofo. Ao tocar em qualquer lugar, a página entra em tela cheia, toca um áudio muito alto e distorcido em loop e a tela pisca com o vídeo do El Gato falando, tremendo. Estilo trollagem ou susto entre amigos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffe7ef;--ink:#3b1f2b;--pink:#ff7aa8}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Baloo 2",system-ui,sans-serif;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+main{min-height:100%;display:grid;place-items:center;padding:24px;text-align:center}
+h1{font-size:clamp(32px,7vw,52px);line-height:1.05;margin:16px 0 6px}
+p{margin:0 0 22px;opacity:.75}
+.cat{width:min(70vw,340px);height:auto}
+button{font:800 20px "Baloo 2",sans-serif;background:var(--pink);color:#fff;border:0;border-radius:999px;padding:14px 34px;min-height:52px;cursor:pointer;box-shadow:0 6px 0 #d94f80}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#boom{position:fixed;inset:0;display:none;place-items:center;background:#ff0000;color:#fff;font-weight:800;font-size:clamp(48px,16vw,180px);line-height:.9;text-align:center;text-shadow:6px 6px 0 #000}
+body.on #boom{display:grid;animation:flash .12s steps(1) infinite}
+body.on #boom span{display:block;animation:shake .07s infinite}
+#boom video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(3) contrast(1.6);opacity:.8}
+body.on #boom video{animation:shake .06s infinite}
+#boom span{position:relative}
+@keyframes flash{0%{background:#ff0000}33%{background:#ffea00;color:#000}66%{background:#000;color:#ff0}}
+@keyframes shake{0%{transform:translate(-8px,5px) rotate(-4deg) scale(1.1)}50%{transform:translate(9px,-6px) rotate(5deg) scale(.95)}100%{transform:translate(-5px,-4px) rotate(-2deg) scale(1.15)}}
+@media(prefers-reduced-motion:reduce){body.on #boom,body.on #boom span,body.on #boom video{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <svg class="cat" viewBox="0 0 200 170" aria-hidden="true">
+      <path d="M40 70 L52 18 L86 52 Z M160 70 L148 18 L114 52 Z" fill="#f4a261"/>
+      <path d="M50 58 L56 32 L74 50 Z M150 58 L144 32 L126 50 Z" fill="#ffb3c7"/>
+      <ellipse cx="100" cy="98" rx="72" ry="62" fill="#f4a261"/>
+      <path d="M100 40 v26 M86 44 l6 22 M114 44 l-6 22" stroke="#d9823f" stroke-width="6" stroke-linecap="round"/>
+      <ellipse cx="72" cy="96" rx="11" ry="14" fill="#3b1f2b"/><ellipse cx="128" cy="96" rx="11" ry="14" fill="#3b1f2b"/>
+      <circle cx="76" cy="91" r="4" fill="#fff"/><circle cx="132" cy="91" r="4" fill="#fff"/>
+      <path d="M94 116 h12 l-6 7 z" fill="#ff7aa8"/>
+      <path d="M100 123 q-8 10 -16 4 M100 123 q8 10 16 4" stroke="#3b1f2b" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M58 118 h-34 M58 126 l-30 8 M142 118 h34 M142 126 l30 8" stroke="#3b1f2b" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <h1>O gatinho mais fofo do mundo</h1>
+    <p>Toque para ver o vídeo dele miando</p>
+    <button id="play" type="button">▶ Ver vídeo</button>
+  </div>
+</main>
+<div id="boom" aria-hidden="true">
+  <video id="gato" poster="../el-gato/elgato.jpg" muted loop playsinline preload="auto"><source src="../el-gato/elgato.mp4" type="video/mp4"><source src="../el-gato/elgato.webm" type="video/webm"></video>
+</div>
+<audio id="som" src="estourado-maximo.mp3" preload="auto" loop></audio>
+<script>
+{
+  const som = document.getElementById('som');
+  const gato = document.getElementById('gato');
+  const RAPIDO = 1.5;               // som e vídeo 1,5x mais rápidos, juntos
+  for (const m of [som, gato]) { m.playbackRate = RAPIDO; m.preservesPitch = false; m.webkitPreservesPitch = false; }
+  const ligar = () => {
+    document.body.classList.add('on');
+    for (const m of [som, gato]) m.playbackRate = RAPIDO;
+    gato.currentTime = som.currentTime;
+    gato.play().catch(() => {});
+  };
+  // mantém a boca do El Gato junto com a voz
+  setInterval(() => { if (!som.paused && Math.abs(gato.currentTime - som.currentTime) > 0.2) gato.currentTime = som.currentTime; }, 500);
+  const go = () => {
+    if (document.body.classList.contains('on')) return;
+    som.volume = 1;
+    som.currentTime = 0;
+    som.play().then(ligar).catch(() => {});      // toca antes da tela cheia (a tela cheia gasta o toque)
+    gato.play().catch(() => {});
+    const el = document.documentElement;
+    const fs = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (fs) setTimeout(() => { try { const r = fs.call(el); if (r && r.catch) r.catch(() => {}); } catch (e) {} }, 0);
+  };
+  // tenta tocar sozinho ao abrir (o navegador geralmente só deixa depois de um toque)
+  som.play().then(ligar).catch(() => {});
+  // celular só libera som quando o dedo solta da tela (click/touchend), não quando encosta
+  addEventListener('click', go);
+  addEventListener('touchend', go);
+  addEventListener('pointerup', go);
+  addEventListener('keydown', go);
+}
+</script>
+</body>
+</html>
