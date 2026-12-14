@@ -395,7 +395,7 @@ const cenas = [
 // falas (segundos do áudio); dá pra mudar no ✏️ Editar falas
 const FALAS_PADRAO = [
   { quem: 'claude', seg: 0.2,  txt: 'Só que a build travou, o ShareX tá comendo 28 gigas, fecha ele e eu—' },
-  { quem: 'gato',   seg: 4.0,  txt: 'QUEM TÁ COMENDO 28 GIGAS?!' },
+  { quem: 'gato',   seg: 3.4,  txt: 'QUEM TÁ COMENDO 28 GIGAS?!' },
   { quem: 'claude', seg: 5.65, txt: 'O ShareX, é o programa de captura de tela.' },
   { quem: 'gato',   seg: 7.25, txt: 'QUEM É O SHAREX?!' },
   { quem: 'claude', seg: 8.4,  txt: 'É o ShareX, o app que tira print e grava a tela.' },
@@ -408,14 +408,14 @@ const FALAS_PADRAO = [
   { quem: 'claude', seg: 20.15,txt: 'Isso remove de vez.' },
   { quem: 'gato',   seg: 21.65,txt: 'DELETA O SHAREX AGORA!' },
 ];
-const CHAVE = 'elgato-falas5';
+const CHAVE = 'elgato-falas6';
 let falas;
 try { falas = JSON.parse(localStorage.getItem(CHAVE)); } catch (e) {}
 if (!Array.isArray(falas)) falas = FALAS_PADRAO.map(f => ({ ...f }));
 function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(falas)); } catch (e) {} }
 let sincronizado = false;
-try { sincronizado = localStorage.getItem('elgato-sinc5') === '1'; } catch (e) {}
-const antes = () => sincronizado ? 0 : -0.5; // falas padrão: meio segundo depois do começo da voz
+try { sincronizado = localStorage.getItem('elgato-sinc6') === '1'; } catch (e) {}
+const antes = () => 0; // falas padrão: meio segundo depois do começo da voz
 // cada balão fica até a próxima fala da mesma pessoa (máx. 7s), pra dar tempo de ler;
 // quem está falando agora fica em destaque
 function falaAtiva(quem, t) {
@@ -472,9 +472,8 @@ async function scComecar() {
 $('btnSinc').onclick = () => { $('sincro').classList.add('on'); scComecar(); };
 $('scAgora').onclick = () => {
   const f = scLista[scIdx]; if (!f) return;
-  const atrasoSom = ctx ? (ctx.outputLatency || 0) + (ctx.baseLatency || 0) : 0;
-  f.seg = Math.max(0, Math.round((som().currentTime - atrasoSom - 0.25) * 100) / 100); // -0,25s: tempo de reação
-  sincronizado = true; try { localStorage.setItem('elgato-sinc5', '1'); } catch (e) {}
+  f.seg = Math.max(0, Math.round((som().currentTime - 0.25) * 100) / 100); // -0,25s: tempo de reação
+  sincronizado = true; try { localStorage.setItem('elgato-sinc6', '1'); } catch (e) {}
   salvar(); scIdx++; scMostrar();
 };
 $('scRecomecar').onclick = scComecar;
@@ -483,7 +482,7 @@ $('scSair').onclick = () => { $('sincro').classList.remove('on'); som().pause();
 $('btnEditar').onclick = () => { desenharEditor(); $('editor').classList.add('on'); };
 $('edFechar').onclick = () => { $('editor').classList.remove('on'); $('btnEditar').focus(); };
 $('edMais').onclick = () => { falas.push({ quem: 'gato', seg: Math.round(som().currentTime * 10) / 10, txt: '' }); salvar(); desenharEditor(); };
-$('edRestaurar').onclick = () => { sincronizado = false; try { localStorage.removeItem('elgato-sinc5'); } catch (e) {} falas = FALAS_PADRAO.map(f => ({ ...f })); salvar(); desenharEditor(); };
+$('edRestaurar').onclick = () => { sincronizado = false; try { localStorage.removeItem('elgato-sinc6'); } catch (e) {} falas = FALAS_PADRAO.map(f => ({ ...f })); salvar(); desenharEditor(); };
 $('edPlay').onclick = () => som().paused ? tocar() : som().pause();
 
 const frasesChat = ['KKKKKKK','SHAREX 💀','28 GIGAS','quem instalou?','o rato 🐭','F no PC','é vírus??','a IA tirou print kkk','8 mil prints','DELETA','SHEREX','GG'];
@@ -501,20 +500,11 @@ function msgChat(intenso) {
   setTimeout(() => d.remove(), 3000);
 }
 
-// áudio + analisador
-let ctx, analyser, dados;
-function prepararAudio() {
-  if (ctx) return;
-  ctx = new (window.AudioContext || window.webkitAudioContext)();
-  analyser = ctx.createAnalyser();
-  analyser.fftSize = 512; analyser.smoothingTimeConstant = 0.5;
-  dados = new Uint8Array(analyser.frequencyBinCount);
-  for (const a of Object.values(sons)) ctx.createMediaElementSource(a).connect(analyser);
-  analyser.connect(ctx.destination);
-}
+// áudio toca direto (sem passar pelo analisador do navegador, que acelerava o som em alguns celulares)
+// volume da voz calculado antes: 20 valores por segundo, de 0 a 35
+const VOL = 'acdfhpgculbfnqggdgmrhchtmdbeb8cddlmoglkjih98aj8agdhhccb8ghikhqofeighfg9ejeddccrofdtafrrlrsikihfdcdptia8dc9fhfaakkb897cab888bb8c9ade9ccabdddhfecffewzkhhkmokkc87889665888etxm9kzlsmsxplk8jf89hzqxfjb8ktlkfcdba99acacb8logglup98abjjmzopm56bda98856677877687987979a98988aabebhtwziijorrqqn9a778cbbebb9dkzxmkkanaenjgsmq99gtzwffdfhgliiekjaanljhfhb9b8abbjoqofb9tuskzxdbblmqrprqo50000005458hcd967bdzn65975c8psgalzvzg75544666555787865867667888988covpmiiddrplmrmhbabddcabdhecccjhgdbehigjdfjheihfiffiijjlmkgginlmlihnhklnkkmgmhkokjffljdfidhilknkkeilmjhmhkmjjojgkomnnjjgknjkfelkdeigijcgmgkmqkihjjjmnlhlfijjlkijjjimvimxovtvsj58aabufabcgnnpipzzxvpa6557675457767567757757778698898878caa98aejzidkonfrusehfabbb8aa9acdgefqz8mzzrwuoq9lfke7chqhgbjdcczppoaanon9dzejlqvortmooniecjzwb779a979vd87anpkmfbdbsssnrovqk555abb8897tzk6ad9ab7zvca9vzyn74iqc9srwm65gikqss9ml76rqyqmhmqrqpqpmh855654564667898777898899997adc9iokgitrozvfghgnkugetlda8a7aabaa99ccccc9cbcddcgdecfdegfhfikggkgeijzvmuuqqe5cegirptqqtb5ap8cxxtokqutm964555565667778777798a887a79bcjqkecistjb9opmutsma99acab9aab98cecaabgfbdcdmkgfdgkuzw6bptuqknfyzzxwwndrjpunnsuoquhbbbkrvyxqppbiejgbabfmljmfjmlgnlknlmmonkktququytqeckftxqgdcennfkgjonmggllejnhjcefdbdgbdgbgstuoghcggecnoopqqkiheccccbbcacbcdcdhgcecekjhdceihmifiootzteafmifeh98vvksqg7vxwqtjrqrsrpia8645666566557689887678776a998jzoszq6bbkqilnqfi98a979a8aaaadcececb9afefcbchefhhggifieiljkggmjchjfijllojlfgomedjjhhcilwcbsvjzibc8jyvosrpa5dturqqpsob76555666666766667978787897889bacjiejbchoolgbcewm6auyxtsrohdtuphgrjnzqcsdhhlxvi997tsse778spb8lww8erutvtzn9gdecfxseeli95321';
+const volume = t => { const c = VOL[Math.floor(t * 20)]; return c ? parseInt(c, 36) / 35 : 0; };
 async function tocar() {
-  prepararAudio();
-  if (ctx.state === 'suspended') await ctx.resume();
   try { await som().play(); } catch (e) {}
 }
 $('btnPlay').onclick = () => som().paused ? tocar() : som().pause();
@@ -555,8 +545,7 @@ function quadro(agora) {
   const tocando = !a.paused;
   const t = a.currentTime; // telas
   // desconta o atraso do som no aparelho (fone Bluetooth, celular)
-  const atrasoSom = ctx ? (ctx.outputLatency || 0) + (ctx.baseLatency || 0) : 0;
-  const ta = Math.max(0, a.currentTime - atrasoSom);   // falas
+  const ta = a.currentTime;   // falas
   if ($('editor').classList.contains('on')) $('edTempo').textContent = num(ta) + 's';
   const fG = tocando ? falaAtiva('gato', ta) : null, fC = tocando ? falaAtiva('claude', ta) : null;
   const cena = cenas.find(c => t < c.ate) || cenas[cenas.length - 1];
@@ -564,12 +553,7 @@ function quadro(agora) {
   const relogio = agora / 1000;
 
   // volume
-  let alvo = 0;
-  if (analyser && tocando) {
-    analyser.getByteTimeDomainData(dados);
-    let s = 0; for (const v of dados) s += Math.abs(v - 128);
-    alvo = s / dados.length / (modo === 'frito' ? 60 : 22);
-  }
+  const alvo = tocando ? volume(a.currentTime) * 1.1 : 0;
   nivel += (Math.min(1, alvo) - nivel) * 0.4;
   const fr = modo === 'frito' ? 1.8 : 1;
 
