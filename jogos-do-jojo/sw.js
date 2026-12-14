@@ -13,7 +13,7 @@
    isso apaga o cache antigo e obriga o app a baixar tudo de novo.
    ============================================================ */
 
-const VERSAO = 'jojo-v35';
+const VERSAO = 'jojo-v36';
 const CACHE = `jogos-do-jojo-${VERSAO}`;
 
 /* Tudo o que o app precisa para abrir offline.
@@ -88,7 +88,7 @@ self.addEventListener('fetch', (evento) => {
   if (ehDado) {
     // Rede primeiro: garante que jogo novo apareça na hora.
     evento.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-store' })
         .then((resp) => {
           const copia = resp.clone();
           caches.open(CACHE).then((c) => c.put(req, copia));

@@ -12,7 +12,7 @@ const ROOT = document.documentElement.dataset.root || '';
 
 /** Carrega um arquivo JSON da pasta /data. */
 async function carregarJSON(nomeArquivo) {
-  const resposta = await fetch(`${ROOT}data/${nomeArquivo}`);
+  const resposta = await fetch(`${ROOT}data/${nomeArquivo}`, { cache: 'no-store' });
   if (!resposta.ok) throw new Error(`Não foi possível carregar ${nomeArquivo}`);
   return resposta.json();
 }
