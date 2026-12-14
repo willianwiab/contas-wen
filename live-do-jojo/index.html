@@ -233,6 +233,7 @@
       </div>
       <div id="ctrlVer" hidden>
         <div class="ctrl"><button class="rosa" id="bSom">🔊 Ligar o som</button></div>
+        <div class="seguranca" id="avisoEco" hidden>🔇 <b>Som desligado nesta aba:</b> você está assistindo no mesmo computador que faz a live. Se ligar o som aqui, o microfone pega e dá eco (barulho bugado). Para testar o som, assista em outro aparelho, como o celular.</div>
         <div class="mic" id="somVer"><span id="somVerTxt">🔈 Voz do Jojo</span><div class="barra"><i id="somVerNivel"></i></div></div>
       </div>
     </div>
@@ -590,7 +591,7 @@ async function pegarMidia(tela) {
     if (!navigator.mediaDevices?.getDisplayMedia) throw new Error('tela');
     const t = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: true });
     let mic = null;
-    try { mic = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) {}
+    try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch (e) {}
     const s = new MediaStream([...t.getVideoTracks(), ...(mic ? mic.getAudioTracks() : t.getAudioTracks())]);
     t.getVideoTracks()[0].onended = () => { if (souDono) trocar(false); };
     return s;
@@ -779,6 +780,20 @@ const amostraVer = new Uint8Array(512);
   requestAnimationFrame(loopVer);
 })();
 
+/* ---------- anti-eco: mesma máquina fazendo e assistindo ---------- */
+let canalLocal = null, ultimoSinalDono = 0;
+try { canalLocal = new BroadcastChannel('livejojo-local'); } catch (e) {}
+canalLocal && (canalLocal.onmessage = ev => { if (ev.data === 'dono-ao-vivo') { ultimoSinalDono = Date.now(); checaEco(); } });
+setInterval(() => { if (souDono && stream) { try { canalLocal?.postMessage('dono-ao-vivo'); } catch (e) {} } }, 1500);
+const mesmaMaquina = () => !souDono && Date.now() - ultimoSinalDono < 5000;
+function checaEco() {
+  if (!mesmaMaquina()) { $('avisoEco').hidden = true; return; }
+  $('avisoEco').hidden = false;
+  if (!$('video').muted) somLigado(false);
+  $('bOuvir').hidden = true;
+}
+setInterval(checaEco, 2000);
+
 /* ---------- QUEM ASSISTE ---------- */
 let esperando = null;
 function entrar() {
@@ -801,6 +816,7 @@ function tentarEntrar() {
     if (!verificado || !streamRecebido) return;
     const v = $('video'); v.srcObject = streamRecebido; v.muted = false;
     aviso(''); $('selo').hidden = false;
+    if (mesmaMaquina()) { v.muted = true; v.play().catch(() => {}); somLigado(false); checaEco(); medirChegada(streamRecebido); return; }
     v.play().then(() => somLigado(true)).catch(() => { v.muted = true; v.play().catch(() => {}); somLigado(false); });
     medirChegada(streamRecebido);
   };
@@ -843,8 +859,8 @@ function somLigado(lig) {
   $('bSom').textContent = lig ? '🔇 Desligar o som' : '🔊 Ligar o som';
   $('bOuvir').hidden = lig || souDono;
 }
-$('bSom').onclick = () => { const v = $('video'); const lig = v.muted; somLigado(lig); v.play().catch(() => {}); };
-$('bOuvir').onclick = () => { ctxVer?.resume().catch(() => {}); somLigado(true); $('video').play().catch(() => {}); };
+$('bSom').onclick = () => { const v = $('video'); const lig = v.muted; if (lig && mesmaMaquina()) return checaEco(); somLigado(lig); v.play().catch(() => {}); };
+$('bOuvir').onclick = () => { if (mesmaMaquina()) return checaEco(); ctxVer?.resume().catch(() => {}); somLigado(true); $('video').play().catch(() => {}); };
 
 window.addEventListener('beforeunload', () => { if (souDono) enviarTodos({ t: 'fim' }); peer?.destroy(); });
 }
