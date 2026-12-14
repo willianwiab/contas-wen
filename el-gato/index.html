@@ -102,6 +102,18 @@
   .sinc{display:flex;gap:10px;align-items:center;margin-top:12px;text-align:center;font-size:.9rem;line-height:1.2}
   .sinc button{padding:8px 14px;font-size:1rem;background:#3a4a70;color:#fff;box-shadow:0 4px 0 #1b2440}
   .sinc small{opacity:.6}
+  #sincro{position:fixed;inset:0;background:rgba(10,12,30,.92);display:none;z-index:31;align-items:center;justify-content:center;padding:16px}
+  #sincro.on{display:flex}
+  .sc{width:min(100%,460px);text-align:center;color:#fff}
+  .sc h2{font-size:1.6rem;margin-bottom:8px}
+  .scDica{opacity:.8;margin-bottom:12px}
+  .scQuem{font-weight:800;color:#ffd23f;font-size:1.1rem}
+  .scFrase{font-weight:900;font-size:clamp(1.3rem,6vw,2rem);line-height:1.15;margin:6px 0 18px;min-height:2.4em}
+  #scAgora{width:100%;min-height:120px;font-size:2.4rem;background:#e8364f;color:#fff;box-shadow:0 8px 0 #8a1020;border-radius:24px}
+  #scAgora:active{transform:translateY(6px);box-shadow:0 2px 0 #8a1020}
+  .scConta{margin-top:14px;opacity:.7}
+  .scBts{display:flex;gap:10px;justify-content:center;margin-top:12px}
+  .scBts button{background:#3a4a70;color:#fff;box-shadow:0 5px 0 #1b2440}
   #editor{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;z-index:30;align-items:flex-end;justify-content:center}
   #editor.on{display:flex}
   .ed{background:#fff;color:#1b1033;width:min(100%,560px);max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px}
@@ -306,7 +318,7 @@
   <button id="btnModo">💥 Estourado</button>
   <button id="btnLoop" class="on" title="Repetir">🔁</button>
 </div>
-<div class="sinc"><button id="btnEditar">✏️ Editar falas</button></div>
+<div class="sinc"><button id="btnSinc">🎯 Sincronizar</button><button id="btnEditar">✏️ Editar falas</button></div>
 <p class="dica">na live, o jogo travou… e o ShareX estava comendo 28 gigas</p>
 
 <div id="aviso" role="dialog" aria-modal="true" aria-labelledby="avisoT">
@@ -317,6 +329,18 @@
       <button class="sim" id="avisoSim">Já abaixei, pode tocar</button>
       <button class="nao" id="avisoNao">Melhor não</button>
     </div>
+  </div>
+</div>
+
+<div id="sincro" role="dialog" aria-modal="true" aria-labelledby="sincT">
+  <div class="sc">
+    <h2 id="sincT">🎯 Sincronizar</h2>
+    <p class="scDica" id="scDica">Aperte o botão grande <b>na hora em que ouvir</b> a frase:</p>
+    <p class="scQuem" id="scQuem"></p>
+    <p class="scFrase" id="scFrase"></p>
+    <button id="scAgora">AGORA!</button>
+    <p class="scConta" id="scConta"></p>
+    <div class="scBts"><button id="scRecomecar">↺ Recomeçar</button><button id="scSair">Sair</button></div>
   </div>
 </div>
 
@@ -389,16 +413,18 @@ let falas;
 try { falas = JSON.parse(localStorage.getItem(CHAVE)); } catch (e) {}
 if (!Array.isArray(falas)) falas = FALAS_PADRAO.map(f => ({ ...f }));
 function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(falas)); } catch (e) {} }
-const ANTES = -0.5; // balão aparece meio segundo depois do começo da voz
+let sincronizado = false;
+try { sincronizado = localStorage.getItem('elgato-sinc5') === '1'; } catch (e) {}
+const antes = () => sincronizado ? 0 : -0.5; // falas padrão: meio segundo depois do começo da voz
 // cada balão fica até a próxima fala da mesma pessoa (máx. 7s), pra dar tempo de ler;
 // quem está falando agora fica em destaque
 function falaAtiva(quem, t) {
   const todas = falas.filter(f => f.txt).sort((a, b) => a.seg - b.seg);
   const minhas = todas.filter(f => f.quem === quem);
   let f = null, i = -1;
-  minhas.forEach((g, k) => { if (g.seg - ANTES <= t) { f = g; i = k; } });
+  minhas.forEach((g, k) => { if (g.seg - antes() <= t) { f = g; i = k; } });
   if (!f || t > f.seg + 7) return null;
-  let atual = null; todas.forEach(g => { if (g.seg - ANTES <= t) atual = g; });
+  let atual = null; todas.forEach(g => { if (g.seg - antes() <= t) atual = g; });
   return { f, ultima: i === minhas.length - 1, agora: atual === f };
 }
 const num = v => v.toFixed(1).replace('.', ',');
@@ -420,10 +446,44 @@ function desenharEditor() {
     d.append(sel, seg, agora, txt, del); L.append(d);
   });
 }
+// 🎯 sincronizar: toca do começo e a pessoa aperta AGORA em cada frase
+let scIdx = 0, scLista = [];
+function scMostrar() {
+  const f = scLista[scIdx];
+  if (!f) {
+    $('scDica').textContent = 'Pronto! As falas agora seguem o áudio.';
+    $('scQuem').textContent = ''; $('scFrase').textContent = '✅';
+    $('scAgora').style.display = 'none';
+    $('scConta').textContent = '';
+    return;
+  }
+  $('scAgora').style.display = '';
+  $('scDica').innerHTML = 'Aperte o botão grande <b>na hora em que ouvir</b> a frase:';
+  $('scQuem').textContent = f.quem === 'gato' ? 'El Gato' : 'Claude (o El Gato lê)';
+  $('scFrase').textContent = f.txt;
+  $('scConta').textContent = `frase ${scIdx + 1} de ${scLista.length}`;
+}
+async function scComecar() {
+  scLista = falas.filter(f => f.txt).sort((a, b) => a.seg - b.seg);
+  scIdx = 0; scMostrar();
+  som().pause(); som().currentTime = 0;
+  await tocar();
+}
+$('btnSinc').onclick = () => { $('sincro').classList.add('on'); scComecar(); };
+$('scAgora').onclick = () => {
+  const f = scLista[scIdx]; if (!f) return;
+  const atrasoSom = ctx ? (ctx.outputLatency || 0) + (ctx.baseLatency || 0) : 0;
+  f.seg = Math.max(0, Math.round((som().currentTime - atrasoSom - 0.25) * 100) / 100); // -0,25s: tempo de reação
+  sincronizado = true; try { localStorage.setItem('elgato-sinc5', '1'); } catch (e) {}
+  salvar(); scIdx++; scMostrar();
+};
+$('scRecomecar').onclick = scComecar;
+$('scSair').onclick = () => { $('sincro').classList.remove('on'); som().pause(); som().currentTime = 0; $('btnSinc').focus(); };
+
 $('btnEditar').onclick = () => { desenharEditor(); $('editor').classList.add('on'); };
 $('edFechar').onclick = () => { $('editor').classList.remove('on'); $('btnEditar').focus(); };
 $('edMais').onclick = () => { falas.push({ quem: 'gato', seg: Math.round(som().currentTime * 10) / 10, txt: '' }); salvar(); desenharEditor(); };
-$('edRestaurar').onclick = () => { falas = FALAS_PADRAO.map(f => ({ ...f })); salvar(); desenharEditor(); };
+$('edRestaurar').onclick = () => { sincronizado = false; try { localStorage.removeItem('elgato-sinc5'); } catch (e) {} falas = FALAS_PADRAO.map(f => ({ ...f })); salvar(); desenharEditor(); };
 $('edPlay').onclick = () => som().paused ? tocar() : som().pause();
 
 const frasesChat = ['KKKKKKK','SHAREX 💀','28 GIGAS','quem instalou?','o rato 🐭','F no PC','é vírus??','a IA tirou print kkk','8 mil prints','DELETA','SHEREX','GG'];
