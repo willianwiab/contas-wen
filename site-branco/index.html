@@ -5,8 +5,81 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Site Branco</title>
 <style>
-  html, body { margin: 0; height: 100%; background: #fff; }
+  html, body { margin: 0; height: 100%; background: #fff; cursor: pointer; }
+  #dica {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-family: system-ui, sans-serif; color: #ccc; font-size: 16px;
+    transition: opacity 1s; user-select: none;
+  }
+  #dica.sumiu { opacity: 0; pointer-events: none; }
 </style>
 </head>
-<body></body>
+<body>
+<div id="dica">clique para tocar ♪</div>
+<script>
+// Uma música inventada, tocada por um só instrumento (caixinha de música),
+// repetindo para sempre. [nota MIDI, duração em tempos] — null = pausa
+const musica = [
+  [72,1],[76,1],[79,1],[76,1],  [77,1],[81,1],[79,2],
+  [76,1],[74,1],[72,1],[74,1],  [76,3],[null,1],
+  [72,1],[76,1],[79,1],[84,1],  [83,1],[81,1],[79,2],
+  [77,1],[76,1],[74,1],[71,1],  [72,3],[null,1],
+  [69,1],[72,1],[76,1],[72,1],  [74,1],[77,1],[76,2],
+  [72,1],[71,1],[69,1],[71,1],  [72,3],[null,1],
+  [76,1],[79,1],[77,1],[74,1],  [76,1],[72,1],[74,2],
+  [71,1],[74,1],[79,1],[74,1],  [72,4]
+];
+const BPM = 96;
+const tempo = 60 / BPM;
+
+let ctx, saida, i = 0, proximo = 0, tocando = false;
+
+function nota(midi, quando, dur) {
+  const freq = 440 * Math.pow(2, (midi - 69) / 12);
+  const volume = ctx.createGain();
+  volume.gain.setValueAtTime(0, quando);
+  volume.gain.linearRampToValueAtTime(0.35, quando + 0.005);
+  volume.gain.exponentialRampToValueAtTime(0.001, quando + dur + 1.2);
+  volume.connect(saida);
+  // som de caixinha de música: tom puro + um brilho agudo
+  [[1, 1], [3, 0.12], [5.4, 0.04]].forEach(([mult, vol]) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq * mult;
+    g.gain.value = vol;
+    osc.connect(g).connect(volume);
+    osc.start(quando);
+    osc.stop(quando + dur + 1.3);
+  });
+}
+
+function agendar() {
+  while (proximo < ctx.currentTime + 0.3) {
+    const [midi, tempos] = musica[i];
+    const dur = tempos * tempo;
+    if (midi !== null) nota(midi, proximo, dur);
+    proximo += dur;
+    i = (i + 1) % musica.length; // volta pro começo: loop
+  }
+}
+
+document.body.addEventListener('click', () => {
+  if (!ctx) {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    saida = ctx.createGain();
+    saida.gain.value = 0.6;
+    saida.connect(ctx.destination);
+    proximo = ctx.currentTime + 0.1;
+    setInterval(agendar, 50);
+    tocando = true;
+  } else if (tocando) {
+    ctx.suspend(); tocando = false;
+  } else {
+    ctx.resume(); tocando = true;
+  }
+  document.getElementById('dica').classList.add('sumiu');
+});
+</script>
+</body>
 </html>
