@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El Gato 🐱</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: #120a24;
+    color: #fff;
+    overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  /* luzes de festa */
+  .luzes { position: fixed; inset: 0; pointer-events: none; }
+  .luz {
+    position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%;
+    filter: blur(60px); opacity: .25; transition: opacity .08s;
+  }
+  .luz.a { background: #ff3fa4; left: -20vmax; top: -20vmax; }
+  .luz.b { background: #3fd4ff; right: -20vmax; top: -10vmax; }
+  .luz.c { background: #ffd23f; left: 20vmax; bottom: -35vmax; }
+
+  h1 {
+    position: relative; z-index: 2;
+    font-size: clamp(2.2rem, 9vw, 4.5rem); font-weight: 900; letter-spacing: .02em;
+    text-shadow: 0 4px 0 #ff3fa4, 0 8px 20px rgba(0,0,0,.5);
+    transform-origin: center;
+  }
+  .palco {
+    position: relative; z-index: 2;
+    width: min(88vw, 420px); aspect-ratio: 1 / 1.05;
+    margin: 8px 0 12px;
+  }
+  svg { width: 100%; height: 100%; overflow: visible; }
+  #corpo, #cabeca, #rabo, #patinhaE, #patinhaD { transform-box: view-box; }
+
+  .chao {
+    position: absolute; left: 50%; bottom: 2%;
+    width: 70%; height: 8%; transform: translateX(-50%);
+    background: radial-gradient(ellipse, rgba(0,0,0,.55), transparent 70%);
+  }
+
+  button {
+    position: relative; z-index: 2;
+    font: inherit; font-weight: 800; font-size: 1.25rem;
+    padding: 14px 34px; border: 0; border-radius: 999px;
+    background: #ffd23f; color: #2a1650; cursor: pointer;
+    box-shadow: 0 6px 0 #c99a00; transition: transform .1s;
+  }
+  button:active { transform: translateY(4px); box-shadow: 0 2px 0 #c99a00; }
+  .barra { position: relative; z-index: 2; display: flex; gap: 10px; align-items: center; }
+  .loop { font-size: 1rem; padding: 10px 16px; background: #3a2a66; color: #fff; box-shadow: 0 4px 0 #1d1340; }
+  .loop.on { background: #3fd4ff; color: #12203a; box-shadow: 0 4px 0 #1a8aa8; }
+  .dica { position: relative; z-index: 2; margin-top: 12px; opacity: .6; font-size: .9rem; }
+
+  .nota {
+    position: fixed; z-index: 3; font-size: 2rem; pointer-events: none;
+    animation: sobe 1.6s ease-out forwards;
+  }
+  @keyframes sobe {
+    from { transform: translateY(0) rotate(0); opacity: 1; }
+    to   { transform: translateY(-160px) rotate(25deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="luzes"><div class="luz a"></div><div class="luz b"></div><div class="luz c"></div></div>
+
+<h1 id="titulo">EL GATO</h1>
+
+<div class="palco" id="palco">
+  <div class="chao"></div>
+  <svg viewBox="0 0 400 420" aria-label="Gato dançando">
+    <defs>
+      <linearGradient id="pelo" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffb24a"/>
+        <stop offset="1" stop-color="#f08a1c"/>
+      </linearGradient>
+    </defs>
+
+    <!-- rabo -->
+    <g id="rabo">
+      <path d="M270 330 C 340 320, 360 250, 330 210 C 320 196, 300 204, 310 220 C 330 250, 315 295, 262 305 Z"
+            fill="url(#pelo)" stroke="#3a1e05" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M318 214 l10 -6 M326 236 l12 -2 M322 262 l12 4" stroke="#c96a0c" stroke-width="6" stroke-linecap="round"/>
+    </g>
+
+    <g id="corpo">
+      <!-- corpo -->
+      <ellipse cx="200" cy="320" rx="95" ry="80" fill="url(#pelo)" stroke="#3a1e05" stroke-width="5"/>
+      <ellipse cx="200" cy="335" rx="55" ry="50" fill="#fff1dc"/>
+      <!-- pezinhos -->
+      <ellipse cx="160" cy="395" rx="30" ry="16" fill="#ffb24a" stroke="#3a1e05" stroke-width="5"/>
+      <ellipse cx="240" cy="395" rx="30" ry="16" fill="#ffb24a" stroke="#3a1e05" stroke-width="5"/>
+
+      <!-- patinhas -->
+      <g id="patinhaE">
+        <path d="M125 290 C 95 300, 85 330, 100 345" fill="none" stroke="#3a1e05" stroke-width="30" stroke-linecap="round"/>
+        <path d="M125 290 C 95 300, 85 330, 100 345" fill="none" stroke="#f9a23a" stroke-width="20" stroke-linecap="round"/>
+      </g>
+      <g id="patinhaD">
+        <path d="M275 290 C 305 300, 315 330, 300 345" fill="none" stroke="#3a1e05" stroke-width="30" stroke-linecap="round"/>
+        <path d="M275 290 C 305 300, 315 330, 300 345" fill="none" stroke="#f9a23a" stroke-width="20" stroke-linecap="round"/>
+      </g>
+
+      <!-- cabeça -->
+      <g id="cabeca">
+        <!-- orelhas -->
+        <path d="M110 130 L 105 40 L 175 95 Z" fill="url(#pelo)" stroke="#3a1e05" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M290 130 L 295 40 L 225 95 Z" fill="url(#pelo)" stroke="#3a1e05" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M120 112 L 117 62 L 158 95 Z" fill="#ff9fb8"/>
+        <path d="M280 112 L 283 62 L 242 95 Z" fill="#ff9fb8"/>
+        <!-- rosto -->
+        <ellipse cx="200" cy="160" rx="115" ry="95" fill="url(#pelo)" stroke="#3a1e05" stroke-width="5"/>
+        <!-- listrinhas -->
+        <path d="M185 72 l3 22 M200 70 v24 M215 72 l-3 22" stroke="#c96a0c" stroke-width="7" stroke-linecap="round"/>
+        <!-- focinho claro -->
+        <ellipse cx="200" cy="200" rx="62" ry="42" fill="#fff1dc"/>
+        <!-- bochechas -->
+        <ellipse id="bochE" cx="128" cy="195" rx="18" ry="10" fill="#ff7fa0" opacity=".55"/>
+        <ellipse id="bochD" cx="272" cy="195" rx="18" ry="10" fill="#ff7fa0" opacity=".55"/>
+
+        <!-- olhos -->
+        <g id="olhos">
+          <g id="olhoE">
+            <ellipse cx="155" cy="148" rx="22" ry="26" fill="#fff" stroke="#3a1e05" stroke-width="4"/>
+            <circle class="pupila" cx="158" cy="150" r="14" fill="#1b1033"/>
+            <circle cx="163" cy="143" r="5" fill="#fff"/>
+          </g>
+          <g id="olhoD">
+            <ellipse cx="245" cy="148" rx="22" ry="26" fill="#fff" stroke="#3a1e05" stroke-width="4"/>
+            <circle class="pupila" cx="242" cy="150" r="14" fill="#1b1033"/>
+            <circle cx="247" cy="143" r="5" fill="#fff"/>
+          </g>
+          <!-- pálpebras (piscar) -->
+          <rect id="palpE" x="130" y="120" width="50" height="0" fill="#f9a23a"/>
+          <rect id="palpD" x="220" y="120" width="50" height="0" fill="#f9a23a"/>
+        </g>
+
+        <!-- nariz -->
+        <path d="M190 180 h20 l-10 11 Z" fill="#ff5f8a" stroke="#3a1e05" stroke-width="3" stroke-linejoin="round"/>
+        <!-- boca -->
+        <path d="M200 191 v8 M200 199 q-12 10 -22 0 M200 199 q12 10 22 0" fill="none" stroke="#3a1e05" stroke-width="4" stroke-linecap="round"/>
+        <!-- boca aberta (cantando) -->
+        <g id="bocaAberta">
+          <ellipse id="boca" cx="200" cy="214" rx="14" ry="1" fill="#5a0f22" stroke="#3a1e05" stroke-width="4"/>
+          <ellipse id="lingua" cx="200" cy="218" rx="8" ry="0" fill="#ff6f91"/>
+        </g>
+        <!-- bigodes -->
+        <g stroke="#3a1e05" stroke-width="3" stroke-linecap="round">
+          <path d="M140 195 l-55 -10 M140 205 l-55 5 M140 214 l-50 18"/>
+          <path d="M260 195 l55 -10 M260 205 l55 5 M260 214 l50 18"/>
+        </g>
+      </g>
+    </g>
+  </svg>
+</div>
+
+<div class="barra">
+  <button id="play">▶ Tocar</button>
+  <button id="loop" class="loop on" title="Repetir">🔁</button>
+</div>
+<p class="dica">toque no gato pra ele dar um pulinho</p>
+
+<audio id="som" src="el-gato.mp3" preload="auto" loop></audio>
+
+<script>
+const $ = id => document.getElementById(id);
+const som = $('som'), btn = $('play'), btnLoop = $('loop');
+const cabeca = $('cabeca'), corpo = $('corpo'), rabo = $('rabo');
+const pE = $('patinhaE'), pD = $('patinhaD');
+const boca = $('boca'), lingua = $('lingua');
+const palpE = $('palpE'), palpD = $('palpD');
+const titulo = $('titulo');
+const luzes = document.querySelectorAll('.luz');
+const pupilas = document.querySelectorAll('.pupila');
+
+let ctx, analyser, dados, tocando = false;
+let nivel = 0, grave = 0, mediaGrave = 0, batida = 0, lado = 1, ultimaBatida = 0;
+let pulo = 0, piscar = 0, proxPiscar = 2;
+
+function prepararAudio() {
+  if (ctx) return;
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const fonte = ctx.createMediaElementSource(som);
+  analyser = ctx.createAnalyser();
+  analyser.fftSize = 512;
+  analyser.smoothingTimeConstant = 0.6;
+  dados = new Uint8Array(analyser.frequencyBinCount);
+  fonte.connect(analyser);
+  analyser.connect(ctx.destination);
+}
+
+btn.onclick = async () => {
+  prepararAudio();
+  if (ctx.state === 'suspended') await ctx.resume();
+  if (som.paused) { await som.play(); } else { som.pause(); }
+};
+som.onplay = () => { tocando = true; btn.textContent = '⏸ Pausar'; };
+som.onpause = () => { tocando = false; btn.textContent = '▶ Tocar'; };
+som.onended = () => { tocando = false; btn.textContent = '▶ Tocar'; };
+
+btnLoop.onclick = () => {
+  som.loop = !som.loop;
+  btnLoop.classList.toggle('on', som.loop);
+};
+
+$('palco').onclick = e => { pulo = 1; soltarNota(e.clientX, e.clientY); };
+
+function soltarNota(x, y) {
+  const n = document.createElement('div');
+  n.className = 'nota';
+  n.textContent = ['🎵','🎶','✨','💖'][Math.random() * 4 | 0];
+  n.style.left = (x - 16) + 'px';
+  n.style.top = (y - 16) + 'px';
+  document.body.appendChild(n);
+  setTimeout(() => n.remove(), 1600);
+}
+
+let t0 = performance.now(), anterior = t0;
+function quadro(agora) {
+  const dt = Math.min(0.05, (agora - anterior) / 1000);
+  anterior = agora;
+  const t = (agora - t0) / 1000;
+
+  // lê o som
+  let alvoNivel = 0, alvoGrave = 0;
+  if (analyser && tocando) {
+    analyser.getByteFrequencyData(dados);
+    let s = 0, g = 0;
+    for (let i = 0; i < 60; i++) s += dados[i];
+    for (let i = 1; i < 8; i++) g += dados[i];
+    alvoNivel = s / (60 * 255);
+    alvoGrave = g / (7 * 255);
+  }
+  nivel += (alvoNivel - nivel) * 0.35;
+  grave += (alvoGrave - grave) * 0.5;
+  mediaGrave += (grave - mediaGrave) * 0.05;
+
+  // detecta batida: grave sobe acima da média
+  if (tocando && grave > mediaGrave * 1.18 && grave > 0.25 && t - ultimaBatida > 0.22) {
+    ultimaBatida = t;
+    batida = 1;
+    lado = -lado;
+    if (Math.random() < 0.35) {
+      const r = $('palco').getBoundingClientRect();
+      soltarNota(r.left + r.width * (0.2 + Math.random() * 0.6), r.top + r.height * 0.2);
+    }
+  }
+  batida = Math.max(0, batida - dt * 4);
+  pulo = Math.max(0, pulo - dt * 3);
+
+  // quando parado, balança devagarinho
+  const parado = tocando ? 0 : 1;
+  const balanco = parado * Math.sin(t * 2) * 4;
+
+  // cabeça: inclina pro lado da batida, acompanha o volume
+  const incl = lado * (8 + nivel * 18) * (0.4 + batida * 0.6) + balanco;
+  const balançoCab = tocando ? Math.sin(t * 9) * nivel * 6 : 0;
+  const subida = -batida * 12 - pulo * 30;
+  cabeca.setAttribute('transform',
+    `translate(${incl * 1.2} ${subida * 0.4}) rotate(${incl + balançoCab} 200 230)`);
+
+  // corpo: pulinho e esmagadinho
+  const esmaga = 1 - batida * 0.06 + pulo * 0.05;
+  corpo.setAttribute('transform',
+    `translate(0 ${subida * 0.6}) translate(200 400) scale(${2 - esmaga} ${esmaga}) translate(-200 -400) rotate(${-incl * 0.25} 200 400)`);
+
+  // patinhas mexem alternadas
+  const ondaP = tocando ? Math.sin(t * 8) * (10 + nivel * 40) : Math.sin(t * 2) * 5;
+  pE.setAttribute('transform', `rotate(${ondaP + batida * 20 * (lado > 0 ? 1 : 0)} 125 290)`);
+  pD.setAttribute('transform', `rotate(${ondaP - batida * 20 * (lado < 0 ? 1 : 0)} 275 290)`);
+
+  // rabo abana
+  rabo.setAttribute('transform', `translate(0 ${subida * 0.6}) rotate(${Math.sin(t * (tocando ? 7 : 2.5)) * (tocando ? 14 : 6)} 265 320)`);
+
+  // boca abre com o volume (cantando)
+  const abre = tocando ? Math.min(1, nivel * 2.6) : 0;
+  boca.setAttribute('ry', (1 + abre * 18).toFixed(1));
+  boca.setAttribute('rx', (14 + abre * 6).toFixed(1));
+  boca.setAttribute('cy', (210 + abre * 6).toFixed(1));
+  lingua.setAttribute('ry', (abre * 7).toFixed(1));
+  lingua.setAttribute('cy', (214 + abre * 13).toFixed(1));
+
+  // pupilas olham pro lado da cabeça
+  const olhar = Math.max(-5, Math.min(5, incl * 0.4));
+  pupilas.forEach(p => p.setAttribute('transform', `translate(${olhar} 0)`));
+
+  // piscar
+  proxPiscar -= dt;
+  if (proxPiscar <= 0) { piscar = 1; proxPiscar = 2 + Math.random() * 3; }
+  piscar = Math.max(0, piscar - dt * 6);
+  const fecha = Math.sin(piscar * Math.PI) * 56;
+  palpE.setAttribute('height', fecha); palpD.setAttribute('height', fecha);
+
+  // título e luzes
+  titulo.style.transform = `scale(${1 + batida * 0.12}) rotate(${lado * batida * 4}deg)`;
+  luzes.forEach((l, i) => {
+    l.style.opacity = (0.18 + (tocando ? (i === (lado > 0 ? 0 : 1) ? batida : nivel) * 0.5 : 0)).toFixed(2);
+  });
+
+  requestAnimationFrame(quadro);
+}
+requestAnimationFrame(quadro);
+</script>
+</body>
+</html>
