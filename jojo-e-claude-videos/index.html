@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Jojo & Claude Vídeos</title>
+<link rel="icon" href="perfil.png" />
+<meta name="description" content="Canal de vídeos do Jojo e do Claude: memes, jogos e muita zoeira." />
+<style>
+  :root{--bg:#0b0718;--bg2:#140d2b;--card:#1b1238;--borda:rgba(139,92,246,.25);--txt:#eef0ff;--dim:#a49cc8;--laranja:#ff8a3d;--ciano:#22d3ee;--roxo:#8b5cf6;--vermelho:#ef3b5d}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,Arial,sans-serif}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;cursor:pointer}
+  [hidden]{display:none!important}
+
+  /* topo */
+  header{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:16px;padding:10px 20px;background:rgba(11,7,24,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--borda)}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:1.2rem;white-space:nowrap}
+  .logo img{width:36px;height:36px;border-radius:10px}
+  .logo span{color:var(--laranja)}
+  .busca{flex:1;max-width:560px;margin:0 auto;display:flex}
+  .busca input{flex:1;background:var(--bg2);border:1px solid var(--borda);border-radius:999px 0 0 999px;color:var(--txt);padding:10px 16px;font-size:1rem;min-width:0}
+  .busca input:focus{outline:none;border-color:var(--ciano)}
+  .busca button{background:var(--card);border:1px solid var(--borda);border-left:0;border-radius:0 999px 999px 0;color:var(--txt);padding:0 18px}
+
+  main{max-width:1280px;margin:0 auto;padding:0 20px 60px}
+
+  /* canal */
+  .banner{margin-top:16px;border-radius:18px;overflow:hidden;aspect-ratio:6.2/1;background:#1b1238 url(banner.jpg) center/cover}
+  .canal{display:flex;align-items:center;gap:20px;padding:20px 4px;flex-wrap:wrap}
+  .canal img{width:110px;height:110px;border-radius:50%;border:3px solid var(--laranja)}
+  .canal h1{margin:0;font-size:1.9rem}
+  .canal p{margin:4px 0 0;color:var(--dim)}
+  .inscrever{margin-left:auto;background:#fff;color:#000;border:0;border-radius:999px;padding:12px 24px;font-weight:800;font-size:1rem;transition:transform .15s}
+  .inscrever:hover{transform:scale(1.05)}
+  .inscrever.sim{background:var(--card);color:var(--txt);border:1px solid var(--borda)}
+  .abas{display:flex;gap:26px;border-bottom:1px solid var(--borda);margin-bottom:22px}
+  .abas b{padding:12px 0;border-bottom:3px solid var(--txt)}
+
+  /* grade de vídeos */
+  .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:26px 18px}
+  .vcard{display:block;cursor:pointer}
+  .thumb{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--card)}
+  .thumb img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+  .vcard:hover .thumb img{transform:scale(1.05)}
+  .dur{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.85);font-size:.8rem;font-weight:700;padding:2px 6px;border-radius:5px}
+  .novo{position:absolute;right:8px;top:8px;background:var(--vermelho);font-size:.75rem;font-weight:800;padding:3px 8px;border-radius:6px}
+  .vinfo{display:flex;gap:12px;margin-top:12px}
+  .vinfo img{width:38px;height:38px;border-radius:50%}
+  .vinfo h3{margin:0 0 4px;font-size:1rem;line-height:1.3}
+  .vinfo p{margin:0;color:var(--dim);font-size:.88rem}
+  .vazio{color:var(--dim);text-align:center;padding:40px}
+
+  /* assistir */
+  .assistir{display:grid;grid-template-columns:1fr 360px;gap:24px;margin-top:20px}
+  .player{background:#000;border-radius:16px;overflow:hidden;aspect-ratio:16/9}
+  .player video{width:100%;height:100%;display:block}
+  .titulo{font-size:1.4rem;margin:16px 0 10px}
+  .barra{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .barra .canal-mini{display:flex;align-items:center;gap:10px;margin-right:auto}
+  .barra .canal-mini img{width:44px;height:44px;border-radius:50%}
+  .barra .canal-mini b{display:block}
+  .barra .canal-mini small{color:var(--dim)}
+  .pilula{background:var(--card);border:1px solid var(--borda);color:var(--txt);border-radius:999px;padding:10px 18px;font-weight:700;transition:transform .15s,background .2s}
+  .pilula:hover{transform:translateY(-2px)}
+  .pilula.on{background:rgba(239,59,93,.2);border-color:var(--vermelho)}
+  .pilula.pulo{animation:pulo .5s}
+  @keyframes pulo{40%{transform:scale(1.2)}}
+  .descricao{background:var(--card);border-radius:14px;padding:14px 16px;margin-top:14px;white-space:pre-wrap;line-height:1.5}
+  .descricao b{display:block;margin-bottom:6px}
+  .lateral h4{margin:0 0 12px}
+  .lateral .vcard{display:flex;gap:10px;margin-bottom:12px}
+  .lateral .thumb{width:168px;flex:none;border-radius:10px}
+  .lateral .vinfo{margin:0}.lateral .vinfo img{display:none}
+  .voltar{display:inline-block;margin-top:16px;color:var(--ciano);font-weight:700}
+
+  /* comentários */
+  .coments h3{margin:26px 0 14px}
+  .cform{display:grid;gap:10px;background:var(--card);border:1px solid var(--borda);border-radius:14px;padding:14px}
+  .cquem{display:flex;gap:10px}
+  .cav{font-size:1.5rem;width:46px;height:46px;border-radius:50%;border:1px solid var(--borda);background:var(--bg2);flex:none}
+  .cform input,.cform textarea{width:100%;background:var(--bg2);border:1px solid var(--borda);border-radius:10px;color:var(--txt);padding:10px 12px;font:inherit;resize:vertical}
+  .cform input:focus,.cform textarea:focus{outline:none;border-color:var(--ciano)}
+  .crod{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .crod small{color:var(--dim);flex:1 1 200px}
+  .enviar{background:var(--laranja);color:#000;border:0;border-radius:999px;padding:10px 20px;font-weight:800}
+  .enviar:disabled{opacity:.5}
+  .aviso{min-height:1.2em;margin:0;font-size:.9rem}
+  .aviso.erro{color:#ff7a90}.aviso.ok{color:#6ee7a0}
+  .clista{display:grid;gap:14px;margin-top:18px}
+  .citem{display:flex;gap:12px;animation:entra .3s ease-out}
+  .citem .cara{font-size:1.6rem;width:42px;text-align:center}
+  .citem b{margin-right:8px}.citem small{color:var(--dim)}
+  .citem p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+  @keyframes entra{from{opacity:0;transform:translateY(6px)}}
+
+  footer{text-align:center;color:var(--dim);font-size:.85rem;padding:30px 20px;border-top:1px solid var(--borda)}
+
+  @media (max-width:900px){
+    .assistir{grid-template-columns:1fr}
+    .logo b{display:none}
+    .canal img{width:80px;height:80px}
+    .inscrever{margin-left:0}
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="#"><img src="perfil.png" alt="" /><b>Jojo <span>&amp;</span> Claude</b></a>
+  <form class="busca" id="busca"><input id="q" placeholder="Pesquisar vídeos" aria-label="Pesquisar vídeos" /><button aria-label="Pesquisar">🔍</button></form>
+</header>
+
+<main>
+  <!-- página do canal -->
+  <section id="telaCanal">
+    <div class="banner" role="img" aria-label="Banner do canal"></div>
+    <div class="canal">
+      <img src="perfil.png" alt="Foto do canal" />
+      <div>
+        <h1>Jojo &amp; Claude Vídeos</h1>
+        <p><span class="nInscritos">…</span> · <span id="nVideos"></span></p>
+        <p>Memes, jogos e muita zoeira feitos pelo Jojo com a ajuda do Claude. 🤖🎮</p>
+      </div>
+      <button class="inscrever" type="button">Inscrever-se</button>
+    </div>
+    <div class="abas"><b>Vídeos</b></div>
+    <div class="grade" id="grade"></div>
+  </section>
+
+  <!-- página de assistir -->
+  <section id="telaVideo" hidden>
+    <div class="assistir">
+      <div>
+        <div class="player"><video id="player" controls playsinline preload="metadata"></video></div>
+        <h2 class="titulo" id="vTitulo"></h2>
+        <div class="barra">
+          <div class="canal-mini"><img src="perfil.png" alt="" /><div><b>Jojo &amp; Claude Vídeos</b><small class="nInscritos">…</small></div></div>
+          <button class="inscrever" type="button">Inscrever-se</button>
+          <button class="pilula" id="curtir" type="button">👍 <span id="nCurtidas">0</span></button>
+          <button class="pilula" id="compartilhar" type="button">🔗 Compartilhar</button>
+        </div>
+        <div class="descricao"><b id="vInfo"></b><span id="vDesc"></span></div>
+
+        <div class="coments">
+          <h3 id="cTitulo">Comentários</h3>
+          <form class="cform" id="cform" autocomplete="off">
+            <div class="cquem"><button type="button" class="cav" id="cav" title="Trocar carinha">😎</button><input id="cnome" maxlength="20" placeholder="Seu apelido" required /></div>
+            <textarea id="ctexto" maxlength="280" rows="2" placeholder="Escreva um comentário… 💬" required></textarea>
+            <div class="crod"><small>🔒 Use só apelido. Nada de endereço, telefone ou escola!</small><button class="enviar" id="cenviar">Comentar</button></div>
+            <p class="aviso" id="caviso" role="status"></p>
+          </form>
+          <div class="clista" id="clista"></div>
+        </div>
+        <a class="voltar" href="#">← Voltar para o canal</a>
+      </div>
+      <aside class="lateral"><h4>Mais vídeos</h4><div id="lateral"></div></aside>
+    </div>
+  </section>
+</main>
+
+<footer>© 2026 Jojo &amp; Claude Vídeos — feito pelo Jojo com o Claude 💜 · Site de fã, sem ligação oficial com ninguém dos vídeos.</footer>
+
+<script>
+/* ============ VÍDEOS DO CANAL ============
+   Para postar um vídeo novo: coloque o .mp4 e a capa .jpg na pasta videos/
+   e adicione um item aqui em cima (o mais novo primeiro). */
+const VIDEOS = [
+  {
+    id: 'quem-instalou-o-sharex',
+    titulo: 'QUEM INSTALOU O SHAREX?! 😡 (El Gato vs Gemini)',
+    arquivo: 'videos/quem-instalou-o-sharex.mp4',
+    capa: 'videos/quem-instalou-o-sharex.jpg',
+    duracao: '1:17',
+    data: '2026-12-15',
+    descricao: 'Eu fiz a conversa do meme do El Gato com o Gemini e coloquei o áudio de verdade do El Gato por cima! 😂\nCada vez que ele grita, a mensagem aparece com um círculo e uma seta.\n\nMeme original: live do El Gato. Vídeo feito por fã.',
+  },
+];
+
+/* ============ BANCO (mesmo Firebase dos outros sites do Jojo) ============ */
+const BANCO = 'https://conversa-com-a-familia-default-rtdb.firebaseio.com/salas/jojoeclaude-videos';
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ler = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+
+async function contar(caminho) {
+  try {
+    const r = await fetch(`${BANCO}/${caminho}.json?shallow=true`, { cache: 'no-store' });
+    return Object.keys((await r.json()) || {}).length;
+  } catch (e) { return null; }
+}
+async function adicionar(caminho, dado) {
+  const r = await fetch(`${BANCO}/${caminho}.json`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dado) });
+  if (!r.ok) throw new Error(r.status);
+  return (await r.json()).name;
+}
+const apagar = (caminho) => fetch(`${BANCO}/${caminho}.json`, { method: 'DELETE' });
+
+function quando(ms) {
+  const s = Math.max(0, (Date.now() - ms) / 1000);
+  if (s < 60) return 'agora mesmo';
+  if (s < 3600) return `há ${Math.floor(s / 60)} min`;
+  if (s < 86400) return `há ${Math.floor(s / 3600)} h`;
+  const d = Math.floor(s / 86400);
+  if (d < 30) return d === 1 ? 'há 1 dia' : `há ${d} dias`;
+  return `há ${Math.floor(d / 30)} ${d < 60 ? 'mês' : 'meses'}`;
+}
+const dataDoVideo = (v) => quando(new Date(v.data + 'T12:00:00').getTime());
+
+/* ============ INSCRIÇÃO ============ */
+const minhas = ler('jcv-minhas', {});
+async function pintarInscricao() {
+  const sim = !!minhas.inscrito;
+  document.querySelectorAll('.inscrever').forEach((b) => {
+    b.textContent = sim ? '🔔 Inscrito' : 'Inscrever-se';
+    b.classList.toggle('sim', sim);
+  });
+  const n = await contar('inscritos');
+  if (n !== null) document.querySelectorAll('.nInscritos').forEach((e) => (e.textContent = plural(n, 'inscrito', 'inscritos')));
+}
+document.querySelectorAll('.inscrever').forEach((b) =>
+  b.addEventListener('click', async () => {
+    try {
+      if (minhas.inscrito) { await apagar(`inscritos/${minhas.inscrito}`); delete minhas.inscrito; }
+      else minhas.inscrito = await adicionar('inscritos', { '.sv': 'timestamp' });
+      gravar('jcv-minhas', minhas);
+    } catch (e) {}
+    pintarInscricao();
+  })
+);
+
+/* ============ CANAL ============ */
+const views = {};
+function cartao(v) {
+  const novo = Date.now() - new Date(v.data + 'T12:00:00').getTime() < 7 * 86400000;
+  const nv = views[v.id];
+  return `<a class="vcard" href="#v=${encodeURIComponent(v.id)}">
+    <div class="thumb"><img src="${esc(v.capa)}" alt="" loading="lazy" />${novo ? '<span class="novo">NOVO</span>' : ''}<span class="dur">${esc(v.duracao)}</span></div>
+    <div class="vinfo"><img src="perfil.png" alt="" /><div><h3>${esc(v.titulo)}</h3>
+      <p>Jojo &amp; Claude Vídeos</p><p>${nv == null ? '' : plural(nv, 'visualização', 'visualizações') + ' · '}${dataDoVideo(v)}</p></div></div>
+  </a>`;
+}
+function desenharGrade() {
+  const q = $('q').value.trim().toLowerCase();
+  const lista = VIDEOS.filter((v) => !q || (v.titulo + ' ' + v.descricao).toLowerCase().includes(q));
+  $('grade').innerHTML = lista.length ? lista.map(cartao).join('') : '<p class="vazio">Nenhum vídeo encontrado. 😕</p>';
+  $('nVideos').textContent = plural(VIDEOS.length, 'vídeo', 'vídeos');
+}
+async function carregarViews() {
+  await Promise.all(VIDEOS.map(async (v) => { views[v.id] = await contar(`views/${v.id}`); }));
+  desenharGrade();
+}
+$('busca').addEventListener('submit', (e) => { e.preventDefault(); location.hash = ''; desenharGrade(); mostrar(); });
+$('q').addEventListener('input', desenharGrade);
+
+/* ============ ASSISTIR ============ */
+let atual = null, timerComent = null;
+function abrirVideo(v) {
+  atual = v;
+  document.title = v.titulo + ' — Jojo & Claude Vídeos';
+  const p = $('player');
+  p.src = v.arquivo; p.poster = v.capa;
+  $('vTitulo').textContent = v.titulo;
+  $('vDesc').textContent = v.descricao;
+  $('vInfo').textContent = dataDoVideo(v);
+  $('lateral').innerHTML = VIDEOS.filter((x) => x.id !== v.id).map(cartao).join('') || '<p class="vazio">Mais vídeos em breve! 🎬</p>';
+  contarCurtidas(); carregarComentarios(); atualizarInfo();
+  clearInterval(timerComent);
+  timerComent = setInterval(() => { if (!document.hidden) carregarComentarios(); }, 20000);
+  window.scrollTo(0, 0);
+}
+async function atualizarInfo() {
+  const n = await contar(`views/${atual.id}`);
+  $('vInfo').textContent = (n == null ? '' : plural(n, 'visualização', 'visualizações') + ' · ') + dataDoVideo(atual);
+}
+// conta 1 visualização por vídeo por aparelho a cada 6 horas, quando der play
+$('player').addEventListener('play', async () => {
+  const chave = 'jcv-view-' + atual.id;
+  if (Date.now() - ler(chave, 0) < 6 * 3600000) return;
+  gravar(chave, Date.now());
+  try { await adicionar(`views/${atual.id}`, { '.sv': 'timestamp' }); atualizarInfo(); } catch (e) {}
+});
+
+async function contarCurtidas() {
+  const sim = !!(minhas.curtidas || {})[atual.id];
+  $('curtir').classList.toggle('on', sim);
+  const n = await contar(`curtidas/${atual.id}`);
+  $('nCurtidas').textContent = n ?? 0;
+}
+$('curtir').addEventListener('click', async () => {
+  minhas.curtidas = minhas.curtidas || {};
+  const meu = minhas.curtidas[atual.id];
+  try {
+    if (meu) { await apagar(`curtidas/${atual.id}/${meu}`); delete minhas.curtidas[atual.id]; }
+    else { minhas.curtidas[atual.id] = await adicionar(`curtidas/${atual.id}`, { '.sv': 'timestamp' }); $('curtir').classList.add('pulo'); setTimeout(() => $('curtir').classList.remove('pulo'), 500); }
+    gravar('jcv-minhas', minhas);
+  } catch (e) {}
+  contarCurtidas();
+});
+$('compartilhar').addEventListener('click', async () => {
+  const url = location.href;
+  try { if (navigator.share) await navigator.share({ title: atual.titulo, url }); else { await navigator.clipboard.writeText(url); $('compartilhar').textContent = '✅ Link copiado!'; setTimeout(() => ($('compartilhar').textContent = '🔗 Compartilhar'), 2000); } } catch (e) {}
+});
+
+/* ============ COMENTÁRIOS ============ */
+const AVATARES = ['😎', '🐱', '🦊', '🐸', '🐼', '🦄', '🐲', '👾', '🤖', '🐵', '🦁', '🐧'];
+const PROIBIDAS = ['porra','caralho','merda','bosta','puta','fdp','foda','fuder','foder','buceta','cu ','viado','arrombado','desgraca','vagabund','otario','cacete','piroca','pinto ','retardado','idiota','imbecil','vsf','vtnc','pqp','krl','fuck','shit','bitch'];
+const semAcento = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+function problema(t) {
+  const s = ' ' + semAcento(t) + ' ';
+  if (PROIBIDAS.some((p) => s.includes(p))) return 'Opa! Sem palavrão aqui, tá? 🙊';
+  if (/(https?:\/\/|www\.|\.com\b|\.br\b)/i.test(t)) return 'Não pode colocar link. 🔗';
+  if (/\S+@\S+\.\S+/.test(t)) return 'Não coloque e-mail aqui, é perigoso! 🔒';
+  if ((t.match(/\d/g) || []).length >= 8) return 'Parece um telefone. Não coloque números pessoais! 🔒';
+  return '';
+}
+$('cnome').value = ler('jj-nome', '');
+$('cav').textContent = ler('jj-avatar', '😎');
+$('cav').addEventListener('click', () => {
+  const i = AVATARES.indexOf($('cav').textContent);
+  $('cav').textContent = AVATARES[(i + 1) % AVATARES.length];
+  gravar('jj-avatar', $('cav').textContent);
+});
+const avisar = (m, t = '') => { $('caviso').textContent = m; $('caviso').className = 'aviso ' + t; };
+
+async function carregarComentarios() {
+  const id = atual.id;
+  try {
+    const r = await fetch(`${BANCO}/comentarios/${id}.json?orderBy="$key"&limitToLast=80`, { cache: 'no-store' });
+    if (!r.ok) throw 0;
+    if (!atual || atual.id !== id) return;
+    const itens = Object.values((await r.json()) || {}).filter((c) => c && c.texto).sort((a, b) => (b.quando || 0) - (a.quando || 0));
+    $('cTitulo').textContent = plural(itens.length, 'comentário', 'comentários');
+    $('clista').innerHTML = itens.length
+      ? itens.map((c) => `<div class="citem"><span class="cara">${esc(AVATARES.includes(c.avatar) ? c.avatar : '😎')}</span><div><b>@${esc(c.nome)}</b><small>${c.quando ? quando(c.quando) : ''}</small><p>${esc(c.texto)}</p></div></div>`).join('')
+      : '<p class="vazio">Ninguém comentou ainda. Seja o primeiro! 🥇</p>';
+  } catch (e) {
+    if (!$('clista').innerHTML) $('clista').innerHTML = '<p class="vazio">😵 Não consegui carregar os comentários agora.</p>';
+  }
+}
+$('cform').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const nome = $('cnome').value.trim().slice(0, 20), texto = $('ctexto').value.trim().slice(0, 280);
+  if (nome.length < 2) return avisar('Escreve um apelido com pelo menos 2 letras. ✏️', 'erro');
+  if (texto.length < 2) return avisar('Escreve alguma coisa no comentário. ✏️', 'erro');
+  const p = problema(nome + ' ' + texto); if (p) return avisar(p, 'erro');
+  const espera = Math.ceil((ler('jj-ultimo-coment', 0) + 30000 - Date.now()) / 1000);
+  if (espera > 0) return avisar(`Calma! Espera ${espera} segundos para comentar de novo. ⏱️`, 'erro');
+  gravar('jj-nome', nome);
+  $('cenviar').disabled = true; avisar('Enviando… 🚀');
+  try {
+    await adicionar(`comentarios/${atual.id}`, { nome, texto, avatar: $('cav').textContent, quando: { '.sv': 'timestamp' } });
+    gravar('jj-ultimo-coment', Date.now());
+    $('ctexto').value = ''; avisar('Comentário enviado! Valeu! 🎉', 'ok'); carregarComentarios();
+  } catch (e) { avisar('😵 Não deu para enviar. Confere a internet e tenta de novo.', 'erro'); }
+  finally { $('cenviar').disabled = false; }
+});
+
+/* ============ NAVEGAÇÃO ============ */
+function mostrar() {
+  const m = location.hash.match(/^#v=(.+)$/);
+  const v = m && VIDEOS.find((x) => x.id === decodeURIComponent(m[1]));
+  $('telaCanal').hidden = !!v; $('telaVideo').hidden = !v;
+  if (v) abrirVideo(v);
+  else { $('player').pause(); clearInterval(timerComent); atual = null; document.title = 'Jojo & Claude Vídeos'; desenharGrade(); }
+}
+window.addEventListener('hashchange', mostrar);
+desenharGrade(); mostrar(); pintarInscricao(); carregarViews();
+</script>
+</body>
+</html>
