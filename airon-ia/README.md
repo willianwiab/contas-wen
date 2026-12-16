@@ -4,6 +4,8 @@ Uma inteligência artificial de verdade que roda **dentro do aparelho** e funcio
 
 **Abrir:** https://willianwiab.github.io/contas-wen/airon-ia/
 
+O número da versão do app aparece embaixo do menu e em **Ajustes → Sobre**. Ele fica escrito em `index.html` (`#versaoApp`) e deve subir a cada atualização publicada.
+
 ## Como usar
 
 1. Abra o site e responda o teste do começo (nome, idade, o que quer fazer).
