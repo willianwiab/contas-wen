@@ -290,6 +290,7 @@ async function escreverEm(caixa, mensagens, opcoes){
    ========================================================= */
 const IDEIAS = ['Explique por que o céu é azul', 'Me ajude a estudar frações', 'Invente uma história curta de um gato astronauta', 'Me ensine três palavras em inglês'];
 let anexo = null;      // { tipo: 'arq', nome, texto } ou { tipo: 'img', nome, cheia, mini }
+let velocidade = null; // como foi a última resposta: { porSegundo, comecou, versao }
 
 /* As boas-vindas da tela vazia mudam a cada vez. {n} vira ", Nome" (ou nada) e {ia} vira o nome da IA. */
 const SAUDACOES = [
@@ -496,6 +497,7 @@ async function enviar(texto, origem){
 
   // versão pesada demais pro aparelho: avisa uma vez só
   const porSegundo = primeiroPedaco ? pedacos / Math.max(0.5, (performance.now() - primeiroPedaco) / 1000) : 0;
+  velocidade = { porSegundo, comecou: (primeiroPedaco - inicio) / 1000, versao: versaoLigada };
   if (pedacos >= 15 && porSegundo < 4 && !dados.avisouLenta && versaoLigada !== 'pro'){
     dados.avisouLenta = true; guardar();
     const chip = document.createElement('div'); chip.className = 'lembrei';
@@ -1047,7 +1049,9 @@ function pintarAjustes(){
   $('ajVozDica').textContent = !vs.length ? 'Este aparelho não tem voz instalada para este idioma.'
     : vs.some(v => v.localService) ? 'Este aparelho tem voz que fala sem internet.' : 'As vozes deste aparelho precisam de internet para falar.';
   const v = VERSOES[versaoLigada];
-  $('ajVersaoAgora').textContent = v ? `Ligada agora: ${v.nome} (${v.tamanho}).` : 'A Airon está desligada.';
+  $('ajVersaoAgora').textContent = (v ? `Ligada agora: ${v.nome} (${v.tamanho}).` : 'A Airon está desligada.')
+    + (velocidade ? ` Última resposta com o ${VERSOES[velocidade.versao]?.nome || 'cérebro'}: começou em ${velocidade.comecou.toFixed(0)} s e escreveu ${velocidade.porSegundo.toFixed(1)} pedaços de palavra por segundo.` : '')
+    + ' Para respostas mais rápidas, use o Airon Pro: ele é o mais leve.';
 }
 
 /* ---------- Baixar Airon: instala como aplicativo no aparelho ---------- */

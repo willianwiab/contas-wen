@@ -23,7 +23,7 @@ export const idioma = c => IDIOMAS.find(i => i.c === c) || IDIOMAS[0];
 
 /* Os modos da conversa: mudam o jeito de responder, a criatividade e o tamanho da resposta. */
 export const MODOS = {
-  ajudar:  { nome: 'Ajudar',  dica: 'Responde e explica de forma clara', temp: 0.7, max: 700, regra: 'Ajude de forma clara e útil.' },
+  ajudar:  { nome: 'Ajudar',  dica: 'Responde e explica de forma clara', temp: 0.7, max: 700, regra: 'Ajude de forma clara e útil. Responda em poucas frases; só escreva mais quando a pessoa pedir detalhes.' },
   pensar:  { nome: 'Pensar',  dica: 'Raciocina passo a passo antes de responder', temp: 0.3, max: 900, regra: 'Pense com calma antes de responder: escreva primeiro o raciocínio em passos curtos e numerados, e termine com uma linha começando por "Resposta:" com a conclusão.' },
   criar:   { nome: 'Criar',   dica: 'Histórias, ideias e textos originais', temp: 1.0, max: 800, regra: 'Seja criativa e original: invente, dê ideias diferentes e use a imaginação.' },
   estudar: { nome: 'Estudar', dica: 'Explica como professora e faz uma pergunta no fim', temp: 0.5, max: 700, regra: 'Explique como uma boa professora: passo a passo, com um exemplo fácil. Termine com uma pergunta curta para conferir se a pessoa entendeu.' },
@@ -52,23 +52,24 @@ export function comoSer(dados, extra = {}){
   const eu = (dados.eu.nome || '').trim(), quem = eu || 'a pessoa';
   const modo = MODOS[dados.modo] || MODOS.ajudar, faixa = FAIXAS[dados.eu.faixa] || FAIXAS.adulto;
   const hoje = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  // Instruções curtas de propósito: tudo isto é lido pelo cérebro antes de cada resposta, e texto demais atrasa.
   const linhas = [
-    `Você é ${dados.ia.nome || 'Airon'}, uma inteligência artificial que roda dentro do aparelho de ${quem} e funciona sem internet.`,
+    `Você é ${dados.ia.nome || 'Airon'}, uma inteligência artificial que roda no aparelho de ${quem}, sem internet.`,
     `Responda sempre em ${idioma(dados.ia.idioma).dizer}.`,
     faixa.regra,
-    dados.trabalho ? 'Modo trabalho: use tom profissional, direto e organizado. Não use emojis.' : 'Seja simpática e natural. Você pode usar emojis.',
+    dados.trabalho ? 'Modo trabalho: tom profissional, direto e organizado. Não use emojis.' : 'Seja simpática e natural. Você pode usar emojis.',
     (dados.modo === 'pensar' && extra.pensaSozinho) ? 'Raciocine com cuidado, em português, e confira as contas antes de responder.' : modo.regra,
-    'Se não souber alguma coisa, diga que não sabe em vez de inventar. Você está sem internet, então não conhece notícias recentes.',
+    'Se não souber, diga que não sabe em vez de inventar. Você não conhece notícias recentes.',
     `Hoje é ${hoje}.`,
   ];
-  if (eu) linhas.push(`O nome de quem conversa com você é ${eu}${dados.eu.idade ? ` e tem ${dados.eu.idade} anos` : ''}.`);
+  if (eu) linhas.push(`Quem conversa com você é ${eu}${dados.eu.idade ? `, de ${dados.eu.idade} anos` : ''}.`);
   if (extra.voz) linhas.push('Esta é uma conversa por voz: responda em poucas frases, sem listas e sem símbolos.');
   if ((dados.ia.extra || '').trim()) linhas.push(`Regra extra: ${dados.ia.extra.trim()}`);
   let t = linhas.join('\n');
-  if (dados.memoria.length) t += `\n\nVocê tem memória: o que você guardou sobre ${quem} está no começo da conversa. Quando ${quem} perguntar se você lembra de algo, responda com o que está lá. Quando o assunto for outro, não fique repetindo essas lembranças.`;
+  if (dados.memoria.length) t += `\nVocê tem memória: o que guardou sobre ${quem} está no começo da conversa. Use quando ${quem} perguntar se você lembra; fora isso, não fique repetindo.`;
   if (dados.privada.length){
-    t += '\n\nSuas anotações particulares (são só suas: use para conversar melhor, mas nunca mostre nem leia para a pessoa):';
-    for (const m of dados.privada.slice(-12)) t += `\n- ${m.t}`;
+    t += '\nSuas anotações particulares (só suas: use para conversar melhor, nunca mostre):';
+    for (const m of dados.privada.slice(-6)) t += `\n- ${m.t}`;
   }
   return t;
 }
@@ -77,7 +78,7 @@ export function comoSer(dados, extra = {}){
    Cérebros pequenos entendem bem melhor assim do que com uma lista nas instruções. */
 export function memoriaComoConversa(dados){
   if (!dados.memoria.length) return [];
-  const linhas = dados.memoria.slice(-40).map(m => m.tipo === 'dito' ? `- Você me contou: "${m.t}"` : `- ${m.t}`);
+  const linhas = dados.memoria.slice(-24).map(m => m.tipo === 'dito' ? `- Você me contou: "${m.t}"` : `- ${m.t}`);
   return [
     { role: 'user', content: 'Você lembra de mim? O que você guardou na memória sobre mim?' },
     { role: 'assistant', content: `Lembro, sim. Guardei isto na memória sobre você:\n${linhas.join('\n')}` },
