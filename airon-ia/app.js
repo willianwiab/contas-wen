@@ -48,7 +48,7 @@ const PADRAO = {
   eu: { nome: '', foto: '', idade: 0, faixa: 'adulto', usos: [] },
   ia: { nome: 'Airon', idioma: 'pt-BR', extra: '' },
   trabalho: false, modo: 'ajudar',
-  memoria: [],          // { t, tipo: 'fato' | 'dito', teste? }  — a pessoa vê e apaga
+  memoria: [],          // { t, tipo: 'fato' | 'dito', topico, quando, teste? }  — a pessoa vê e apaga
   privada: [],          // { t }  — só a IA lê
   conversa: [],         // { de: 'eu' | 'ia', t, r?, p?, arq?, img? }
   antigas: [],          // conversas guardadas: { id, titulo, quando, msgs }
@@ -61,7 +61,10 @@ let dados = ler();
 function ler(){
   let g = {};
   try { g = JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch {}
-  return { ...structuredClone(PADRAO), ...g, eu: { ...PADRAO.eu, ...g.eu }, ia: { ...PADRAO.ia, ...g.ia }, tr: { ...PADRAO.tr, ...g.tr } };
+  const d = { ...structuredClone(PADRAO), ...g, eu: { ...PADRAO.eu, ...g.eu }, ia: { ...PADRAO.ia, ...g.ia }, tr: { ...PADRAO.tr, ...g.tr } };
+  // lembranças de antes de existirem os tópicos ganham um tópico e uma data
+  for (const m of d.memoria){ m.topico ||= m.teste ? 'Sobre você' : I.TOPICO_GERAL; m.quando ||= Date.now(); }
+  return d;
 }
 function guardar(){
   if (dados.conversa.length > 200) dados.conversa = dados.conversa.slice(-200);
@@ -235,6 +238,16 @@ async function ligar(v){
   else if (f && f.origem !== 'voz' && !$('entrada').value) $('entrada').value = f.texto;
 }
 
+/* Depois de travar numa versão pesada: desliga o que sobrou dela e liga o Airon Pro. */
+async function trocarParaLeve(){
+  if (ocupada || ligando || baixandoOutra) return;
+  await liberar();
+  const antigo = motor; motor = null; versaoLigada = ''; motorSuspeito = false;
+  try { await antigo?.unload(); } catch {}
+  dados.versao = 'pro'; guardar(); pintarSelos();
+  ligar('pro');
+}
+
 /* Pede um texto pro cérebro. O texto chega aos pedaços, e aCada recebe o que já saiu. */
 async function gerar(mensagens, opcoes = {}, aCada){
   const { pensar, ...resto } = opcoes;
@@ -249,6 +262,16 @@ async function gerar(mensagens, opcoes = {}, aCada){
   return texto;
 }
 function parar(){ try { motor?.interruptGenerate(); } catch {} }
+/* Quando a placa de vídeo fica sem memória, ela solta o cérebro e o motor fica inutilizável ("Object has already
+   been disposed"). O jeito é criar o motor de novo, a partir do que já está guardado no aparelho. */
+let motorSuspeito = false, travadas = 0;
+async function religar(){
+  const v = versaoLigada, antigo = motor;
+  motor = null;
+  try { await antigo?.unload(); } catch {}
+  motor = await webllm.CreateMLCEngine(idDe(v), { appConfig: ajuste() });
+  motorSuspeito = false;
+}
 const semCerebro = () => {
   if (motor) return false;
   avisar(ligando ? 'A Airon ainda está ligando. Espere a barra terminar.' : 'Ligue a Airon primeiro, no cartão do topo.');
@@ -256,7 +279,7 @@ const semCerebro = () => {
 };
 let naFila = null;    // mensagem mandada enquanto a Airon ligava: vai sozinha quando ela ficar pronta
 function erroDaIA(e){
-  console.error(e);
+  console.error(e); motorSuspeito = true;
   avisar(/ContextWindow|context window/i.test(String(e && (e.name + e.message)))
     ? 'Ficou grande demais para o cérebro. Comece uma conversa nova ou mande um texto menor.'
     : 'A Airon travou. Tente de novo. Se continuar, troque para uma versão menor nos Ajustes.');
@@ -272,7 +295,10 @@ async function trabalho(fn){
   if (ocupada || ligando || semCerebro()) return;
   await liberar();
   ocupada = true; querParar = false; pintarBotoes();
-  try { await fn(); } catch (e) { erroDaIA(e); }
+  try {
+    if (motorSuspeito) await religar();      // o último pedido travou: começa com o motor refeito
+    await fn();
+  } catch (e) { erroDaIA(e); }
   ocupada = false; pintarBotoes();
 }
 /* Escreve a resposta dentro de uma caixa de saída, aparecendo aos poucos. */
@@ -450,7 +476,7 @@ async function enviar(texto, origem){
   dados.conversa.push(minha); guardar();
   const minhaLinha = fazerLinha(minha); c.append(minhaLinha); rolar();
   const pedido = I.pedidoDeLembrar(texto);
-  if (pedido) lembrar(pedido, 'dito');
+  const pedida = pedido ? lembrar(pedido, 'dito') : null;
 
   let resposta = '', pensou = '';
   const voz = origem === 'voz', modo = I.MODOS[dados.modo] || I.MODOS.ajudar;
@@ -465,8 +491,8 @@ async function enviar(texto, origem){
     const seg = Math.round((performance.now() - inicio) / 1000);
     espera.textContent = seg < 20 ? `Pensando… ${seg} s` : `Pensando… ${seg} s. Esta versão é pesada para este aparelho: a resposta vai sair, só demora.`;
   }, 1000);
-  try {
-    const mensagens = [{ role: 'system', content: I.comoSer(dados, { voz, pensaSozinho }) }, ...I.memoriaComoConversa(dados), ...I.historico(dados.conversa)];
+  const responder = async () => {
+    const mensagens = [{ role: 'system', content: I.comoSer(dados, { voz, pensaSozinho }) }, ...I.memoriaComoConversa(dados, texto), ...I.historico(dados.conversa)];
     if (imagemCheia){
       const ultima = mensagens[mensagens.length - 1];
       ultima.content = [{ type: 'image_url', image_url: { url: imagemCheia } }, { type: 'text', text: ultima.content || 'Descreva esta imagem.' }];
@@ -478,18 +504,36 @@ async function enviar(texto, origem){
       const s = I.separarPensamento(t); pintarBolhaIA(bolha, s.resposta, s.pensou, true); rolar();
     });
     const s = I.separarPensamento(bruto); resposta = s.resposta.trim(); pensou = s.pensou;
+  };
+  const avisoNaBolha = t => { bolha.textContent = ''; const m = document.createElement('small'); m.className = 'espera'; m.textContent = t; bolha.append(m); return m; };
+  try {
+    try {
+      if (motorSuspeito) await religar();
+      await responder();
+    } catch (e) {
+      // travou: religa o cérebro e tenta mais uma vez, sem a pessoa precisar fazer nada
+      console.error(e); clearInterval(relogio); primeiroPedaco = 0; pedacos = 0;
+      avisoNaBolha('A placa de vídeo soltou o cérebro. Religando e tentando de novo…');
+      await religar();
+      await responder();
+    }
     if (resposta){
+      travadas = 0;
       pintarBolhaIA(bolha, resposta, pensou); acoesDaBolha(bolha, resposta);
       const dela = { de: 'ia', t: resposta }; if (pensou) dela.p = pensou.slice(0, 3000);
       dados.conversa.push(dela); dados.desdeAnotar++; guardar();
     } else if (querParar) linha.remove();
-    else { bolha.textContent = ''; const m = document.createElement('small'); m.className = 'espera'; m.textContent = 'Não consegui escrever a resposta desta vez. Mande a mensagem de novo.'; bolha.append(m); }
+    else avisoNaBolha('Não consegui escrever a resposta desta vez. Mande a mensagem de novo.');
   } catch (e) {
-    // o erro fica escrito na conversa, com o detalhe técnico, pra dar pra contar o que aconteceu
-    erroDaIA(e); bolha.textContent = '';
-    const m = document.createElement('small'); m.className = 'espera';
-    m.textContent = `A Airon travou e não respondeu. Tente de novo; se continuar, troque para uma versão menor em Ajustes. Detalhe: ${String(e && (e.name ? e.name + ': ' : '') + (e.message || e)).slice(0, 180)}`;
-    bolha.append(m);
+    // travou duas vezes seguidas: o erro fica escrito na conversa, com o detalhe técnico e a saída
+    erroDaIA(e); travadas++;
+    const nome = VERSOES[versaoLigada]?.nome || 'cérebro', pesada = versaoLigada === 'mais' || versaoLigada === 'max' || versaoLigada === 'vision';
+    const m = avisoNaBolha(`A Airon travou e não respondeu. ${pesada ? `O ${nome} parece pesado demais para a placa de vídeo deste aparelho. ` : 'Tente de novo. '}Detalhe: ${String(e && (e.name ? e.name + ': ' : '') + (e.message || e)).slice(0, 160)}`);
+    if (pesada){
+      const b = document.createElement('button'); b.className = 'botao forte'; b.style.cssText = 'display:flex;margin-top:10px'; b.textContent = 'Trocar para o Airon Pro (mais leve)';
+      b.onclick = () => { b.disabled = true; trocarParaLeve(); };
+      m.after(b);
+    }
   }
   clearInterval(relogio); bolha.classList.remove('escrevendo'); rolar();
   ocupada = false; pintarBotoes();
@@ -512,9 +556,12 @@ async function enviar(texto, origem){
       const r = I.arrumarReacao(await gerar(I.mensagensReagir(texto), { temperature: 0, max_tokens: 6 }));
       if (r){ minha.r = r; guardar(); pintarReacao(minhaLinha.querySelector('.bolha'), r); }
     }
-    if (!pedido && dados.lembrarSozinha && I.temPistaDeFato(texto)){
-      const fato = I.arrumarLembranca(await gerar(I.mensagensLembrar(texto), { temperature: 0, max_tokens: 40 }));
-      if (fato) lembrar(fato, 'fato');
+    if (pedida){     // "lembra que…": o texto fica como a pessoa escreveu; o cérebro só escolhe o tópico
+      const a = I.arrumarLembranca(await gerar(I.mensagensLembrar(pedido, topicosQueExistem()), { temperature: 0, max_tokens: 40 }));
+      if (a){ pedida.topico = mesmoTopico(a.topico); guardar(); }
+    } else if (dados.lembrarSozinha && I.temPistaDeFato(texto)){
+      const a = I.arrumarLembranca(await gerar(I.mensagensLembrar(texto, topicosQueExistem()), { temperature: 0, max_tokens: 40 }));
+      if (a) lembrar(a.fato, a.dito ? 'dito' : 'fato', a.topico);
     }
     if (dados.desdeAnotar >= 3){
       const nota = I.arrumarAnotacao(await gerar(I.mensagensAnotar(dados), { temperature: 0.5, max_tokens: 60 }));
@@ -529,31 +576,68 @@ async function enviar(texto, origem){
 /* =========================================================
    MEMÓRIAS
    ========================================================= */
-function lembrar(texto, tipo){
+/* Os tópicos que existem, do mais mexido pro menos. */
+function topicosQueExistem(){
+  const vistos = new Map();
+  for (const m of dados.memoria) vistos.set(m.topico, Math.max(vistos.get(m.topico) || 0, m.quando || 0));
+  return [...vistos.entries()].sort((x, y) => y[1] - x[1]).map(x => x[0]);
+}
+/* "bichos" e "Bichos" são o mesmo tópico: reaproveita o nome que já existe. */
+const mesmoTopico = t => topicosQueExistem().find(x => I.simples(x) === I.simples(t)) || I.arrumarTopico(t);
+function quandoFoi(ts){
+  const dia = d => new Date(d).setHours(0, 0, 0, 0), dif = Math.round((dia(Date.now()) - dia(ts)) / 864e5);
+  return dif <= 0 ? 'hoje' : dif === 1 ? 'ontem' : dif === 2 ? 'anteontem' : new Date(ts).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' });
+}
+function lembrar(texto, tipo, topico){
   texto = texto.trim().slice(0, 160);
   const s = I.simples(texto);
-  if (!s || dados.memoria.some(m => I.simples(m.t) === s)) return;
-  const nova = { t: texto, tipo };
+  if (!s || dados.memoria.some(m => I.simples(m.t) === s)) return null;
+  const nova = { t: texto, tipo, topico: mesmoTopico(topico || I.TOPICO_GERAL), quando: Date.now() };
   dados.memoria.push(nova);
-  if (dados.memoria.length > 40) dados.memoria.shift();
+  if (dados.memoria.length > 120) dados.memoria.shift();
   guardar();
   const chip = document.createElement('div'); chip.className = 'lembrei';
-  chip.textContent = 'Guardado na memória: ' + texto + ' ';
+  chip.textContent = `Guardado na memória (${nova.topico}): ${texto} `;
   const b = document.createElement('button'); b.textContent = 'desfazer';
   b.onclick = () => { dados.memoria = dados.memoria.filter(m => m !== nova); guardar(); chip.remove(); };
   chip.append(b); $('conversa').append(chip); rolar();
+  return nova;
 }
+
+/* A tela da memória: a lista de tópicos, e dentro de cada um as lembranças dele. */
+let topicoAberto = '';
 function pintarMemoria(){
   $('meSozinha').checked = dados.lembrarSozinha;
-  const l = $('meLista'); l.textContent = '';
-  if (!dados.memoria.length){ const p = document.createElement('p'); p.className = 'sem'; p.textContent = 'Ainda não há lembranças.'; l.append(p); }
-  for (const m of dados.memoria){
-    const d = document.createElement('div'); d.className = 'lembranca';
-    const s = document.createElement('span'); s.textContent = m.t;
-    const b = document.createElement('button'); b.innerHTML = icone('fechar'); b.setAttribute('aria-label', 'Esquecer: ' + m.t);
-    b.onclick = () => { dados.memoria = dados.memoria.filter(x => x !== m); guardar(); pintarMemoria(); };
-    d.append(s, b); l.append(d);
+  const topicos = topicosQueExistem();
+  if (topicoAberto && !topicos.includes(topicoAberto)) topicoAberto = '';
+  $('meTopicos').hidden = !!topicoAberto; $('meDentro').hidden = !topicoAberto;
+  if (topicoAberto){
+    const dele = dados.memoria.filter(m => m.topico === topicoAberto);
+    $('meTopicoNome').textContent = topicoAberto;
+    $('meTopicoData').textContent = `${dele.length} ${dele.length === 1 ? 'lembrança' : 'lembranças'} · atualizado ${quandoFoi(Math.max(...dele.map(m => m.quando)))}`;
+    const l = $('meFatos'); l.textContent = '';
+    for (const m of dele){
+      const li = document.createElement('li');
+      const t = document.createElement('span'); t.textContent = m.tipo === 'dito' ? `Você contou: "${m.t}"` : m.t;
+      const b = document.createElement('button'); b.innerHTML = icone('fechar'); b.setAttribute('aria-label', 'Esquecer: ' + m.t);
+      b.onclick = () => { dados.memoria = dados.memoria.filter(x => x !== m); guardar(); pintarMemoria(); };
+      li.append(t, b); l.append(li);
+    }
+    return;
   }
+  const l = $('meLista'); l.textContent = '';
+  if (!topicos.length){ const p = document.createElement('p'); p.className = 'sem'; p.textContent = 'Ainda não há lembranças. Conte algo sobre você no chat e a IA guarda aqui, separado por tópico.'; l.append(p); }
+  for (const nome of topicos){
+    const dele = dados.memoria.filter(m => m.topico === nome), ultima = dele[dele.length - 1];
+    const b = document.createElement('button'); b.className = 'topico';
+    const n = document.createElement('b'); n.textContent = nome;
+    const r = document.createElement('span'); r.textContent = dele.length > 1 ? `${ultima.t} (e mais ${dele.length - 1})` : ultima.t;
+    const q = document.createElement('small'); q.textContent = 'Atualizado ' + quandoFoi(Math.max(...dele.map(m => m.quando)));
+    b.append(n, r, q); b.onclick = () => { topicoAberto = nome; pintarMemoria(); };
+    l.append(b);
+  }
+  const lista = $('meTopicosLista'); lista.textContent = ''; for (const t of topicos) lista.append(new Option(t));
+  $('meEsquecer').hidden = !dados.memoria.length;
   const n = dados.privada.length;
   $('mePrivada').textContent = `A IA escreve anotações só para ela, para conversar melhor com você. Só ela lê. Agora tem ${n} ${n === 1 ? 'anotação' : 'anotações'}. Você não vê o conteúdo aqui, mas pode apagar tudo quando quiser. Ela fica neste aparelho sem senha: quem souber usar as ferramentas do navegador consegue achar.`;
 }
@@ -967,11 +1051,12 @@ function seguirTeste(){
   Object.assign(dados.eu, { nome: teste.nome.trim(), idade: teste.idade, faixa: teste.faixa, usos: teste.usos });
   dados.trabalho = !!teste.trabalho; dados.pronto = true;
   dados.memoria = dados.memoria.filter(m => !m.teste);
+  const sobre = t => ({ t, tipo: 'fato', topico: 'Sobre você', quando: Date.now(), teste: true });
   dados.memoria.unshift(
-    { t: `Você se chama ${dados.eu.nome}.`, tipo: 'fato', teste: true },
-    { t: `Você tem ${dados.eu.idade} anos.`, tipo: 'fato', teste: true },
-    { t: `Você é ${I.FAIXAS[dados.eu.faixa].lembrar}.`, tipo: 'fato', teste: true },
-    { t: `Você quer usar a IA para: ${dados.eu.usos.map(u => I.USOS[u].toLowerCase()).join(', ')}.`, tipo: 'fato', teste: true });
+    sobre(`Você se chama ${dados.eu.nome}.`),
+    sobre(`Você tem ${dados.eu.idade} anos.`),
+    sobre(`Você é ${I.FAIXAS[dados.eu.faixa].lembrar}.`),
+    sobre(`Você quer usar a IA para: ${dados.eu.usos.map(u => I.USOS[u].toLowerCase()).join(', ')}.`));
   guardar(); $('dTeste').close(); pintarConversa(); pintarLigar();
 }
 
@@ -1158,11 +1243,20 @@ function comecar(){
   $('teVoltar').onclick = () => { if (passoTeste > 0){ passoTeste--; pintarTeste(); } };
 
   // memória
-  $('btMemoria').onclick = () => { pintarMemoria(); $('dMemoria').showModal(); };
   $('meSozinha').onchange = e => { dados.lembrarSozinha = e.target.checked; guardar(); };
-  const guardarNova = () => { const t = $('meNova').value.trim(); if (!t) return; dados.memoria.push({ t: t.slice(0, 160), tipo: 'dito' }); if (dados.memoria.length > 40) dados.memoria.shift(); guardar(); $('meNova').value = ''; pintarMemoria(); };
-  $('meGuardar').onclick = guardarNova;
-  $('meNova').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); guardarNova(); } });
+  const guardarNova = (campo, topico) => {
+    const t = $(campo).value.trim(); if (!t) return;
+    dados.memoria.push({ t: t.slice(0, 160), tipo: 'dito', topico: mesmoTopico(topico || I.TOPICO_GERAL), quando: Date.now() });
+    if (dados.memoria.length > 120) dados.memoria.shift();
+    guardar(); $(campo).value = ''; pintarMemoria();
+  };
+  $('btMemoria').onclick = () => { topicoAberto = ''; pintarMemoria(); $('dMemoria').showModal(); };
+  $('meGuardar').onclick = () => { guardarNova('meNova', $('meNovoTopico').value); $('meNovoTopico').value = ''; };
+  $('meNova').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); $('meGuardar').click(); } });
+  $('meGuardarAqui').onclick = () => guardarNova('meNovaAqui', topicoAberto);
+  $('meNovaAqui').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); $('meGuardarAqui').click(); } });
+  $('meVoltar').onclick = () => { topicoAberto = ''; pintarMemoria(); };
+  $('meApagarTopico').onclick = () => { if (confirm(`Apagar o tópico "${topicoAberto}" e tudo o que está nele?`)){ dados.memoria = dados.memoria.filter(m => m.topico !== topicoAberto); topicoAberto = ''; guardar(); pintarMemoria(); } };
   $('meEsquecer').onclick = () => { if (dados.memoria.length && confirm('Esquecer tudo o que a IA lembra de você?')){ dados.memoria = []; guardar(); pintarMemoria(); } };
   $('mePrivadaApagar').onclick = () => { if (dados.privada.length && confirm('Apagar todas as anotações particulares da IA?')){ dados.privada = []; guardar(); pintarMemoria(); } };
 

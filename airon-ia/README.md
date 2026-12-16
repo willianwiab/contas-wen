@@ -41,7 +41,7 @@ Todas são de graça. Dá para trocar em **Ajustes → Versão**. A recomendada 
 
 ## Memória
 
-- **Memória sobre você:** a pessoa vê, adiciona e apaga. A IA guarda sozinha o que for contado (dá para desligar).
+- **Memória sobre você, por tópicos:** a IA guarda sozinha o que for contado e escolhe o tópico (Bichos, Jogos, Família…). A tela mostra a lista de tópicos, com um resumo e a data; tocando em um, aparecem as lembranças dele. A pessoa vê, adiciona e apaga. Cabem 120 lembranças; em cada resposta vão para o cérebro as que combinam com a pergunta e as mais novas.
 - **Memória privada da IA:** anotações que a IA escreve só para ela, para conversar melhor. A tela não mostra o conteúdo, mas mostra quantas são e deixa apagar tudo. Não é um cofre: fica no aparelho sem senha, e quem souber usar as ferramentas do navegador consegue achar.
 - **Conversas antigas:** ao começar uma conversa nova, a anterior fica guardada (até 30) e dá para abrir de novo.
 - **Reações:** a IA reage a cada mensagem com um emoji. No modo trabalho ela não reage e não usa emojis.
@@ -60,6 +60,7 @@ Tudo fica guardado **só no aparelho** (localStorage). Nada é enviado para fora
 - Toda vez que a página abre, o cérebro é carregado na placa de vídeo. Isso leva de alguns segundos a mais de meio minuto. Dá para escrever enquanto isso: a mensagem vai quando ela estiver pronta.
 - Dá para conversar com a versão atual enquanto outra versão baixa. Se a nova não conseguir ligar, a Airon volta sozinha para a anterior.
 - Em **Ajustes → Versão** aparece a velocidade da última resposta.
+- Se a placa de vídeo ficar sem memória e soltar o cérebro (erro "Object has already been disposed"), a Airon religa sozinha e tenta responder de novo. Se travar outra vez numa versão pesada, ela oferece trocar para o Airon Pro.
 
 ## Limites
 
