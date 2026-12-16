@@ -76,9 +76,15 @@ export function comoSer(dados, extra = {}){
 
 /* A memória entra como uma fala da própria IA no começo da conversa ("guardei isto sobre você…").
    Cérebros pequenos entendem bem melhor assim do que com uma lista nas instruções. */
-export function memoriaComoConversa(dados){
+export function memoriaComoConversa(dados, pergunta = ''){
   if (!dados.memoria.length) return [];
-  const linhas = dados.memoria.slice(-24).map(m => m.tipo === 'dito' ? `- Você me contou: "${m.t}"` : `- ${m.t}`);
+  // Cabem poucas lembranças por vez: vão as que têm palavra em comum com a pergunta e as mais novas.
+  const palavras = new Set(simples(pergunta).split(' ').filter(p => p.length >= 4));
+  const combina = m => simples(`${m.topico || ''} ${m.t}`).split(' ').filter(p => palavras.has(p)).length;
+  const novas = dados.memoria.slice(-14);
+  const parecidas = dados.memoria.filter(m => !novas.includes(m) && combina(m) > 0).sort((x, y) => combina(y) - combina(x)).slice(0, 10);
+  const escolhidas = dados.memoria.filter(m => novas.includes(m) || parecidas.includes(m));
+  const linhas = escolhidas.map(m => m.tipo === 'dito' ? `- Você me contou: "${m.t}"` : `- ${m.t}`);
   return [
     { role: 'user', content: 'Você lembra de mim? O que você guardou na memória sobre mim?' },
     { role: 'assistant', content: `Lembro, sim. Guardei isto na memória sobre você:\n${linhas.join('\n')}` },
@@ -152,21 +158,39 @@ export function temPistaDeFato(texto){
   if (texto.length > 300 || !PISTA.test(texto)) return false;
   return !(/\?\s*$/.test(texto) && !/[.!,;]/.test(texto));   // só uma pergunta não conta
 }
-export function mensagensLembrar(texto){
+/* A memória é organizada por tópicos (Bichos, Jogos, Família…). O cérebro escolhe o tópico junto com o fato. */
+export function mensagensLembrar(texto, topicos = []){
+  const ja = topicos.length ? ` Tópicos que já existem: ${topicos.slice(0, 20).join(', ')}. Use um deles quando combinar; senão, crie outro.` : '';
   return [
-    { role: 'system', content: 'Você guarda lembranças sobre uma pessoa. Leia a frase dela. Se ela contou um fato sobre ela mesma (nome, idade, gostos, família, bichos, onde mora, escola, trabalho), escreva esse fato em UMA frase curta começando com "Você". Tarefas, planos e coisas que valem só para hoje não contam. Se não tiver nenhum fato duradouro sobre ela, responda só: NADA' },
-    { role: 'user', content: 'meu nome é Ana e eu tenho 9 anos' }, { role: 'assistant', content: 'Você se chama Ana e tem 9 anos.' },
+    { role: 'system', content: 'Você guarda lembranças sobre uma pessoa, organizadas por tópico. Leia a frase dela. Se ela contou um fato duradouro sobre ela mesma (nome, idade, gostos, família, bichos, onde mora, escola, trabalho, projetos), responda em UMA linha neste formato: Tópico | Você ... O tópico tem uma ou duas palavras. Não guarde tarefas ("tenho que…", "preciso…"), planos, nem coisas que valem só para hoje: nesses casos responda só NADA.' + ja },
+    { role: 'user', content: 'meu nome é Ana e eu tenho 9 anos' }, { role: 'assistant', content: 'Sobre você | Você se chama Ana e tem 9 anos.' },
     { role: 'user', content: 'quanto é 7 vezes 8?' }, { role: 'assistant', content: 'NADA' },
-    { role: 'user', content: 'eu adoro pizza de queijo' }, { role: 'assistant', content: 'Você adora pizza de queijo.' },
+    { role: 'user', content: 'eu adoro pizza de queijo' }, { role: 'assistant', content: 'Comidas | Você adora pizza de queijo.' },
     { role: 'user', content: 'me conta uma piada do meu jeito' }, { role: 'assistant', content: 'NADA' },
-    { role: 'user', content: 'meu cachorro se chama Thor' }, { role: 'assistant', content: 'Você tem um cachorro chamado Thor.' },
+    { role: 'user', content: 'meu cachorro se chama Thor' }, { role: 'assistant', content: 'Bichos | Você tem um cachorro chamado Thor.' },
     { role: 'user', content: 'hoje eu tenho prova de ciências' }, { role: 'assistant', content: 'NADA' },
+    { role: 'user', content: 'eu jogo Minecraft todo dia' }, { role: 'assistant', content: 'Jogos | Você joga Minecraft todo dia.' },
+    { role: 'user', content: 'tenho que arrumar meu quarto' }, { role: 'assistant', content: 'NADA' },
     { role: 'user', content: texto },
   ];
 }
+export const TOPICO_GERAL = 'Geral';
+export function arrumarTopico(t){
+  t = (t || '').replace(/^t[oó]pico\s*:\s*/i, '').replace(/["“”*#]/g, '').replace(/\s+/g, ' ').trim().split(' ').slice(0, 3).join(' ').slice(0, 24).trim();
+  return t ? t[0].toUpperCase() + t.slice(1) : TOPICO_GERAL;
+}
+/* "Bichos | Você tem um gato." → { topico: 'Bichos', fato: 'Você tem um gato.' }. Devolve null quando não há fato. */
 export function arrumarLembranca(r){
   r = r.trim().split('\n')[0].trim();
-  return (/^Você\s/.test(r) && r.length >= 12 && r.length <= 160 && !/\?$/.test(r)) ? r : '';
+  const corte = r.indexOf('|');
+  const fato = (corte >= 0 ? r.slice(corte + 1) : r).trim(), topico = arrumarTopico(corte >= 0 ? r.slice(0, corte) : '');
+  if (fato.length < 12 || fato.length > 160 || /\?$/.test(fato)) return null;
+  // tarefa não é lembrança, mesmo quando o cérebro insiste em guardar
+  if (/^(tarefas?|planos?|hoje|li[cç][oõ]es?|afazeres)$/i.test(topico) || /^(Você|Eu) (tem|tenho) que\b|^(Você|Eu) precis[ao]\b/i.test(fato)) return null;
+  if (/^Você\s/.test(fato)) return { topico, fato };
+  // cérebro pequeno às vezes repete a frase da pessoa ("Minha irmã…"): guarda como coisa que ela contou
+  if (/^(Eu|Meus?|Minhas?)\s/.test(fato)) return { topico, fato, dito: true };
+  return null;
 }
 /* A anotação particular: a IA escreve pra ela mesma como é a pessoa. */
 export function mensagensAnotar(dados){

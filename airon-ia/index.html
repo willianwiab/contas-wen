@@ -179,6 +179,19 @@
   .lembranca span { flex: 1; overflow-wrap: anywhere; }
   .lembranca button { color: var(--apagado); display: inline-flex; }
   .lembranca button:hover { color: var(--ruim); }
+  .topicos { display: flex; flex-direction: column; border-top: 1px solid var(--linha); }
+  .topico { display: grid; grid-template-columns: minmax(90px, 1fr) 2fr auto; gap: 12px; align-items: center; text-align: left; padding: 12px 6px; border-bottom: 1px solid var(--linha); font-size: .9rem; }
+  .topico:hover { background: var(--painel); }
+  .topico b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .topico span { color: var(--apagado); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .topico small { color: var(--apagado); font-size: .78rem; white-space: nowrap; }
+  .fatos { display: flex; flex-direction: column; gap: 8px; padding-left: 18px; }
+  .fatos li { line-height: 1.45; font-size: .92rem; }
+  .fatos li span { overflow-wrap: anywhere; }
+  .fatos li button { color: var(--apagado); display: inline-flex; vertical-align: middle; margin-left: 6px; }
+  .fatos li button:hover { color: var(--ruim); }
+  .fatos li button .ic { width: 15px; height: 15px; }
+  @media (max-width: 560px) { .topico { grid-template-columns: 1fr auto; } .topico span { grid-column: 1 / -1; grid-row: 2; } }
   .antiga { align-items: center; }
   .antiga .abrir { flex: 1; min-width: 0; text-align: left; display: flex; flex-direction: column; gap: 2px; color: var(--texto); }
   .antiga .abrir b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -234,6 +247,7 @@
   <symbol id="i-fechar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-trocar" viewBox="0 0 24 24"><path d="M7 7h13l-3-3M17 17H4l3 3"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-voltar" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
   <symbol id="i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
   <symbol id="i-baixar" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
 </svg>
@@ -456,15 +470,18 @@
 
 <!-- memória -->
 <dialog id="dMemoria" aria-labelledby="tMemoria">
-  <div class="cabeca"><h2 id="tMemoria">Memória</h2><button class="icone-botao" data-fechar aria-label="Fechar"><svg class="ic"><use href="#i-fechar"/></svg></button></div>
-  <div class="corpo">
+  <div class="cabeca"><h2 id="tMemoria">Memória da IA</h2><button class="icone-botao" data-fechar aria-label="Fechar"><svg class="ic"><use href="#i-fechar"/></svg></button></div>
+  <!-- a lista de tópicos -->
+  <div class="corpo" id="meTopicos">
     <div class="grupo">
-      <h3>O que a IA lembra de você</h3>
-      <p class="dica">Fica guardado só neste aparelho e continua aqui depois de fechar.</p>
+      <h3>Tópicos</h3>
+      <p class="dica">O que a IA lembra de você, separado por assunto. Toque em um tópico para ver tudo o que está nele. Fica guardado só neste aparelho.</p>
+      <div class="topicos" id="meLista"></div>
       <label class="liga"><input type="checkbox" id="meSozinha"> Lembrar sozinha do que eu contar</label>
-      <div class="grupo" id="meLista" style="gap:6px"></div>
-      <div class="fila" style="flex-wrap:nowrap">
-        <input type="text" id="meNova" maxlength="160" placeholder="Exemplo: meu gato se chama Mingau" aria-label="Lembrança nova">
+      <div class="fila">
+        <input type="text" id="meNova" maxlength="160" placeholder="Lembrança nova. Exemplo: meu gato se chama Mingau" aria-label="Lembrança nova" style="flex:2;min-width:180px;width:auto">
+        <input type="text" id="meNovoTopico" maxlength="24" list="meTopicosLista" placeholder="Tópico" aria-label="Tópico da lembrança" style="flex:1;min-width:100px;width:auto">
+        <datalist id="meTopicosLista"></datalist>
         <button class="botao forte" id="meGuardar">Guardar</button>
       </div>
       <button class="botao perigo" id="meEsquecer">Esquecer tudo</button>
@@ -473,6 +490,20 @@
       <h3>Memória privada da IA</h3>
       <p class="dica" id="mePrivada"></p>
       <button class="botao perigo" id="mePrivadaApagar">Apagar a memória privada</button>
+    </div>
+  </div>
+  <!-- dentro de um tópico -->
+  <div class="corpo" id="meDentro" hidden>
+    <button class="botao" id="meVoltar" style="align-self:flex-start"><svg class="ic"><use href="#i-voltar"/></svg>Tópicos</button>
+    <div class="grupo">
+      <h3 id="meTopicoNome" style="font-size:1.15rem;text-transform:none;letter-spacing:0;color:var(--texto)"></h3>
+      <p class="dica" id="meTopicoData"></p>
+      <ul class="fatos" id="meFatos"></ul>
+      <div class="fila" style="flex-wrap:nowrap">
+        <input type="text" id="meNovaAqui" maxlength="160" placeholder="Adicionar a este tópico" aria-label="Lembrança nova neste tópico">
+        <button class="botao forte" id="meGuardarAqui">Guardar</button>
+      </div>
+      <button class="botao perigo" id="meApagarTopico">Apagar este tópico</button>
     </div>
   </div>
 </dialog>
