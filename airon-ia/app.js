@@ -337,7 +337,7 @@ async function enviar(texto, origem){
     if (!querParar){
       const linha = fazerLinha({ de: 'ia', t: '' }), bolha = linha.querySelector('.bolha');
       bolha.classList.add('escrevendo'); c.append(linha); rolar();
-      const mensagens = [{ role: 'system', content: I.comoSer(dados, { voz, pensaSozinho }) }, ...I.historico(dados.conversa)];
+      const mensagens = [{ role: 'system', content: I.comoSer(dados, { voz, pensaSozinho }) }, ...I.memoriaComoConversa(dados), ...I.historico(dados.conversa)];
       if (imagemCheia){
         const ultima = mensagens[mensagens.length - 1];
         ultima.content = [{ type: 'image_url', image_url: { url: imagemCheia } }, { type: 'text', text: ultima.content || 'Descreva esta imagem.' }];

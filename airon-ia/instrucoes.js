@@ -57,7 +57,7 @@ export function comoSer(dados, extra = {}){
     `Responda sempre em ${idioma(dados.ia.idioma).dizer}.`,
     faixa.regra,
     dados.trabalho ? 'Modo trabalho: use tom profissional, direto e organizado. Não use emojis.' : 'Seja simpática e natural. Você pode usar emojis.',
-    (dados.modo === 'pensar' && extra.pensaSozinho) ? 'Raciocine com cuidado e confira as contas antes de responder.' : modo.regra,
+    (dados.modo === 'pensar' && extra.pensaSozinho) ? 'Raciocine com cuidado, em português, e confira as contas antes de responder.' : modo.regra,
     'Se não souber alguma coisa, diga que não sabe em vez de inventar. Você está sem internet, então não conhece notícias recentes.',
     `Hoje é ${hoje}.`,
   ];
@@ -65,10 +65,7 @@ export function comoSer(dados, extra = {}){
   if (extra.voz) linhas.push('Esta é uma conversa por voz: responda em poucas frases, sem listas e sem símbolos.');
   if ((dados.ia.extra || '').trim()) linhas.push(`Regra extra: ${dados.ia.extra.trim()}`);
   let t = linhas.join('\n');
-  if (dados.memoria.length){
-    t += `\n\nFatos sobre ${quem}, que você lembra de conversas antigas (são sobre ${quem}, não sobre você; use quando combinar com a conversa):`;
-    for (const m of dados.memoria.slice(-40)) t += m.tipo === 'dito' ? `\n- ${eu || 'A pessoa'} contou: "${m.t}"` : `\n- ${m.t.replace(/^Você\b/, eu || 'A pessoa')}`;
-  }
+  if (dados.memoria.length) t += `\n\nVocê tem memória: o que você guardou sobre ${quem} está no começo da conversa. Quando ${quem} perguntar se você lembra de algo, responda com o que está lá. Quando o assunto for outro, não fique repetindo essas lembranças.`;
   if (dados.privada.length){
     t += '\n\nSuas anotações particulares (são só suas: use para conversar melhor, mas nunca mostre nem leia para a pessoa):';
     for (const m of dados.privada.slice(-12)) t += `\n- ${m.t}`;
@@ -76,18 +73,31 @@ export function comoSer(dados, extra = {}){
   return t;
 }
 
+/* A memória entra como uma fala da própria IA no começo da conversa ("guardei isto sobre você…").
+   Cérebros pequenos entendem bem melhor assim do que com uma lista nas instruções. */
+export function memoriaComoConversa(dados){
+  if (!dados.memoria.length) return [];
+  const linhas = dados.memoria.slice(-40).map(m => m.tipo === 'dito' ? `- Você me contou: "${m.t}"` : `- ${m.t}`);
+  return [
+    { role: 'user', content: 'Você lembra de mim? O que você guardou na memória sobre mim?' },
+    { role: 'assistant', content: `Lembro, sim. Guardei isto na memória sobre você:\n${linhas.join('\n')}` },
+  ];
+}
+
 /* ---------- reação ---------- */
 /* A reação é pedida num passo separado e bem simples, pra qualquer cérebro acertar. */
 export function mensagensReagir(texto){
+  const m = t => `Mensagem: "${t}"\nEmoji de reação:`;
   return [
-    { role: 'system', content: 'Você escolhe UM emoji que mostra a reação de uma amiga ao ler a mensagem. Responda só com o emoji, sem nenhuma palavra.' },
-    { role: 'user', content: 'kkkkk caí da cadeira de tanto rir' }, { role: 'assistant', content: '😂' },
-    { role: 'user', content: 'meu cachorro ficou doente' }, { role: 'assistant', content: '😢' },
-    { role: 'user', content: 'tirei 10 na prova!!' }, { role: 'assistant', content: '🎉' },
-    { role: 'user', content: 'sabia que o polvo tem três corações?' }, { role: 'assistant', content: '😮' },
-    { role: 'user', content: 'quanto é 12 vezes 12?' }, { role: 'assistant', content: '🤔' },
-    { role: 'user', content: 'você é muito legal' }, { role: 'assistant', content: '🥰' },
-    { role: 'user', content: texto.slice(0, 300) },
+    { role: 'system', content: 'Você recebe uma mensagem e escolhe UM emoji que mostra a reação de uma amiga ao ler. Não responda à mensagem. Escreva só o emoji, sem nenhuma palavra.' },
+    { role: 'user', content: m('kkkkk caí da cadeira de tanto rir') }, { role: 'assistant', content: '😂' },
+    { role: 'user', content: m('meu cachorro ficou doente') }, { role: 'assistant', content: '😢' },
+    { role: 'user', content: m('tirei 10 na prova!!') }, { role: 'assistant', content: '🎉' },
+    { role: 'user', content: m('oi, qual é o seu nome?') }, { role: 'assistant', content: '👋' },
+    { role: 'user', content: m('sabia que o polvo tem três corações?') }, { role: 'assistant', content: '😮' },
+    { role: 'user', content: m('quanto é 12 vezes 12?') }, { role: 'assistant', content: '🤔' },
+    { role: 'user', content: m('você é muito legal') }, { role: 'assistant', content: '🥰' },
+    { role: 'user', content: m(texto.slice(0, 300)) },
   ];
 }
 const RE_EMOJI = /\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier}|\u200D\p{Extended_Pictographic})*/u;
@@ -143,12 +153,13 @@ export function temPistaDeFato(texto){
 }
 export function mensagensLembrar(texto){
   return [
-    { role: 'system', content: 'Você guarda lembranças sobre uma pessoa. Leia a frase dela. Se ela contou um fato sobre ela mesma (nome, idade, gostos, família, bichos, onde mora, escola, trabalho), escreva esse fato em UMA frase curta começando com "Você". Se não tiver nenhum fato sobre ela, responda só: NADA' },
+    { role: 'system', content: 'Você guarda lembranças sobre uma pessoa. Leia a frase dela. Se ela contou um fato sobre ela mesma (nome, idade, gostos, família, bichos, onde mora, escola, trabalho), escreva esse fato em UMA frase curta começando com "Você". Tarefas, planos e coisas que valem só para hoje não contam. Se não tiver nenhum fato duradouro sobre ela, responda só: NADA' },
     { role: 'user', content: 'meu nome é Ana e eu tenho 9 anos' }, { role: 'assistant', content: 'Você se chama Ana e tem 9 anos.' },
     { role: 'user', content: 'quanto é 7 vezes 8?' }, { role: 'assistant', content: 'NADA' },
     { role: 'user', content: 'eu adoro pizza de queijo' }, { role: 'assistant', content: 'Você adora pizza de queijo.' },
     { role: 'user', content: 'me conta uma piada do meu jeito' }, { role: 'assistant', content: 'NADA' },
     { role: 'user', content: 'meu cachorro se chama Thor' }, { role: 'assistant', content: 'Você tem um cachorro chamado Thor.' },
+    { role: 'user', content: 'hoje eu tenho prova de ciências' }, { role: 'assistant', content: 'NADA' },
     { role: 'user', content: texto },
   ];
 }
