@@ -238,6 +238,38 @@ async function escreverEm(caixa, mensagens, opcoes){
 const IDEIAS = ['Explique por que o céu é azul', 'Me ajude a estudar frações', 'Invente uma história curta de um gato astronauta', 'Me ensine três palavras em inglês'];
 let anexo = null;      // { tipo: 'arq', nome, texto } ou { tipo: 'img', nome, cheia, mini }
 
+/* As boas-vindas da tela vazia mudam a cada vez. {n} vira ", Nome" (ou nada) e {ia} vira o nome da IA. */
+const SAUDACOES = [
+  'Olá{n}. Eu sou {ia}.',
+  'Boas-vindas{n}!',
+  '{hora}{n}!',
+  'Que bom ter você aqui{n}!',
+  'Oi{n}! Aqui é {ia}.',
+  'É um prazer falar com você{n}.',
+  '{hora}{n}. {ia} à disposição.',
+  'Tudo pronto por aqui{n}!',
+];
+const SAUDACOES_DE_VOLTA = ['Que bom que você voltou{n}!', 'Bom te ver de novo{n}!', 'Olá de novo{n}. {ia} por aqui.'];
+const CONVITES = [
+  'O que vamos fazer hoje?',
+  'Em que posso ajudar?',
+  'Por onde começamos?',
+  'Pergunte, crie, traduza ou pesquise: é só escrever.',
+  'Pode falar comigo por texto ou por voz.',
+  'Tem dez módulos esperando por você no menu.',
+  'Conte uma ideia e eu ajudo a tirar do papel.',
+];
+let ultimaSaudacao = '', ultimoConvite = '';
+const sortear = (lista, anterior) => { const l = lista.filter(x => x !== anterior); return l[Math.floor(Math.random() * l.length)]; };
+function saudar(){
+  const h = new Date().getHours(), hora = h < 5 ? 'Boa noite' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+  const jaVeio = dados.privada.length > 0 || dados.memoria.some(m => !m.teste);
+  ultimaSaudacao = sortear(jaVeio ? [...SAUDACOES, ...SAUDACOES_DE_VOLTA] : SAUDACOES, ultimaSaudacao);
+  ultimoConvite = sortear(CONVITES, ultimoConvite);
+  const nome = dados.eu.nome.trim();
+  return { titulo: ultimaSaudacao.replace('{n}', nome ? ', ' + nome : '').replace('{hora}', hora).replace('{ia}', dados.ia.nome || 'Airon'), convite: ultimoConvite };
+}
+
 function rolar(){ const c = $('conversa'); c.scrollTop = c.scrollHeight; }
 function pintarBolhaIA(bolha, texto, pensou, escrevendo){
   bolha.textContent = '';
@@ -281,9 +313,10 @@ function pintarConversa(){
   if (!dados.conversa.length){
     const v = document.createElement('div'); v.className = 'vazio';
     const logo = new Image(); logo.src = 'logo.webp'; logo.alt = '';
-    const h = document.createElement('h2'); h.textContent = `Olá${dados.eu.nome ? ', ' + dados.eu.nome : ''}. Eu sou ${dados.ia.nome || 'Airon'}.`;
+    const s = saudar();
+    const h = document.createElement('h2'); h.textContent = s.titulo;
     const p = document.createElement('p');
-    p.textContent = 'Eu rodo dentro deste aparelho e escrevo cada resposta na hora, sem internet. Posso errar, então confira o que for importante.';
+    p.textContent = s.convite + ' Eu rodo neste aparelho, sem internet. Posso errar, então confira o que for importante.';
     const i = document.createElement('div'); i.className = 'ideias';
     for (const t of IDEIAS){ const b = document.createElement('button'); b.className = 'ideia'; b.textContent = t; b.onclick = () => enviar(t); i.append(b); }
     v.append(logo, h, p, i); c.append(v); return;
