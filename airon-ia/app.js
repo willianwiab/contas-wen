@@ -23,10 +23,10 @@ const icone = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></sv
 
 /* As versões da Airon: cada uma é um cérebro de tamanho diferente. */
 const VERSOES = {
-  pro:    { nome: 'Airon Pro',    base: 'Qwen3-1.7B', tamanho: '1 GB',   pensa: true, texto: 'Para celular e computador simples.' },
-  mais:   { nome: 'Airon Pro+',   base: 'Qwen3-4B',   tamanho: '2,3 GB', pensa: true, texto: 'Mais inteligente. Para computador.' },
-  max:    { nome: 'Airon Max',    base: 'Qwen3-8B',   tamanho: '4,6 GB', pensa: true, texto: 'A mais inteligente. Exige placa de vídeo com 6 GB ou mais.' },
-  vision: { nome: 'Airon Vision', base: 'Phi-3.5-vision-instruct', tamanho: '2,8 GB', ve: true, texto: 'Enxerga imagens. Para computador forte.' },
+  pro:    { nome: 'Airon Pro',    base: 'Qwen3-1.7B', modelo: 'Qwen3 1.7B', tamanho: '1 GB',   pensa: true, texto: 'Para celular e computador simples.' },
+  mais:   { nome: 'Airon Pro+',   base: 'Qwen3-4B',   modelo: 'Qwen3 4B',   tamanho: '2,3 GB', pensa: true, texto: 'Mais inteligente. Para computador.' },
+  max:    { nome: 'Airon Max',    base: 'Qwen3-8B',   modelo: 'Qwen3 8B',   tamanho: '4,6 GB', pensa: true, texto: 'A mais inteligente. Exige placa de vídeo com 6 GB ou mais.' },
+  vision: { nome: 'Airon Vision', base: 'Phi-3.5-vision-instruct', modelo: 'Phi-3.5 Vision', tamanho: '2,8 GB', ve: true, texto: 'Enxerga imagens. Para computador forte.' },
 };
 
 const MODULOS = {
@@ -1066,7 +1066,9 @@ function seguirTeste(){
 let moduloAberto = 'chat';
 function pintarSelos(){
   const v = VERSOES[versaoLigada], s = $('seloVersao');
-  s.hidden = !v && !ligando; s.textContent = ligando ? 'Ligando…' : v ? v.nome + (baixandoOutra ? ' · baixando ' + VERSOES[baixandoOutra].nome : '') : '';
+  const esc = VERSOES[dados.versao];
+  s.hidden = !v && !ligando && !esc;
+  s.textContent = ligando ? 'Ligando…' : v ? v.nome + (baixandoOutra ? ' · baixando ' + VERSOES[baixandoOutra].nome : '') : esc ? esc.nome + ' · desligada' : '';
   $('seloRede').textContent = navigator.onLine ? 'Funciona sem internet' : 'Sem internet: funcionando';
   pintarModoPesquisa();
 }
@@ -1107,7 +1109,7 @@ async function pintarLigar(){
     const info = VERSOES[v], baixada = await jaBaixada(v);
     const b = document.createElement('button'); b.type = 'button'; b.className = 'versao' + (v === escolhida ? ' escolhida' : ''); b.setAttribute('aria-pressed', v === escolhida);
     const nome = document.createElement('b'); nome.textContent = `${info.nome} · ${info.tamanho}`;
-    const txt = document.createElement('small'); txt.textContent = info.texto;
+    const txt = document.createElement('small'); txt.textContent = `${info.texto} Modelo de IA: ${info.modelo}.`;
     b.append(nome, txt);
     if (v === melhor){ const s = document.createElement('small'); s.className = 'marca'; s.textContent = 'Recomendada para este aparelho'; b.append(s); }
     if (baixada){ const s = document.createElement('small'); s.className = 'tem'; s.textContent = 'Já baixada'; b.append(s); }
@@ -1134,7 +1136,9 @@ function pintarAjustes(){
   $('ajVozDica').textContent = !vs.length ? 'Este aparelho não tem voz instalada para este idioma.'
     : vs.some(v => v.localService) ? 'Este aparelho tem voz que fala sem internet.' : 'As vozes deste aparelho precisam de internet para falar.';
   const v = VERSOES[versaoLigada];
-  $('ajVersaoAgora').textContent = (v ? `Ligada agora: ${v.nome} (${v.tamanho}).` : 'A Airon está desligada.')
+  $('ajSobre').textContent = $('versaoApp').textContent + '.';
+  const escolhida = VERSOES[dados.versao];
+  $('ajVersaoAgora').textContent = (v ? `Ligada agora: ${v.nome} · modelo de IA ${v.modelo} · ${v.tamanho}.` : escolhida ? `Desligada. Versão escolhida: ${escolhida.nome} · modelo de IA ${escolhida.modelo} · ${escolhida.tamanho}.` : 'A Airon está desligada e nenhuma versão foi escolhida ainda.')
     + (velocidade ? ` Última resposta com o ${VERSOES[velocidade.versao]?.nome || 'cérebro'}: começou em ${velocidade.comecou.toFixed(0)} s e escreveu ${velocidade.porSegundo.toFixed(1)} pedaços de palavra por segundo.` : '')
     + ' Para respostas mais rápidas, use o Airon Pro: ele é o mais leve.';
 }
