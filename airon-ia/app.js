@@ -25,7 +25,7 @@ const icone = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></sv
 const VERSOES = {
   pro:    { nome: 'Airon Pro',    base: 'Qwen3-1.7B', tamanho: '1 GB',   pensa: true, texto: 'Para celular e computador simples.' },
   mais:   { nome: 'Airon Pro+',   base: 'Qwen3-4B',   tamanho: '2,3 GB', pensa: true, texto: 'Mais inteligente. Para computador.' },
-  max:    { nome: 'Airon Max',    base: 'Qwen3-8B',   tamanho: '4,6 GB', pensa: true, texto: 'A mais inteligente. Para computador forte.' },
+  max:    { nome: 'Airon Max',    base: 'Qwen3-8B',   tamanho: '4,6 GB', pensa: true, texto: 'A mais inteligente. Exige placa de vídeo com 6 GB ou mais.' },
   vision: { nome: 'Airon Vision', base: 'Phi-3.5-vision-instruct', tamanho: '2,8 GB', ve: true, texto: 'Enxerga imagens. Para computador forte.' },
 };
 
@@ -51,6 +51,7 @@ const PADRAO = {
   memoria: [],          // { t, tipo: 'fato' | 'dito', teste? }  — a pessoa vê e apaga
   privada: [],          // { t }  — só a IA lê
   conversa: [],         // { de: 'eu' | 'ia', t, r?, p?, arq?, img? }
+  antigas: [],          // conversas guardadas: { id, titulo, quando, msgs }
   versao: '', baixados: {},
   lembrarSozinha: true, falar: false, voz: 'menina', rapidez: 1,
   tr: { de: 'pt-BR', para: 'en-US' },
@@ -64,8 +65,13 @@ function ler(){
 }
 function guardar(){
   if (dados.conversa.length > 200) dados.conversa = dados.conversa.slice(-200);
-  try { localStorage.setItem(CHAVE, JSON.stringify(dados)); }
-  catch { avisar('Não consegui guardar: o aparelho está sem espaço.'); }
+  for (;;){
+    try { localStorage.setItem(CHAVE, JSON.stringify(dados)); return; }
+    catch {
+      if (!dados.antigas.length){ avisar('Não consegui guardar: o aparelho está sem espaço.'); return; }
+      dados.antigas.shift();     // sem espaço: abre mão da conversa antiga mais velha e tenta de novo
+    }
+  }
 }
 
 /* ---------- ajudas pequenas ---------- */
@@ -127,7 +133,7 @@ function encolher(arquivo, lado, quadrada){
    ========================================================= */
 let webllm = null, motor = null, versaoLigada = '';
 let ligando = false, trocando = false, ocupada = false, querParar = false;
-let temGPU = null, temF16 = false, marcaGPU = '';
+let temGPU = null, temF16 = false;
 let fundo = null;     // tarefa silenciosa rodando (guardar lembrança, anotação particular)
 
 async function verGPU(){
@@ -135,7 +141,7 @@ async function verGPU(){
   temGPU = false;
   try {
     const placa = navigator.gpu && await navigator.gpu.requestAdapter();
-    if (placa){ temGPU = true; temF16 = placa.features.has('shader-f16'); marcaGPU = (placa.info?.vendor || '').toLowerCase(); }
+    if (placa){ temGPU = true; temF16 = placa.features.has('shader-f16'); }
   } catch {}
   return temGPU;
 }
@@ -146,10 +152,10 @@ async function jaBaixada(v){
   if (!dados.baixados[idDe(v)]) return false;
   try { await pegarMotor(); return await webllm.hasModelInCache(idDe(v), ajuste()); } catch { return false; }
 }
-/* O cérebro é sempre o máximo que o aparelho aguenta. */
+/* A versão mais forte que dá pra recomendar com segurança. O navegador não conta quanta memória de vídeo
+   o aparelho tem, então o Airon Max nunca vem marcado sozinho: quem tem placa forte escolhe ele na mão. */
 function maxima(){
-  if (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || (navigator.deviceMemory || 8) < 8) return 'pro';
-  return /nvidia|amd|apple/.test(marcaGPU) ? 'max' : 'mais';
+  return (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || (navigator.deviceMemory || 8) < 8) ? 'pro' : 'mais';
 }
 
 async function ligar(v){
@@ -166,6 +172,8 @@ async function ligar(v){
     await pegarMotor();
     if (motor){ try { await motor.unload(); } catch {} motor = null; versaoLigada = ''; }
     motor = await webllm.CreateMLCEngine(id, { appConfig: ajuste(), initProgressCallback: r => {
+      if (!ligando) return;      // já falhou: não deixa a porcentagem cobrir o aviso do erro
+      if (/^Loading|shader/i.test(r.text || '')){ $('ligarTitulo').textContent = `Ligando o ${VERSOES[v].nome}`; $('ligarTexto').textContent = 'Download completo. Agora o cérebro está sendo carregado na placa de vídeo.'; }
       barra.value = r.progress || 0; aviso.textContent = Math.round((r.progress || 0) * 100) + '%';
     } });
     versaoLigada = v; dados.baixados[id] = true;
@@ -174,8 +182,8 @@ async function ligar(v){
     try { navigator.storage?.persist?.(); } catch {}
     if (!tinha) avisar('Cérebro guardado. Agora a Airon funciona sem internet.');
   } catch (e) {
-    console.error(e); motor = null; versaoLigada = '';
-    const m = String(e && e.message || e);
+    console.error(e); motor = null; versaoLigada = ''; ligando = false;
+    const m = String(e && (e.name + ' ' + e.message) || e);
     aviso.textContent = !navigator.onLine && !tinha ? 'Sem internet. Para baixar o cérebro pela primeira vez é preciso internet.'
       : /quota|space|storage/i.test(m) ? 'Faltou espaço no aparelho. Tente uma versão menor.'
       : 'Não deu para ligar. Tente de novo ou escolha uma versão menor.';
@@ -324,6 +332,41 @@ function pintarConversa(){
   for (const m of dados.conversa) c.append(fazerLinha(m));
   rolar();
 }
+/* ---------- conversas antigas ---------- */
+/* Guarda a conversa de agora na lista das antigas (só o texto, pra caber muitas). */
+function arquivarConversa(){
+  if (!dados.conversa.length) return;
+  const primeira = dados.conversa.find(m => m.de === 'eu');
+  const titulo = (primeira?.t || primeira?.arq?.nome || 'Conversa').replace(/\s+/g, ' ').slice(0, 70);
+  const msgs = dados.conversa.slice(-120).map(m => { const c = { de: m.de, t: m.t }; if (m.r) c.r = m.r; if (m.arq) c.arq = { nome: m.arq.nome, texto: '' }; return c; });
+  dados.antigas.push({ id: Date.now(), titulo, quando: Date.now(), msgs });
+  if (dados.antigas.length > 30) dados.antigas.shift();
+  dados.conversa = []; dados.desdeAnotar = 0;
+}
+function abrirAntiga(id){
+  const a = dados.antigas.find(x => x.id === id);
+  if (!a || ocupada) return;
+  dados.antigas = dados.antigas.filter(x => x !== a);
+  arquivarConversa();                 // a conversa de agora vai pra lista antes de trocar
+  dados.conversa = a.msgs; guardar();
+  $('dAntigas').close(); pintarConversa();
+}
+function pintarAntigas(){
+  const l = $('anLista'); l.textContent = '';
+  $('anApagar').hidden = !dados.antigas.length;
+  if (!dados.antigas.length){ const p = document.createElement('p'); p.className = 'sem'; p.textContent = 'Ainda não há conversas antigas. Quando você começar uma conversa nova, a anterior aparece aqui.'; l.append(p); return; }
+  for (const a of [...dados.antigas].reverse()){
+    const d = document.createElement('div'); d.className = 'lembranca antiga';
+    const b = document.createElement('button'); b.className = 'abrir';
+    const t = document.createElement('b'); t.textContent = a.titulo;
+    const q = document.createElement('small'); q.textContent = `${new Date(a.quando).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })} · ${a.msgs.length} mensagens`;
+    b.append(t, q); b.onclick = () => abrirAntiga(a.id);
+    const x = document.createElement('button'); x.innerHTML = icone('fechar'); x.setAttribute('aria-label', 'Apagar a conversa: ' + a.titulo);
+    x.onclick = () => { dados.antigas = dados.antigas.filter(y => y !== a); guardar(); pintarAntigas(); };
+    d.append(b, x); l.append(d);
+  }
+}
+
 function pintarModos(){
   const c = $('modos'); c.textContent = '';
   for (const [k, m] of Object.entries(I.MODOS)){
@@ -437,7 +480,7 @@ function pintarMemoria(){
     d.append(s, b); l.append(d);
   }
   const n = dados.privada.length;
-  $('mePrivada').textContent = `A IA escreve anotações só para ela, para conversar melhor com você. Só ela lê. Agora tem ${n} ${n === 1 ? 'anotação' : 'anotações'}. Você não vê o conteúdo, mas pode apagar tudo quando quiser.`;
+  $('mePrivada').textContent = `A IA escreve anotações só para ela, para conversar melhor com você. Só ela lê. Agora tem ${n} ${n === 1 ? 'anotação' : 'anotações'}. Você não vê o conteúdo aqui, mas pode apagar tudo quando quiser. Ela fica neste aparelho sem senha: quem souber usar as ferramentas do navegador consegue achar.`;
 }
 
 /* =========================================================
@@ -529,15 +572,18 @@ async function cicloLive(){
 /* =========================================================
    LER ARQUIVOS (texto, PDF e Word)
    ========================================================= */
+const PAGINAS_MAX = 60;
+let notaDoArquivo = '';   // aviso sobre o último arquivo lido (por exemplo, PDF com páginas demais)
 async function lerPdf(buf){
   const pdfjs = await import('./pdf.min.mjs');
   pdfjs.GlobalWorkerOptions.workerSrc = new URL('./pdf.worker.min.mjs', import.meta.url).href;
   const doc = await pdfjs.getDocument({ data: new Uint8Array(buf) }).promise;
   let t = '';
-  for (let p = 1; p <= Math.min(doc.numPages, 60); p++){
+  for (let p = 1; p <= Math.min(doc.numPages, PAGINAS_MAX); p++){
     const c = await (await doc.getPage(p)).getTextContent();
     t += c.items.map(i => i.str + (i.hasEOL ? '\n' : ' ')).join('') + '\n\n';
   }
+  notaDoArquivo = doc.numPages > PAGINAS_MAX ? `Este PDF tem ${doc.numPages} páginas: eu li só as primeiras ${PAGINAS_MAX}.` : '';
   return t;
 }
 /* Um .docx é um pacote zip; o texto fica dentro de word/document.xml. */
@@ -563,7 +609,7 @@ async function lerDocx(buf){
 }
 async function lerDocumento(arq){
   const ext = arq.name.split('.').pop().toLowerCase();
-  let texto;
+  let texto; notaDoArquivo = '';
   if (ext === 'pdf' || arq.type === 'application/pdf') texto = await lerPdf(await arq.arrayBuffer());
   else if (ext === 'docx') texto = await lerDocx(await arq.arrayBuffer());
   else { texto = await arq.text(); if (/\u0000/.test(texto.slice(0, 4000))) throw new Error('tipo'); }
@@ -581,7 +627,8 @@ async function anexar(arq){
     else {
       const t = await lerDocumento(arq);
       anexo = { tipo: 'arq', nome: arq.name, texto: t.slice(0, 5000) };
-      if (t.length > 5000) avisar('O arquivo é grande: no chat eu leio só o começo. Para ler inteiro, use o Airon Arquivos.');
+      if (t.length > 5000) avisar('O arquivo é grande: no chat eu leio só o começo. Para ler mais, use o Airon Arquivos.');
+      else if (notaDoArquivo) avisar(notaDoArquivo);
     }
     pintarAnexo();
   } catch (e) { e.message === 'imagem' ? avisar('Não consegui abrir esta imagem.') : erroDeArquivo(e); }
@@ -873,7 +920,7 @@ function abrirModulo(m){
   for (const b of document.querySelectorAll('.modulo[data-mod]')){ b.classList.toggle('ligado', b.dataset.mod === m); b.setAttribute('aria-current', b.dataset.mod === m ? 'page' : 'false'); }
   for (const k of Object.keys(MODULOS)) $('m-' + k).hidden = k !== m;
   $('tituloMod').textContent = MODULOS[m][0]; $('subMod').textContent = MODULOS[m][1];
-  $('btNova').hidden = m !== 'chat';
+  $('btNova').hidden = m !== 'chat'; $('btAntigas').hidden = m !== 'chat';
   $('lado').classList.remove('aberto'); $('btMenu').setAttribute('aria-expanded', 'false');
   if (m === 'web') pintarSite();
   if (m === 'vis') pintarVision();
@@ -891,7 +938,7 @@ async function pintarLigar(){
   }
   const melhor = maxima(), escolhida = (trocando || dados.versao) ? (dados.versao || melhor) : melhor;
   $('ligarTitulo').textContent = 'Escolha a versão da Airon';
-  $('ligarTexto').textContent = 'O cérebro é baixado uma vez só e fica guardado neste aparelho. Depois disso a Airon funciona sem internet. A versão mais forte que este aparelho aguenta já vem marcada.';
+  $('ligarTexto').textContent = 'O cérebro é baixado uma vez só e fica guardado neste aparelho. Depois disso a Airon funciona sem internet. A versão recomendada para este aparelho já vem marcada. Com placa de vídeo forte, dá para escolher o Airon Max.';
   const lista = $('versoes'); lista.hidden = false; lista.textContent = '';
   let tem = false;
   for (const v of ['pro', 'mais', 'max']){
@@ -900,7 +947,7 @@ async function pintarLigar(){
     const nome = document.createElement('b'); nome.textContent = `${info.nome} · ${info.tamanho}`;
     const txt = document.createElement('small'); txt.textContent = info.texto;
     b.append(nome, txt);
-    if (v === melhor){ const s = document.createElement('small'); s.className = 'marca'; s.textContent = 'Máximo para este aparelho'; b.append(s); }
+    if (v === melhor){ const s = document.createElement('small'); s.className = 'marca'; s.textContent = 'Recomendada para este aparelho'; b.append(s); }
     if (baixada){ const s = document.createElement('small'); s.className = 'tem'; s.textContent = 'Já baixada'; b.append(s); }
     if (v === escolhida) tem = baixada;
     b.onclick = () => { dados.versao = v; guardar(); pintarLigar(); };
@@ -953,7 +1000,7 @@ function comecar(){
   for (const b of document.querySelectorAll('.modulo[data-mod]')) b.onclick = () => abrirModulo(b.dataset.mod);
   $('btMenu').onclick = () => { const a = $('lado').classList.toggle('aberto'); $('btMenu').setAttribute('aria-expanded', a); };
   for (const b of document.querySelectorAll('[data-fechar]')) b.onclick = () => b.closest('dialog').close();
-  for (const d of [$('dAjustes'), $('dMemoria')]) d.addEventListener('click', e => { if (e.target === d) d.close(); });
+  for (const d of [$('dAjustes'), $('dMemoria'), $('dAntigas')]) d.addEventListener('click', e => { if (e.target === d) d.close(); });
   $('dTeste').addEventListener('cancel', e => { if (!dados.pronto) e.preventDefault(); });
 
   // chat
@@ -974,9 +1021,11 @@ function comecar(){
   $('pendenteTirar').onclick = () => { anexo = null; pintarAnexo(); };
   $('btNova').onclick = () => {
     if (ocupada || !dados.conversa.length) return;
-    if (!confirm('Começar uma conversa nova? As memórias continuam guardadas.')) return;
-    speechSynthesis?.cancel(); dados.conversa = []; guardar(); pintarConversa();
+    speechSynthesis?.cancel(); arquivarConversa(); guardar(); pintarConversa();
+    avisar('Conversa nova. A anterior está nas conversas antigas.');
   };
+  $('btAntigas').onclick = () => { pintarAntigas(); $('dAntigas').showModal(); };
+  $('anApagar').onclick = () => { if (confirm('Apagar todas as conversas antigas?')){ dados.antigas = []; guardar(); pintarAntigas(); } };
 
   // ferramentas
   $('pgIr').onclick = programar;
@@ -993,7 +1042,7 @@ function comecar(){
   $('aqEscolher').onclick = () => { $('arqDoc').value = ''; $('arqDoc').click(); };
   $('arqDoc').onchange = async e => {
     const a = e.target.files[0]; if (!a) return;
-    try { documento = { nome: a.name, texto: await lerDocumento(a) }; $('aqNome').textContent = `${a.name} · ${documento.texto.length.toLocaleString('pt-BR')} letras`; }
+    try { documento = { nome: a.name, texto: await lerDocumento(a) }; $('aqNome').textContent = `${a.name} · ${documento.texto.length.toLocaleString('pt-BR')} letras` + (notaDoArquivo ? ' · ' + notaDoArquivo : '') + (documento.texto.length > 32000 ? ' · Documento grande: eu leio as primeiras 32 mil letras.' : ''); }
     catch (er) { documento = null; $('aqNome').textContent = ''; erroDeArquivo(er); }
   };
   $('aqIr').onclick = lerArquivoInteiro; $('aqCopiar').onclick = () => copiar($('aqSaida').dataset.texto);
