@@ -11,6 +11,8 @@ Uma inteligência artificial de verdade que roda **dentro do aparelho** e funcio
 3. Aperte **Baixar e ligar**. É só desta vez: o cérebro fica guardado no aparelho.
 4. Pronto. Dali em diante a Airon abre e responde sem internet.
 
+O botão **Baixar Airon** instala a Airon como aplicativo, com ícone no aparelho e janela própria.
+
 Precisa de um navegador com WebGPU: Chrome ou Edge atualizado (computador ou Android) ou Safari novo (iPhone e iPad).
 
 ## Versões
@@ -19,10 +21,10 @@ Precisa de um navegador com WebGPU: Chrome ou Edge atualizado (computador ou And
 |---|---|---|---|
 | Airon Pro | Qwen3 1.7B | 1 GB | celular e computador simples |
 | Airon Pro+ | Qwen3 4B | 2,3 GB | computador |
-| Airon Max | Qwen3 8B | 4,6 GB | computador forte |
+| Airon Max | Qwen3 8B | 4,6 GB | placa de vídeo com 6 GB ou mais |
 | Airon Vision | Phi-3.5 Vision | 2,8 GB | enxergar imagens (computador forte) |
 
-Todas são de graça. Dá para trocar em **Ajustes → Versão**.
+Todas são de graça. Dá para trocar em **Ajustes → Versão**. A recomendada já vem marcada: Pro no celular, Pro+ no computador. O Max nunca vem marcado sozinho, porque o navegador não informa quanta memória de vídeo o aparelho tem.
 
 ## Módulos
 
@@ -40,7 +42,8 @@ Todas são de graça. Dá para trocar em **Ajustes → Versão**.
 ## Memória
 
 - **Memória sobre você:** a pessoa vê, adiciona e apaga. A IA guarda sozinha o que for contado (dá para desligar).
-- **Memória privada da IA:** anotações que a IA escreve só para ela, para conversar melhor. A pessoa não lê, mas vê quantas são e pode apagar tudo.
+- **Memória privada da IA:** anotações que a IA escreve só para ela, para conversar melhor. A tela não mostra o conteúdo, mas mostra quantas são e deixa apagar tudo. Não é um cofre: fica no aparelho sem senha, e quem souber usar as ferramentas do navegador consegue achar.
+- **Conversas antigas:** ao começar uma conversa nova, a anterior fica guardada (até 30) e dá para abrir de novo.
 - **Reações:** a IA reage a cada mensagem com um emoji. No modo trabalho ela não reage e não usa emojis.
 
 Tudo fica guardado **só no aparelho** (localStorage). Nada é enviado para fora. A única exceção é a Airon Pesquisa, que com internet manda a pergunta para a Wikipédia.
@@ -55,7 +58,7 @@ Tudo fica guardado **só no aparelho** (localStorage). Nada é enviado para fora
 
 - Os cérebros são pequenos perto das IAs da internet: erram contas e inventam fatos às vezes. O Pro erra mais que o Pro+ e o Max.
 - A Airon Segurança ajuda a entender um código, mas não substitui antivírus nem especialista.
-- A cabeça do cérebro é curta (4 mil pedacinhos de texto): conversas e arquivos muito longos são lidos em partes.
+- A cabeça do cérebro é curta (4 mil pedacinhos de texto): conversas e arquivos muito longos são lidos em partes. O Airon Arquivos lê no máximo 60 páginas de PDF e 32 mil letras por documento, e avisa quando corta.
 
 ## Por dentro
 

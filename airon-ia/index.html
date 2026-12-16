@@ -47,6 +47,7 @@
   .modulo { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; color: var(--apagado); font-size: .92rem; font-weight: 600; text-align: left; width: 100%; }
   .modulo:hover { background: var(--painel); color: var(--texto); }
   .modulo.ligado { background: var(--painel2); color: #fff; box-shadow: inset 3px 0 0 var(--azul); }
+  .instalar { width: 100%; }
   .pe { display: flex; gap: 6px; }
   .pe .modulo { justify-content: center; background: var(--painel); font-size: .84rem; padding: 9px 6px; }
   .icone-botao.so-celular { display: none; }
@@ -122,6 +123,7 @@
   .reacao { position: absolute; left: -10px; bottom: -12px; background: var(--painel2); border: 1px solid var(--linha); border-radius: 999px; padding: 1px 6px; font-size: .95rem; line-height: 1.4; }
   .anexo { display: flex; align-items: center; gap: 6px; font-size: .8rem; opacity: .9; margin-bottom: 6px; }
   .bolha img.mini { display: block; max-width: 180px; border-radius: 8px; margin-bottom: 6px; }
+  .espera { font-size: .84rem; color: var(--apagado); }
   details.pensou { font-size: .84rem; color: var(--apagado); margin-bottom: 8px; border-left: 2px solid var(--linha); padding-left: 10px; }
   details.pensou summary { cursor: pointer; font-weight: 600; }
   .acoes { display: flex; gap: 4px; margin-top: 8px; }
@@ -177,6 +179,11 @@
   .lembranca span { flex: 1; overflow-wrap: anywhere; }
   .lembranca button { color: var(--apagado); display: inline-flex; }
   .lembranca button:hover { color: var(--ruim); }
+  .antiga { align-items: center; }
+  .antiga .abrir { flex: 1; min-width: 0; text-align: left; display: flex; flex-direction: column; gap: 2px; color: var(--texto); }
+  .antiga .abrir b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .antiga .abrir small { color: var(--apagado); font-size: .78rem; }
+  .antiga:hover { border-color: var(--azul); }
   .sem { color: var(--apagado); font-size: .88rem; text-align: center; padding: 8px; }
   .passo-teste h3 { font-size: 1.15rem; text-transform: none; letter-spacing: 0; color: var(--texto); }
   .pontos { display: flex; gap: 6px; justify-content: center; }
@@ -191,9 +198,9 @@
     .logo { width: 110px; margin: 0; }
     .selos { flex: 1; justify-content: flex-end; }
     .icone-botao.so-celular { display: grid; }
-    .modulos, .pe { display: none; flex: 0 0 100%; }
-    .lado.aberto .modulos { display: flex; max-height: 50dvh; }
-    .lado.aberto .pe { display: flex; }
+    .modulos, .pe, .instalar { display: none; flex: 0 0 100%; }
+    .lado.aberto .modulos { display: flex; max-height: 46dvh; }
+    .lado.aberto .pe, .lado.aberto .instalar { display: flex; }
     .selos .selo { font-size: .62rem; padding: 3px 7px; }
     .titulo { padding-top: 10px; }
     .bolha { max-width: 88%; }
@@ -227,6 +234,8 @@
   <symbol id="i-fechar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-trocar" viewBox="0 0 24 24"><path d="M7 7h13l-3-3M17 17H4l3 3"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-baixar" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
 </svg>
 
 <div class="casca">
@@ -249,6 +258,7 @@
       <button class="modulo" data-mod="trad"><svg class="ic"><use href="#i-lingua"/></svg>Airon Tradutor</button>
       <button class="modulo" data-mod="pesq"><svg class="ic"><use href="#i-lupa"/></svg>Airon Pesquisa</button>
     </nav>
+    <button class="botao forte instalar" id="btInstalar" hidden><svg class="ic"><use href="#i-baixar"/></svg>Baixar Airon</button>
     <div class="pe">
       <button class="modulo" id="btMemoria"><svg class="ic"><use href="#i-memoria"/></svg>Memória</button>
       <button class="modulo" id="btAjustes"><svg class="ic"><use href="#i-ajustes"/></svg>Ajustes</button>
@@ -258,6 +268,7 @@
   <div class="palco">
     <header class="titulo">
       <div class="meio"><h1 id="tituloMod">Chat inteligente</h1><p id="subMod"></p></div>
+      <button class="icone-botao" id="btAntigas" title="Conversas antigas" aria-label="Conversas antigas"><svg class="ic"><use href="#i-relogio"/></svg></button>
       <button class="icone-botao" id="btNova" title="Conversa nova" aria-label="Conversa nova"><svg class="ic"><use href="#i-mais"/></svg></button>
     </header>
 
@@ -463,6 +474,16 @@
       <p class="dica" id="mePrivada"></p>
       <button class="botao perigo" id="mePrivadaApagar">Apagar a memória privada</button>
     </div>
+  </div>
+</dialog>
+
+<!-- conversas antigas -->
+<dialog id="dAntigas" aria-labelledby="tAntigas">
+  <div class="cabeca"><h2 id="tAntigas">Conversas antigas</h2><button class="icone-botao" data-fechar aria-label="Fechar"><svg class="ic"><use href="#i-fechar"/></svg></button></div>
+  <div class="corpo">
+    <p class="dica">Toque em uma conversa para abrir de novo. Ficam guardadas só neste aparelho, até 30 conversas.</p>
+    <div class="grupo" id="anLista" style="gap:6px"></div>
+    <button class="botao perigo" id="anApagar">Apagar todas</button>
   </div>
 </dialog>
 
