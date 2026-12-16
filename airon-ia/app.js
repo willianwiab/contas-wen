@@ -895,6 +895,23 @@ function pintarAjustes(){
   $('ajVersaoAgora').textContent = v ? `Ligada agora: ${v.nome} (${v.tamanho}).` : 'A Airon está desligada.';
 }
 
+/* ---------- Baixar Airon: instala como aplicativo no aparelho ---------- */
+let convite = null;    // o convite de instalar que o navegador entrega quando dá pra instalar
+const jaInstalada = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function pintarInstalar(){ $('btInstalar').hidden = jaInstalada(); }
+async function instalar(){
+  if (convite){
+    convite.prompt();
+    const r = await convite.userChoice.catch(() => null);
+    convite = null;
+    if (r?.outcome === 'accepted') avisar('Airon instalada. Procure o ícone dela no aparelho.');
+    return;
+  }
+  avisar(/iPhone|iPad/i.test(navigator.userAgent)
+    ? 'No iPhone ou iPad: toque em Compartilhar e depois em "Adicionar à Tela de Início".'
+    : 'Abra o menu do navegador (os três pontinhos) e escolha "Instalar aplicativo" ou "Adicionar à tela inicial". Funciona no Chrome e no Edge.');
+}
+
 /* ---------- ligar os botões ---------- */
 function comecar(){
   for (const i of I.IDIOMAS) for (const id of ['ajIdioma', 'trDe', 'trPara']) $(id).add(new Option(i.nome, i.c));
@@ -1021,6 +1038,9 @@ function comecar(){
 
   addEventListener('online', pintarSelos); addEventListener('offline', pintarSelos);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); convite = e; pintarInstalar(); });
+  addEventListener('appinstalled', () => { convite = null; pintarInstalar(); });
+  $('btInstalar').onclick = instalar; pintarInstalar();
 
   pintarSelos(); pintarModos(); pintarAnexo(); pintarConversa(); pintarBotoes(); abrirModulo('chat');
   if (!dados.pronto) abrirTeste();

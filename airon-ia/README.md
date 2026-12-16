@@ -11,6 +11,8 @@ Uma inteligência artificial de verdade que roda **dentro do aparelho** e funcio
 3. Aperte **Baixar e ligar**. É só desta vez: o cérebro fica guardado no aparelho.
 4. Pronto. Dali em diante a Airon abre e responde sem internet.
 
+O botão **Baixar Airon** instala a Airon como aplicativo, com ícone no aparelho e janela própria.
+
 Precisa de um navegador com WebGPU: Chrome ou Edge atualizado (computador ou Android) ou Safari novo (iPhone e iPad).
 
 ## Versões
