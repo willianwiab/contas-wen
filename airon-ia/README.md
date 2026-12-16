@@ -54,6 +54,13 @@ Tudo fica guardado **só no aparelho** (localStorage). Nada é enviado para fora
 - A Airon Pesquisa com fontes.
 - Ouvir a voz da pessoa, na maioria dos navegadores (os mais novos já ouvem sem internet). Falar em voz alta funciona sem internet quando o aparelho tem voz instalada.
 
+## Velocidade
+
+- A versão é o que mais pesa: o Airon Pro responde mais rápido que o Pro+, e o Pro+ mais rápido que o Max.
+- Toda vez que a página abre, o cérebro é carregado na placa de vídeo. Isso leva de alguns segundos a mais de meio minuto. Dá para escrever enquanto isso: a mensagem vai quando ela estiver pronta.
+- Dá para conversar com a versão atual enquanto outra versão baixa. Se a nova não conseguir ligar, a Airon volta sozinha para a anterior.
+- Em **Ajustes → Versão** aparece a velocidade da última resposta.
+
 ## Limites
 
 - Os cérebros são pequenos perto das IAs da internet: erram contas e inventam fatos às vezes. O Pro erra mais que o Pro+ e o Max.

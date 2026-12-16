@@ -158,40 +158,76 @@ function maxima(){
   return (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || (navigator.deviceMemory || 8) < 8) ? 'pro' : 'mais';
 }
 
+let baixandoOutra = '';     // versão nova baixando enquanto a atual continua ligada e respondendo
+let falhaAoLigar = null;    // { v, texto }: a última versão que não conseguiu ligar, pra explicar na tela
+
+/* Liga uma versão. Se já existe uma ligada e a nova ainda precisa baixar, a atual continua funcionando
+   durante o download; a troca só acontece na hora de carregar a nova na placa de vídeo. Se a nova não
+   conseguir ligar, a Airon volta sozinha pra que estava ligada. */
 async function ligar(v){
-  if (ligando || ocupada) return;
+  if (ligando || baixandoOutra || ocupada) return;
   await liberar();
-  ligando = true; trocando = false;
-  const id = idDe(v), tinha = await jaBaixada(v);
-  const barra = $('barraBaixar'), aviso = $('ligarAviso');
+  const id = idDe(v), tinha = await jaBaixada(v), antigo = motor, antes = versaoLigada;
+  const emSegundoPlano = !!antigo && !tinha && antes !== v;
+  trocando = false; falhaAoLigar = null;
+  if (emSegundoPlano) baixandoOutra = v; else ligando = true;
+  const barra = $('barraBaixar'), aviso = $('ligarAviso'), nome = VERSOES[v].nome;
   $('btLigar').hidden = true; $('versoes').hidden = true; barra.hidden = false; barra.value = 0;
-  $('ligarTitulo').textContent = tinha ? `Ligando o ${VERSOES[v].nome}` : `Baixando o ${VERSOES[v].nome} (${VERSOES[v].tamanho})`;
-  $('ligarTexto').textContent = tinha ? 'Não precisa apertar nada: o cérebro é carregado na placa de vídeo toda vez que a página abre. Você já pode escrever; a mensagem vai assim que ela estiver pronta.' : 'É só desta vez. Deixe esta página aberta até terminar. Depois a Airon funciona sem internet.';
+  $('ligarTitulo').textContent = tinha ? `Ligando o ${nome}` : `Baixando o ${nome} (${VERSOES[v].tamanho})`;
+  $('ligarTexto').textContent = tinha ? 'Não precisa apertar nada: o cérebro é carregado na placa de vídeo toda vez que a página abre. Você já pode escrever; a mensagem vai assim que ela estiver pronta.'
+    : emSegundoPlano ? `Pode continuar usando o ${VERSOES[antes].nome} enquanto baixa. Deixe esta página aberta: quando terminar, a Airon troca sozinha.`
+    : 'É só desta vez. Deixe esta página aberta até terminar. Depois a Airon funciona sem internet.';
   aviso.textContent = ''; $('ligar').hidden = false; pintarSelos();
+
+  let soltando = null, falhou = false;
+  /* Desliga a versão antiga pra dar lugar à nova na placa de vídeo. Daqui em diante as mensagens esperam na fila. */
+  const soltarAntigo = () => soltando ??= (async () => {
+    ligando = true; baixandoOutra = ''; pintarSelos();
+    if (ocupada){ querParar = true; parar(); for (let i = 0; i < 50 && ocupada; i++) await new Promise(r => setTimeout(r, 100)); }
+    await liberar();
+    motor = null; versaoLigada = '';
+    try { await antigo.unload(); } catch {}
+  })();
   try {
     await pegarMotor();
-    if (motor){ try { await motor.unload(); } catch {} motor = null; versaoLigada = ''; }
-    motor = await webllm.CreateMLCEngine(id, { appConfig: ajuste(), initProgressCallback: r => {
-      if (!ligando) return;      // já falhou: não deixa a porcentagem cobrir o aviso do erro
-      if (/^Loading|shader/i.test(r.text || '')){ $('ligarTitulo').textContent = `Ligando o ${VERSOES[v].nome}`; $('ligarTexto').textContent = 'Download completo. Agora o cérebro está sendo carregado na placa de vídeo.'; }
+    if (antigo && !emSegundoPlano) await soltarAntigo();
+    const novoMotor = await webllm.CreateMLCEngine(id, { appConfig: ajuste(), initProgressCallback: r => {
+      if (falhou) return;        // já falhou: não deixa a porcentagem cobrir o aviso do erro
+      if (/^Loading|shader/i.test(r.text || '')){
+        if (antigo) soltarAntigo();
+        $('ligarTitulo').textContent = `Ligando o ${nome}`; $('ligarTexto').textContent = 'Download completo. Agora o cérebro está sendo carregado na placa de vídeo.';
+      }
       barra.value = r.progress || 0; aviso.textContent = Math.round((r.progress || 0) * 100) + '%';
     } });
-    versaoLigada = v; dados.baixados[id] = true;
+    if (antigo) await soltarAntigo();
+    motor = novoMotor; versaoLigada = v; dados.baixados[id] = true;
     if (v !== 'vision') dados.versao = v;
     guardar();
     try { navigator.storage?.persist?.(); } catch {}
-    if (!tinha) avisar('Cérebro guardado. Agora a Airon funciona sem internet.');
+    if (!tinha) avisar(`${nome} guardado. Agora ele funciona sem internet.`);
   } catch (e) {
-    console.error(e); motor = null; versaoLigada = ''; ligando = false;
+    console.error(e); falhou = true;
+    if (soltando) await soltando;                       // a antiga já foi desligada (ou está sendo)
+    if (!soltando && antigo){ motor = antigo; versaoLigada = antes; }   // falhou ainda baixando: a antiga nem chegou a sair
+    else { motor = null; versaoLigada = ''; }
     const m = String(e && (e.name + ' ' + e.message) || e);
     aviso.textContent = !navigator.onLine && !tinha ? 'Sem internet. Para baixar o cérebro pela primeira vez é preciso internet.'
       : /quota|space|storage/i.test(m) ? 'Faltou espaço no aparelho. Tente uma versão menor.'
-      : 'Não deu para ligar. Tente de novo ou escolha uma versão menor.';
+      : `Não deu para ligar o ${nome}. Tente de novo ou escolha uma versão menor.`;
+    falhaAoLigar = { v, texto: aviso.textContent };
   }
-  ligando = false;
-  const erro = !motor ? aviso.textContent : '';
+  ligando = false; baixandoOutra = '';
+  // a troca falhou depois de desligar a versão antiga: volta pra ela, que já está guardada no aparelho
+  if (falhou && !motor && antes && antes !== v){
+    avisar(`Não deu para ligar o ${nome} neste aparelho. Voltando para o ${VERSOES[antes].nome}.`);
+    await ligar(antes);
+    falhaAoLigar ??= { v, texto: `Não deu para ligar o ${nome} neste aparelho.` };
+    pintarVision();
+    return;
+  }
+  const erro = falhou ? aviso.textContent : '';
   await pintarLigar();
-  if (erro) $('ligarAviso').textContent = erro;
+  if (erro){ if (motor) avisar(erro); else $('ligarAviso').textContent = erro; }
   pintarSelos(); pintarBotoes(); pintarVision();
   // a mensagem que esperava a Airon ligar: manda agora, ou devolve pro campo se não deu pra ligar
   const f = naFila; naFila = null;
@@ -254,6 +290,7 @@ async function escreverEm(caixa, mensagens, opcoes){
    ========================================================= */
 const IDEIAS = ['Explique por que o céu é azul', 'Me ajude a estudar frações', 'Invente uma história curta de um gato astronauta', 'Me ensine três palavras em inglês'];
 let anexo = null;      // { tipo: 'arq', nome, texto } ou { tipo: 'img', nome, cheia, mini }
+let velocidade = null; // como foi a última resposta: { porSegundo, comecou, versao }
 
 /* As boas-vindas da tela vazia mudam a cada vez. {n} vira ", Nome" (ou nada) e {ia} vira o nome da IA. */
 const SAUDACOES = [
@@ -460,6 +497,7 @@ async function enviar(texto, origem){
 
   // versão pesada demais pro aparelho: avisa uma vez só
   const porSegundo = primeiroPedaco ? pedacos / Math.max(0.5, (performance.now() - primeiroPedaco) / 1000) : 0;
+  velocidade = { porSegundo, comecou: (primeiroPedaco - inicio) / 1000, versao: versaoLigada };
   if (pedacos >= 15 && porSegundo < 4 && !dados.avisouLenta && versaoLigada !== 'pro'){
     dados.avisouLenta = true; guardar();
     const chip = document.createElement('div'); chip.className = 'lembrei';
@@ -785,9 +823,11 @@ function pintarVision(){
   const a = $('vsAviso'), ve = !!VERSOES[versaoLigada]?.ve;
   a.hidden = ve; $('vsIr').disabled = !ve || ocupada;
   if (ve) return;
-  a.textContent = `Para enxergar imagens, a Airon usa o cérebro Airon Vision (${VERSOES.vision.tamanho}, para computador forte). Ele entra no lugar da versão atual enquanto estiver ligado. `;
-  const b = document.createElement('button'); b.className = 'botao forte'; b.style.marginTop = '8px'; b.textContent = 'Ligar o Airon Vision';
-  b.onclick = async () => { if (await verGPU()) ligar('vision'); else avisar('Este navegador não consegue rodar a IA.'); };
+  if (baixandoOutra === 'vision'){ a.textContent = 'O Airon Vision está baixando. Acompanhe a barra no topo; quando terminar, a Airon troca sozinha.'; return; }
+  a.textContent = `Para enxergar imagens, a Airon usa o cérebro Airon Vision (${VERSOES.vision.tamanho}). Ele pede uns 4 GB de memória de vídeo e entra no lugar da versão atual enquanto estiver ligado. `;
+  if (falhaAoLigar?.v === 'vision') a.textContent = `O Airon Vision não conseguiu ligar neste aparelho. O mais provável é faltar memória de vídeo: ele pede uns 4 GB. A Airon voltou para a versão que você usava. `;
+  const b = document.createElement('button'); b.className = 'botao forte'; b.style.marginTop = '8px'; b.textContent = falhaAoLigar?.v === 'vision' ? 'Tentar de novo' : 'Ligar o Airon Vision';
+  b.onclick = async () => { if (!await verGPU()) return avisar('Este navegador não consegue rodar a IA.'); const p = ligar('vision'); setTimeout(pintarVision, 300); await p; };
   a.append(document.createElement('br'), b);
 }
 async function analisarImagem(){
@@ -941,7 +981,7 @@ function seguirTeste(){
 let moduloAberto = 'chat';
 function pintarSelos(){
   const v = VERSOES[versaoLigada], s = $('seloVersao');
-  s.hidden = !v && !ligando; s.textContent = ligando ? 'Ligando…' : v ? v.nome : '';
+  s.hidden = !v && !ligando; s.textContent = ligando ? 'Ligando…' : v ? v.nome + (baixandoOutra ? ' · baixando ' + VERSOES[baixandoOutra].nome : '') : '';
   $('seloRede').textContent = navigator.onLine ? 'Funciona sem internet' : 'Sem internet: funcionando';
   pintarModoPesquisa();
 }
@@ -965,7 +1005,7 @@ function abrirModulo(m){
 }
 async function pintarLigar(){
   const cartao = $('ligar');
-  if (ligando) return;
+  if (ligando || baixandoOutra) return;
   if ((motor && !trocando) || !dados.pronto){ cartao.hidden = true; return; }
   cartao.hidden = false; $('barraBaixar').hidden = true; $('ligarAviso').textContent = '';
   if (!await verGPU()){
@@ -1009,7 +1049,9 @@ function pintarAjustes(){
   $('ajVozDica').textContent = !vs.length ? 'Este aparelho não tem voz instalada para este idioma.'
     : vs.some(v => v.localService) ? 'Este aparelho tem voz que fala sem internet.' : 'As vozes deste aparelho precisam de internet para falar.';
   const v = VERSOES[versaoLigada];
-  $('ajVersaoAgora').textContent = v ? `Ligada agora: ${v.nome} (${v.tamanho}).` : 'A Airon está desligada.';
+  $('ajVersaoAgora').textContent = (v ? `Ligada agora: ${v.nome} (${v.tamanho}).` : 'A Airon está desligada.')
+    + (velocidade ? ` Última resposta com o ${VERSOES[velocidade.versao]?.nome || 'cérebro'}: começou em ${velocidade.comecou.toFixed(0)} s e escreveu ${velocidade.porSegundo.toFixed(1)} pedaços de palavra por segundo.` : '')
+    + ' Para respostas mais rápidas, use o Airon Pro: ele é o mais leve.';
 }
 
 /* ---------- Baixar Airon: instala como aplicativo no aparelho ---------- */
@@ -1142,9 +1184,9 @@ function comecar(){
   $('ajTirarFoto').onclick = () => { dados.eu.foto = ''; guardar(); pintarAjustes(); };
   $('ajRefazer').onclick = () => { $('dAjustes').close(); abrirTeste(); };
   $('dAjustes').addEventListener('close', pintarConversa);
-  $('ajTrocar').onclick = () => { if (ocupada) return; $('dAjustes').close(); trocando = true; pintarLigar(); };
+  $('ajTrocar').onclick = () => { if (ocupada || baixandoOutra) return avisar('Espere o que está em andamento terminar.'); $('dAjustes').close(); trocando = true; pintarLigar(); };
   $('ajApagar').onclick = async () => {
-    if (ocupada || ligando || !confirm('Apagar os cérebros baixados deste aparelho? Para usar a Airon de novo será preciso baixar outra vez.')) return;
+    if (ocupada || ligando || baixandoOutra || !confirm('Apagar os cérebros baixados deste aparelho? Para usar a Airon de novo será preciso baixar outra vez.')) return;
     await liberar();
     try {
       await pegarMotor();
