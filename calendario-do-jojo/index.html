@@ -15,140 +15,178 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet" />
 <style>
 /* Calendário do Jojo. Os eventos ficam nas listas lá embaixo (FIXOS, ESPECIAIS e eventosDoAno). */
-:root{--fundo:#0f1222;--cartao:#1a1e36;--cartao2:#222749;--borda:#2f3566;--texto:#f3f2ff;--fraco:#a7a9c9;--acento:#ffd166;
-  --feriado:#ff5c6c;--facultativo:#ffa23a;--ferias:#3ddc84;--comemorativo:#4ea1ff;--nerd:#b38cff;--esporte:#ff7a1a;--natureza:#2ad4e0;--mundo:#ff6ad5;--meu:#ffd166;--historia:#c08a4f;--filme:#d9dcf0}
-*{box-sizing:border-box}
+:root{--fundo:#0d1020;--cartao:#181c34;--cartao2:#21264a;--borda:#2c3263;--texto:#f5f4ff;--fraco:#a9abd0;--acento:#ffd166;
+  --feriado:#ff5c6c;--facultativo:#ffa23a;--ferias:#3ddc84;--comemorativo:#4ea1ff;--nerd:#b38cff;--esporte:#ff7a1a;--natureza:#2ad4e0;--mundo:#ff6ad5;--meu:#ffd166;--historia:#c08a4f;--filme:#d9dcf0;--t:var(--acento);--m:#e63946}
+*{box-sizing:border-box;min-width:0}
 html{color-scheme:dark}
-html,body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:hidden}
+html,body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+body{background:radial-gradient(900px 500px at 0% 30%,rgba(107,77,230,.16),transparent 70%),radial-gradient(800px 500px at 100% 70%,rgba(255,92,108,.10),transparent 70%),var(--fundo);background-attachment:fixed}
 button{font-family:inherit}
-/* topo com a estação do ano */
-.ceu{position:relative;overflow:hidden;color:#fff;background:linear-gradient(135deg,var(--c1),var(--c2));--c1:#ff9a3c;--c2:#e8356f}
-.ceu[data-e=outono]{--c1:#d9792f;--c2:#7c3a1f}.ceu[data-e=inverno]{--c1:#4d7ee8;--c2:#1d2a70}.ceu[data-e=primavera]{--c1:#ff7ac8;--c2:#6b4de6}
-.ceu .deco{position:absolute;right:-30px;bottom:-70px;font-size:260px;line-height:1;opacity:.22;pointer-events:none;transform:rotate(-12deg)}
-.topo{position:relative;max-width:1180px;margin:0 auto;padding:26px 16px 30px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:22px;align-items:center}
+button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
+
+/* ===== topo: paisagem da estação ===== */
+.ceu{position:relative;overflow:hidden;color:#fff;background:linear-gradient(180deg,var(--c1),var(--c2));--c1:#ffb347;--c2:#ff5e8a}
+.ceu[data-e=outono]{--c1:#f3a35c;--c2:#c2502c}.ceu[data-e=inverno]{--c1:#7fb2ff;--c2:#3b56c9}.ceu[data-e=primavera]{--c1:#8fd3ff;--c2:#c79bff}
+.cena{position:absolute;inset:0;pointer-events:none}
+.cena svg{width:100%;height:100%;display:block}
+.topo{position:relative;max-width:1180px;margin:0 auto;padding:28px 16px 104px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;align-items:center}
 .marca{display:flex;align-items:center;gap:14px}
-.marca img{width:64px;height:64px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
-.marca h1{margin:0;font:700 clamp(32px,4.2vw,48px)/1.05 Fredoka,sans-serif;text-shadow:0 3px 0 rgba(0,0,0,.18)}
-.marca p{margin:6px 0 0;font-size:16px;opacity:.92;max-width:420px}
-.hj{background:rgba(15,18,34,.82);backdrop-filter:blur(6px);border-radius:20px;padding:16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;box-shadow:0 14px 40px rgba(0,0,0,.25)}
-.hj .folha{width:92px;border-radius:14px;overflow:hidden;text-align:center;background:#fff;color:#1a1e36;box-shadow:0 4px 0 rgba(0,0,0,.25)}
-.hj .folha span{display:block;background:var(--feriado);color:#fff;font:600 15px Fredoka,sans-serif;padding:3px 0;text-transform:uppercase}
-.hj .folha b{display:block;font:700 46px/1.15 Fredoka,sans-serif}
-.hj .qd{font:600 20px Fredoka,sans-serif}
-.hj .evh{color:var(--fraco);font-size:15px;margin-top:2px}
+.marca img{width:68px;height:68px;filter:drop-shadow(0 8px 12px rgba(0,0,0,.3));transform:rotate(-6deg)}
+.marca h1{margin:0;font:700 clamp(34px,4.4vw,52px)/1.02 Fredoka,sans-serif;text-shadow:0 3px 0 rgba(0,0,0,.2),0 10px 30px rgba(0,0,0,.2)}
+.marca p{margin:8px 0 0;font-size:16px;max-width:420px;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.hj{background:rgba(13,16,32,.74);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.hj .folha{width:96px;border-radius:16px;overflow:hidden;text-align:center;background:#fff;color:#1a1e36;box-shadow:0 5px 0 #c9cbe0,0 10px 20px rgba(0,0,0,.3);transform:rotate(-3deg)}
+.hj .folha span{display:block;background:var(--feriado);color:#fff;font:600 15px Fredoka,sans-serif;padding:4px 0;text-transform:uppercase;letter-spacing:.5px}
+.hj .folha b{display:block;font:700 50px/1.15 Fredoka,sans-serif}
+.hj .qd{font:600 22px/1.2 Fredoka,sans-serif}
+.hj .evh{color:var(--fraco);font-size:15px;margin-top:4px}
 .contas{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.conta1{background:var(--cartao2);border:0;border-radius:14px;padding:8px 10px;color:var(--texto);cursor:pointer;text-align:left;display:flex;gap:8px;align-items:center}
-.conta1:hover{outline:2px solid var(--acento)}
-.conta1 .f{font-size:26px}
-.conta1 b{display:block;font:700 22px/1 Fredoka,sans-serif;color:var(--acento)}
-.conta1 small{display:block;font-size:13px;color:var(--fraco);line-height:1.2}
-@media(max-width:820px){.topo{grid-template-columns:minmax(0,1fr)}.marca{justify-content:center;text-align:left}}
-@media(max-width:480px){.conta1{flex-direction:column;text-align:center;gap:2px;padding:8px 4px}.conta1 .f{font-size:22px}.marca img{width:48px;height:48px}.hj .folha{width:76px}.hj .folha b{font-size:38px}}
-main{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
-.barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.conta1{background:linear-gradient(160deg,var(--cartao2),var(--cartao));border:1px solid var(--borda);border-radius:16px;padding:10px 12px;color:var(--texto);cursor:pointer;text-align:left;display:flex;gap:10px;align-items:center;transition:transform .15s}
+.conta1:hover{transform:translateY(-2px);border-color:var(--acento)}
+.conta1 .f{font-size:28px}
+.conta1 b{display:block;font:700 24px/1 Fredoka,sans-serif;color:var(--acento)}
+.conta1 small{display:block;font-size:13px;color:var(--fraco);line-height:1.25;margin-top:2px}
+@media(max-width:820px){.topo{grid-template-columns:minmax(0,1fr);padding-bottom:56px}.marca{justify-content:center}}
+@media(max-width:480px){.conta1{flex-direction:column;text-align:center;gap:2px;padding:9px 4px}.conta1 .f{font-size:22px}.conta1 b{font-size:20px}.marca img{width:52px;height:52px}.hj{padding:14px;gap:12px}.hj .folha{width:76px}.hj .folha b{font-size:38px}.hj .qd{font-size:19px}}
+
+/* ===== barra de ferramentas ===== */
+main{max-width:1180px;margin:-40px auto 0;padding:0 16px 60px;position:relative}
+.barra{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px;background:rgba(24,28,52,.92);backdrop-filter:blur(8px);border:1px solid var(--borda);border-radius:22px;padding:10px;box-shadow:0 14px 34px rgba(0,0,0,.3)}
 .nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
-.nav button,.btn{font:600 15px Fredoka,sans-serif;background:var(--cartao2);color:var(--texto);border:1px solid var(--borda);border-radius:999px;padding:8px 14px;cursor:pointer}
-.nav button:hover,.btn:hover{border-color:var(--acento)}
+.nav button,.btn{font:600 15px Fredoka,sans-serif;background:var(--cartao2);color:var(--texto);border:1px solid var(--borda);border-radius:14px;padding:9px 14px;min-height:44px;cursor:pointer;transition:transform .12s,border-color .12s}
+.nav button:hover,.btn:hover{border-color:var(--acento);transform:translateY(-1px)}
+#ant,#prox{width:44px;padding:0;background:var(--acento);color:#1a1300;border-color:var(--acento);font-size:16px}
 .btn.primario{background:var(--acento);color:#1a1300;border-color:var(--acento)}
-.nav h2{margin:0 6px;font:600 clamp(20px,4.5vw,28px) Fredoka,sans-serif;min-width:150px;text-align:center;text-transform:capitalize}
-.nav input{font:600 15px Fredoka,sans-serif;background:var(--cartao2);color:var(--texto);border:1px solid var(--borda);border-radius:10px;padding:7px 8px;width:86px}
-.busca{font:16px Nunito,sans-serif;background:var(--cartao);color:var(--texto);border:1px solid var(--borda);border-radius:999px;padding:9px 14px;min-width:0;width:100%;flex:1;max-width:360px}
-.filtros{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
-.filtros button{font:600 13px Nunito,sans-serif;background:transparent;color:var(--texto);border:1px solid var(--borda);border-radius:999px;padding:5px 11px;cursor:pointer;display:flex;align-items:center;gap:6px;opacity:.55}
-.filtros button.on{opacity:1;background:color-mix(in srgb,var(--t) 22%,var(--cartao));border-color:color-mix(in srgb,var(--t) 55%,var(--borda))}
+.nav h2{margin:0 6px;font:700 clamp(22px,4.5vw,30px) Fredoka,sans-serif;min-width:170px;text-align:center;text-transform:capitalize}
+.nav input{font:600 16px Fredoka,sans-serif;background:var(--cartao2);color:var(--texto);border:1px solid var(--borda);border-radius:14px;padding:8px;width:90px;min-height:44px}
+.busca{font:16px Nunito,sans-serif;background:var(--fundo);color:var(--texto);border:1px solid var(--borda);border-radius:14px;padding:10px 14px;min-height:44px;width:100%;flex:1;max-width:360px}
+.filtros{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.filtros button{font:700 13px Nunito,sans-serif;background:transparent;color:var(--fraco);border:1px dashed var(--borda);border-radius:999px;padding:6px 12px;cursor:pointer;display:flex;align-items:center;gap:6px;text-decoration:line-through}
+.filtros button.on{color:var(--texto);text-decoration:none;border-style:solid;background:color-mix(in srgb,var(--t) 20%,var(--cartao));border-color:color-mix(in srgb,var(--t) 60%,var(--borda))}
 .filtros .bola{width:10px;height:10px;border-radius:50%;display:inline-block}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px}
+@media(max-width:640px){.filtros{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.filtros button{flex:none}}
+
+/* ===== mês ===== */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}
 @media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.painel{position:static;max-height:none}.barra{justify-content:center}}
-.cal{background:var(--cartao);border:1px solid var(--borda);border-radius:14px;overflow:hidden;align-self:start}
-.semana{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--cartao2);border-bottom:1px solid var(--borda)}
-.semana div{text-align:center;font:600 13px Fredoka,sans-serif;padding:8px 2px;color:var(--fraco);text-transform:uppercase}
+.cal{background:var(--cartao);border:1px solid var(--borda);border-radius:24px;overflow:hidden;align-self:start;box-shadow:0 14px 34px rgba(0,0,0,.25)}
+.capa{position:relative;overflow:hidden;display:flex;gap:16px;align-items:center;padding:16px 18px;background:linear-gradient(120deg,color-mix(in srgb,var(--m) 75%,#000) 0%,color-mix(in srgb,var(--m) 35%,var(--cartao)) 100%)}
+.capa .emo{flex:none;width:64px;height:64px;border-radius:20px;display:grid;place-items:center;font-size:38px;background:rgba(255,255,255,.16);box-shadow:inset 0 -4px 0 rgba(0,0,0,.15)}
+.capa .gde{position:absolute;right:-10px;top:-30px;font-size:150px;opacity:.13;transform:rotate(14deg);pointer-events:none}
+.capa h3{margin:0;font:700 22px/1.15 Fredoka,sans-serif}
+.capa .res{margin:2px 0 8px;font-size:14px;color:rgba(255,255,255,.85)}
+.capa .dest{display:flex;flex-wrap:wrap;gap:6px}
+.capa .dest button{font:700 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:4px 10px;cursor:pointer}
+.capa .dest button:hover{background:rgba(0,0,0,.4)}
+.semana{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:12px 10px 4px}
+.semana div{text-align:center;font:700 13px Fredoka,sans-serif;padding:4px 2px;color:var(--fraco);text-transform:uppercase;letter-spacing:.5px}
 .semana div:first-child,.semana div:last-child{color:#ff9aa5}
-.dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--borda)}
-.dia{background:var(--cartao);min-height:96px;min-width:0;padding:5px 5px 4px;cursor:pointer;display:flex;flex-direction:column;gap:2px;transition:background .15s;position:relative}
-.dia:hover{background:var(--cartao2)}
-.dia.fora{opacity:.35}
-.dia.fds{background:#171a31}
+.dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:6px 10px 12px}
+.dia{background:var(--cartao2);border:1px solid transparent;border-radius:14px;min-height:100px;padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:3px;transition:transform .12s,border-color .12s,background .12s;position:relative}
+.dia:hover{border-color:color-mix(in srgb,var(--acento) 60%,transparent);transform:translateY(-1px);z-index:2}
+.dia.fora{opacity:.32}
+.dia.fds{background:#1d2142}
 .dia.fds .num{color:#ff9aa5}
-.dia.folga{background:color-mix(in srgb,var(--feriado) 16%,var(--cartao))}
-.dia.hoje{box-shadow:inset 0 0 0 2px var(--acento);background:color-mix(in srgb,var(--acento) 10%,var(--cartao))}
+.dia.folga{background:linear-gradient(160deg,color-mix(in srgb,var(--feriado) 30%,var(--cartao2)),var(--cartao2) 70%);border-color:color-mix(in srgb,var(--feriado) 50%,transparent)}
+.dia.hoje{border:2px solid var(--acento);background:linear-gradient(160deg,color-mix(in srgb,var(--acento) 22%,var(--cartao2)),var(--cartao2) 70%);box-shadow:0 0 0 4px color-mix(in srgb,var(--acento) 18%,transparent)}
 .dia.hoje .num{background:var(--acento);color:#1a1300}
-.dia.sel{outline:2px dashed var(--acento);outline-offset:-4px}
-.dia .num{font:600 14px Fredoka,sans-serif;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center}
-.dia.folga .num{box-shadow:0 0 0 2px var(--feriado) inset}
-.chip{font-size:12px;line-height:1.25;padding:2px 5px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--texto);background:color-mix(in srgb,var(--t) 26%,var(--cartao));border-left:3px solid var(--t)}
+.dia.sel{outline:2px dashed var(--acento);outline-offset:2px}
+.dia .num{font:700 15px Fredoka,sans-serif;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.dia.folga .num{background:var(--feriado);color:#fff}
+.chip{font-size:12px;line-height:1.3;padding:2px 6px;border-radius:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--texto);background:color-mix(in srgb,var(--t) 24%,var(--cartao));border-left:3px solid var(--t)}
 .chip.feriado{background:var(--t);color:#fff;font-weight:700}
-.faixa{display:block;height:18px;margin:0 -5px;padding:0 7px;font:700 11px/18px Nunito,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#10122a;background:var(--t)}
-.faixa.ini{margin-left:0;border-top-left-radius:9px;border-bottom-left-radius:9px}
-.faixa.fim{margin-right:0;border-top-right-radius:9px;border-bottom-right-radius:9px}
+.faixa{display:block;height:19px;margin:0 -13px 0 -7px;padding:0 8px;font:800 11px/19px Nunito,sans-serif;white-space:nowrap;color:#10122a;background:var(--t);position:relative;z-index:1}
+.faixa .rot{display:block;position:relative;z-index:3;width:calc(var(--n) * 100% - 14px);overflow:hidden;text-overflow:ellipsis}
+.dia:nth-child(7n) .faixa{margin-right:-7px}
+.faixa.ini{margin-left:0;border-top-left-radius:10px;border-bottom-left-radius:10px}
+.faixa.fim{margin-right:0!important;border-top-right-radius:10px;border-bottom-right-radius:10px}
 .faixa.regional{opacity:.7}
 .chip.regional{opacity:.7;background-image:repeating-linear-gradient(135deg,transparent 0 6px,rgba(0,0,0,.18) 6px 9px)}
-.fer{display:flex;align-items:center;gap:10px;background:var(--cartao2);border:1px solid var(--borda);border-left:5px solid var(--feriado);border-radius:10px;padding:7px 10px;margin:6px 0;cursor:pointer;width:100%;text-align:left;color:var(--texto);font:inherit}
+.mais{font-size:12px;color:var(--fraco);padding-left:3px;font-weight:700}
+.dia .so-fig{display:none}
+@media(max-width:640px){
+  .semana,.dias{gap:3px;padding-left:5px;padding-right:5px}
+  .dia{min-height:60px;padding:3px;border-radius:10px}
+  .dia .num{width:22px;height:22px;font-size:13px}
+  .dia .chip,.dia .mais{display:none}
+  .faixa{height:5px;font-size:0;padding:0;margin:0 -7px 1px -4px}
+  .dia:nth-child(7n) .faixa{margin-right:-4px}
+  .dia .so-fig{display:flex;flex-wrap:wrap;gap:1px;font-size:13px;line-height:1.1}
+  .capa .dest button:nth-child(n+4){display:none}
+  .capa{padding:12px}.capa .emo{width:48px;height:48px;font-size:28px;border-radius:14px}.capa h3{font-size:19px}
+}
+
+/* ===== lista de feriados ===== */
+.fer{display:flex;align-items:center;gap:10px;background:var(--cartao2);border:1px solid var(--borda);border-left:5px solid var(--feriado);border-radius:12px;padding:8px 12px;margin:6px 0;cursor:pointer;width:100%;text-align:left;color:var(--texto);font:inherit}
 .fer.fac{border-left-color:var(--facultativo)}
 .fer.passou{opacity:.45}
-.fer .fig{font-size:24px}
+.fer .fig{font-size:26px}
 .fer .dt{font:600 15px Fredoka,sans-serif}
 .fer .dica{font-size:13px;color:var(--fraco)}
 .fer .dica b{color:var(--acento)}
-.mais{font-size:11px;color:var(--fraco);padding-left:3px}
-.dia .so-fig{display:none}
-@media(max-width:640px){
-  .dia{min-height:62px;padding:3px}
-  .dia .chip,.dia .mais{display:none}
-  .faixa{height:6px;font-size:0;padding:0;margin-bottom:1px}
-  .dia .so-fig{display:flex;flex-wrap:wrap;gap:1px;font-size:13px;line-height:1.1}
-}
-.painel{background:var(--cartao);border:1px solid var(--borda);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;align-self:start;position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}
-.painel h3{margin:0;font:600 22px Fredoka,sans-serif}
-.painel .sub{color:var(--fraco);margin:-6px 0 0;font-size:14px}
+
+/* ===== painel do lado ===== */
+.painel{background:var(--cartao);border:1px solid var(--borda);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:10px;align-self:start;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;box-shadow:0 14px 34px rgba(0,0,0,.25)}
+.diahead{display:flex;gap:12px;align-items:center;margin:-16px -16px 4px;padding:16px;background:linear-gradient(150deg,color-mix(in srgb,var(--t) 38%,var(--cartao)),var(--cartao) 85%)}
+.diahead .dn{flex:none;width:62px;border-radius:14px;overflow:hidden;text-align:center;background:#fff;color:#1a1e36;box-shadow:0 4px 0 #c9cbe0}
+.diahead .dn span{display:block;background:var(--t);color:#10122a;font:700 12px Fredoka,sans-serif;text-transform:uppercase;padding:2px 0}
+.diahead .dn b{display:block;font:700 30px/1.2 Fredoka,sans-serif}
+.painel h3{margin:0;font:700 21px/1.15 Fredoka,sans-serif}
+.painel .sub{color:var(--fraco);margin:2px 0 0;font-size:14px}
 .lista{display:flex;flex-direction:column;gap:8px}
-.ev{display:flex;gap:10px;align-items:center;background:var(--cartao2);border:1px solid var(--borda);border-left-width:5px;border-radius:10px;padding:8px 10px;cursor:pointer;text-align:left;color:var(--texto);width:100%}
-.ev:hover{border-color:var(--acento)}
-.ev .fig{font-size:26px;line-height:1}
-.ev .nome{font:600 15px Fredoka,sans-serif}
+.ev{display:flex;gap:12px;align-items:center;background:var(--cartao2);border:1px solid var(--borda);border-left:5px solid var(--t);border-radius:14px;padding:9px 12px;cursor:pointer;text-align:left;color:var(--texto);width:100%;transition:transform .12s,border-color .12s}
+.ev:hover{border-color:var(--acento);transform:translateX(2px)}
+.ev .fig{font-size:24px;line-height:1;width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:12px;background:color-mix(in srgb,var(--t) 22%,var(--cartao))}
+.ev .nome{font:600 15px/1.2 Fredoka,sans-serif}
 .ev .quando{color:var(--fraco);font-size:13px}
-.vazio{color:var(--fraco);font-size:14px}
-.painel h4{margin:8px 0 0;font:600 17px Fredoka,sans-serif;color:var(--acento)}
-.form{display:flex;flex-direction:column;gap:6px}
-.form input,.form select{font:15px Nunito,sans-serif;background:var(--fundo);color:var(--texto);border:1px solid var(--borda);border-radius:8px;padding:7px 9px;width:100%}
+.vazio{color:var(--fraco);font-size:14px;background:var(--cartao2);border-radius:14px;padding:12px;text-align:center}
+.painel h4{margin:10px 0 0;font:700 17px Fredoka,sans-serif;color:var(--acento)}
+.form{display:flex;flex-direction:column;gap:8px}
+.form input,.form select{font:16px Nunito,sans-serif;background:var(--fundo);color:var(--texto);border:1px solid var(--borda);border-radius:12px;padding:9px 11px;width:100%;min-height:44px}
 .form .linha{display:flex;gap:6px}
 .form label{font-size:13px;color:var(--fraco);display:flex;align-items:center;gap:6px}
-/* visão do ano */
-.ano{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
-.mini{background:var(--cartao);border:1px solid var(--borda);border-radius:12px;padding:10px;cursor:pointer}
-.mini:hover{border-color:var(--acento)}
-.mini h3{margin:0 0 6px;font:600 17px Fredoka,sans-serif;text-transform:capitalize;text-align:center}
-.mini .g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
-.mini .d{font-size:11px;text-align:center;padding:2px 0;border-radius:4px;position:relative}
+
+/* ===== visão do ano ===== */
+.ano{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.mini{background:var(--cartao);border:1px solid var(--borda);border-radius:20px;overflow:hidden;cursor:pointer;transition:transform .12s,border-color .12s}
+.mini:hover{border-color:var(--acento);transform:translateY(-2px)}
+.mini h3{margin:0;padding:8px 12px;font:700 17px Fredoka,sans-serif;text-transform:capitalize;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(120deg,color-mix(in srgb,var(--m) 70%,#000),color-mix(in srgb,var(--m) 30%,var(--cartao)))}
+.mini .g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;padding:8px 10px 10px}
+.mini .d{font-size:11px;text-align:center;padding:2px 0;border-radius:6px;position:relative}
 .mini .d.fora{opacity:.2}
+.mini .d.fol{background:color-mix(in srgb,var(--feriado) 35%,transparent);font-weight:900}
 .mini .d.hoje{background:var(--acento);color:#1a1300;font-weight:900}
 .mini .d .p{display:flex;justify-content:center;gap:1px;height:4px}
 .mini .d .p i{width:4px;height:4px;border-radius:50%;display:block}
-/* modal */
-.fundo{position:fixed;inset:0;background:rgba(5,6,20,.75);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+
+/* ===== janelas ===== */
+.fundo{position:fixed;inset:0;background:rgba(5,6,20,.78);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
 .fundo.on{display:flex}
-.modal{background:var(--cartao);border:1px solid var(--borda);border-top:6px solid var(--acento);border-radius:16px;max-width:520px;width:100%;padding:20px;position:relative;max-height:92vh;overflow:auto}
-.modal .fechar{position:absolute;top:8px;right:10px;background:none;border:none;color:var(--fraco);font-size:26px;cursor:pointer}
-.modal .figg{font-size:64px;line-height:1;text-align:center}
-.modal h2{margin:8px 0 2px;font:700 28px/1.15 Fredoka,sans-serif;text-align:center}
+.modal{background:linear-gradient(180deg,color-mix(in srgb,var(--t) 30%,var(--cartao)) 0,var(--cartao) 170px);border:1px solid var(--borda);border-top:0!important;border-radius:26px;max-width:540px;width:100%;padding:24px 22px 20px;position:relative;max-height:92vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.modal .fechar{position:absolute;top:10px;right:12px;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.25);border:none;color:#fff;font-size:24px;cursor:pointer}
+.modal .figg{font-size:56px;line-height:1;width:100px;height:100px;margin:0 auto;display:grid;place-items:center;border-radius:30px;background:color-mix(in srgb,var(--t) 35%,var(--cartao2));box-shadow:inset 0 -6px 0 rgba(0,0,0,.15),0 10px 24px rgba(0,0,0,.25);transform:rotate(-4deg)}
+.modal h2{margin:14px 0 2px;font:700 30px/1.12 Fredoka,sans-serif;text-align:center}
+.modal h3{font:700 19px Fredoka,sans-serif}
 .modal .data{text-align:center;color:var(--fraco);font-size:14px}
-.modal .conta{text-align:center;font:600 20px Fredoka,sans-serif;margin:10px 0;color:var(--acento)}
-.modal p{margin:8px 0}
-.tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;border-radius:999px;padding:3px 10px;background:var(--cartao2);border:1px solid var(--borda)}
-.modal .opcao{display:flex;align-items:center;gap:10px;background:var(--cartao2);border:1px solid var(--borda);border-radius:10px;padding:10px 12px;margin:8px 0}
-.modal .opcao select{font:15px Nunito,sans-serif;background:var(--fundo);color:var(--texto);border:1px solid var(--borda);border-radius:8px;padding:6px 8px}
+.modal .conta{text-align:center;font:700 22px Fredoka,sans-serif;margin:12px auto;color:#1a1300;background:var(--acento);border-radius:999px;padding:6px 16px;width:max-content;max-width:100%}
+.modal p{margin:10px 0}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;border-radius:999px;padding:4px 12px;background:var(--cartao2);border:1px solid var(--borda)}
+.modal .opcao{display:flex;align-items:center;gap:10px;background:var(--cartao2);border:1px solid var(--borda);border-radius:14px;padding:10px 12px;margin:8px 0}
+.modal .opcao select{font:16px Nunito,sans-serif;background:var(--fundo);color:var(--texto);border:1px solid var(--borda);border-radius:10px;padding:6px 8px}
 .modal .opcao input[type=checkbox]{width:22px;height:22px}
 .modal ol{padding-left:22px}
-.modal .botoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;justify-content:center}
-.aviso{text-align:center;color:var(--fraco);font-size:13px;margin-top:20px}
+.modal .botoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;justify-content:center}
+.aviso{text-align:center;color:var(--fraco);font-size:13px;margin-top:24px}
 .aviso a{color:var(--acento)}
 canvas.confete{position:fixed;inset:0;pointer-events:none;z-index:30}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--acento);color:#1a1300;font:600 18px Fredoka,sans-serif;padding:10px 18px;border-radius:999px;opacity:0;transition:opacity .25s;z-index:40;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--acento);color:#1a1300;font:600 18px Fredoka,sans-serif;padding:10px 18px;border-radius:999px;opacity:0;transition:opacity .25s;z-index:40;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header class="ceu" id="ceu">
-  <span class="deco" id="deco" aria-hidden="true">☀️</span>
+  <div class="cena" id="cena" aria-hidden="true"></div>
   <div class="topo">
     <div class="marca">
       <img src="icone.svg" alt="" />
@@ -786,13 +824,64 @@ function render(){
   painel();
   if (typeof mandarAgenda === 'function') try { mandarAgenda(); } catch(e) {}
 }
+// cor e desenho de cada mês
+const MES_VIS = [['#ff8a3d','🎆'],['#c86bff','🎭'],['#2fbf71','🍀'],['#ff77b7','🐰'],['#ff5fa2','💐'],['#ff7a1a','🔥'],['#4ea1ff','🪁'],['#f2b134','🎂'],['#36c486','🌸'],['#ff8f1f','🎃'],['#22b8cf','🏁'],['#e63946','🎄']];
+// paisagem desenhada do topo, uma pra cada estação
+function cena(e){
+  const C = {
+    verao:    {sol:'#fff4b8', longe:'rgba(255,255,255,.28)', meio:'#1fa5d8', meio2:'#1786c2', perto:'#ffd38a', perto2:'#f2b65f'},
+    outono:   {sol:'#ffe2a8', longe:'rgba(255,230,200,.35)', meio:'#d06a2e', meio2:'#a94e22', perto:'#7a3418', perto2:'#5e2712'},
+    inverno:  {sol:'#f4f7ff', longe:'rgba(220,235,255,.35)', meio:'#3f63c9', meio2:'#2f4ea8', perto:'#e9f1ff', perto2:'#c9d8f5'},
+    primavera:{sol:'#fff6c2', longe:'rgba(255,255,255,.35)', meio:'#55c785', meio2:'#3fae6c', perto:'#2f9e5d', perto2:'#24834c'}
+  }[e];
+  const nuvem = (x,y,k) => `<g transform="translate(${x} ${y}) scale(${k})" fill="#fff" opacity=".75"><ellipse cx="0" cy="0" rx="46" ry="18"/><circle cx="-16" cy="-12" r="20"/><circle cx="14" cy="-18" r="24"/></g>`;
+  let props = '';
+  if (e==='verao') {
+    props = `<g stroke="#fff" stroke-width="3" fill="none" opacity=".6" stroke-linecap="round">${[[120,236],[380,246],[640,238],[880,250]].map(([x,y])=>`<path d="M${x} ${y} q15 -8 30 0 t30 0"/>`).join('')}</g>
+      <g transform="translate(1065 300)"><path d="M0 0 C10 -60 4 -120 22 -170" stroke="#8a5a2b" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M0 0 C10 -60 4 -120 22 -170" stroke="#a8743d" stroke-width="5" fill="none" stroke-dasharray="6 9"/>
+        <g transform="translate(22 -170)" fill="#2fa35a">${[-160,-115,-60,-15,30].map(r=>`<path transform="rotate(${r})" d="M0 0 Q45 -22 92 6 Q45 -4 0 0Z"/>`).join('')}</g><circle cx="16" cy="-162" r="8" fill="#6b4220"/><circle cx="30" cy="-160" r="8" fill="#5a3518"/></g>
+      <g transform="translate(905 292)"><path d="M0 0 L8 -96" stroke="#fff" stroke-width="5"/><path d="M-52 -78 Q8 -140 68 -78 Z" fill="#ff5c6c"/><path d="M-52 -78 Q-22 -96 8 -78 Q38 -96 68 -78" fill="#fff" opacity=".85"/><ellipse cx="0" cy="4" rx="46" ry="6" fill="#000" opacity=".12"/></g>`;
+  } else if (e==='outono') {
+    const arv = (x,k,c) => `<g transform="translate(${x} 300) scale(${k})"><rect x="-7" y="-70" width="14" height="70" rx="5" fill="#5a2d14"/><circle cx="0" cy="-96" r="46" fill="${c}"/><circle cx="-24" cy="-80" r="30" fill="${c}"/><circle cx="24" cy="-80" r="30" fill="${c}"/><circle cx="-12" cy="-110" r="20" fill="#fff" opacity=".12"/></g>`;
+    props = arv(860,1,'#e8742a') + arv(960,1.25,'#c94a1d') + arv(1110,1.05,'#f2b134') + arv(640,.8,'#d9632a') +
+      [[700,80],[820,140],[1000,60],[1150,150],[560,170],[1040,200]].map(([x,y],i)=>`<ellipse cx="${x}" cy="${y}" rx="9" ry="5" transform="rotate(${i*40} ${x} ${y})" fill="${['#f2b134','#e8742a','#c94a1d'][i%3]}"/>`).join('');
+  } else if (e==='inverno') {
+    const pin = (x,k) => `<g transform="translate(${x} 300) scale(${k})"><rect x="-6" y="-24" width="12" height="24" fill="#4b2f1c"/><path d="M0 -150 L44 -60 L-44 -60Z M0 -110 L54 -24 L-54 -24Z" fill="#1d3f8f"/><path d="M0 -150 L16 -118 L-16 -118Z M0 -110 L20 -78 L-20 -78Z" fill="#fff"/></g>`;
+    props = pin(880,1) + pin(980,1.3) + pin(1120,1.1) + pin(660,.8) +
+      Array.from({length:26},(_,i)=>`<circle cx="${(i*197)%1200}" cy="${20+(i*83)%240}" r="${2+(i%3)}" fill="#fff" opacity=".8"/>`).join('');
+  } else {
+    const arv = (x,k) => `<g transform="translate(${x} 300) scale(${k})"><rect x="-6" y="-64" width="12" height="64" rx="5" fill="#6b4220"/><circle cx="0" cy="-90" r="42" fill="#ffb3d9"/><circle cx="-26" cy="-74" r="26" fill="#ff8cc6"/><circle cx="26" cy="-74" r="26" fill="#ffc8e4"/></g>`;
+    props = arv(900,1.1) + arv(1090,1.3) + arv(680,.8) +
+      Array.from({length:22},(_,i)=>`<circle cx="${560+(i*53)%640}" cy="${284+(i*7)%22}" r="6" fill="${['#ff5fa2','#ffd166','#fff','#c86bff'][i%4]}"/>`).join('') +
+      [[760,120],[1010,90]].map(([x,y])=>`<g transform="translate(${x} ${y})"><ellipse cx="-8" cy="0" rx="9" ry="13" fill="#ffd166" transform="rotate(-25)"/><ellipse cx="8" cy="0" rx="9" ry="13" fill="#ff8a3d" transform="rotate(25)"/><rect x="-1.5" y="-10" width="3" height="20" rx="1.5" fill="#3b2a1a"/></g>`).join('');
+  }
+  return `<svg viewBox="0 0 1200 320" preserveAspectRatio="xMidYMax slice">
+    <circle cx="1010" cy="96" r="96" fill="${C.sol}" opacity=".25"/><circle cx="1010" cy="96" r="56" fill="${C.sol}"/>
+    ${e!=='inverno' ? nuvem(260,70,1)+nuvem(720,46,.8)+nuvem(1150,150,.7) : ''}
+    <path d="M0 220 Q150 160 330 205 T700 190 T1200 185 V320 H0Z" fill="${C.longe}"/>
+    <path d="M0 252 Q260 222 520 250 T1200 238 V320 H0Z" fill="${C.meio}"/><path d="M0 272 Q300 250 620 270 T1200 262 V320 H0Z" fill="${C.meio2}" opacity=".6"/>
+    <path d="M0 296 Q300 276 600 292 T1200 286 V320 H0Z" fill="${C.perto}"/><path d="M0 310 Q320 298 640 308 T1200 304 V320 H0Z" fill="${C.perto2}"/>
+    ${props}
+  </svg>`;
+}
+function capaMes(){
+  const [cor, emo] = MES_VIS[mes-1];
+  const evs = []; for (let d = data(ano,mes,1); d.getMonth()===mes-1; d = mais(d,1)) eventosDoDia(d).forEach(e => { if (chave(e.inicio)===chave(d) || d.getDate()===1) evs.push(e); });
+  const unicos = [...new Map(evs.map(e => [e.id,e])).values()];
+  const fer = unicos.filter(e => ehFolga(e) && e.inicio.getMonth()===mes-1);
+  const dest = unicos.filter(e => ['feriado','facultativo','meu','ferias','filme','esporte'].includes(e.tipo) && !REGIONAIS.has(e.nome) && e.nome!=='Dia de ponte').slice(0,6);
+  return `<div class="capa" style="--m:${cor}"><span class="gde">${emo}</span><span class="emo">${emo}</span><div>
+    <h3>${MESES[mes-1][0].toUpperCase()+MESES[mes-1].slice(1)} de ${ano}</h3>
+    <p class="res">${fer.length ? fer.length+(fer.length>1?' feriados':' feriado') : 'Nenhum feriado'} · ${unicos.length} eventos no mês</p>
+    <div class="dest">${dest.map(e => `<button data-id="${e.id}">${e.fig} ${e.inicio.getMonth()===mes-1?e.inicio.getDate()+' ':''}${e.nome}</button>`).join('')}</div></div></div>`;
+}
 function topo(){
   const evsHoje = (indice(hoje.getFullYear())[chave(hoje)] || []).filter(e => !REGIONAIS.has(e.nome));
   const est = ['verão','outono','inverno','primavera'].map(n => eventosDoAno(hoje.getFullYear()).find(e => e.nome==='Começa o '+n || e.nome==='Começa a '+n));
   let estacao = 'verão'; est.forEach(e => { if (e && e.inicio <= hoje) estacao = e.nome.split(' ').pop(); });
   if (est[0] && hoje >= est[0].inicio) estacao = 'verão';
   const chaveE = {'verão':'verao','outono':'outono','inverno':'inverno','primavera':'primavera'}[estacao];
-  $('#ceu').dataset.e = chaveE; $('#deco').textContent = {verao:'☀️',outono:'🍂',inverno:'❄️',primavera:'🌸'}[chaveE];
+  if ($('#ceu').dataset.e !== chaveE || !$('#cena').firstChild) { $('#ceu').dataset.e = chaveE; $('#cena').innerHTML = cena(chaveE); }
   const futuros = [hoje.getFullYear(), hoje.getFullYear()+1].flatMap(y => eventosDoAno(y));
   const prox = (teste) => futuros.filter(e => e.inicio > hoje && teste(e)).sort((a,b)=>a.inicio-b.inicio)[0];
   const dias = e => Math.round((e.inicio - hoje)/86400000);
@@ -811,7 +900,7 @@ function topo(){
 function renderMes(){
   const cal = $('#calendario'); cal.className = 'cal';
   const primeiro = data(ano,mes,1), ini = mais(primeiro, -primeiro.getDay());
-  let html = '<div class="semana">'+['dom','seg','ter','qua','qui','sex','sáb'].map(d=>`<div>${d}</div>`).join('')+'</div><div class="dias">';
+  let html = capaMes() + '<div class="semana">'+['dom','seg','ter','qua','qui','sex','sáb'].map(d=>`<div>${d}</div>`).join('')+'</div><div class="dias">';
   let antes = new Set();
   for (let i=0;i<42;i++){
     const d = mais(ini,i); if (i===35 && d.getMonth()!==mes-1) break;
@@ -822,7 +911,8 @@ function renderMes(){
     html += `<div class="${cls}" data-k="${chave(d)}"><span class="num">${d.getDate()}</span>`;
     const faixas = evs.filter(e => e.fim > e.inicio).slice(0,2), pont = evs.filter(e => !(e.fim > e.inicio));
     html += faixas.map(e => { const ini = chave(e.inicio)===chave(d), fim = chave(e.fim)===chave(d), rotulo = ini || d.getDay()===0 || d.getDate()===1 || !antes.has(e.id);
-      return `<span class="faixa${ini?' ini':''}${fim?' fim':''}${REGIONAIS.has(e.nome)?' regional':''}" style="--t:var(--${e.tipo})" title="${e.nome}">${rotulo ? e.fig+' '+e.nome : '&nbsp;'}</span>`; }).join('');
+      const n = Math.min(Math.round((e.fim - d)/86400000), 6 - d.getDay()) + 1;
+      return `<span class="faixa${ini?' ini':''}${fim?' fim':''}${REGIONAIS.has(e.nome)?' regional':''}" style="--t:var(--${e.tipo});--n:${n}" title="${e.nome}">${rotulo ? `<span class="rot">${e.fig} ${e.nome}</span>` : '&nbsp;'}</span>`; }).join('');
     antes = new Set(faixas.map(e => e.id));
     const cabe = 4 - faixas.length;
     html += pont.slice(0,cabe).map(e => `<span class="chip ${e.tipo}${REGIONAIS.has(e.nome)?' regional':''}" style="--t:var(--${e.tipo})" title="${e.nome}">${fav.includes(e.id)?'⭐':e.fig} ${e.nome}</span>`).join('');
@@ -831,6 +921,7 @@ function renderMes(){
     html += `<span class="so-fig">${pont.slice(0,6).map(e=>e.fig).join('')}</span></div>`;
   }
   cal.innerHTML = html+'</div>';
+  cal.querySelectorAll('.capa .dest button').forEach(b => b.onclick = ev => { ev.stopPropagation(); abrir(b.dataset.id); });
   cal.querySelectorAll('.dia').forEach(el => el.onclick = () => { sel = deChave(el.dataset.k); if (sel.getMonth()!==mes-1){ mes = sel.getMonth()+1; ano = sel.getFullYear(); } render(); if (innerWidth <= 900) abrirDia(sel); });
 }
 function renderAno(){
@@ -841,8 +932,8 @@ function renderAno(){
     for (let k=0;k<42;k++){ const d = mais(ini,k); if (k===35 && d.getMonth()!==i) break;
       const evs = d.getMonth()===i ? eventosDoDia(d) : [];
       const tipos = [...new Set(evs.map(e=>e.tipo))].slice(0,3);
-      g += `<div class="d ${d.getMonth()!==i?'fora':''} ${chave(d)===chave(hoje)?'hoje':''}">${d.getDate()}<span class="p">${tipos.map(t=>`<i style="background:var(--${t})"></i>`).join('')}</span></div>`; }
-    return `<div class="mini" data-m="${m}"><h3>${nome}</h3><div class="g">${g}</div></div>`;
+      g += `<div class="d ${d.getMonth()!==i?'fora':''} ${chave(d)===chave(hoje)?'hoje':''} ${evs.some(ehFolga)?'fol':''}">${d.getDate()}<span class="p">${tipos.map(t=>`<i style="background:var(--${t})"></i>`).join('')}</span></div>`; }
+    return `<div class="mini" data-m="${m}" style="--m:${MES_VIS[i][0]}"><h3>${nome}<span>${MES_VIS[i][1]}</span></h3><div class="g">${g}</div></div>`;
   }).join('');
   cal.querySelectorAll('.mini').forEach(el => el.onclick = () => { mes = +el.dataset.m; sel = data(ano,mes,1); modoAno = false; render(); });
 }
@@ -857,7 +948,7 @@ function quando(ev){
 }
 function cartaoEv(ev, mostrarData){
   const txt = mostrarData ? ev.inicio.getDate()+' de '+MESES[ev.inicio.getMonth()]+(ev.inicio.getFullYear()!==ano?' de '+ev.inicio.getFullYear():'')+' · ' : '';
-  return `<button class="ev" data-id="${ev.id}" style="border-left-color:var(--${ev.tipo})"><span class="fig">${ev.fig}</span><span><div class="nome">${ev.nome}</div><div class="quando">${txt}${quando(ev)}</div></span></button>`;
+  return `<button class="ev" data-id="${ev.id}" style="--t:var(--${ev.tipo})"><span class="fig">${ev.fig}</span><span><div class="nome">${ev.nome}</div><div class="quando">${txt}${quando(ev)}</div></span></button>`;
 }
 function painel(){
   const p = $('#painel'); const termo = $('#busca').value.trim().toLowerCase();
@@ -869,7 +960,7 @@ function painel(){
     html += `<h3>🔍 "${$('#busca').value.trim()}"</h3><p class="sub">${achados.length} resultado(s)</p><div class="lista">${achados.slice(0,40).map(e=>cartaoEv(e,true)).join('') || '<p class="vazio">Nada encontrado.</p>'}</div>`;
   } else {
     const evs = eventosDoDia(sel);
-    html += `<h3>${DIAS[sel.getDay()]}, ${sel.getDate()} de ${MESES[sel.getMonth()]}</h3><p class="sub">${chave(sel)===chave(hoje)?'Hoje · ':''}${evs.length} evento(s) nesse dia</p>`;
+    html += `<div class="diahead" style="--t:var(--${evs[0] ? evs[0].tipo : 'acento'})"><div class="dn"><span>${MESES[sel.getMonth()].slice(0,3)}</span><b>${sel.getDate()}</b></div><div><h3>${DIAS[sel.getDay()]}${sel.getDay()%6?'-feira':''}</h3><p class="sub">${chave(sel)===chave(hoje)?'Hoje · ':''}${evs.length ? evs.length+(evs.length>1?' eventos':' evento') : 'nenhum evento'} · ${sel.getFullYear()}</p></div></div>`;
     html += `<div class="lista">${evs.map(e=>cartaoEv(e,false)).join('') || '<p class="vazio">Dia normal, sem nada especial. Que tal criar um evento seu aqui embaixo?</p>'}</div>`;
     const prox = []; [ano, ano+1].forEach(y => eventosDoAno(y).forEach(ev => { if (ev.inicio > hoje && filtroOn[ev.tipo] && !REGIONAIS.has(ev.nome)) prox.push(ev); }));
     prox.sort((a,b)=>a.inicio-b.inicio);
@@ -908,7 +999,7 @@ function abrir(id){
   const g = d => chave(d).replace(/-/g,'');
   const gcal = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(ev.fig+' '+ev.nome)}&dates=${g(ev.inicio)}/${g(mais(ev.fim,1))}&details=${encodeURIComponent(ev.desc)}`;
   const outros = eventosDoDia(ev.inicio).filter(e => e.id!==ev.id);
-  $('#modal').style.borderTopColor = `var(--${ev.tipo})`;
+  $('#modal').style.setProperty('--t', `var(--${ev.tipo})`);
   $('#modal').innerHTML = `<button class="fechar" id="fechar">×</button><div class="figg">${ev.fig}</div><h2>${ev.nome}</h2><p class="data">${dataTxt}</p>
     <div class="conta">${quando(ev)}</div><p style="text-align:center"><span class="tag"><i class="bola" style="width:10px;height:10px;border-radius:50%;display:inline-block;background:var(--${ev.tipo})"></i>${t.fig} ${t.nome}${ev.tipo==='feriado'?(REGIONAIS.has(ev.nome)?' · só em alguns lugares':' · sem aula e sem trabalho'):''}</span></p>
     <p>${ev.desc}</p>
@@ -933,13 +1024,13 @@ function abrir(id){
 }
 function abrirDia(d){
   const evs = eventosDoDia(d);
-  $('#modal').style.borderTopColor = 'var(--acento)';
+  $('#modal').style.setProperty('--t', 'var(--acento)');
   $('#modal').innerHTML = `<button class="fechar" id="fechar">×</button><h2>${d.getDate()} de ${MESES[d.getMonth()]}</h2><p class="data">${DIAS[d.getDay()]} · ${evs.length} evento(s)</p>
     <div class="lista" style="margin-top:10px">${evs.map(e=>cartaoEv(e,false)).join('') || '<p class="vazio">Dia normal, sem nada especial. Cria um evento seu no painel lá embaixo!</p>'}</div>`;
   $('#fundo').classList.add('on'); $('#fechar').onclick = fechar;
   $('#modal').querySelectorAll('.ev').forEach(b => b.onclick = () => abrir(b.dataset.id));
 }
-function fechar(){ $('#fundo').classList.remove('on'); }
+function fechar(){ $('#fundo').classList.remove('on'); $('#modal').style.setProperty('--t','var(--acento)'); }
 $('#fundo').onclick = e => { if (e.target.id==='fundo') fechar(); };
 document.addEventListener('keydown', e => { if (e.key==='Escape') fechar(); else if (!$('#fundo').classList.contains('on') && document.activeElement.tagName!=='INPUT') { if (e.key==='ArrowLeft') $('#ant').click(); if (e.key==='ArrowRight') $('#prox').click(); } });
 
@@ -970,7 +1061,7 @@ if (ehIOS && !instalado()) $('#instalar').hidden = false;
 addEventListener('appinstalled', () => { $('#instalar').hidden = true; toast('App instalado! 📲'); });
 $('#instalar').onclick = async () => {
   if (promptInstalar) { promptInstalar.prompt(); const r = await promptInstalar.userChoice; promptInstalar = null; if (r.outcome === 'accepted') $('#instalar').hidden = true; return; }
-  $('#modal').style.borderTopColor = 'var(--acento)';
+  $('#modal').style.setProperty('--t', 'var(--acento)');
   $('#modal').innerHTML = `<button class="fechar" id="fechar">×</button><div class="figg">📲</div><h2>Instalar o app</h2>
     ${ehIOS ? '<p>No iPhone ou iPad, no Safari:</p><ol><li>Toca no botão <b>Compartilhar</b> (o quadrado com a seta pra cima).</li><li>Escolhe <b>Adicionar à Tela de Início</b>.</li><li>Toca em <b>Adicionar</b>. Pronto, vira um app!</li></ol>'
       : '<p>No Chrome (celular ou computador): abre o menu <b>⋮</b> e escolhe <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</p>'}`;
@@ -1026,7 +1117,7 @@ async function ligarAvisos(quer){
 function abrirAvisos(){
   const c = cfgAvisos(), perm = ('Notification' in window) ? Notification.permission : 'nenhum';
   const proximos = agendaFutura(120).slice(0, 4);
-  $('#modal').style.borderTopColor = 'var(--acento)';
+  $('#modal').style.setProperty('--t', 'var(--acento)');
   $('#modal').innerHTML = `<button class="fechar" id="fechar">×</button><div class="figg">🔔</div><h2>Avisos</h2>
     <p class="data">O app te avisa quando chega o dia de um evento${perm === 'denied' ? '. <b style="color:var(--feriado)">Os avisos estão bloqueados no navegador: libera nas configurações do site.</b>' : '.'}</p>
     <label class="opcao"><input type="checkbox" id="avLigado" ${c.ligado && perm === 'granted' ? 'checked' : ''} /> <b>Avisar quando o dia chegar</b></label>
@@ -1070,7 +1161,7 @@ function abrirFeriados(){
   const dds = nac.filter(e => e.tipo==='feriado' && (e.inicio.getDay()===1 || e.inicio.getDay()===5)).length;
   const pontes = nac.filter(e => e.tipo==='feriado' && (e.inicio.getDay()===2 || e.inicio.getDay()===4)).length;
   const linha = (e, dica) => `<button class="fer ${e.tipo==='facultativo'?'fac':''} ${e.inicio<hoje?'passou':''}" data-id="${e.id}"><span class="fig">${e.fig}</span><span><div class="dt">${e.inicio.getDate()}/${String(e.inicio.getMonth()+1).padStart(2,'0')} · ${DIAS[e.inicio.getDay()]} · ${e.nome}</div><div class="dica">${dica}</div></span></button>`;
-  $('#modal').style.borderTopColor = 'var(--feriado)';
+  $('#modal').style.setProperty('--t', 'var(--feriado)');
   $('#modal').innerHTML = `<button class="fechar" id="fechar">×</button><div class="figg">🎉</div><h2>Feriados de ${ano}</h2>
     <p class="data">${util} feriados nacionais em dia de semana · ${dds} feriadões de 3 dias · ${pontes} pontes</p>
     <p class="data" style="font-size:13px"><span style="color:var(--feriado)">■</span> feriado &nbsp; <span style="color:var(--facultativo)">■</span> ponto facultativo (depende da escola e do trabalho)</p>
