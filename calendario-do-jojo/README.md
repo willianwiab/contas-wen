@@ -15,7 +15,11 @@ Um calendário com **tudo mesmo**: feriados nacionais e de estados, pontos facul
 - **📲 Instalar**: vira um app na tela inicial (Android, iPhone e computador) e funciona sem internet.
 - **🌦️ Tempo**: mostra a temperatura agora em graus Celsius, máxima e mínima, chance de chuva e se vai chover, no topo, nos próximos 16 dias do calendário e no painel do dia. Clique pra ver a previsão completa e trocar a cidade (procura pelo nome ou usa a localização do aparelho). A previsão vem do [Open-Meteo](https://open-meteo.com), grátis e sem cadastro; a cidade padrão é São Paulo.
 - **🎮 Diversão**: quiz "em que mês é?" com recorde, sorteio de brincadeiras (só de dentro de casa quando vai chover), dia surpresa e confete. No painel dá pra marcar como foi o dia com uma carinha, que aparece no calendário. Em dias especiais (Natal, aniversário do Jojo, Halloween, Páscoa…) caem emojis no topo, e clicar no ícone dá um oi.
-- **🏅 Conquistas e mais diversão**: 20 medalhas pra desbloquear, 🔥 sequência de dias seguidos abrindo o calendário, 🥚 um ovo secreto escondido num dia de cada mês (clique nos dias pra achar), 🃏 jogo da memória com os emojis do mês e 📊 o ano e o Jojo em números (dias vividos, idade, quanto falta pro aniversário e pro fim do ano).
+- **🏅 Conquistas e mais diversão**: 28 medalhas pra desbloquear, 🔥 sequência de dias seguidos abrindo o calendário, 🥚 um ovo secreto escondido num dia de cada mês (clique nos dias pra achar), 🃏 jogo da memória com os emojis do mês e 📊 o ano e o Jojo em números (dias vividos, idade, quanto falta pro aniversário e pro fim do ano).
+- **🎯 Missões do dia**: checklist de rotina (escovar os dentes, arrumar a cama, lição, leitura, água e brincar). Completou tudo, ganha uma ⭐ no dia do calendário.
+- **💡 Curiosidade do dia**: um fato divertido diferente a cada dia, no painel.
+- **🐣 Bichinho virtual**: dê comida, brinque e dê banho; ele evolui de ovo até dragão 🐉. Dá pra mudar o nome.
+- **⭕ Jogo da velha, 🔤 forca e ✊ pedra, papel, tesoura** contra o computador, com sons (dá pra desligar no 🎮 Diversão).
 - **🔔 Avisos**: pede permissão e avisa quando chega o dia de um evento (feriados, férias, filmes, esporte, seus eventos e favoritos, ou tudo). No Chrome do Android o app checa sozinho de vez em quando, mesmo fechado; no iPhone e no computador o aviso aparece quando você abre o app.
 
 ## Como funciona
