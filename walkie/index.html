@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Walkie-talkie</title>
+<meta name="claude:search" content="Um walkie-talkie de verdade no navegador: segure o botão grande, fale, e a mensagem chega em quem estiver no mesmo canal, que ouve em voz alta. Tem 9 canais, nome de quem fala, chiado de rádio e tela verde de LCD. Parece um rádio comunicador amarelo com antena.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=VT323&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#1f6f8b,#0c2630);--ink:#fff;--body:#ffc21a;--dark:#2b2b2b;--lcd:#b8d98a;--lcdink:#1d2b12;--red:#e63b2e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:24px 16px 40px}
+h1{font:400 clamp(28px,6vw,44px)/1.05 "Russo One",sans-serif;margin:0 0 4px;text-align:center}
+.sub{margin:0 0 26px;text-align:center;opacity:.85;max-width:34em}
+.radio{position:relative;width:min(360px,100%);margin-top:70px}
+.antena{position:absolute;right:46px;top:-86px;width:22px;height:110px;background:var(--dark);border-radius:11px 11px 4px 4px}
+.antena::before{content:"";position:absolute;top:-8px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--red)}
+.knob{position:absolute;left:50px;top:-26px;width:44px;height:36px;background:var(--dark);border-radius:8px 8px 0 0}
+.caixa{background:var(--body);border-radius:38px;padding:24px 22px 28px;box-shadow:inset -8px -10px 0 rgba(0,0,0,.18),0 20px 40px rgba(0,0,0,.35);color:var(--dark)}
+.luz{width:14px;height:14px;border-radius:50%;background:#555;display:inline-block;vertical-align:middle;margin-right:6px;transition:background .15s}
+.luz.tx{background:var(--red);box-shadow:0 0 12px var(--red)}
+.luz.rx{background:#3fe36b;box-shadow:0 0 12px #3fe36b}
+.topo{display:flex;justify-content:space-between;align-items:center;font:700 13px Inter;margin-bottom:12px}
+.lcd{background:var(--lcd);color:var(--lcdink);border-radius:12px;border:6px solid var(--dark);padding:10px 12px;font:22px/1.15 VT323,monospace;min-height:150px;display:flex;flex-direction:column;gap:6px}
+.lcd .l1{display:flex;justify-content:space-between;font-size:26px}
+.lcd .msg{flex:1;overflow-wrap:anywhere;max-height:120px;overflow-y:auto}
+.lcd .quem{font-size:18px;opacity:.8}
+.canais{display:flex;align-items:center;justify-content:space-between;margin:16px 0 10px;gap:10px}
+.canais button{width:52px;height:52px;border-radius:50%;border:0;background:var(--dark);color:#fff;font:700 24px Inter;cursor:pointer}
+.canais .num{font:400 20px "Russo One";text-align:center}
+.grade{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:8px 0 18px}
+.grade span{height:8px;border-radius:4px;background:rgba(0,0,0,.25)}
+#ptt{display:block;width:100%;height:120px;border-radius:26px;border:0;background:var(--red);color:#fff;font:400 26px "Russo One";cursor:pointer;box-shadow:0 8px 0 #9b2118;touch-action:none;user-select:none;-webkit-user-select:none}
+#ptt.on{transform:translateY(6px);box-shadow:0 2px 0 #9b2118;background:#ff5143}
+#ptt:disabled{opacity:.6}
+label{font:700 13px Inter;display:block;margin:14px 0 4px}
+input{width:100%;font:16px Inter;padding:10px 12px;border-radius:12px;border:3px solid var(--dark);background:#fff;color:#222;min-height:44px}
+.digita{display:flex;gap:8px}
+.digita button{flex:none;border:0;border-radius:12px;background:var(--dark);color:#fff;font:700 15px Inter;padding:0 16px;min-height:44px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.status{margin-top:12px;font:700 13px Inter;text-align:center}
+.como{max-width:34em;margin-top:30px;background:rgba(0,0,0,.2);border-radius:18px;padding:16px 20px}
+.como h2{font:400 22px "Russo One";margin:0 0 8px}
+.como ol{margin:0;padding-left:20px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<h1>Walkie-talkie</h1>
+<p class="sub">Abra esta página em dois aparelhos, escolham o mesmo canal, segure o botão vermelho e fale. Câmbio!</p>
+
+<div class="radio">
+  <div class="antena"></div><div class="knob"></div>
+  <div class="caixa">
+    <div class="topo"><span><i class="luz" id="luz"></i><span id="estado">Ligando…</span></span><span id="gente">0 no canal</span></div>
+    <div class="lcd">
+      <div class="l1"><span>CANAL <b id="lcdCh">1</b></span><span id="sinal">▂▄▆</span></div>
+      <div class="quem" id="quem">—</div>
+      <div class="msg" id="msg">Aguardando mensagem…</div>
+    </div>
+    <div class="canais">
+      <button id="menos" aria-label="Canal anterior">−</button>
+      <div class="num">Canal <span id="ch">1</span></div>
+      <button id="mais" aria-label="Próximo canal">+</button>
+    </div>
+    <div class="grade"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <button id="ptt">SEGURE E FALE</button>
+    <label for="nome">Seu nome no rádio</label>
+    <input id="nome" maxlength="20" placeholder="Ex.: Jojo">
+    <label for="texto">Ou digite a mensagem</label>
+    <div class="digita"><input id="texto" maxlength="300" placeholder="Escreva e aperte Enviar"><button id="enviar">Enviar</button></div>
+    <div class="status" id="status"></div>
+  </div>
+</div>
+
+<div class="como">
+  <h2>Como usar</h2>
+  <ol>
+    <li>Abra este mesmo link em outro celular ou computador (entrando com a mesma conta, ou com alguém que você convidou como editor).</li>
+    <li>Coloquem os dois no mesmo canal (1 a 9).</li>
+    <li>Segure o botão vermelho, fale, e solte. O outro rádio faz o chiado e fala a sua mensagem em voz alta.</li>
+    <li>O microfone funciona no Chrome ou no app do Claude no computador. Se não aparecer, use a caixa de digitar.</li>
+  </ol>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+let ch=1,room=null,sala=null,dit=null,tts=null,ac=null,falando=false,finais=[],parcial='',vistos=new Set();
+try{$('nome').value=localStorage.getItem('wt-nome')||'';ch=+localStorage.getItem('wt-ch')||1}catch(e){}
+
+function estado(t,cls){$('estado').textContent=t;$('luz').className='luz'+(cls?' '+cls:'')}
+function status(t){$('status').textContent=t}
+function mostraCh(){$('ch').textContent=ch;$('lcdCh').textContent=ch}
+mostraCh();
+
+function audio(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{})}
+function chiado(dur=.25,vol=.18){
+  if(!ac)return;
+  const n=ac.sampleRate*dur,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+  f.type='bandpass';f.frequency.value=1800;f.Q.value=.7;g.gain.value=vol;
+  s.buffer=b;s.connect(f).connect(g).connect(ac.destination);s.start();
+}
+function bip(freq=1200,dur=.08){
+  if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();
+  o.frequency.value=freq;g.gain.value=.12;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+dur);
+}
+
+async function entrar(){
+  if(!room)return;
+  try{if(sala&&sala.leave)sala.leave()}catch(e){}
+  sala=null;
+  try{sala=await room.join('canal-'+ch)}catch(e){sala=room}
+  sala.on('msg',ouvir);
+  sala.onPeers(peers=>{
+    const lista=Array.isArray(peers)?peers:Object.values(peers||{});
+    $('gente').textContent=lista.length+' no canal';
+    for(const p of lista){const m=p&&(p.presence||p.state||p)&&(p.presence||p.state||p).ultima;if(m)ouvir(m)}
+  });
+  sala.presence({nome:nome(),ultima:null});
+  estado('No ar','');
+}
+
+function nome(){return ($('nome').value.trim()||'Alguém').slice(0,20)}
+
+function ouvir(m){
+  if(!m||typeof m!=='object'||!m.id||vistos.has(m.id))return;
+  vistos.add(m.id);
+  if(m.de===meuId)return;
+  if(+m.ch!==ch)return;
+  const texto=String(m.texto||'').slice(0,300),quem=String(m.nome||'Alguém').slice(0,20);
+  if(!texto)return;
+  $('quem').textContent=quem+' disse:';
+  $('msg').textContent=texto;
+  estado('Recebendo','rx');
+  audio();chiado(.35);
+  setTimeout(async()=>{
+    if(tts){try{await tts.speak(texto)}catch(e){}}
+    chiado(.15,.12);estado('No ar','');
+  },380);
+}
+
+const meuId=Math.random().toString(36).slice(2)+Date.now().toString(36);
+function mandar(texto){
+  texto=texto.trim().slice(0,300);
+  if(!texto){status('Não deu pra ouvir nada. Tenta de novo, mais perto do microfone.');return}
+  const m={id:meuId+'-'+Date.now(),de:meuId,ch,nome:nome(),texto};
+  vistos.add(m.id);
+  $('quem').textContent='Você disse:';$('msg').textContent=texto;
+  if(!sala){status('Sem conexão com o canal ainda.');return}
+  try{sala.emit('msg',m)}catch(e){}
+  try{sala.presence({nome:nome(),ultima:m})}catch(e){}
+  chiado(.2,.1);status('Mensagem enviada no canal '+ch+'. Câmbio!');
+}
+
+const ptt=$('ptt');
+function aperta(e){
+  e.preventDefault();audio();
+  if(falando)return;
+  if(!dit){status('Microfone não disponível aqui. Use a caixa de digitar.');return}
+  falando=true;finais=[];parcial='';
+  ptt.classList.add('on');ptt.textContent='FALANDO…';estado('Transmitindo','tx');bip();
+  dit.start().catch(err=>{
+    falando=false;ptt.classList.remove('on');ptt.textContent='SEGURE E FALE';estado('No ar','');
+    const c=err&&(err.code||err.reason||err.message);
+    status(c==='not_granted'?'O microfone foi bloqueado. Use a caixa de digitar.':'Não consegui ligar o microfone. Tenta de novo.');
+  });
+}
+async function solta(){
+  if(!falando)return;falando=false;
+  ptt.classList.remove('on');ptt.textContent='SEGURE E FALE';bip(800);
+  try{await dit.stop()}catch(e){}
+  estado('No ar','');
+  mandar(finais.join(' ')+(parcial?' '+parcial:''));
+}
+ptt.addEventListener('pointerdown',aperta);
+ptt.addEventListener('pointerup',solta);
+ptt.addEventListener('pointerleave',solta);
+ptt.addEventListener('pointercancel',solta);
+ptt.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)aperta(e)});
+ptt.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')solta()});
+ptt.addEventListener('contextmenu',e=>e.preventDefault());
+
+$('enviar').addEventListener('click',()=>{audio();mandar($('texto').value);$('texto').value=''});
+$('texto').addEventListener('keydown',e=>{if(e.key==='Enter'){audio();mandar($('texto').value);$('texto').value=''}});
+$('nome').addEventListener('change',()=>{try{localStorage.setItem('wt-nome',$('nome').value)}catch(e){};if(sala)try{sala.presence({nome:nome(),ultima:null})}catch(e){}});
+function trocaCh(d){audio();bip(1000,.05);ch=((ch-1+d+9)%9)+1;mostraCh();try{localStorage.setItem('wt-ch',ch)}catch(e){};$('quem').textContent='—';$('msg').textContent='Aguardando mensagem…';entrar()}
+$('menos').addEventListener('click',()=>trocaCh(-1));
+$('mais').addEventListener('click',()=>trocaCh(1));
+
+if(window.claude&&claude.use){
+  claude.use('room').then(r=>{room=r;if(r)entrar();else estado('Sem rádio aqui','')}).catch(()=>estado('Sem rádio aqui',''));
+  claude.use('dictation').then(d=>{
+    dit=d;
+    if(!d){status('Sem microfone neste navegador: use a caixa de digitar.');return}
+    d.onPartial(({text})=>{parcial=text||'';$('quem').textContent='Você (falando):';$('msg').textContent=(finais.join(' ')+' '+parcial).trim()||'…'});
+    d.onFinal(({text})=>{if(text)finais.push(text);parcial=''});
+  }).catch(()=>{});
+  claude.use('tts').then(t=>{tts=t}).catch(()=>{});
+}else{estado('Abra no Claude para usar','')}
+}
+</script>
+</body>
+</html>
