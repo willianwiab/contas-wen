@@ -1,6 +1,6 @@
 # 📅 Calendário do Jojo
 
-Um calendário com **tudo mesmo**: feriados nacionais e de estados, pontos facultativos, férias da escola, datas comemorativas, dias nerds e gamer (Pokémon, Mario, Star Wars, Minecraft, Roblox…), lançamentos de filmes, séries e jogos, Copa do Mundo, Olimpíadas, eleições, história (Dia do Fico, Copas do Brasil, 7 a 1, pandemia de COVID-19 em todos os dias de 2020 até 2023), dias de comida, bichos e profissões, lua cheia e nova, Ano Novo Chinês, estações do ano, sexta-feira 13 e seus próprios eventos. São uns 250 eventos por ano.
+Um calendário com **tudo mesmo**: feriados nacionais e de estados, pontos facultativos, férias da escola, datas comemorativas, dias nerds e gamer (Pokémon, Mario, Star Wars, Minecraft, Roblox…), lançamentos de filmes, séries e jogos, Copa do Mundo, Olimpíadas, eleições, história (Dia do Fico, Copas do Brasil, 7 a 1, pandemia de COVID-19 em todos os dias de 2020 até 2023), dias de comida, bichos e profissões, lua cheia e nova, Ano Novo Chinês, estações do ano, sexta-feira 13 e seus próprios eventos. São mais de 350 eventos por ano, com feriados de todos os estados, dias de ponte e uma lista de feriadões (botão 🎉 Feriados).
 
 ## Como usar
 

@@ -36,14 +36,14 @@ main{max-width:1180px;margin:0 auto;padding:10px 16px 60px}
 .filtros button{font:600 13px Nunito,sans-serif;background:transparent;color:var(--texto);border:1px solid var(--borda);border-radius:999px;padding:5px 11px;cursor:pointer;display:flex;align-items:center;gap:6px;opacity:.55}
 .filtros button.on{opacity:1;background:var(--cartao2)}
 .filtros .bola{width:10px;height:10px;border-radius:50%;display:inline-block}
-.layout{display:grid;grid-template-columns:1fr 330px;gap:14px}
-@media(max-width:900px){.layout{grid-template-columns:1fr}.painel{position:static;max-height:none}.barra{justify-content:center}}
-.cal{background:var(--cartao);border:1px solid var(--borda);border-radius:14px;overflow:hidden}
-.semana{display:grid;grid-template-columns:repeat(7,1fr);background:var(--cartao2);border-bottom:1px solid var(--borda)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.painel{position:static;max-height:none}.barra{justify-content:center}}
+.cal{background:var(--cartao);border:1px solid var(--borda);border-radius:14px;overflow:hidden;align-self:start}
+.semana{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--cartao2);border-bottom:1px solid var(--borda)}
 .semana div{text-align:center;font:600 13px Fredoka,sans-serif;padding:8px 2px;color:var(--fraco);text-transform:uppercase}
 .semana div:first-child,.semana div:last-child{color:#ff9aa5}
-.dias{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--borda)}
-.dia{background:var(--cartao);min-height:96px;padding:5px 5px 4px;cursor:pointer;display:flex;flex-direction:column;gap:2px;transition:background .15s;position:relative}
+.dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--borda)}
+.dia{background:var(--cartao);min-height:96px;min-width:0;padding:5px 5px 4px;cursor:pointer;display:flex;flex-direction:column;gap:2px;transition:background .15s;position:relative}
 .dia:hover{background:var(--cartao2)}
 .dia.fora{opacity:.35}
 .dia.fds .num{color:#ff9aa5}
@@ -53,6 +53,14 @@ main{max-width:1180px;margin:0 auto;padding:10px 16px 60px}
 .dia.folga .num{box-shadow:0 0 0 2px var(--feriado) inset}
 .chip{font-size:12px;line-height:1.2;padding:2px 5px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;background:#555}
 .chip.ferias{color:#032}
+.chip.regional{opacity:.7;background-image:repeating-linear-gradient(135deg,transparent 0 6px,rgba(0,0,0,.18) 6px 9px)}
+.fer{display:flex;align-items:center;gap:10px;background:var(--cartao2);border:1px solid var(--borda);border-left:5px solid var(--feriado);border-radius:10px;padding:7px 10px;margin:6px 0;cursor:pointer;width:100%;text-align:left;color:var(--texto);font:inherit}
+.fer.fac{border-left-color:var(--facultativo)}
+.fer.passou{opacity:.45}
+.fer .fig{font-size:24px}
+.fer .dt{font:600 15px Fredoka,sans-serif}
+.fer .dica{font-size:13px;color:var(--fraco)}
+.fer .dica b{color:var(--acento)}
 .chip.meu,.chip.facultativo,.chip.filme{color:#1a1300}
 .mais{font-size:11px;color:var(--fraco);padding-left:3px}
 .dia .so-fig{display:none}
@@ -81,7 +89,7 @@ main{max-width:1180px;margin:0 auto;padding:10px 16px 60px}
 .mini{background:var(--cartao);border:1px solid var(--borda);border-radius:12px;padding:10px;cursor:pointer}
 .mini:hover{border-color:var(--acento)}
 .mini h3{margin:0 0 6px;font:600 17px Fredoka,sans-serif;text-transform:capitalize;text-align:center}
-.mini .g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.mini .g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
 .mini .d{font-size:11px;text-align:center;padding:2px 0;border-radius:4px;position:relative}
 .mini .d.fora{opacity:.2}
 .mini .d.hoje{background:var(--acento);color:#1a1300;font-weight:900}
@@ -124,6 +132,7 @@ canvas.confete{position:fixed;inset:0;pointer-events:none;z-index:30}
       <input id="selAno" type="number" min="0" max="9999" title="Ano (de 0 a 9999)" />
       <button id="hoje">Hoje</button>
       <button id="modo">Ver ano</button>
+      <button id="feriados" title="Todos os feriados do ano e os feriadões">🎉 Feriados</button>
       <button id="avisos" title="Avisos quando o dia chegar">🔔 Avisos</button>
       <button id="instalar" hidden>📲 Instalar</button>
     </div>
@@ -361,6 +370,93 @@ const FIXOS = [
   [7,1,'Dia do Canadá','🍁','mundo','Feriado nacional do Canadá.','Em 01/07/1867 o Canadá virou um país.'],
   [7,4,'Independência dos EUA','🎆','mundo','4 de Julho: feriado mais famoso dos Estados Unidos.','Em 04/07/1776 as 13 colônias assinaram a Declaração de Independência da Inglaterra.'],
   [7,14,'Queda da Bastilha','🇫🇷','mundo','Feriado nacional da França, começo da Revolução Francesa (1789).','Em 14/07/1789 o povo de Paris invadiu a prisão da Bastilha e começou a Revolução Francesa.'],
+  // mais feriados de estados (só valem nesses lugares)
+  [3,6,'Data Magna de Pernambuco','🦁','feriado','Feriado em Pernambuco: lembra a Revolução Pernambucana de 1817.','Em 06/03/1817 o Recife se revoltou contra a coroa portuguesa e teve governo próprio por 75 dias. Virou feriado estadual em 2007.'],
+  [3,19,'Dia de São José','🌧️','feriado','Feriado no Ceará, dia do padroeiro do estado. Dizem que se chover hoje, o ano vai ter chuva boa no sertão.','São José é o padroeiro do Ceará. A tradição do sertão diz que chuva no dia 19 de março é sinal de bom inverno.'],
+  [3,25,'Data Magna do Ceará','🕊️','feriado','Feriado no Ceará: o estado libertou os escravizados em 1884, quatro anos antes da Lei Áurea.','Em 25/03/1884 o Ceará aboliu a escravidão. Por isso ganhou o apelido de "Terra da Luz".'],
+  [7,28,'Adesão do Maranhão','🏳️','feriado','Feriado no Maranhão: dia em que o Maranhão entrou pro Brasil independente.','O Maranhão continuou do lado de Portugal depois de 1822 e só aderiu à Independência em 28/07/1823.'],
+  [8,5,'Fundação da Paraíba','🌊','feriado','Feriado na Paraíba: aniversário do estado.','A Paraíba foi fundada em 05/08/1585, dia de Nossa Senhora das Neves, que virou padroeira de João Pessoa.'],
+  [8,15,'Adesão do Pará','🏳️','feriado','Feriado no Pará: em 1823 o Pará aderiu à Independência do Brasil.','Em 15/08/1823 o Pará reconheceu a Independência, quase um ano depois do grito do Ipiranga.'],
+  [9,20,'Revolução Farroupilha','🧉','feriado','Feriado no Rio Grande do Sul: dia do gaúcho, com churrasco, chimarrão e desfile a cavalo.','A Guerra dos Farrapos começou em 20/09/1835 e durou 10 anos: a revolta mais longa da história do Brasil.'],
+  [10,11,'Criação do Mato Grosso do Sul','🐊','feriado','Feriado em Mato Grosso do Sul: aniversário do estado.','Em 11/10/1977 o presidente Geisel dividiu o Mato Grosso em dois e criou o Mato Grosso do Sul.'],
+  [11,30,'Dia do Evangélico','📖','feriado','Feriado no Distrito Federal (Brasília).','Lei do Distrito Federal de 1995.'],
+  // aniversários de cidades
+  [1,12,'Aniversário de Belém','🛶','comemorativo','Belém do Pará faz aniversário. Terra do açaí e do Círio de Nazaré.','Belém foi fundada em 12/01/1616 pelos portugueses, com o Forte do Presépio.'],
+  [3,1,'Aniversário do Rio de Janeiro','🏖️','comemorativo','A Cidade Maravilhosa faz aniversário.','O Rio foi fundado em 01/03/1565 por Estácio de Sá, entre o Pão de Açúcar e o Morro Cara de Cão.'],
+  [3,12,'Aniversário do Recife','🌉','comemorativo','O Recife e Olinda fazem aniversário. Terra do frevo!','Recife e Olinda comemoram a fundação em 12/03/1537.'],
+  [3,26,'Aniversário de Porto Alegre','🌅','comemorativo','Porto Alegre faz aniversário.','A data oficial de fundação de Porto Alegre é 26/03/1772.'],
+  [3,29,'Aniversário de Salvador','🥁','comemorativo','Salvador, a primeira capital do Brasil, faz aniversário.','Salvador foi fundada em 29/03/1549 por Tomé de Sousa e foi capital do Brasil até 1763.'],
+  [3,29,'Aniversário de Curitiba','🌲','comemorativo','Curitiba faz aniversário. Terra das araucárias.','Curitiba foi fundada em 29/03/1693.'],
+  [4,13,'Aniversário de Fortaleza','☀️','comemorativo','Fortaleza faz aniversário.','Fortaleza virou vila em 13/04/1726.'],
+  [10,24,'Aniversário de Manaus','🐬','comemorativo','Manaus, no meio da Amazônia, faz aniversário.','A cidade nasceu do Forte de São José da Barra do Rio Negro, de 1669.'],
+  [12,12,'Aniversário de Belo Horizonte','⛰️','comemorativo','BH faz aniversário. Terra do pão de queijo!','Belo Horizonte foi inaugurada em 12/12/1897 pra ser a nova capital de Minas, no lugar de Ouro Preto.'],
+  // céu
+  [5,6,'Chuva de meteoros Eta Aquáridas','☄️','natureza','Pico de uma chuva de meteoros que dá pra ver bem do Brasil. Olha pro céu de madrugada, antes do sol nascer, longe das luzes da cidade.','São pedacinhos do cometa Halley que pegam fogo quando entram na atmosfera. O pico é entre 5 e 6 de maio todo ano.'],
+  [8,12,'Chuva de meteoros Perseidas','🌠','natureza','Pico da chuva de meteoros mais famosa do ano. É melhor no hemisfério norte, mas do Brasil dá pra ver algumas de madrugada.','Restos do cometa Swift-Tuttle. As pessoas observam essa chuva há quase 2 mil anos.'],
+  [12,14,'Chuva de meteoros Geminídeas','🌠','natureza','Pico de uma das chuvas de meteoros mais fortes do ano: até 100 por hora em céu bem escuro! Olha pro céu depois da meia-noite.','Vem do asteroide 3200 Faetonte, descoberto em 1983.'],
+  [4,24,'Aniversário do Telescópio Hubble','🔭','natureza','O telescópio espacial Hubble foi lançado ao espaço nesse dia e tira fotos incríveis do universo até hoje.','Foi levado pelo ônibus espacial Discovery em 24/04/1990.'],
+  // mais nerd
+  [3,2,'Aniversário do Clash Royale','👑','nerd','Clash Royale foi lançado no mundo todo em 02/03/2016.','Jogo da Supercell, empresa da Finlândia que também fez Clash of Clans e Brawl Stars.'],
+  [3,3,'Aniversário do Nintendo Switch','🕹️','nerd','O Nintendo Switch foi lançado em 03/03/2017.','Foi o primeiro console da Nintendo que funciona na TV e também como portátil.'],
+  [5,1,'Aniversário do Bob Esponja','🧽','nerd','O primeiro episódio do Bob Esponja passou em 01/05/1999.','Criado por Stephen Hillenburg, que antes de desenhar era professor de biologia marinha.'],
+  [6,5,'Aniversário do Switch 2','🎮','nerd','O Nintendo Switch 2 foi lançado em 05/06/2025, junto com o Mario Kart World.','Sucessor do Switch, com tela maior e Joy-Con que grudam com ímã.'],
+  [6,9,'Aniversário do Pato Donald','🦆','nerd','O Pato Donald estreou em 09/06/1934.','Apareceu pela primeira vez no desenho "A Galinha Sábia", da Disney.'],
+  [7,6,'Aniversário do Pokémon GO','📍','nerd','Pokémon GO foi lançado em 06/07/2016 e fez todo mundo sair na rua caçando Pokémon.','Criado pela Niantic junto com a The Pokémon Company. No Brasil chegou em 03/08/2016.'],
+  [8,13,'Aniversário do Geometry Dash','🔷','nerd','Geometry Dash foi lançado em 13/08/2013.','Criado praticamente sozinho pelo sueco Robert Topala, da RobTop Games.'],
+  [10,27,'Aniversário do Mauricio de Sousa','✏️','comemorativo','O criador da Turma da Mônica nasceu em 27/10/1935.','Mauricio começou com tirinhas do Bidu em 1959. A Mônica apareceu em 1963.'],
+  [11,18,'Aniversário do Mickey','🐭','nerd','O Mickey apareceu pela primeira vez no desenho Steamboat Willie, em 18/11/1928.','Criado por Walt Disney e Ub Iwerks.'],
+  [12,12,'Aniversário do Brawl Stars','⭐','nerd','O Brawl Stars foi lançado no mundo todo em 12/12/2018.','Outro jogo da Supercell, a mesma do Clash Royale.'],
+  // mais datas
+  [1,4,'Dia Mundial do Braille','👆','comemorativo','Dia do sistema de leitura com pontinhos em relevo, usado por quem é cego.','Aniversário de Louis Braille, que inventou o sistema em 1824, com só 15 anos. A ONU criou o dia em 2019.'],
+  [4,2,'Dia da Conscientização do Autismo','🧩','comemorativo','Dia de entender e respeitar as pessoas autistas. Muita gente usa azul.','Criado pela ONU em 2007.'],
+  [9,19,'Dia de Falar como Pirata','🏴‍☠️','mundo','Arrr, marujo! Dia internacional de falar como pirata.','Inventado de brincadeira em 1995 por dois amigos americanos.'],
+  [10,29,'Dia Nacional do Livro','📗','comemorativo','Dia de ler um livro!','Lembra a fundação da Biblioteca Nacional, em 29/10/1810, no Rio de Janeiro.'],
+  // feriados dos outros estados
+  [1,4,'Criação de Rondônia','🌳','feriado','Feriado em Rondônia: aniversário do estado.','Rondônia deixou de ser território e virou estado em 04/01/1982.'],
+  [6,15,'Aniversário do Acre','🌿','feriado','Feriado no Acre: aniversário do estado.','O Acre foi comprado da Bolívia em 1903 e virou estado em 15/06/1962.'],
+  [7,8,'Emancipação de Sergipe','🦀','feriado','Feriado em Sergipe: o dia em que Sergipe se separou da Bahia.','Em 08/07/1820 Dom João VI separou Sergipe da Bahia.'],
+  [9,5,'Elevação do Amazonas','🛶','feriado','Feriado no Amazonas: aniversário da província do Amazonas.','Em 05/09/1850 o Amazonas virou província, separada do Pará.'],
+  [9,13,'Criação do Amapá','🌎','feriado','Feriado no Amapá: aniversário do território que virou estado.','O Território Federal do Amapá foi criado em 13/09/1943. Virou estado em 1988.'],
+  [9,16,'Emancipação de Alagoas','🏝️','feriado','Feriado em Alagoas: o dia em que Alagoas se separou de Pernambuco.','Em 16/09/1817 Alagoas virou uma capitania separada de Pernambuco.'],
+  [10,3,'Mártires de Cunhaú e Uruaçu','🙏','feriado','Feriado no Rio Grande do Norte.','Lembra os católicos mortos em 1645 em Cunhaú e Uruaçu, que viraram santos em 2017.'],
+  [10,5,'Criação de Roraima e do Tocantins','🏞️','feriado','Feriado em Roraima e no Tocantins: aniversário dos dois estados.','Os dois estados nasceram com a Constituição de 05/10/1988.'],
+  [10,19,'Dia do Piauí','🌵','feriado','Feriado no Piauí: o Piauí aderiu à Independência.','Em 19/10/1823 a cidade de Parnaíba declarou a independência do Piauí, que lutou na Batalha do Jenipapo.'],
+  [12,19,'Emancipação do Paraná','🌲','feriado','Feriado no Paraná: aniversário do estado.','Em 19/12/1853 o Paraná se separou de São Paulo e virou província.'],
+  // mais aniversários de cidades
+  [3,23,'Aniversário de Florianópolis','🌉','comemorativo','A Ilha da Magia faz aniversário.','Florianópolis foi fundada em 23/03/1673 com o nome de Nossa Senhora do Desterro.'],
+  [8,16,'Aniversário de Teresina','🌞','comemorativo','Teresina, a capital mais quente do Brasil, faz aniversário.','Fundada em 16/08/1852, foi a primeira capital planejada do Brasil.'],
+  [8,26,'Aniversário de Campo Grande','🐂','comemorativo','A Cidade Morena faz aniversário.','Campo Grande foi fundada em 26/08/1899.'],
+  [9,8,'Aniversário de São Luís e Vitória','⛵','comemorativo','São Luís (MA) e Vitória (ES) fazem aniversário no mesmo dia.','Vitória foi fundada em 08/09/1551 e São Luís, pelos franceses, em 08/09/1612.'],
+  [10,24,'Aniversário de Goiânia','🌻','comemorativo','Goiânia faz aniversário.','A pedra fundamental de Goiânia, cidade planejada pra ser capital de Goiás, foi lançada em 24/10/1933.'],
+  // mais datas comemorativas
+  [1,2,'Dia da Ficção Científica','🛸','nerd','Dia de robôs, naves e viagem no tempo.','Aniversário de Isaac Asimov, o escritor das Três Leis da Robótica, que nasceu em 1920.'],
+  [1,19,'Dia da Pipoca','🍿','comemorativo','Dia da pipoca! Combina com filme.','Comemorado nos EUA. O milho de pipoca é cultivado pelos povos das Américas há uns 5 mil anos.'],
+  [1,24,'Dia Internacional da Educação','🏫','comemorativo','Dia de lembrar que toda criança tem direito de estudar.','Criado pela ONU em 2018.'],
+  [1,31,'Dia do Mágico','🎩','comemorativo','Abracadabra! Dia de quem tira coelho da cartola.','Dia de São João Bosco, padre italiano que usava mágica pra ensinar crianças.'],
+  [2,11,'Dia das Meninas na Ciência','🔬','comemorativo','Dia Internacional das Mulheres e Meninas na Ciência.','Criado pela ONU em 2015.'],
+  [2,27,'Dia do Urso Polar','🐻‍❄️','natureza','Dia de proteger o urso polar, que sofre com o gelo derretendo.','Criado pela ONG Polar Bears International.'],
+  [3,3,'Dia da Vida Selvagem','🦓','natureza','Dia Mundial da Vida Selvagem: bichos e plantas da natureza.','Criado pela ONU em 2013, no aniversário da convenção que protege espécies ameaçadas (CITES, de 1973).'],
+  [3,23,'Dia da Meteorologia','🌦️','natureza','Dia de quem faz a previsão do tempo.','Criado pela Organização Meteorológica Mundial, fundada em 23/03/1950.'],
+  [5,8,'Dia da Cruz Vermelha','➕','mundo','Dia de quem ajuda pessoas em guerras e desastres.','Aniversário de Henri Dunant, o suíço que criou a Cruz Vermelha em 1863.'],
+  [6,1,'Dia Internacional da Criança','🎈','mundo','Em muitos países (tipo Portugal, China e Rússia) hoje é o Dia das Crianças!','Data escolhida em 1925 numa conferência sobre crianças em Genebra.'],
+  [6,21,'Dia da Girafa','🦒','natureza','Dia Mundial da Girafa, no dia mais longo do ano no hemisfério norte (pro bicho mais alto!).','Criado em 2014 pela Fundação de Conservação da Girafa.'],
+  [7,11,'Dia da População Mundial','👥','mundo','Dia de lembrar quanta gente tem no mundo: mais de 8 bilhões!','Criado pela ONU em 1989, inspirado no "Dia dos Cinco Bilhões" de 1987.'],
+  [7,27,'Aniversário do Pernalonga','🐰','nerd','"O que é que há, velhinho?" O Pernalonga estreou em 27/07/1940.','Estreou no desenho "A Wild Hare", da Warner Bros.'],
+  [7,28,'Dia do Agricultor','🚜','comemorativo','Dia de quem planta a comida que a gente come.','Lembra a criação do Ministério da Agricultura, em 28/07/1860.'],
+  [8,9,'Dia dos Povos Indígenas do Mundo','🪶','mundo','Dia internacional dos povos originários do mundo todo.','Criado pela ONU em 1994.'],
+  [8,19,'Dia do Orangotango','🦧','natureza','Dia de proteger o orangotango, o "homem da floresta".','Orangotango quer dizer "homem da floresta" na língua malaia.'],
+  [9,8,'Dia de Star Trek','🖖','nerd','Vida longa e próspera! O primeiro episódio de Jornada nas Estrelas passou em 08/09/1966.','Criado por Gene Roddenberry. Inspirou celulares, tablets e até nomes de naves da NASA.'],
+  [9,22,'Dia Mundial sem Carro','🚲','natureza','Dia de ir a pé, de bicicleta ou de ônibus.','Começou na França em 1998.'],
+  [9,22,'Dia do Rinoceronte','🦏','natureza','Dia Mundial do Rinoceronte.','Criado em 2010 pela WWF da África do Sul.'],
+  [9,24,'Dia do Gorila','🦍','natureza','Dia Mundial do Gorila.','Criado em 2017, 50 anos depois da cientista Dian Fossey começar a estudar os gorilas.'],
+  [9,27,'Cosme e Damião','🍬','comemorativo','Dia de ganhar saquinho de doce! Tradição de distribuir doces pras crianças.','São Cosme e São Damião eram irmãos gêmeos médicos que cuidavam das pessoas de graça. No Brasil a festa ganhou os saquinhos de doces.'],
+  [10,8,'Dia do Polvo','🐙','natureza','Dia Mundial do Polvo: o bicho com 8 braços e 3 corações.','O 8 do dia é por causa dos 8 braços.'],
+  [10,16,'Dia Mundial da Alimentação','🥗','comemorativo','Dia de lembrar que todo mundo precisa de comida boa.','Aniversário da FAO, a agência de comida da ONU, criada em 16/10/1945.'],
+  [11,3,'Aniversário do Godzilla','🦖','nerd','O primeiro filme do Godzilla estreou no Japão em 03/11/1954.','Criado pela Toho. É a série de filmes mais longa da história do cinema.'],
+  [11,21,'Aniversário do Super Nintendo','🕹️','nerd','O Super Nintendo (Super Famicom) foi lançado no Japão em 21/11/1990.','Console de Super Mario World, Donkey Kong Country e Zelda: A Link to the Past.'],
+  [12,5,'Dia do Voluntário','🙋','comemorativo','Dia de quem ajuda os outros sem ganhar nada por isso.','Criado pela ONU em 1985.'],
+  [12,10,'Dia dos Direitos Humanos','🤝','mundo','Dia da Declaração Universal dos Direitos Humanos.','Assinada pela ONU em 10/12/1948, depois da Segunda Guerra Mundial.'],
+  [12,21,'Dia das Palavras Cruzadas','✏️','mundo','A primeira palavra cruzada foi publicada nesse dia.','Criada pelo jornalista Arthur Wynne no jornal New York World, em 21/12/1913.'],
   [11,1,'Dia de los Muertos','💀','mundo','Festa mexicana de caveiras coloridas, igual ao filme Viva: A Vida é uma Festa. Vai até dia 2.','Mistura de tradições astecas de 3 mil anos com o Dia de Finados católico. É patrimônio da humanidade desde 2008.']
 ];
 
@@ -435,6 +531,11 @@ const ESPECIAIS = [
   {ano:2021,m:1,d:17,nome:'Primeira vacina contra COVID no Brasil',fig:'💉',tipo:'historia',desc:'A enfermeira Mônica Calazans, de São Paulo, foi a primeira vacinada do Brasil.',origem:'A CoronaVac foi feita em parceria do Instituto Butantan com a China.'},
   {ano:2023,m:5,d:5,nome:'Fim da emergência da COVID-19',fig:'🎉',tipo:'historia',desc:'A OMS declarou o fim da emergência mundial. Ufa!',origem:'Foram 3 anos e 2 meses de emergência mundial.'},
   {ano:2026,m:2,d:6,fm:2,fd:22,nome:'Olimpíadas de Inverno 2026','fig':'⛷️',tipo:'esporte',desc:'Jogos de Inverno em Milão e Cortina, na Itália.',origem:'Os Jogos de Inverno existem desde 1924 (Chamonix, França).'},
+  {ano:2026,m:3,d:3,nome:'Eclipse total da Lua',fig:'🌘',tipo:'natureza',desc:'A Lua fica vermelha (a "lua de sangue")! Dessa vez do Brasil não dá pra ver, porque aqui já é dia. O show é na Ásia, Austrália e oeste da América do Norte.',origem:'Acontece quando a Terra fica bem entre o Sol e a Lua e a sombra da Terra cobre a Lua inteira.'},
+  {ano:2026,m:8,d:12,nome:'Eclipse total do Sol',fig:'🌑',tipo:'natureza',desc:'O dia vira noite na Groenlândia, na Islândia e na Espanha. Do Brasil não dá pra ver, mas tem transmissão ao vivo na internet.',origem:'A Lua passa bem na frente do Sol e cobre ele inteiro por alguns minutos.'},
+  {ano:2026,m:8,d:28,nome:'Eclipse parcial da Lua',fig:'🌗',tipo:'natureza',desc:'Quase a Lua inteira entra na sombra da Terra, e DÁ PRA VER DO BRASIL, de madrugada (perto da 1h da manhã).',origem:'A Lua passa pela sombra da Terra, mas não inteirinha, por isso é "parcial".'},
+  {ano:2027,m:2,d:6,nome:'Eclipse anular do Sol',fig:'💍',tipo:'natureza',desc:'O "anel de fogo" passa pelo Chile, Argentina e Uruguai. Em boa parte do Brasil dá pra ver o Sol "mordido". NUNCA olhe pro Sol sem óculos de eclipse!',origem:'A Lua passa na frente do Sol mas está mais longe da Terra, então não cobre ele todo e sobra um anel brilhante.'},
+  {ano:2027,m:8,d:2,nome:'Eclipse total do Sol',fig:'🌑',tipo:'natureza',desc:'O eclipse mais longo do século: mais de 6 minutos de escuridão no Egito! Passa também pela Espanha e pelo Marrocos. Do Brasil não dá pra ver.',origem:'Um eclipse total tão longo assim só vai acontecer de novo em 2114.'},
   {ano:2026,m:6,d:11,fm:7,fd:19,nome:'Copa do Mundo 2026','fig':'🏆',tipo:'esporte',desc:'Copa nos EUA, México e Canadá, com 48 seleções pela primeira vez. Bora, Brasil! 🇧🇷',origem:'A Copa existe desde 1930, no Uruguai. A ideia foi do francês Jules Rimet.'},
   {ano:2026,m:10,d:4,nome:'Eleições 2026 (1º turno)',fig:'🗳️',tipo:'mundo',desc:'Brasil escolhe presidente, governadores, senadores e deputados.',origem:'O Brasil vota a cada 4 anos pra esses cargos desde 1989, com urna eletrônica desde 1996.'},
   {ano:2026,m:10,d:25,nome:'Eleições 2026 (2º turno)',fig:'🗳️',tipo:'mundo',desc:'Segundo turno, se precisar, pra presidente e governador.',origem:'O segundo turno existe na Constituição de 1988: se ninguém tem mais da metade dos votos, os dois mais votados disputam de novo.'},
@@ -442,6 +543,14 @@ const ESPECIAIS = [
   {ano:2028,m:7,d:14,fm:7,fd:30,nome:'Olimpíadas 2028',fig:'🥇',tipo:'esporte',desc:'Jogos Olímpicos de Los Angeles, nos EUA.',origem:'As Olimpíadas modernas começaram em 1896 em Atenas. Los Angeles já recebeu em 1932 e 1984.'},
   {ano:2028,m:8,d:15,fm:8,fd:27,nome:'Paralimpíadas 2028',fig:'🏅',tipo:'esporte',desc:'Jogos Paralímpicos de Los Angeles.',origem:'As Paralimpíadas existem desde 1960, em Roma. O Brasil é potência: ficou em 5º em Paris 2024.'}
 ];
+
+// festas de outras religiões e países que mudam de data todo ano (aproximadas): [mês, dia] ou [mês, dia, mês fim, dia fim]
+const FESTAS_MUNDO = {
+  'Ramadã': {fig:'🌙', desc:'Mês sagrado dos muçulmanos: eles jejuam (não comem nem bebem) enquanto tem sol. Data aproximada.', origem:'Nono mês do calendário islâmico, que segue a Lua. Por isso cai uns 11 dias mais cedo a cada ano.', datas:{2026:[2,18,3,19],2027:[2,8,3,9],2028:[1,28,2,25]}},
+  'Eid al-Fitr': {fig:'🕌', desc:'A festa do fim do Ramadã, com roupa nova, comida e presentes. Data aproximada.', origem:'"Festa da quebra do jejum" em árabe. Começa quando aparece a lua nova depois do Ramadã.', datas:{2026:[3,20],2027:[3,10],2028:[2,26]}},
+  'Diwali': {fig:'🪔', desc:'A festa das luzes da Índia: lamparinas, fogos e doces. Data aproximada.', origem:'Festa hindu de mais de 2.500 anos que comemora a vitória da luz sobre a escuridão.', datas:{2026:[11,8],2027:[10,29],2028:[10,17]}},
+  'Hanukkah': {fig:'🕎', desc:'A festa judaica das luzes: 8 noites acendendo velas no candelabro (menorá). Data aproximada.', origem:'Lembra o milagre do óleo que durou 8 dias no Templo de Jerusalém, no ano 164 a.C.', datas:{2026:[12,5,12,12],2027:[12,25,12,31],2028:[12,13,12,20]}}
+};
 
 // estações do ano (horário de Brasília, aproximado)
 const ESTACOES = {2025:[20,20,22,21],2026:[20,21,22,21],2027:[20,21,23,21],2028:[20,20,22,21],2029:[20,21,22,21],2030:[20,21,22,21]};
@@ -485,7 +594,7 @@ function fasesLua(a, fracao){ // aproximação: lua nova de referência 06/01/20
 }
 
 // a partir de que ano cada coisa existe (antes disso não aparece)
-const DESDE = {'Dia do Fico':1822,'Semana de Arte Moderna':1922,'Primeiro humano no espaço':1961,'Dia do Hino Nacional':1922,'Naufrágio do Titanic':1912,'Fundação de Brasília':1960,'Dia do Senna':1994,'Dia D':1944,
+const DESDE = {'Criação de Rondônia':1982,'Aniversário do Acre':1962,'Emancipação de Sergipe':1820,'Elevação do Amazonas':1850,'Criação do Amapá':1943,'Emancipação de Alagoas':1817,'Mártires de Cunhaú e Uruaçu':2007,'Criação de Roraima e do Tocantins':1988,'Dia do Piauí':1823,'Emancipação do Paraná':1853,'Aniversário de Florianópolis':1673,'Aniversário de Teresina':1852,'Aniversário de Campo Grande':1899,'Aniversário de São Luís e Vitória':1612,'Aniversário de Goiânia':1933,'Dia da Ficção Científica':1920,'Dia Internacional da Educação':2019,'Dia das Meninas na Ciência':2016,'Dia da Vida Selvagem':2014,'Dia da Meteorologia':1950,'Dia da Cruz Vermelha':1863,'Dia Internacional da Criança':1925,'Dia da Girafa':2014,'Dia da População Mundial':1989,'Aniversário do Pernalonga':1940,'Dia do Agricultor':1860,'Dia dos Povos Indígenas do Mundo':1995,'Dia de Star Trek':1966,'Dia Mundial sem Carro':1998,'Dia do Rinoceronte':2010,'Dia do Gorila':2017,'Dia Mundial da Alimentação':1945,'Aniversário do Godzilla':1954,'Aniversário do Super Nintendo':1990,'Dia do Voluntário':1985,'Dia dos Direitos Humanos':1948,'Dia das Palavras Cruzadas':1913,'Data Magna de Pernambuco':1817,'Data Magna do Ceará':1884,'Adesão do Maranhão':1823,'Fundação da Paraíba':1585,'Adesão do Pará':1823,'Revolução Farroupilha':1835,'Criação do Mato Grosso do Sul':1977,'Dia do Evangélico':1995,'Aniversário de Belém':1616,'Aniversário do Rio de Janeiro':1565,'Aniversário do Recife':1537,'Aniversário de Porto Alegre':1772,'Aniversário de Salvador':1549,'Aniversário de Curitiba':1693,'Aniversário de Fortaleza':1726,'Aniversário de Manaus':1669,'Aniversário de Belo Horizonte':1897,'Aniversário do Telescópio Hubble':1990,'Aniversário do Clash Royale':2016,'Aniversário do Nintendo Switch':2017,'Aniversário do Bob Esponja':1999,'Aniversário do Switch 2':2026,'Aniversário do Pato Donald':1934,'Aniversário do Pokémon GO':2016,'Aniversário do Geometry Dash':2013,'Aniversário do Mauricio de Sousa':1935,'Aniversário do Mickey':1928,'Aniversário do Brawl Stars':2018,'Dia Mundial do Braille':2019,'Dia da Conscientização do Autismo':2008,'Dia de Falar como Pirata':1995,'Dia Nacional do Livro':1810,'Dia do Fico':1822,'Semana de Arte Moderna':1922,'Primeiro humano no espaço':1961,'Dia do Hino Nacional':1922,'Naufrágio do Titanic':1912,'Fundação de Brasília':1960,'Dia do Senna':1994,'Dia D':1944,
   'Brasil bicampeão (1962)':1962,'Brasil tricampeão (1970)':1970,'Brasil campeão (1958)':1958,'Brasil pentacampeão (2002)':2002,'Dia do 7 a 1':2014,'Brasil tetracampeão (1994)':1994,'Dia do Soldado':1923,
   'Lançamento do Sputnik':1957,'Dia da Constituição':1988,'Dia do Aviador e do 14-Bis':1906,'Queda do Muro de Berlim':1989,'Dia do Rei Pelé':1969,'Primeiro voo de avião':1903,'Chegada do homem à Lua':1969,
   'Tiradentes':1792,'Descobrimento do Brasil':1500,'Independência do Brasil':1822,'Proclamação da República':1889,'Dia da Bandeira':1889,'Abolição da Escravatura':1888,'Consciência Negra':1695,'Aniversário de São Paulo':1554,
@@ -495,6 +604,9 @@ const DESDE = {'Dia do Fico':1822,'Semana de Arte Moderna':1922,'Primeiro humano
   'Aniversário do Super Mario Bros.':1985,'Aniversário da Nintendo':1889,'Aniversário do Fortnite':2017,'Aniversário do Google':1998,'Dia do Naruto':1999,'Aniversário do Xbox':2001,'Aniversário do PlayStation':1994,'Dia de Star Wars':1977,'Goku Day':1984,
   'Dia do Rock':1985,'Dia da Internet':1969,'Dia da Televisão':1950,'Dia do Rádio':1923,'Dia do Cinema Brasileiro':1898,'Dia da Fotografia':1839,'Dia da ONU':1945,'Independência dos EUA':1776,'Queda da Bastilha':1789,'Dia do Canadá':1867,
   'Dia da Informática':1984,'Dia das Redes Sociais':2010,'Dia Olímpico':1894,'Dia do Futebol':1900,'Halloween':1,'Natal':336,'Dia de los Muertos':1,'Dia da Marmota':1887,'Dia do Quadrinho Nacional':1869,'Dia do Carteiro':1663,'Dia do Bombeiro':1856};
+// feriados que só valem em alguns estados ou cidades (não marcam o dia como folga)
+const REGIONAIS = new Set(['São Sebastião','Independência da Bahia','Revolução Constitucionalista','Nossa Senhora da Conceição','Data Magna de Pernambuco','Dia de São José','Data Magna do Ceará','Adesão do Maranhão','Fundação da Paraíba','Adesão do Pará','Revolução Farroupilha','Criação do Mato Grosso do Sul','Dia do Evangélico','Criação de Rondônia','Aniversário do Acre','Emancipação de Sergipe','Elevação do Amazonas','Criação do Amapá','Emancipação de Alagoas','Mártires de Cunhaú e Uruaçu','Criação de Roraima e do Tocantins','Dia do Piauí','Emancipação do Paraná','Nossa Senhora da Penha']);
+const ehFolga = ev => ev.tipo==='feriado' && !REGIONAIS.has(ev.nome);
 // ---------- monta todos os eventos de um ano ----------
 function eventosDoAno(a){
   const ev = [];
@@ -503,6 +615,7 @@ function eventosDoAno(a){
   if (bissexto(a)) add('Dia bissexto','🐸','natureza',data(a,2,29),null,'29 de fevereiro só existe de 4 em 4 anos. Quem nasce hoje faz aniversário "de verdade" só a cada 4 anos!');
   // páscoa e companhia
   const p = pascoa(a);
+  const nd0 = (m,n) => enesimoDomingo(a,m,n);
   if (a >= 1600) add('Carnaval','🎭','facultativo',mais(p,-49),mais(p,-46),'Quatro dias de festa, bloco e fantasia. Segunda e terça são ponto facultativo (quase feriado) e quarta de cinzas só até as 14h.',{origem:'Vem de festas romanas de antes de Cristo. Chegou ao Brasil com o entrudo português no século XVII e os blocos nasceram no Rio nos anos 1850.'});
   add('Segunda de Carnaval','🥁','facultativo',mais(p,-48),null,'Ponto facultativo: a maioria das escolas e repartições não abre.',{origem:'Ponto facultativo por decreto federal: não é feriado oficial, mas quase tudo fecha.'});
   add('Terça de Carnaval','🎉','facultativo',mais(p,-47),null,'O auge do Carnaval. Ponto facultativo em todo o Brasil.',{origem:'O nome Carnaval vem do latim “carne vale”, adeus à carne, porque era a última festa antes da Quaresma.'});
@@ -510,6 +623,12 @@ function eventosDoAno(a){
   add('Sexta-feira Santa','✝️','feriado',mais(p,-2),null,'Feriado nacional (Paixão de Cristo). Muita gente come peixe nesse dia.',{origem:'Dia da morte de Jesus. É feriado por lei federal desde 1995.'});
   add('Páscoa','🐰','comemorativo',p,null,'Domingo de Páscoa: caça aos ovos de chocolate! A data muda todo ano porque depende da lua cheia.',{origem:'O Concílio de Niceia, em 325, definiu: Páscoa é no primeiro domingo depois da primeira lua cheia do outono (no hemisfério sul). Por isso muda todo ano.'});
   add('Corpus Christi','🌼','facultativo',mais(p,60),null,'Ponto facultativo. Em muitas cidades fazem tapetes coloridos nas ruas.',{origem:'Criado pelo papa Urbano IV em 1264. Os tapetes de serragem vieram de Portugal e Espanha.'});
+  if (a >= 33) add('Domingo de Ramos','🌿','comemorativo',mais(p,-7),null,'Começa a Semana Santa, uma semana antes da Páscoa.',{origem:'Lembra a entrada de Jesus em Jerusalém, quando o povo abanava ramos de palmeira.'});
+  if (a >= 33) add('Pentecostes','🕊️','comemorativo',mais(p,49),null,'Festa cristã 50 dias depois da Páscoa.',{origem:'"Pentecostes" vem do grego e quer dizer "quinquagésimo": o 50º dia depois da Páscoa.'});
+  if (a >= 1570) add('Nossa Senhora da Penha','⛪','feriado',mais(p,8),null,'Feriado no Espírito Santo: a Festa da Penha, a maior do estado, oito dias depois da Páscoa.',{origem:'O Convento da Penha, em Vila Velha, foi construído a partir de 1558 e é um dos mais antigos do Brasil.'});
+  if (a >= 1793) add('Círio de Nazaré','🕯️','comemorativo',nd0(10,2),null,'Em Belém do Pará, mais de 2 milhões de pessoas acompanham a procissão de Nossa Senhora de Nazaré. Segundo domingo de outubro.',{origem:'O primeiro Círio foi em 1793. É patrimônio cultural da humanidade (UNESCO) desde 2013.'});
+  if (a >= 1966) { const ultSex = data(a,6,30); const sx = mais(ultSex, -((ultSex.getDay()+2)%7)); add('Festival de Parintins','🐂','comemorativo',sx,mais(sx,2),'O boi Garantido (vermelho) contra o boi Caprichoso (azul) no Bumbódromo de Parintins, no Amazonas. Último fim de semana de junho.',{origem:'A disputa dos bois começou em 1913, e o festival oficial em 1966.'}); }
+  Object.entries(FESTAS_MUNDO).forEach(([nome,f]) => { const d = f.datas[a]; if (d) add(nome,f.fig,'mundo',data(a,d[0],d[1]),d[2]?data(a,d[2],d[3]):null,f.desc,{origem:f.origem}); });
   if (a >= 1932) add('Dia das Mães','💐','comemorativo',enesimoDomingo(a,5,2),null,'Segundo domingo de maio. Dia de dar abraço e presente pra mãe.',{origem:'Criado nos EUA em 1908 por Anna Jarvis, em homenagem à mãe dela. No Brasil virou oficial em 1932, com Getúlio Vargas.'});
   if (a >= 1953) add('Dia dos Pais','👔','comemorativo',enesimoDomingo(a,8,2),null,'Segundo domingo de agosto. Dia do pai (a maior inspiração do Jojo).',{origem:'Criado no Brasil em 1953 pelo publicitário Sylvio Bhering, pra vender mais em agosto. Era no dia de São Joaquim, pai de Maria.'});
   const quintaAG = data(a,11,1); const quartaQuinta = data(a,11, 1 + ((4 - quintaAG.getDay() + 7) % 7) + 21);
@@ -532,8 +651,8 @@ function eventosDoAno(a){
   if (a >= 1900) add('Volta às aulas','🏫','ferias',volta,null,'Primeiro dia de aula do ano. Mochila nova, caderno novo, amigos de volta.',{origem:'A lei da educação (LDB, de 1996) manda ter 200 dias de aula por ano, por isso as aulas começam no começo de fevereiro.'});
   if (a >= 1900) add('Férias de julho','🏖️','ferias',jIni,jFim,'Férias no meio do ano. Data aproximada: confere com a sua escola (ajusta no ⚙️).',{origem:'Recesso no meio do ano letivo, que a maioria das escolas dá em julho desde o século XX.'});
   if (a >= 1900) add('Último dia de aula do Jojo','🎊','ferias',ultimo,null,'Último dia de aula do Jojo! Acabou o ano letivo e começam as férias grandes. 🥳',{origem:'Depois dos 200 dias letivos obrigatórios, acabou!'});
-  if (a >= 1900) add('Férias de verão','🌴','ferias',mais(ultimo,1),mais(voltaProx,-1),'As férias mais longas do ano: Natal, Ano Novo, calor e nada de lição.',{origem:'As férias grandes caem no verão desde o Brasil Império, quando o calor do Rio esvaziava as escolas.'});
-  if (a >= 1901) add('Férias de verão','🌴','ferias',data(a,1,1),mais(volta,-1),'Ainda de férias! A volta às aulas é dia '+volta.getDate()+' de '+MESES[volta.getMonth()]+'.',{origem:'As férias grandes caem no verão desde o Brasil Império, quando o calor do Rio esvaziava as escolas.'});
+  if (a >= 1900) add('Férias de verão','🌴','ferias',mais(ultimo,1),mais(voltaProx,-1),'As férias mais longas do ano: Natal, Ano Novo, calor e nada de lição. A volta às aulas é dia '+voltaProx.getDate()+' de '+MESES[voltaProx.getMonth()]+'.',{origem:'As férias grandes caem no verão desde o Brasil Império, quando o calor do Rio esvaziava as escolas.'});
+  // (o pedaço de janeiro já vem das férias do ano anterior, que vão até a volta às aulas; não repete aqui)
   luasNovas(a).forEach(dt => add('Lua nova','🌑','natureza',dt,null,'Noite sem lua no céu (data aproximada). A melhor noite pra ver estrelas!',{origem:'A Lua fica entre a Terra e o Sol, e a parte iluminada está virada pro outro lado. A gente não vê a Lua.'}));
   const nd = (m,dow,n) => { const p = data(a,m,1); return data(a,m, 1 + ((dow - p.getDay() + 7) % 7) + 7*(n-1)); };
   if (a >= 2004) add('Dia da Internet Segura','🔐','nerd',nd(2,2,2),null,'Safer Internet Day: dia de lembrar de não passar senha pra ninguém e cuidado com estranhos online.',{origem:'Criado pela União Europeia em 2004 e hoje celebrado em mais de 100 países.'});
@@ -541,7 +660,12 @@ function eventosDoAno(a){
   if (a >= 1938) add('Dia do Donut','🍩','mundo',nd(6,5,1),null,'National Doughnut Day nos EUA: dia de rosquinha de graça por lá.',{origem:'Criado em 1938 pelo Exército da Salvação pra lembrar as voluntárias que serviam rosquinhas aos soldados na Primeira Guerra.'});
   if (a >= 2014) add('Dia do Batman','🦇','nerd',nd(9,6,3),null,'Batman Day, no terceiro sábado de setembro.',{origem:'Criado em 2014 pela DC Comics nos 75 anos do Batman, que apareceu pela primeira vez em 1939.'});
   if (a >= 1999) add('Dia do Sorriso','😁','mundo',nd(10,5,1),null,'Dia Mundial do Sorriso: criado pelo inventor do smiley 🙂.',{origem:'Criado em 1999 por Harvey Ball, o artista que desenhou o smiley amarelo em 1963.'});
+  if (a >= 2022) add('Super Bowl','🏈','esporte',nd(2,0,2),null,'A final do futebol americano nos EUA, com o show do intervalo mais famoso do mundo.',{origem:'O primeiro Super Bowl foi em 1967. Desde 2022 ele cai no segundo domingo de fevereiro.'});
+  if (a >= 2007) { const u = data(a,3,31); add('Hora do Planeta','💡','natureza',mais(u,-((u.getDay()+1)%7)),null,'Último sábado de março: apaga as luzes por uma hora, das 20h30 às 21h30, pra ajudar o planeta.',{origem:'Criada em 2007 em Sydney, na Austrália, pela ONG WWF. Hoje monumentos do mundo todo apagam as luzes, até o Cristo Redentor.'}); }
   const sc = data(a,10,12); const segSC = mais(sc, -((sc.getDay()+6)%7));
+  const diaUtil = (d,passo) => { while (d.getDay()===0 || d.getDay()===6) d = mais(d,passo); return d; };
+  if (a >= 1900) add('Último dia de aula antes de julho','🎒','ferias',diaUtil(mais(jIni,-1),-1),null,'Último dia de aula antes das férias de julho. Data aproximada: confere com a sua escola (ajusta no ⚙️).',{origem:'Fim do primeiro semestre letivo.'});
+  if (a >= 1900) add('Volta das férias de julho','🏫','ferias',diaUtil(mais(jFim,1),1),null,'Começa o segundo semestre na escola. Data aproximada: confere com a sua escola (ajusta no ⚙️).',{origem:'Começo do segundo semestre letivo.'});
   if (a >= 1980) add('Semana do Saco Cheio','🎒','ferias',segSC,mais(segSC,4),'Semana do Dia das Crianças e do Dia do Professor: muita escola emenda e dá a semana toda de folga (confere na sua!).',{origem:'Apelido paulista pro recesso entre o 12 e o 15 de outubro. Muita escola emenda a semana desde os anos 1980.'});
   if (a >= 2014) {
     const c = CCXP[a]; const primQui = nd(12,4,1); const ini = c ? data(a,c[0],c[1]) : primQui, fim = c ? data(a,c[2],c[3]) : mais(primQui,3);
@@ -555,6 +679,17 @@ function eventosDoAno(a){
   const ch = ANO_CHINES[a]; if (ch) add('Ano Novo Chinês: ano do '+ch[2],ch[3],'mundo',data(a,ch[0],ch[1]),null,'Começa o ano do '+ch[2]+' no calendário chinês, com dragões dançando e fogos.',{origem:'O calendário chinês segue a Lua e tem mais de 3 mil anos. Os 12 bichos vêm de uma lenda de uma corrida organizada pelo Imperador de Jade.'});
   if (a>=2020 && a<=2023) add('Pandemia de COVID-19','😷','historia',data(a,1,1),a===2023?data(a,5,5):data(a,12,31),'O vírus que parou o mundo: escolas fechadas, aula online, máscara e álcool em gel. No Brasil o primeiro caso foi em 26/02/2020 e a emergência acabou em 05/05/2023.',{origem:'O vírus apareceu na China no fim de 2019. A vacina foi feita em tempo recorde: menos de um ano.'});
   FILMES.filter(x=>x[0]===a).forEach(x => add(x[3],x[4],'filme',data(a,x[1],x[2]),null,x[5],{origem:'Data de lançamento anunciada pelo estúdio. Pode mudar, então confere antes de comprar o ingresso!'}));
+  // dias de ponte: feriado na terça ou quinta, muita escola emenda
+  if (a >= 1900) {
+    const folgas = new Set(ev.filter(e => ehFolga(e) || e.nome==='Corpus Christi').map(e => chave(e.inicio)));
+    ev.filter(e => ehFolga(e) || e.nome==='Corpus Christi').forEach(e => {
+      const dw = e.inicio.getDay(); if (dw!==2 && dw!==4) return;
+      const ponte = mais(e.inicio, dw===2 ? -1 : 1);
+      if (ponte.getFullYear()!==a || folgas.has(chave(ponte))) return;
+      if (ponte < volta || ponte > ultimo || (ponte >= jIni && ponte <= jFim)) return;  // só conta em dia de aula
+      add('Dia de ponte','🌉','ferias',ponte,null,'O feriado de '+e.nome+' cai na '+DIAS[dw]+', então muita escola e empresa emenda e dá folga hoje também. Confere se na sua vai ter aula!',{origem:'Emendar o feriado com o fim de semana é costume no Brasil. Ponto facultativo depende de cada escola, cidade ou empresa.'});
+    });
+  }
   // especiais
   ESPECIAIS.filter(x=>x.ano===a).forEach(x => add(x.nome,x.fig,x.tipo,data(a,x.m,x.d),x.fm?data(a,x.fm,x.fd):null,x.desc,{origem:x.origem}));
   // aniversário do dono do calendário
@@ -619,11 +754,11 @@ function renderMes(){
   for (let i=0;i<42;i++){
     const d = mais(ini,i); if (i===35 && d.getMonth()!==mes-1) break;
     const evs = eventosDoDia(d), fora = d.getMonth()!==mes-1;
-    const folga = evs.some(e => e.tipo==='feriado');
+    const folga = evs.some(ehFolga);
     const cls = ['dia', fora?'fora':'', (d.getDay()===0||d.getDay()===6)?'fds':'', chave(d)===chave(hoje)?'hoje':'', chave(d)===chave(sel)?'sel':'', folga?'folga':''].join(' ');
     const fav = favoritos();
     html += `<div class="${cls}" data-k="${chave(d)}"><span class="num">${d.getDate()}</span>`;
-    html += evs.slice(0,3).map(e => `<span class="chip ${e.tipo}" style="background:var(--${e.tipo})" title="${e.nome}">${fav.includes(e.id)?'⭐':e.fig} ${e.nome}</span>`).join('');
+    html += evs.slice(0,3).map(e => `<span class="chip ${e.tipo}${REGIONAIS.has(e.nome)?' regional':''}" style="background:var(--${e.tipo})" title="${e.nome}">${fav.includes(e.id)?'⭐':e.fig} ${e.nome}</span>`).join('');
     if (evs.length>3) html += `<span class="mais">+${evs.length-3} mais</span>`;
     html += `<span class="so-fig">${evs.slice(0,6).map(e=>e.fig).join('')}</span></div>`;
   }
@@ -668,8 +803,9 @@ function painel(){
     const evs = eventosDoDia(sel);
     html += `<h3>${DIAS[sel.getDay()]}, ${sel.getDate()} de ${MESES[sel.getMonth()]}</h3><p class="sub">${chave(sel)===chave(hoje)?'Hoje · ':''}${evs.length} evento(s) nesse dia</p>`;
     html += `<div class="lista">${evs.map(e=>cartaoEv(e,false)).join('') || '<p class="vazio">Dia normal, sem nada especial. Que tal criar um evento seu aqui embaixo?</p>'}</div>`;
-    const prox = []; [ano, ano+1].forEach(y => eventosDoAno(y).forEach(ev => { if (ev.inicio > hoje && filtroOn[ev.tipo]) prox.push(ev); }));
+    const prox = []; [ano, ano+1].forEach(y => eventosDoAno(y).forEach(ev => { if (ev.inicio > hoje && filtroOn[ev.tipo] && !REGIONAIS.has(ev.nome)) prox.push(ev); }));
     prox.sort((a,b)=>a.inicio-b.inicio);
+    const pf = proximoFeriado(); if (pf) html += `<h4>🎉 Próximo feriado</h4><div class="lista">${cartaoEv(pf,true)}</div><p class="sub" style="margin:0">${dicaFeriadao(pf.inicio)} · <a href="#" id="verFeriados" style="color:var(--acento)">ver todos</a></p>`;
     html += `<h4>⏭️ Próximos eventos</h4><div class="lista">${prox.slice(0,6).map(e=>cartaoEv(e,true)).join('')}</div>`;
     html += `<h4>➕ Criar meu evento</h4><form class="form" id="novo">
       <div class="linha"><input id="nFig" value="🎂" maxlength="4" style="width:64px;text-align:center" title="Emoji" /><input id="nNome" placeholder="Nome (ex: meu aniversário)" required /></div>
@@ -681,6 +817,7 @@ function painel(){
   // no celular, a busca esconde o calendário pra lista aparecer logo embaixo da caixa
   const estreito = innerWidth <= 900; $('#calendario').style.display = (termo && estreito) ? 'none' : ''; $('#filtros').style.display = (termo && estreito) ? 'none' : '';
   p.querySelectorAll('.ev').forEach(b => b.onclick = () => abrir(b.dataset.id));
+  const vf = $('#verFeriados'); if (vf) vf.onclick = e => { e.preventDefault(); abrirFeriados(); };
   const f = $('#novo'); if (f) f.onsubmit = e => { e.preventDefault(); const l = meus(); l.push({id:'m'+Date.now(), nome:$('#nNome').value.trim(), fig:$('#nFig').value.trim()||'⭐', data:$('#nData').value, anual:$('#nAnual').checked}); salvarMeus(l); sel = deChave($('#nData').value); mes = sel.getMonth()+1; ano = sel.getFullYear(); render(); toast('Evento salvo! ⭐'); confete(); };
   const c = $('#cfg'); if (c) c.onclick = configEscola;
 }
@@ -705,7 +842,7 @@ function abrir(id){
   const outros = eventosDoDia(ev.inicio).filter(e => e.id!==ev.id);
   $('#modal').style.borderTopColor = `var(--${ev.tipo})`;
   $('#modal').innerHTML = `<button class="fechar" id="fechar">×</button><div class="figg">${ev.fig}</div><h2>${ev.nome}</h2><p class="data">${dataTxt}</p>
-    <div class="conta">${quando(ev)}</div><p style="text-align:center"><span class="tag"><i class="bola" style="width:10px;height:10px;border-radius:50%;display:inline-block;background:var(--${ev.tipo})"></i>${t.fig} ${t.nome}${ev.tipo==='feriado'?' · sem aula e sem trabalho':''}</span></p>
+    <div class="conta">${quando(ev)}</div><p style="text-align:center"><span class="tag"><i class="bola" style="width:10px;height:10px;border-radius:50%;display:inline-block;background:var(--${ev.tipo})"></i>${t.fig} ${t.nome}${ev.tipo==='feriado'?(REGIONAIS.has(ev.nome)?' · só em alguns lugares':' · sem aula e sem trabalho'):''}</span></p>
     <p>${ev.desc}</p>
     ${ev.origem ? `<p><b>💡 Por que existe e desde quando:</b> ${ev.origem}</p>` : ''}
     ${outros.length ? `<p class="data">Nesse mesmo dia também tem: ${outros.map(e=>e.fig+' '+e.nome).join(', ')}.</p>` : ''}
@@ -780,7 +917,7 @@ const IMPORTANTES = ['feriado','facultativo','ferias','meu','filme','esporte'];
 function cfgAvisos(){ try{ return Object.assign({ligado:false, quais:'importantes'}, JSON.parse(localStorage.getItem('cal.avisos')||'{}')); }catch(e){ return {ligado:false, quais:'importantes'}; } }
 function eventosPraAvisar(d){
   const c = cfgAvisos(), fav = favoritos();
-  return (indice(d.getFullYear())[chave(d)] || []).filter(ev => chave(ev.inicio) === chave(d) && (c.quais === 'tudo' || IMPORTANTES.includes(ev.tipo) || fav.includes(ev.id)));
+  return (indice(d.getFullYear())[chave(d)] || []).filter(ev => chave(ev.inicio) === chave(d) && (c.quais === 'tudo' || (IMPORTANTES.includes(ev.tipo) && !REGIONAIS.has(ev.nome)) || fav.includes(ev.id)));
 }
 function agendaFutura(dias){
   const lista = [];
@@ -839,6 +976,43 @@ function abrirAvisos(){
   };
 }
 $('#avisos').onclick = abrirAvisos;
+
+// ---------- lista de feriados e feriadões ----------
+function proximoFeriado(){
+  for (const y of [hoje.getFullYear(), hoje.getFullYear()+1]) {
+    const f = eventosDoAno(y).filter(e => ehFolga(e) && e.inicio >= hoje).sort((a,b)=>a.inicio-b.inicio)[0];
+    if (f) return f;
+  }
+  return null;
+}
+function dicaFeriadao(d){
+  switch (d.getDay()) {
+    case 0: case 6: return 'Cai no fim de semana 😢';
+    case 1: return '<b>Feriadão!</b> Sábado, domingo e segunda: 3 dias de folga 🎉';
+    case 5: return '<b>Feriadão!</b> Sexta, sábado e domingo: 3 dias de folga 🎉';
+    case 2: return '<b>Dá ponte!</b> Se emendar a segunda, são 4 dias de folga 🌉';
+    case 4: return '<b>Dá ponte!</b> Se emendar a sexta, são 4 dias de folga 🌉';
+    default: return 'No meio da semana: uma folguinha no meio 😎';
+  }
+}
+function abrirFeriados(){
+  const todos = eventosDoAno(ano).filter(e => (e.tipo==='feriado' || e.tipo==='facultativo') && e.fim.getTime()===e.inicio.getTime()).sort((a,b)=>a.inicio-b.inicio);
+  const nac = todos.filter(e => !REGIONAIS.has(e.nome)), reg = todos.filter(e => REGIONAIS.has(e.nome));
+  const util = nac.filter(e => e.tipo==='feriado' && e.inicio.getDay()%6!==0).length;
+  const dds = nac.filter(e => e.tipo==='feriado' && (e.inicio.getDay()===1 || e.inicio.getDay()===5)).length;
+  const pontes = nac.filter(e => e.tipo==='feriado' && (e.inicio.getDay()===2 || e.inicio.getDay()===4)).length;
+  const linha = (e, dica) => `<button class="fer ${e.tipo==='facultativo'?'fac':''} ${e.inicio<hoje?'passou':''}" data-id="${e.id}"><span class="fig">${e.fig}</span><span><div class="dt">${e.inicio.getDate()}/${String(e.inicio.getMonth()+1).padStart(2,'0')} · ${DIAS[e.inicio.getDay()]} · ${e.nome}</div><div class="dica">${dica}</div></span></button>`;
+  $('#modal').style.borderTopColor = 'var(--feriado)';
+  $('#modal').innerHTML = `<button class="fechar" id="fechar">×</button><div class="figg">🎉</div><h2>Feriados de ${ano}</h2>
+    <p class="data">${util} feriados nacionais em dia de semana · ${dds} feriadões de 3 dias · ${pontes} pontes</p>
+    <p class="data" style="font-size:13px"><span style="color:var(--feriado)">■</span> feriado &nbsp; <span style="color:var(--facultativo)">■</span> ponto facultativo (depende da escola e do trabalho)</p>
+    ${nac.map(e => linha(e, (e.tipo==='facultativo' ? 'Ponto facultativo · ' : '') + dicaFeriadao(e.inicio) + (e.inicio>=hoje ? ' · ' + quando(e) : ''))).join('')}
+    <h3 style="margin:16px 0 4px">📍 Só em alguns estados e cidades</h3>
+    ${reg.map(e => linha(e, e.desc)).join('')}`;
+  $('#fundo').classList.add('on'); $('#fechar').onclick = fechar;
+  $('#modal').querySelectorAll('.fer').forEach(b => b.onclick = () => abrir(b.dataset.id));
+}
+$('#feriados').onclick = abrirFeriados;
 avisarHoje(false);
 // se o app ficar aberto e virar o dia, avisa também
 setInterval(() => { const h = hojeD(); if (chave(h) !== chave(hoje)) { hoje = h; render(); avisarHoje(false); } }, 60000);
