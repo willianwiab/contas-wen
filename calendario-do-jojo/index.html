@@ -83,7 +83,7 @@ main{max-width:1180px;margin:-40px auto 0;padding:0 16px 60px;position:relative}
 .semana div:first-child,.semana div:last-child{color:#ff9aa5}
 .dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:6px 10px 12px}
 .dia{background:var(--cartao2);border:1px solid transparent;border-radius:14px;min-height:100px;padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:3px;transition:transform .12s,border-color .12s,background .12s;position:relative}
-.dia:hover{border-color:color-mix(in srgb,var(--acento) 60%,transparent);transform:translateY(-1px);z-index:2}
+.dia:hover{border-color:color-mix(in srgb,var(--acento) 60%,transparent)}  /* sem levantar: se o dia sobe 1px a faixa fica com degrau */
 .dia.fora{opacity:.32}
 .dia.fds{background:#1d2142}
 .dia.fds .num{color:#ff9aa5}
@@ -193,6 +193,7 @@ canvas.confete{position:fixed;inset:0;pointer-events:none;z-index:30}
 .clima .chv{margin-left:auto;font:700 14px Nunito,sans-serif;background:rgba(0,0,0,.3);border-radius:999px;padding:5px 12px}
 .clima.carregando{opacity:.7}
 .dia .cab{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.dia .cab .ex{display:flex;align-items:center;gap:4px;min-width:0}
 .dia .tp{font:700 12px Fredoka,sans-serif;color:var(--fraco);white-space:nowrap;display:flex;align-items:center;gap:2px}
 .dia .tp.mol{color:#8fd0ff}
 .tcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;background:linear-gradient(120deg,rgba(78,161,255,.22),rgba(42,212,224,.1));border:1px solid var(--borda);border-radius:16px;padding:12px;cursor:pointer;color:var(--texto);text-align:left;width:100%}
@@ -212,7 +213,7 @@ canvas.confete{position:fixed;inset:0;pointer-events:none;z-index:30}
 .cidades{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .busca-cid{display:flex;gap:6px;margin:10px 0}
 .busca-cid input{flex:1;font:16px Nunito,sans-serif;background:var(--fundo);color:var(--texto);border:1px solid var(--borda);border-radius:12px;padding:9px 11px;min-height:44px}
-@media(max-width:640px){.dia .tp .gt{display:none}.dia .cab{flex-wrap:wrap}.clima .ic,.clima .gr{font-size:28px}.clima .chv{margin-left:0}}
+@media(max-width:640px){.dia .tp .gt{display:none}.dia .cab{height:22px;flex-wrap:nowrap}.dia .cab .ex{display:flex;flex-direction:column;flex-wrap:wrap-reverse;align-content:flex-start;height:22px;gap:0;margin-right:-2px;font-size:10px;line-height:11px}.dia .cab .ex .hm,.dia .cab .ex .tp{font-size:10px;line-height:11px;height:11px}.clima .ic,.clima .gr{font-size:28px}.clima .chv{margin-left:0}}
 /* ===== coisas legais ===== */
 .chuvinha{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .chuvinha i{position:absolute;top:-40px;font-style:normal;animation:cai linear infinite;will-change:transform}
@@ -1110,7 +1111,7 @@ function renderMes(){
     const tp = pt ? `<span class="tp${molhado?' mol':''}" title="${tempoInfo(pt.cod,1)[1]}: máx ${grau(pt.max)}, mín ${grau(pt.min)}, ${pt.chuva ?? '—'}% de chuva">${tempoInfo(pt.cod,1)[0]}<span class="gt">${grau(pt.max)}</span></span>` : '';
     const ovoAchado = ovos().includes(chave(d)) ? '<span class="hm" title="Ovo secreto achado!">🥚</span>' : '';
     const hm = ovoAchado + (missaoCompleta(chave(d)) ? '<span class="hm" title="Missões do dia completas!">⭐</span>' : '') + (humoresMes[chave(d)] ? `<span class="hm" title="Como foi o dia">${humoresMes[chave(d)]}</span>` : '');
-    html += `<div class="${cls}" data-k="${chave(d)}"><div class="cab"><span class="num">${d.getDate()}</span>${hm}${tp}</div>`;
+    html += `<div class="${cls}" data-k="${chave(d)}"><div class="cab"><span class="num">${d.getDate()}</span>${hm||tp ? '<span class="ex">'+hm+tp+'</span>' : ''}</div>`;
     const faixas = evs.filter(e => e.fim > e.inicio).slice(0,2), pont = evs.filter(e => !(e.fim > e.inicio));
     html += faixas.map(e => { const ini = chave(e.inicio)===chave(d), fim = chave(e.fim)===chave(d), rotulo = ini || d.getDay()===0 || d.getDate()===1 || !antes.has(e.id);
       const n = Math.min(Math.round((e.fim - d)/86400000), 6 - d.getDay()) + 1;
