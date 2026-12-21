@@ -211,12 +211,41 @@ canvas.confete{position:fixed;inset:0;pointer-events:none;z-index:30}
 .busca-cid{display:flex;gap:6px;margin:10px 0}
 .busca-cid input{flex:1;font:16px Nunito,sans-serif;background:var(--fundo);color:var(--texto);border:1px solid var(--borda);border-radius:12px;padding:9px 11px;min-height:44px}
 @media(max-width:640px){.dia .tp .gt{display:none}.dia .cab{flex-wrap:wrap}.clima .ic,.clima .gr{font-size:28px}.clima .chv{margin-left:0}}
+/* ===== coisas legais ===== */
+.chuvinha{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.chuvinha i{position:absolute;top:-40px;font-style:normal;animation:cai linear infinite;will-change:transform}
+@keyframes cai{to{transform:translateY(420px) rotate(360deg)}}
+.marca img{cursor:pointer;transition:transform .4s}
+.marca img.gira{transform:rotate(354deg) scale(1.15)}
+.humor{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.humor button{font-size:24px;width:44px;height:44px;border-radius:14px;border:1px solid var(--borda);background:var(--cartao2);cursor:pointer;transition:transform .12s}
+.humor button:hover{transform:scale(1.12)}
+.humor button.on{background:var(--acento);border-color:var(--acento);transform:scale(1.12)}
+.dia .hm{font-size:14px;line-height:1}
+.hub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.hub button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 10px;border-radius:18px;border:1px solid var(--borda);background:linear-gradient(160deg,var(--cartao2),var(--cartao));color:var(--texto);cursor:pointer;font:600 16px Fredoka,sans-serif;transition:transform .12s}
+.hub button:hover{transform:translateY(-2px);border-color:var(--acento)}
+.hub button span{font-size:40px;line-height:1}
+.hub button small{font:13px Nunito,sans-serif;color:var(--fraco)}
+.sorteio{margin:16px auto 6px;min-height:110px;display:grid;place-items:center;text-align:center;font:700 26px/1.2 Fredoka,sans-serif;background:var(--cartao2);border-radius:20px;padding:16px;border:2px dashed var(--borda)}
+.sorteio.pronto{border:2px solid var(--acento);background:color-mix(in srgb,var(--acento) 14%,var(--cartao2))}
+.opcoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.opcoes button{font:600 16px Fredoka,sans-serif;min-height:52px;border-radius:14px;border:1px solid var(--borda);background:var(--cartao2);color:var(--texto);cursor:pointer;text-transform:capitalize}
+.opcoes button.certo{background:var(--ferias);color:#032;border-color:var(--ferias)}
+.opcoes button.errado{background:var(--feriado);color:#fff;border-color:var(--feriado)}
+.placar{display:flex;justify-content:center;gap:6px;margin:6px 0}
+.placar i{width:14px;height:14px;border-radius:50%;background:var(--cartao2);border:1px solid var(--borda)}
+.placar i.c{background:var(--ferias)}.placar i.e{background:var(--feriado)}
+.pergunta{text-align:center;font:600 20px/1.3 Fredoka,sans-serif;margin:10px 0 0}
+.pergunta .big{display:block;font-size:56px;line-height:1.1}
+@media(prefers-reduced-motion:reduce){.chuvinha{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header class="ceu" id="ceu">
   <div class="cena" id="cena" aria-hidden="true"></div>
+  <div class="chuvinha" id="chuvinha" aria-hidden="true"></div>
   <div class="topo">
     <div class="marca">
       <img src="icone.svg" alt="" />
@@ -237,6 +266,7 @@ canvas.confete{position:fixed;inset:0;pointer-events:none;z-index:30}
       <input id="selAno" type="number" min="0" max="9999" title="Ano (de 0 a 9999)" />
       <button id="hoje">Hoje</button>
       <button id="modo">Ver ano</button>
+      <button id="diversao" title="Jogos e brincadeiras">🎮 Diversão</button>
       <button id="feriados" title="Todos os feriados do ano e os feriadões">🎉 Feriados</button>
       <button id="avisos" title="Avisos quando o dia chegar">🔔 Avisos</button>
       <button id="instalar" hidden>📲 Instalar</button>
@@ -851,6 +881,7 @@ function render(){
   if (ano===0 && !render.avisou0) { render.avisou0 = true; toast('Ano 0 não existe de verdade (do 1 a.C. pula pro 1 d.C.), mas tá aqui pra você 😄'); }
   modoAno ? renderAno() : renderMes();
   try { topo(); } catch(e) {}
+  try { efeitoDoDia(); } catch(e) {}
   painel();
   if (typeof mandarAgenda === 'function') try { mandarAgenda(); } catch(e) {}
 }
@@ -1016,7 +1047,7 @@ function renderMes(){
   const cal = $('#calendario'); cal.className = 'cal';
   const primeiro = data(ano,mes,1), ini = mais(primeiro, -primeiro.getDay());
   let html = capaMes() + '<div class="semana">'+['dom','seg','ter','qua','qui','sex','sáb'].map(d=>`<div>${d}</div>`).join('')+'</div><div class="dias">';
-  let antes = new Set();
+  let antes = new Set(); const humoresMes = humores();
   for (let i=0;i<42;i++){
     const d = mais(ini,i); if (i===35 && d.getMonth()!==mes-1) break;
     const evs = eventosDoDia(d), fora = d.getMonth()!==mes-1;
@@ -1025,7 +1056,8 @@ function renderMes(){
     const fav = favoritos();
     const pt = tempoDoDia(d), molhado = pt && ((pt.chuva ?? 0) >= 60 || (pt.mm ?? 0) >= 3);
     const tp = pt ? `<span class="tp${molhado?' mol':''}" title="${tempoInfo(pt.cod,1)[1]}: máx ${grau(pt.max)}, mín ${grau(pt.min)}, ${pt.chuva ?? '—'}% de chuva">${tempoInfo(pt.cod,1)[0]}<span class="gt">${grau(pt.max)}</span></span>` : '';
-    html += `<div class="${cls}" data-k="${chave(d)}"><div class="cab"><span class="num">${d.getDate()}</span>${tp}</div>`;
+    const hm = humoresMes[chave(d)] ? `<span class="hm" title="Como foi o dia">${humoresMes[chave(d)]}</span>` : '';
+    html += `<div class="${cls}" data-k="${chave(d)}"><div class="cab"><span class="num">${d.getDate()}</span>${hm}${tp}</div>`;
     const faixas = evs.filter(e => e.fim > e.inicio).slice(0,2), pont = evs.filter(e => !(e.fim > e.inicio));
     html += faixas.map(e => { const ini = chave(e.inicio)===chave(d), fim = chave(e.fim)===chave(d), rotulo = ini || d.getDay()===0 || d.getDate()===1 || !antes.has(e.id);
       const n = Math.min(Math.round((e.fim - d)/86400000), 6 - d.getDay()) + 1;
@@ -1079,6 +1111,7 @@ function painel(){
     const evs = eventosDoDia(sel);
     html += `<div class="diahead" style="--t:var(--${evs[0] ? evs[0].tipo : 'acento'})"><div class="dn"><span>${MESES[sel.getMonth()].slice(0,3)}</span><b>${sel.getDate()}</b></div><div><h3>${DIAS[sel.getDay()]}${sel.getDay()%6?'-feira':''}</h3><p class="sub">${chave(sel)===chave(hoje)?'Hoje · ':''}${evs.length ? evs.length+(evs.length>1?' eventos':' evento') : 'nenhum evento'} · ${sel.getFullYear()}</p></div></div>`;
     html += cartaoTempo(sel);
+    html += blocoHumor(sel);
     html += `<div class="lista">${evs.map(e=>cartaoEv(e,false)).join('') || '<p class="vazio">Dia normal, sem nada especial. Que tal criar um evento seu aqui embaixo?</p>'}</div>`;
     const prox = []; [ano, ano+1].forEach(y => eventosDoAno(y).forEach(ev => { if (ev.inicio > hoje && filtroOn[ev.tipo] && !REGIONAIS.has(ev.nome)) prox.push(ev); }));
     prox.sort((a,b)=>a.inicio-b.inicio);
@@ -1095,6 +1128,7 @@ function painel(){
   const estreito = innerWidth <= 900; $('#calendario').style.display = (termo && estreito) ? 'none' : ''; $('#filtros').style.display = (termo && estreito) ? 'none' : '';
   p.querySelectorAll('.ev').forEach(b => b.onclick = () => abrir(b.dataset.id));
   const tc = $('#tcard'); if (tc) tc.onclick = abrirTempo;
+  ligarHumor();
   const vf = $('#verFeriados'); if (vf) vf.onclick = e => { e.preventDefault(); abrirFeriados(); };
   const f = $('#novo'); if (f) f.onsubmit = e => { e.preventDefault(); const l = meus(); l.push({id:'m'+Date.now(), nome:$('#nNome').value.trim(), fig:$('#nFig').value.trim()||'⭐', data:$('#nData').value, anual:$('#nAnual').checked}); salvarMeus(l); sel = deChave($('#nData').value); mes = sel.getMonth()+1; ano = sel.getFullYear(); render(); toast('Evento salvo! ⭐'); confete(); };
   const c = $('#cfg'); if (c) c.onclick = configEscola;
@@ -1254,6 +1288,141 @@ function abrirAvisos(){
   };
 }
 $('#avisos').onclick = abrirAvisos;
+
+// ---------- coisas legais ----------
+// chuva de emojis no topo em dias especiais
+function efeitoDoDia(){
+  const nomes = eventosDoDia(hoje).map(e => e.nome);
+  const tem = n => nomes.some(x => x.startsWith(n));
+  let figs = null;
+  if (tem('Aniversário do Jojo')) figs = ['🎈','🎂','🎉','🎁'];
+  else if (tem('Natal') || tem('Véspera de Natal')) figs = ['❄️','🎄','⭐','🎁'];
+  else if (tem('Ano Novo') || tem('Véspera de Ano Novo')) figs = ['🎆','🎉','✨','🥂'];
+  else if (tem('Halloween') || tem('Dia do Saci')) figs = ['🎃','👻','🦇','🍬'];
+  else if (tem('Páscoa')) figs = ['🥚','🐰','🍫'];
+  else if (tem('Carnaval') || tem('Terça de Carnaval') || tem('Segunda de Carnaval')) figs = ['🎭','🎊','🎉'];
+  else if (tem('Dia das Crianças')) figs = ['🧸','🎈','🍭','🎮'];
+  else if (tem('Férias do Jojo!') || tem('Último dia de aula')) figs = ['🌴','🎉','😎','🎮'];
+  else if (tem('São João') || tem('Santo Antônio') || tem('São Pedro')) figs = ['🔥','🌽','🎆'];
+  else if (tem('Dia do Pokémon')) figs = ['⚡','🔴','⭐'];
+  else if (tem('Cosme e Damião')) figs = ['🍬','🍭','🍫'];
+  else if (hoje.getMonth()===11 && hoje.getDate()<25) figs = ['❄️','✨','⭐'];
+  const ch = $('#chuvinha');
+  if (!figs) { ch.innerHTML = ''; return; }
+  if (ch.dataset.f === figs.join('')) return;
+  ch.dataset.f = figs.join('');
+  ch.innerHTML = Array.from({length:16}, (_,i) => `<i style="left:${(i*61)%100}%;font-size:${16+(i*7)%18}px;animation-duration:${7+(i*5)%9}s;animation-delay:-${(i*13)%11}s;opacity:${.55+(i%4)*.12}">${figs[i%figs.length]}</i>`).join('');
+}
+
+// carinhas: como foi o dia
+var CARINHAS = ['🤩','😄','🙂','😐','😢','😡','🤒'];
+function humores(){ try{ return JSON.parse(localStorage.getItem('cal.humor')||'{}'); }catch(e){ return {}; } }
+function blocoHumor(d){
+  if (d > hoje) return '';
+  const h = humores()[chave(d)];
+  return `<h4>${chave(d)===chave(hoje) ? '😊 Como está seu dia?' : '😊 Como foi esse dia?'}</h4><div class="humor" id="humor">${CARINHAS.map(c => `<button data-c="${c}" class="${h===c?'on':''}" title="Marcar ${c}">${c}</button>`).join('')}</div>`;
+}
+function ligarHumor(){
+  const box = $('#humor'); if (!box) return;
+  box.querySelectorAll('button').forEach(b => b.onclick = () => {
+    const l = humores(), k = chave(sel);
+    if (l[k] === b.dataset.c) delete l[k]; else l[k] = b.dataset.c;
+    guardar('cal.humor', l); render();
+    if (l[k]==='🤩' || l[k]==='😄') confete();
+    toast(l[k] ? l[k]+' Guardei!' : 'Apagado');
+  });
+}
+
+// o que fazer hoje?
+var IDEIAS = {
+  chuva: ['Montar uma cabana de lençol 🏕️','Maratona de filme com pipoca 🍿','Desenhar um Pokémon inventado ✏️','Construir uma casa no Minecraft ⛏️','Inventar um jogo de tabuleiro 🎲','Brincar de massinha 🟣','Ler um gibi 📚','Fazer origami 🦢','Montar LEGO 🧱','Fazer um quebra-cabeça 🧩'],
+  sol:   ['Andar de bicicleta 🚲','Brincar de pega-pega 🏃','Fazer bolhas de sabão 🫧','Jogar bola ⚽','Caça ao tesouro 🗺️','Fazer um piquenique 🧺','Andar de skate 🛹','Procurar bichos no jardim 🐞','Achar formatos nas nuvens ☁️','Brincar de esconde-esconde 🙈'],
+  sempre:['Criar um jogo novo no computador 🎮','Ligar pra vó e pro vô 📞','Fazer um bolo com um adulto 🎂','Aprender uma mágica 🎩','Inventar uma dança 💃','Escrever uma história em quadrinhos 💬','Gravar um vídeo engraçado 🎬','Fazer uma lista dos seus jogos favoritos 📝']
+};
+function abrirSorteio(){
+  const p = tempoDoDia(hoje), chove = p && ((p.chuva ?? 0) >= 50 || (p.mm ?? 0) >= 2);
+  const especiais = eventosDoDia(hoje).filter(e => !['natureza','historia'].includes(e.tipo) && !REGIONAIS.has(e.nome)).map(e => 'Comemorar: '+e.nome+' '+e.fig);
+  const lista = [...(chove ? IDEIAS.chuva : p ? IDEIAS.sol : IDEIAS.chuva.concat(IDEIAS.sol)), ...IDEIAS.sempre, ...especiais];
+  $('#modal').style.setProperty('--t','var(--esporte)');
+  $('#modal').innerHTML = `<button class="fechar" id="fechar">×</button><div class="figg">🎲</div><h2>O que eu faço hoje?</h2>
+    <p class="data">${p ? (chove ? '🌧️ Vai chover, então só ideias pra fazer em casa.' : '☀️ Tempo bom: dá pra brincar lá fora!') : 'Sorteio de ideias pra não ficar entediado.'}</p>
+    <div class="sorteio" id="sort">Aperta o botão! 👇</div>
+    <div class="botoes"><button class="btn primario" id="girar">🎲 Sortear</button></div>`;
+  $('#fundo').classList.add('on'); $('#fechar').onclick = fechar;
+  $('#girar').onclick = () => {
+    const box = $('#sort'), btn = $('#girar'); btn.disabled = true; box.classList.remove('pronto');
+    const fim = lista[Math.floor(Math.random()*lista.length)];
+    const rapido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let n = rapido ? 0 : 14;
+    const passo = () => {
+      if (n-- > 0) { box.textContent = lista[Math.floor(Math.random()*lista.length)]; setTimeout(passo, 60 + (14-n)*12); }
+      else { box.textContent = fim; box.classList.add('pronto'); btn.disabled = false; btn.textContent = '🎲 Sortear de novo'; }
+    };
+    passo();
+  };
+}
+
+// quiz: em que mês é?
+function abrirQuiz(){
+  const banco = FIXOS.filter(f => ['feriado','comemorativo','nerd','natureza'].includes(f[4]) && !REGIONAIS.has(f[2]) && !/^Aniversário d[aeo] (Rio|Recife|Salvador|Curitiba|Porto|Fortaleza|Manaus|Belo|Belém|Florianópolis|Teresina|Campo|São Luís|Goiânia)/.test(f[2]));
+  const perguntas = [...banco].sort(() => Math.random()-.5).slice(0,5);
+  let i = 0; const res = [];
+  const recorde = +(localStorage.getItem('cal.quizRecorde') || 0);
+  const mostrar = () => {
+    const placar = `<div class="placar">${perguntas.map((_,k) => `<i class="${res[k]===true?'c':res[k]===false?'e':''}"></i>`).join('')}</div>`;
+    if (i >= perguntas.length) {
+      const pts = res.filter(Boolean).length, novo = pts > recorde;
+      if (novo) try { localStorage.setItem('cal.quizRecorde', pts); } catch(e) {}
+      $('#modal').innerHTML = `<button class="fechar" id="fechar">×</button><div class="figg">${pts===5?'🏆':pts>=3?'🥈':'📚'}</div><h2>Você acertou ${pts} de 5!</h2>${placar}
+        <p class="data">${pts===5?'PERFEITO! Você é o mestre do calendário!':pts>=3?'Mandou bem!':'Quase! Tenta de novo que você aprende.'}${novo?' 🎉 Novo recorde!':' Recorde: '+recorde+' de 5'}</p>
+        <div class="botoes"><button class="btn primario" id="denovo">🔁 Jogar de novo</button></div>`;
+      $('#fechar').onclick = fechar; $('#denovo').onclick = abrirQuiz;
+      if (pts >= 4) confete();
+      return;
+    }
+    const [m,d,nome,fig] = perguntas[i];
+    const meses = [m-1]; while (meses.length < 4) { const x = Math.floor(Math.random()*12); if (!meses.includes(x)) meses.push(x); }
+    meses.sort(() => Math.random()-.5);
+    $('#modal').innerHTML = `<button class="fechar" id="fechar">×</button><h2>Quiz do calendário</h2>${placar}
+      <p class="pergunta"><span class="big">${fig}</span>Em que mês é…<br><b>${nome}</b>?</p>
+      <div class="opcoes">${meses.map(x => `<button data-m="${x}">${MESES[x]}</button>`).join('')}</div>`;
+    $('#fechar').onclick = fechar;
+    $('#modal').querySelectorAll('.opcoes button').forEach(b => b.onclick = () => {
+      const ok = +b.dataset.m === m-1; res[i] = ok;
+      $('#modal').querySelectorAll('.opcoes button').forEach(x => { x.disabled = true; if (+x.dataset.m === m-1) x.classList.add('certo'); });
+      if (!ok) b.classList.add('errado');
+      toast(ok ? '✅ Acertou! É dia '+d+' de '+MESES[m-1] : '❌ É dia '+d+' de '+MESES[m-1]);
+      setTimeout(() => { i++; mostrar(); }, 1300);
+    });
+  };
+  $('#modal').style.setProperty('--t','var(--nerd)');
+  $('#fundo').classList.add('on');
+  mostrar();
+}
+
+// central de diversão
+function abrirDiversao(){
+  const f = Object.values(humores());
+  $('#modal').style.setProperty('--t','var(--nerd)');
+  $('#modal').innerHTML = `<button class="fechar" id="fechar">×</button><div class="figg">🎮</div><h2>Diversão</h2>
+    <p class="data">${f.length ? 'Você já marcou '+f.length+' dia(s) com carinha. O mais comum: '+[...f].sort((a,b)=>f.filter(x=>x===b).length-f.filter(x=>x===a).length)[0] : 'Marque como foi seu dia com uma carinha no painel do lado!'}</p>
+    <div class="hub">
+      <button id="hQuiz"><span>🧠</span>Quiz<small>Em que mês é cada data?</small></button>
+      <button id="hSort"><span>🎲</span>O que eu faço?<small>Sorteio de brincadeiras</small></button>
+      <button id="hFesta"><span>🎊</span>Festa!<small>Chuva de confete</small></button>
+      <button id="hSurp"><span>🔮</span>Dia surpresa<small>Pula pra um dia legal</small></button>
+    </div>`;
+  $('#fundo').classList.add('on'); $('#fechar').onclick = fechar;
+  $('#hQuiz').onclick = abrirQuiz; $('#hSort').onclick = abrirSorteio;
+  $('#hFesta').onclick = () => { fechar(); confete(); toast('🎊 FESTA!'); };
+  $('#hSurp').onclick = () => {
+    const legais = eventosDoAno(ano).filter(e => ['nerd','comemorativo','mundo','filme','esporte'].includes(e.tipo));
+    const e = legais[Math.floor(Math.random()*legais.length)];
+    sel = e.inicio; mes = sel.getMonth()+1; modoAno = false; fechar(); render(); abrir(e.id);
+  };
+}
+$('#diversao').onclick = abrirDiversao;
+$('.marca img').onclick = () => { const im = $('.marca img'); im.classList.add('gira'); setTimeout(() => im.classList.remove('gira'), 500); confete(); toast('Oi, Jojo! 👋'); };
 
 // ---------- lista de feriados e feriadões ----------
 function proximoFeriado(){
