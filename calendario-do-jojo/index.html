@@ -259,6 +259,34 @@ canvas.confete{position:fixed;inset:0;pointer-events:none;z-index:30}
 .mem button{aspect-ratio:1;border-radius:14px;border:1px solid var(--borda);background:linear-gradient(160deg,#6b4de6,#3b2a9a);font-size:30px;cursor:pointer;color:#fff;transition:transform .15s,background .15s}
 .mem button.vira{background:var(--cartao2);transform:scale(1.04)}
 .mem button.par{background:color-mix(in srgb,var(--ferias) 30%,var(--cartao2));border-color:var(--ferias);cursor:default}
+.missoes{display:grid;gap:6px}
+.missoes button{display:flex;align-items:center;gap:10px;text-align:left;padding:9px 12px;border-radius:14px;border:1px solid var(--borda);background:var(--cartao2);color:var(--texto);font:600 15px Fredoka,sans-serif;cursor:pointer;transition:transform .12s}
+.missoes button:hover{transform:translateX(3px)}
+.missoes button .ck{width:26px;height:26px;border-radius:8px;border:2px solid var(--borda);display:grid;place-items:center;font-size:15px;flex:none}
+.missoes button.ok{background:color-mix(in srgb,var(--ferias) 22%,var(--cartao2));border-color:var(--ferias)}
+.missoes button.ok .ck{background:var(--ferias);border-color:var(--ferias);color:#032}
+.missoes button.ok .tx{text-decoration:line-through;opacity:.75}
+.curio{background:linear-gradient(140deg,color-mix(in srgb,var(--nerd) 22%,var(--cartao2)),var(--cartao2));border:1px solid var(--borda);border-radius:16px;padding:12px 14px;font-size:15px;line-height:1.4}
+.curio b{display:block;font:600 13px Fredoka,sans-serif;color:var(--acento);margin-bottom:2px;letter-spacing:.3px}
+.pet{text-align:center}
+.pet .bicho{font-size:96px;line-height:1.1;display:inline-block;animation:pula 1.6s ease-in-out infinite;cursor:pointer;user-select:none}
+.pet .bicho.dorme{animation:none;filter:saturate(.6)}
+@keyframes pula{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px) scale(1.04)}}
+.pstat{display:grid;grid-template-columns:28px 1fr 40px;align-items:center;gap:8px;text-align:left;font:600 14px Fredoka,sans-serif;margin:4px 0}
+.pstat .barra-prog{margin:0}
+.velha{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:270px;margin:14px auto 8px}
+.velha button{aspect-ratio:1;border-radius:16px;border:1px solid var(--borda);background:var(--cartao2);font-size:44px;cursor:pointer;color:var(--texto)}
+.velha button.ganha{background:color-mix(in srgb,var(--acento) 35%,var(--cartao2));border-color:var(--acento)}
+.forca-p{font:700 30px/1.2 Fredoka,monospace;letter-spacing:8px;text-align:center;margin:14px 0 6px;word-break:break-all}
+.teclas{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:5px;margin-top:10px}
+.teclas button{height:42px;border-radius:10px;border:1px solid var(--borda);background:var(--cartao2);color:var(--texto);font:600 17px Fredoka,sans-serif;cursor:pointer}
+.teclas button.sim{background:var(--ferias);color:#032;border-color:var(--ferias)}
+.teclas button.nao{background:var(--feriado);color:#fff;border-color:var(--feriado);opacity:.6}
+.ppt{display:flex;justify-content:center;gap:10px;margin:14px 0}
+.ppt button{font-size:46px;width:84px;height:84px;border-radius:22px;border:1px solid var(--borda);background:var(--cartao2);cursor:pointer;transition:transform .12s}
+.ppt button:hover{transform:scale(1.08) rotate(-4deg)}
+.duelo{display:flex;justify-content:center;align-items:center;gap:18px;font-size:64px;min-height:84px}
+.duelo small{font:600 16px Fredoka,sans-serif;color:var(--fraco)}
 .memInfo{display:flex;justify-content:center;gap:16px;font:600 15px Fredoka,sans-serif;color:var(--fraco)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -1081,7 +1109,7 @@ function renderMes(){
     const pt = tempoDoDia(d), molhado = pt && ((pt.chuva ?? 0) >= 60 || (pt.mm ?? 0) >= 3);
     const tp = pt ? `<span class="tp${molhado?' mol':''}" title="${tempoInfo(pt.cod,1)[1]}: máx ${grau(pt.max)}, mín ${grau(pt.min)}, ${pt.chuva ?? '—'}% de chuva">${tempoInfo(pt.cod,1)[0]}<span class="gt">${grau(pt.max)}</span></span>` : '';
     const ovoAchado = ovos().includes(chave(d)) ? '<span class="hm" title="Ovo secreto achado!">🥚</span>' : '';
-    const hm = ovoAchado + (humoresMes[chave(d)] ? `<span class="hm" title="Como foi o dia">${humoresMes[chave(d)]}</span>` : '');
+    const hm = ovoAchado + (missaoCompleta(chave(d)) ? '<span class="hm" title="Missões do dia completas!">⭐</span>' : '') + (humoresMes[chave(d)] ? `<span class="hm" title="Como foi o dia">${humoresMes[chave(d)]}</span>` : '');
     html += `<div class="${cls}" data-k="${chave(d)}"><div class="cab"><span class="num">${d.getDate()}</span>${hm}${tp}</div>`;
     const faixas = evs.filter(e => e.fim > e.inicio).slice(0,2), pont = evs.filter(e => !(e.fim > e.inicio));
     html += faixas.map(e => { const ini = chave(e.inicio)===chave(d), fim = chave(e.fim)===chave(d), rotulo = ini || d.getDay()===0 || d.getDate()===1 || !antes.has(e.id);
@@ -1137,6 +1165,8 @@ function painel(){
     html += `<div class="diahead" style="--t:var(--${evs[0] ? evs[0].tipo : 'acento'})"><div class="dn"><span>${MESES[sel.getMonth()].slice(0,3)}</span><b>${sel.getDate()}</b></div><div><h3>${DIAS[sel.getDay()]}${sel.getDay()%6?'-feira':''}</h3><p class="sub">${chave(sel)===chave(hoje)?'Hoje · ':''}${evs.length ? evs.length+(evs.length>1?' eventos':' evento') : 'nenhum evento'} · ${sel.getFullYear()}</p></div></div>`;
     html += cartaoTempo(sel);
     html += blocoHumor(sel);
+    html += blocoMissoes(sel);
+    html += `<h4>💡 Você sabia?</h4><div class="curio"><b>CURIOSIDADE DO DIA</b>${curiosidade(sel)}</div>`;
     html += `<div class="lista">${evs.map(e=>cartaoEv(e,false)).join('') || '<p class="vazio">Dia normal, sem nada especial. Que tal criar um evento seu aqui embaixo?</p>'}</div>`;
     const prox = []; [ano, ano+1].forEach(y => eventosDoAno(y).forEach(ev => { if (ev.inicio > hoje && filtroOn[ev.tipo] && !REGIONAIS.has(ev.nome)) prox.push(ev); }));
     prox.sort((a,b)=>a.inicio-b.inicio);
@@ -1153,7 +1183,7 @@ function painel(){
   const estreito = innerWidth <= 900; $('#calendario').style.display = (termo && estreito) ? 'none' : ''; $('#filtros').style.display = (termo && estreito) ? 'none' : '';
   p.querySelectorAll('.ev').forEach(b => b.onclick = () => abrir(b.dataset.id));
   const tc = $('#tcard'); if (tc) tc.onclick = abrirTempo;
-  ligarHumor();
+  ligarHumor(); ligarMissoes();
   const vf = $('#verFeriados'); if (vf) vf.onclick = e => { e.preventDefault(); abrirFeriados(); };
   const f = $('#novo'); if (f) f.onsubmit = e => { e.preventDefault(); const l = meus(); l.push({id:'m'+Date.now(), nome:$('#nNome').value.trim(), fig:$('#nFig').value.trim()||'⭐', data:$('#nData').value, anual:$('#nAnual').checked}); salvarMeus(l); sel = deChave($('#nData').value); mes = sel.getMonth()+1; ano = sel.getFullYear(); render(); toast('Evento salvo! ⭐'); confete(); };
   const c = $('#cfg'); if (c) c.onclick = configEscola;
@@ -1444,11 +1474,18 @@ function abrirDiversao(){
       <button id="hNum"><span>📊</span>Números<small>O ano e o Jojo em números</small></button>
       <button id="hConq"><span>🏅</span>Conquistas<small>${Object.keys(conquistas()).length} de ${CONQ.length} medalhas</small></button>
       <button id="hOvo"><span>🥚</span>Ovo secreto<small>${ovos().length} achado(s)</small></button>
+      <button id="hPet"><span>${petFase(pet().xp)[0]}</span>${escH(pet().nome)}<small>Seu bichinho virtual</small></button>
+      <button id="hVelha"><span>⭕</span>Jogo da velha<small>Você contra o computador</small></button>
+      <button id="hForca"><span>🔤</span>Forca<small>Adivinhe a palavra</small></button>
+      <button id="hPpt"><span>✊</span>Pedra, papel, tesoura<small>Jokenpô!</small></button>
+      <button id="hSom"><span>${somLigado()?'🔊':'🔇'}</span>Sons<small>${somLigado()?'Ligados':'Desligados'}</small></button>
     </div>`;
   $('#fundo').classList.add('on'); $('#fechar').onclick = fechar;
   $('#hQuiz').onclick = abrirQuiz; $('#hSort').onclick = abrirSorteio;
   $('#hMem').onclick = abrirMemoria; $('#hNum').onclick = abrirNumeros; $('#hConq').onclick = abrirConquistas;
   $('#hOvo').onclick = () => { fechar(); toast(ovos().some(k => k.slice(0,7)===chave(data(ano,mes,1)).slice(0,7)) ? '🥚 Você já achou o ovo desse mês! Tenta outro mês.' : '🥚 Tem um ovo escondido num dia desse mês. Clica nos dias pra achar!'); };
+  $('#hPet').onclick = abrirPet; $('#hVelha').onclick = abrirVelha; $('#hForca').onclick = abrirForca; $('#hPpt').onclick = abrirPpt;
+  $('#hSom').onclick = () => { try{ localStorage.setItem('cal.som', somLigado() ? '0' : '1'); }catch(e){} som('ok'); abrirDiversao(); };
   $('#hFesta').onclick = () => { fechar(); confete(); toast('🎊 FESTA!'); };
   $('#hSurp').onclick = () => {
     const legais = eventosDoAno(ano).filter(e => ['nerd','comemorativo','mundo','filme','esporte'].includes(e.tipo));
@@ -1479,7 +1516,15 @@ var CONQ = [
   ['criou','⭐','Criador','Criou um evento seu'],
   ['tempo','⏳','Viajante do tempo','Foi pra antes de 1900 ou depois de 2100'],
   ['niver','🎂','Parabéns, Jojo!','Abriu o calendário no aniversário do Jojo'],
-  ['natal','🎅','Espírito de Natal','Abriu o calendário no Natal']
+  ['natal','🎅','Espírito de Natal','Abriu o calendário no Natal'],
+  ['missao','✅','Missão cumprida','Completou as missões do dia'],
+  ['missao7','🌟','Super-herói da rotina','Completou as missões em 7 dias'],
+  ['pet','🐣','Cuidador','Cuidou do bichinho virtual'],
+  ['dragao','🐉','Domador de dragão','O bichinho virou dragão'],
+  ['velha','⭕','Mais esperto que a máquina','Ganhou do computador no jogo da velha'],
+  ['forca','🔤','Detetive das palavras','Acertou uma palavra na forca'],
+  ['ppt3','✊','Invencível','Ganhou 3 seguidas no pedra, papel, tesoura'],
+  ['curioso','💡','Curioso','Leu a curiosidade do dia 5 vezes']
 ];
 function conquistas(){ try{ return JSON.parse(localStorage.getItem('cal.conq')||'{}'); }catch(e){ return {}; } }
 function ganhar(id){
@@ -1583,6 +1628,223 @@ function abrirNumeros(){
     <div class="barra-prog"><i style="width:${passou/total*100}%"></i></div>
     <div class="numeros">${nums.map(([n,t]) => `<div><b>${n}</b><small>${t}</small></div>`).join('')}</div>`;
   $('#fundo').classList.add('on'); $('#fechar').onclick = fechar;
+}
+
+// ---------- sons (bem curtinhos, feitos no navegador) ----------
+function somLigado(){ try{ return localStorage.getItem('cal.som') !== '0'; }catch(e){ return true; } }
+function som(tipo){
+  if (!somLigado()) return;
+  try {
+    const ac = som.ac || (som.ac = new (window.AudioContext || window.webkitAudioContext)());
+    const notas = {ok:[660,880], erro:[240,170], vitoria:[523,659,784,1047], clique:[540], perdeu:[392,330,262]}[tipo] || [440];
+    const t0 = ac.currentTime;
+    notas.forEach((f,i) => { const o = ac.createOscillator(), g = ac.createGain(), t = t0 + i*.11;
+      o.type = 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.14, t+.02); g.gain.exponentialRampToValueAtTime(.0001, t+.2);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t+.22); });
+  } catch(e) {}
+}
+
+// ---------- missões do dia ----------
+var MISSOES = [['🪥','Escovar os dentes'],['🛏️','Arrumar a cama'],['📚','Fazer a lição'],['📖','Ler um pouquinho'],['💧','Beber bastante água'],['🏃','Mexer o corpo / brincar']];
+function missoes(){ try{ return JSON.parse(localStorage.getItem('cal.missoes')||'{}'); }catch(e){ return {}; } }
+function missaoCompleta(k){ const m = missoes()[k]; return !!m && MISSOES.every((_,i) => m.includes(i)); }
+function blocoMissoes(d){
+  if (chave(d) !== chave(hoje)) return missaoCompleta(chave(d)) ? '<p class="sub" style="margin:8px 0 0">⭐ Nesse dia você completou todas as missões!</p>' : '';
+  const feitas = missoes()[chave(d)] || [];
+  return `<h4>🎯 Missões de hoje <span style="color:var(--fraco);font-size:14px">${feitas.length}/${MISSOES.length}</span></h4><div class="missoes" id="missoes">${MISSOES.map(([f,t],i) => `<button data-i="${i}" class="${feitas.includes(i)?'ok':''}"><span class="ck">${feitas.includes(i)?'✓':''}</span>${f} <span class="tx">${t}</span></button>`).join('')}</div>`;
+}
+function ligarMissoes(){
+  const box = $('#missoes'); if (!box) return;
+  box.querySelectorAll('button').forEach(b => b.onclick = () => {
+    const l = missoes(), k = chave(hoje), i = +b.dataset.i, m = l[k] || [];
+    const antes = missaoCompleta(k);
+    l[k] = m.includes(i) ? m.filter(x => x !== i) : [...m, i];
+    guardar('cal.missoes', l);
+    if (!antes && missaoCompleta(k)) {
+      som('vitoria'); confete(); toast('🌟 Todas as missões de hoje! Ganhou uma estrela no calendário!');
+      ganhar('missao'); if (Object.keys(l).filter(missaoCompleta).length >= 7) ganhar('missao7');
+      const p = pet(); p.xp += 2; guardar('cal.pet', p);
+    } else som(l[k].includes(i) ? 'ok' : 'clique');
+    render();
+  });
+}
+
+// ---------- curiosidade do dia ----------
+var CURIOS = [
+  '🐙 O polvo tem <b>três corações</b> e sangue azul.',
+  '🪐 Um dia em Vênus dura mais que um ano inteiro em Vênus!',
+  '🦈 Os tubarões existem há mais tempo que as árvores.',
+  '🍯 O mel não estraga: acharam mel de milhares de anos em tumbas do Egito.',
+  '🌙 A Lua se afasta da Terra uns 4 cm por ano.',
+  '🦩 Os flamingos ficam cor-de-rosa por causa do que comem.',
+  '⚡ Um raio é umas cinco vezes mais quente que a superfície do Sol.',
+  '🦋 As borboletas sentem o gosto das coisas com os pés.',
+  '🐱 Os gatos passam mais ou menos dois terços da vida dormindo.',
+  '🕹️ Pong, um dos primeiros videogames famosos, é de 1972.',
+  '✨ Tem mais estrelas no universo do que grãos de areia em todas as praias da Terra.',
+  '🪐 Cabem mais de mil Terras dentro de Júpiter.',
+  '🐴 No cavalo-marinho, é o <b>pai</b> que fica grávido.',
+  '🚀 No espaço não tem som: lá é tudo silêncio.',
+  '🦒 A girafa tem 7 ossinhos no pescoço, igualzinho a você.',
+  '🥚 O olho do avestruz é maior que o cérebro dele.',
+  '🦷 O esmalte dos dentes é a parte mais dura do corpo humano.',
+  '🦴 Bebês nascem com uns 300 ossos; adultos têm 206.',
+  '🗼 A Torre Eiffel fica uns 15 cm mais alta no verão, por causa do calor.',
+  '🦖 O T. rex viveu mais perto de nós no tempo do que do Estegossauro.',
+  '🐨 O coala dorme quase 20 horas por dia.',
+  '🐦 O beija-flor consegue voar de ré!',
+  '🪼 As águas-vivas existem há mais de 500 milhões de anos.',
+  '🌋 O maior vulcão do Sistema Solar fica em Marte: o Monte Olimpo.',
+  '☀️ Caberiam mais de 1 milhão de Terras dentro do Sol.',
+  '🐬 Os golfinhos dormem com metade do cérebro de cada vez.',
+  '💡 A luz do Sol leva uns 8 minutos pra chegar até a Terra.',
+  '🐝 As abelhas fazem uma dança pra contar às amigas onde tem flor.',
+  '🐧 O pinguim-imperador aguenta frio de 40 graus abaixo de zero.',
+  '🧱 Dá pra ver a Muralha da China do espaço? Não! Isso é um mito.',
+  '🧠 Seu cérebro gasta uns 20% de toda a energia do corpo.',
+  '🌊 O rio Amazonas é o rio com mais água do mundo.',
+  '🐘 Elefantes não conseguem pular.',
+  '🪐 Saturno é tão leve pro tamanho dele que flutuaria numa banheira gigante.',
+  '🦎 O camaleão muda de cor mais pra mostrar como está se sentindo do que pra se esconder.',
+  '🌳 A Amazônia é a maior floresta tropical do mundo, e a maior parte fica no Brasil.',
+  '🐜 Formigas tiram centenas de cochilos curtinhos por dia em vez de dormir a noite toda.',
+  '🌍 A Terra gira a uns 1.600 km/h no Equador, e a gente nem sente.',
+  '🐌 O caracol tem milhares de dentinhos minúsculos na língua.',
+  '🍌 A banana é uma fruta levemente radioativa (mas pode comer sem medo!).'
+];
+function curiosidade(d){
+  const n = Math.round((d - data(d.getFullYear(),1,1))/864e5) + d.getFullYear()*7;
+  if (chave(d) === chave(hoje)) { const k = 'cur'+chave(d); if (!sessionStorage.getItem(k)) { try{ sessionStorage.setItem(k,'1'); }catch(e){} contar('curioso'); if (contador('curioso') >= 5) ganhar('curioso'); } }
+  return CURIOS[((n % CURIOS.length) + CURIOS.length) % CURIOS.length];
+}
+
+// ---------- bichinho virtual ----------
+var PET_FASES = [[0,'🥚','Ovo'],[3,'🐣','Nasceu!'],[10,'🐥','Pintinho'],[25,'🦖','Dino'],[50,'🐉','Dragão']];
+function pet(){ try{ return Object.assign({nome:'Bitinho', xp:0, comida:0, brinca:0, banho:0}, JSON.parse(localStorage.getItem('cal.pet')||'{}')); }catch(e){ return {nome:'Bitinho', xp:0, comida:0, brinca:0, banho:0}; } }
+function petFase(xp){ let f = PET_FASES[0]; PET_FASES.forEach(x => { if (xp >= x[0]) f = x; }); return [f[1], f[2], PET_FASES[PET_FASES.indexOf(f)+1]]; }
+function petNivel(ts, porHora){ return ts ? Math.max(0, Math.min(100, Math.round(100 - (Date.now()-ts)/36e5*porHora))) : 0; }
+function abrirPet(){
+  const p = pet(), [fig, fase, prox] = petFase(p.xp);
+  const st = {comida: petNivel(p.comida,4), brinca: petNivel(p.brinca,5), banho: petNivel(p.banho,3)};
+  const media = (st.comida+st.brinca+st.banho)/3, h = new Date().getHours(), dorme = h >= 22 || h < 7;
+  const humor = dorme ? '😴 Zzz… tá dormindo' : media >= 70 ? '😄 Super feliz!' : media >= 40 ? '🙂 Tá de boa' : media > 0 ? '🥺 Tá precisando de você!' : '🥚 Cuide dele pra ele nascer!';
+  const barra = (ic,v) => `<div class="pstat"><span>${ic}</span><div class="barra-prog"><i style="width:${v}%"></i></div><span>${v}%</span></div>`;
+  $('#modal').style.setProperty('--t','var(--ferias)');
+  $('#modal').innerHTML = `<button class="fechar" id="fechar">×</button><div class="pet">
+      <div class="bicho${dorme?' dorme':''}" id="bicho" title="Faz carinho!">${fig}</div>
+      <h2 id="petNome" title="Clique pra mudar o nome" style="cursor:pointer">${escH(p.nome)} ✏️</h2>
+      <p class="data">${fase} · ${humor}</p></div>
+    ${barra('🍎',st.comida)}${barra('⚽',st.brinca)}${barra('🛁',st.banho)}
+    <p class="sub" style="text-align:center;margin:8px 0 0">${prox ? '⭐ '+p.xp+' de '+prox[0]+' pontos pra virar '+prox[1]+' '+prox[2] : '⭐ '+p.xp+' pontos · Fase máxima: é um DRAGÃO!'}</p>
+    <div class="barra-prog"><i style="width:${prox ? Math.round((p.xp - PET_FASES.find(x=>x[1]===fig)[0])/(prox[0]-PET_FASES.find(x=>x[1]===fig)[0])*100) : 100}%"></i></div>
+    <div class="botoes"><button class="btn primario" data-a="comida">🍎 Dar comida</button><button class="btn primario" data-a="brinca">⚽ Brincar</button><button class="btn primario" data-a="banho">🛁 Dar banho</button></div>
+    <p class="sub" style="text-align:center">Completar as missões do dia também dá pontos pra ele! 🎯</p>`;
+  $('#fundo').classList.add('on'); $('#fechar').onclick = fechar;
+  $('#bicho').onclick = () => { som('clique'); toast(dorme ? '🤫 Shh… ele tá dormindo' : fig+' ❤️'); };
+  $('#petNome').onclick = () => { const n = prompt('Qual o nome do seu bichinho?', p.nome); if (n && n.trim()) { p.nome = n.trim().slice(0,20); guardar('cal.pet', p); abrirPet(); } };
+  $('#modal').querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+    const a = b.dataset.a;
+    if (dorme) { toast('😴 Ele tá dormindo! Volta de manhã.'); return; }
+    if (st[a] >= 85) { som('erro'); toast({comida:'😋 Ele já tá de barriga cheia!', brinca:'😅 Ele tá cansadinho, brinca mais tarde!', banho:'✨ Ele já tá limpinho!'}[a]); return; }
+    const antes = petFase(p.xp)[0];
+    p[a] = Date.now(); p.xp++; guardar('cal.pet', p); ganhar('pet');
+    const depois = petFase(p.xp);
+    if (depois[0] !== antes) { som('vitoria'); confete(); setTimeout(() => toast('🎉 '+p.nome+' evoluiu: '+depois[0]+' '+depois[1]+'!'), 200); }
+    else { som('ok'); toast({comida:'🍎 Nham nham!', brinca:'⚽ Que divertido!', banho:'🛁 Splash! Cheiroso!'}[a]); }
+    if (p.xp >= 50) ganhar('dragao');
+    abrirPet();
+  });
+}
+
+// ---------- jogo da velha ----------
+function abrirVelha(){
+  const t = Array(9).fill(''), L = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  let fim = false; const pl = (() => { try{ return Object.assign({v:0,e:0,d:0}, JSON.parse(localStorage.getItem('cal.velha')||'{}')); }catch(e){ return {v:0,e:0,d:0}; } })();
+  const vence = q => L.find(l => l.every(i => t[i]===q));
+  const jogadaPC = () => {
+    for (const q of ['⭕','❌']) for (const l of L) { const v = l.filter(i => t[i]===q).length, vz = l.filter(i => !t[i]); if (v===2 && vz.length===1) return vz[0]; }
+    if (!t[4] && Math.random() < .8) return 4;
+    const livres = t.map((x,i) => x ? -1 : i).filter(i => i >= 0), cantos = livres.filter(i => [0,2,6,8].includes(i));
+    const op = cantos.length && Math.random() < .7 ? cantos : livres; return op[Math.floor(Math.random()*op.length)];
+  };
+  const placar = () => `<p class="data" style="text-align:center">Você é ❌ · 🏆 ${pl.v} vitórias · 🤝 ${pl.e} empates · 🤖 ${pl.d} da máquina</p>`;
+  const acabar = (msg, linha, tipo) => {
+    fim = true; pl[tipo]++; guardar('cal.velha', pl);
+    if (linha) linha.forEach(i => $('#velha').children[i].classList.add('ganha'));
+    $('#vMsg').textContent = msg; $('#vPlacar').innerHTML = placar();
+    if (tipo==='v') { som('vitoria'); confete(); ganhar('velha'); } else som(tipo==='d' ? 'perdeu' : 'clique');
+    $('#vDeNovo').hidden = false;
+  };
+  $('#modal').style.setProperty('--t','var(--esporte)');
+  $('#modal').innerHTML = `<button class="fechar" id="fechar">×</button><h2>⭕ Jogo da velha</h2><div id="vPlacar">${placar()}</div>
+    <div class="velha" id="velha">${t.map((_,i) => `<button data-i="${i}" aria-label="Casa ${i+1}"></button>`).join('')}</div>
+    <p class="pergunta" id="vMsg" style="font-size:18px">Sua vez!</p>
+    <div class="botoes"><button class="btn primario" id="vDeNovo" hidden>🔁 Jogar de novo</button></div>`;
+  $('#fundo').classList.add('on'); $('#fechar').onclick = fechar; $('#vDeNovo').onclick = abrirVelha;
+  $('#velha').querySelectorAll('button').forEach(b => b.onclick = () => {
+    const i = +b.dataset.i; if (fim || t[i]) return;
+    t[i] = '❌'; b.textContent = '❌'; som('clique');
+    let l = vence('❌'); if (l) return acabar('🎉 Você ganhou da máquina!', l, 'v');
+    if (t.every(Boolean)) return acabar('🤝 Deu velha! Empate.', null, 'e');
+    fim = true; $('#vMsg').textContent = '🤖 Pensando…';
+    setTimeout(() => { const j = jogadaPC(); t[j] = '⭕'; $('#velha').children[j].textContent = '⭕'; fim = false;
+      l = vence('⭕'); if (l) return acabar('🤖 A máquina ganhou! Tenta de novo.', l, 'd');
+      if (t.every(Boolean)) return acabar('🤝 Deu velha! Empate.', null, 'e');
+      $('#vMsg').textContent = 'Sua vez!'; }, 450);
+  });
+}
+
+// ---------- forca ----------
+var PALAVRAS = [['MINECRAFT','⛏️ Jogo de blocos'],['POKEMON','⚡ Monstrinhos de bolso'],['DINOSSAURO','🦖 Bicho que viveu há milhões de anos'],['PIZZA','🍕 Comida redonda'],['FUTEBOL','⚽ Esporte com bola'],['CHOCOLATE','🍫 Doce marrom'],['FOGUETE','🚀 Vai pro espaço'],['ASTRONAUTA','👩‍🚀 Trabalha no espaço'],['CALENDARIO','📅 Mostra os dias do ano'],['FERIAS','🏖️ Sem aula!'],['NATAL','🎄 Festa de dezembro'],['ANIVERSARIO','🎂 Dia de ganhar parabéns'],['ELEFANTE','🐘 Bicho de tromba'],['VULCAO','🌋 Montanha que solta lava'],['ROBO','🤖 Máquina que parece gente'],['SKATE','🛹 Tábua com rodinhas'],['PIPOCA','🍿 Pra comer no cinema'],['PLANETA','🪐 A Terra é um'],['TUBARAO','🦈 Peixe com muitos dentes'],['VIDEOGAME','🎮 Pra jogar na TV'],['BICICLETA','🚲 Tem duas rodas e pedal'],['ARCOIRIS','🌈 Aparece depois da chuva'],['PINGUIM','🐧 Ave que não voa e nada'],['SORVETE','🍦 Gelado e doce'],['TELESCOPIO','🔭 Pra ver as estrelas'],['CASTELO','🏰 Casa de rei'],['DRAGAO','🐉 Solta fogo pela boca'],['MAGICA','🎩 Tira coelho da cartola'],['PIRATA','🏴‍☠️ Procura tesouro no mar'],['ESCOLA','🏫 Onde você estuda']];
+function abrirForca(){
+  const [pal, dica] = PALAVRAS[Math.floor(Math.random()*PALAVRAS.length)];
+  const certas = new Set(), erradas = new Set(), MAX = 6; let fim = false;
+  const desenhar = () => {
+    $('#fPal').textContent = [...pal].map(c => certas.has(c) ? c : '_').join('');
+    $('#fVidas').textContent = '❤️'.repeat(MAX-erradas.size) + '🖤'.repeat(erradas.size);
+  };
+  $('#modal').style.setProperty('--t','var(--nerd)');
+  $('#modal').innerHTML = `<button class="fechar" id="fechar">×</button><h2>🔤 Forca</h2><p class="data" style="text-align:center">Dica: ${dica} · ${pal.length} letras</p>
+    <p style="text-align:center;font-size:22px;margin:6px 0" id="fVidas"></p><div class="forca-p" id="fPal"></div><p class="pergunta" id="fMsg" style="font-size:18px"></p>
+    <div class="teclas" id="teclas">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c => `<button data-c="${c}">${c}</button>`).join('')}</div>
+    <div class="botoes"><button class="btn primario" id="fDeNovo" hidden>🔁 Outra palavra</button></div>`;
+  $('#fundo').classList.add('on'); $('#fechar').onclick = fechar; $('#fDeNovo').onclick = abrirForca;
+  desenhar();
+  $('#teclas').querySelectorAll('button').forEach(b => b.onclick = () => {
+    if (fim) return; const c = b.dataset.c; b.disabled = true;
+    if (pal.includes(c)) { certas.add(c); b.classList.add('sim'); som('ok'); } else { erradas.add(c); b.classList.add('nao'); som('erro'); }
+    desenhar();
+    if ([...pal].every(x => certas.has(x))) { fim = true; $('#fMsg').textContent = '🎉 Acertou! Era '+pal+'!'; som('vitoria'); confete(); ganhar('forca'); $('#fDeNovo').hidden = false; }
+    else if (erradas.size >= MAX) { fim = true; $('#fPal').textContent = pal; $('#fMsg').textContent = '😵 Acabaram as vidas! Era '+pal+'.'; som('perdeu'); $('#fDeNovo').hidden = false; }
+  });
+}
+
+// ---------- pedra, papel, tesoura ----------
+function abrirPpt(){
+  const J = ['✊','✋','✌️'], NOME = ['Pedra','Papel','Tesoura'];
+  let v = 0, d = 0, e = 0, seq = 0;
+  $('#modal').style.setProperty('--t','var(--esporte)');
+  $('#modal').innerHTML = `<button class="fechar" id="fechar">×</button><h2>✊ Pedra, papel, tesoura</h2><p class="data" style="text-align:center" id="pPlacar">Escolha uma!</p>
+    <div class="duelo"><span id="pVc">❔</span><small>vs</small><span id="pPc">🤖</span></div>
+    <p class="pergunta" id="pMsg" style="font-size:18px;min-height:24px"></p>
+    <div class="ppt">${J.map((j,i) => `<button data-i="${i}" title="${NOME[i]}">${j}</button>`).join('')}</div>`;
+  $('#fundo').classList.add('on'); $('#fechar').onclick = fechar;
+  let ocupado = false;
+  $('#modal').querySelectorAll('.ppt button').forEach(b => b.onclick = () => {
+    if (ocupado) return; ocupado = true;
+    const eu = +b.dataset.i, pc = Math.floor(Math.random()*3);
+    $('#pVc').textContent = J[eu]; let n = 6;
+    const roda = () => { if (n-- > 0) { $('#pPc').textContent = J[n%3]; som('clique'); setTimeout(roda, 90); return; }
+      $('#pPc').textContent = J[pc];
+      const r = (eu - pc + 3) % 3;
+      if (r === 0) { e++; seq = 0; $('#pMsg').textContent = '🤝 Empate!'; som('clique'); }
+      else if (r === 1) { v++; seq++; $('#pMsg').textContent = '🎉 Você ganhou! '+NOME[eu]+' vence '+NOME[pc].toLowerCase()+'.'; som('ok'); if (seq >= 3) { ganhar('ppt3'); confete(); som('vitoria'); } }
+      else { d++; seq = 0; $('#pMsg').textContent = '🤖 A máquina ganhou! '+NOME[pc]+' vence '+NOME[eu].toLowerCase()+'.'; som('erro'); }
+      $('#pPlacar').textContent = '🏆 Você '+v+' × '+d+' Máquina · 🤝 '+e+(seq >= 2 ? ' · 🔥 '+seq+' seguidas!' : '');
+      ocupado = false; };
+    roda();
+  });
 }
 
 // começo: marca a visita e as conquistas do dia
