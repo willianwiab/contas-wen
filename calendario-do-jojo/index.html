@@ -181,6 +181,36 @@ main{max-width:1180px;margin:-40px auto 0;padding:0 16px 60px;position:relative}
 canvas.confete{position:fixed;inset:0;pointer-events:none;z-index:30}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--acento);color:#1a1300;font:600 18px Fredoka,sans-serif;padding:10px 18px;border-radius:999px;opacity:0;transition:opacity .25s;z-index:40;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .toast.on{opacity:1}
+/* ===== tempo ===== */
+.clima{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;width:100%;text-align:left;cursor:pointer;color:var(--texto);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:10px 14px;background:linear-gradient(120deg,rgba(78,161,255,.28),rgba(42,212,224,.14))}
+.clima:hover{border-color:var(--acento)}
+.clima .ic{font-size:34px;line-height:1}
+.clima .gr{font:700 34px/1 Fredoka,sans-serif}
+.clima .ds{font:600 15px/1.25 Fredoka,sans-serif}
+.clima .ds small{display:block;font:13px Nunito,sans-serif;color:var(--fraco)}
+.clima .chv{margin-left:auto;font:700 14px Nunito,sans-serif;background:rgba(0,0,0,.3);border-radius:999px;padding:5px 12px}
+.clima.carregando{opacity:.7}
+.dia .cab{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.dia .tp{font:700 12px Fredoka,sans-serif;color:var(--fraco);white-space:nowrap;display:flex;align-items:center;gap:2px}
+.dia .tp.mol{color:#8fd0ff}
+.tcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;background:linear-gradient(120deg,rgba(78,161,255,.22),rgba(42,212,224,.1));border:1px solid var(--borda);border-radius:16px;padding:12px;cursor:pointer;color:var(--texto);text-align:left;width:100%}
+.tcard .ic{font-size:40px;line-height:1;grid-row:span 2}
+.tcard b{font:700 17px/1.2 Fredoka,sans-serif}
+.tcard span{font-size:14px;color:var(--fraco)}
+.tcard .frase{grid-column:1/-1;font:700 14px Nunito,sans-serif;color:var(--texto);margin-top:4px}
+.prev{display:grid;grid-template-columns:5.2em 2em minmax(0,1fr) 3.4em;gap:4px 10px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--borda)}
+.prev:last-child{border-bottom:0}
+.prev .q{font:600 14px/1.2 Fredoka,sans-serif}
+.prev .q small{display:block;font:12px Nunito,sans-serif;color:var(--fraco)}
+.prev .e{font-size:24px;text-align:center}
+.prev .barra-t{display:block;position:relative;height:10px;border-radius:5px;background:var(--cartao2)}
+.prev .barra-t i{position:absolute;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,#4ea1ff,#ffd166,#ff7a1a)}
+.prev .mm{font-size:12px;color:var(--fraco);display:flex;justify-content:space-between;margin-top:2px}
+.prev .c{font:700 13px Nunito,sans-serif;color:#8fd0ff;text-align:right}
+.cidades{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.busca-cid{display:flex;gap:6px;margin:10px 0}
+.busca-cid input{flex:1;font:16px Nunito,sans-serif;background:var(--fundo);color:var(--texto);border:1px solid var(--borda);border-radius:12px;padding:9px 11px;min-height:44px}
+@media(max-width:640px){.dia .tp .gt{display:none}.dia .cab{flex-wrap:wrap}.clima .ic,.clima .gr{font-size:28px}.clima .chv{margin-left:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -824,6 +854,89 @@ function render(){
   painel();
   if (typeof mandarAgenda === 'function') try { mandarAgenda(); } catch(e) {}
 }
+// ---------- previsão do tempo (Open-Meteo: grátis e sem cadastro) ----------
+const TEMPO_COD = {0:['☀️','Céu limpo'],1:['🌤️','Quase sem nuvens'],2:['⛅','Sol entre nuvens'],3:['☁️','Nublado'],45:['🌫️','Neblina'],48:['🌫️','Neblina'],
+  51:['🌦️','Garoa fraca'],53:['🌦️','Garoa'],55:['🌦️','Garoa forte'],56:['🌧️','Garoa gelada'],57:['🌧️','Garoa gelada'],61:['🌧️','Chuva fraca'],63:['🌧️','Chuva'],65:['🌧️','Chuva forte'],
+  66:['🌧️','Chuva gelada'],67:['🌧️','Chuva gelada'],71:['🌨️','Neve fraca'],73:['🌨️','Neve'],75:['❄️','Neve forte'],77:['🌨️','Granizo fino'],80:['🌦️','Pancadas de chuva'],81:['🌧️','Pancadas de chuva'],
+  82:['⛈️','Temporal'],85:['🌨️','Pancadas de neve'],86:['❄️','Muita neve'],95:['⛈️','Trovoada'],96:['⛈️','Trovoada com granizo'],99:['⛈️','Trovoada com granizo']};
+const tempoInfo = (c, dia) => c===0 && dia===0 ? ['🌙','Céu limpo'] : (TEMPO_COD[c] || ['🌡️','Tempo']);
+const CIDADE_PADRAO = {nome:'São Paulo', lat:-23.55, lon:-46.63};
+const escH = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const grau = v => (v==null || isNaN(v)) ? '—' : Math.round(v)+'°';
+let tempo = null, tempoFalhou = false;
+function cidade(){ try{ return JSON.parse(localStorage.getItem('cal.cidade')||'null') || CIDADE_PADRAO; }catch(e){ return CIDADE_PADRAO; } }
+async function carregarTempo(forcar){
+  const c = cidade();
+  try { const g = JSON.parse(localStorage.getItem('cal.tempo')||'null'); if (g && g.cidade===c.nome) { tempo = g; if (!forcar && Date.now()-g.em < 30*60000) return; } } catch(e) {}
+  try {
+    const u = 'https://api.open-meteo.com/v1/forecast?latitude='+c.lat+'&longitude='+c.lon+'&current=temperature_2m,apparent_temperature,weather_code,is_day,relative_humidity_2m'+
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,uv_index_max&timezone=auto&forecast_days=16';
+    const r = await fetch(u); if (!r.ok) throw new Error('tempo '+r.status);
+    const j = await r.json(), D = j.daily, dias = {};
+    D.time.forEach((k,i) => dias[k] = {cod:D.weather_code[i], max:D.temperature_2m_max[i], min:D.temperature_2m_min[i], chuva:D.precipitation_probability_max[i], mm:D.precipitation_sum[i], uv:D.uv_index_max[i]});
+    tempo = {cidade:c.nome, em:Date.now(), atual:{t:j.current.temperature_2m, sens:j.current.apparent_temperature, cod:j.current.weather_code, dia:j.current.is_day, umid:j.current.relative_humidity_2m}, dias};
+    tempoFalhou = false;
+    try { localStorage.setItem('cal.tempo', JSON.stringify(tempo)); } catch(e) {}
+  } catch(e) { tempoFalhou = true; /* sem internet: fica com a última previsão guardada */ }
+}
+function vaiChover(p){
+  if (!p) return '';
+  const ch = p.chuva ?? 0, mm = p.mm ?? 0;
+  if ([95,96,99,82].includes(p.cod)) return '⛈️ Vai ter temporal! Fica em casa se der.';
+  if (ch >= 60 || mm >= 3) return '☂️ Vai chover! Leva guarda-chuva.';
+  if (ch >= 30 || mm >= 0.5) return '🌂 Pode chover. Melhor levar guarda-chuva.';
+  return '😎 Não deve chover.';
+}
+const tempoDoDia = d => tempo && tempo.dias ? tempo.dias[chave(d)] : null;
+function climaHoje(){
+  const p = tempoDoDia(hoje), c = cidade();
+  if (!tempo || !tempo.atual || !p) return `<button class="clima carregando" id="clima"><span class="ic">🌡️</span><span class="ds">Previsão do tempo<small>${navigator.onLine===false?'Sem internet agora':tempoFalhou?'Não deu pra pegar agora. Toca aqui pra trocar a cidade ou tentar de novo':'Carregando…'} · 📍 ${escH(c.nome)}</small></span></button>`;
+  const [ic, txt] = tempoInfo(tempo.atual.cod, tempo.atual.dia);
+  return `<button class="clima" id="clima" title="Ver a previsão dos próximos dias"><span class="ic">${ic}</span><span class="gr">${grau(tempo.atual.t)}</span>
+    <span class="ds">${txt} · máx ${grau(p.max)} mín ${grau(p.min)}<small>📍 ${escH(c.nome)} · sensação de ${grau(tempo.atual.sens)}</small></span>
+    <span class="chv">${vaiChover(p)}</span></button>`;
+}
+function cartaoTempo(d){
+  const p = tempoDoDia(d); if (!p) return '';
+  const [ic, txt] = tempoInfo(p.cod, 1), ehHoje = chave(d)===chave(hoje) && tempo.atual;
+  return `<button class="tcard" id="tcard"><span class="ic">${ic}</span><b>${txt}${ehHoje ? ' · agora '+grau(tempo.atual.t) : ''}</b>
+    <span>🌡️ máx ${grau(p.max)} · mín ${grau(p.min)} · 💧 ${p.chuva==null?'—':p.chuva+'%'} de chuva${p.mm ? ' · '+p.mm.toFixed(1).replace('.',',')+' mm' : ''}${p.uv!=null && p.uv>=6 ? ' · ☀️ sol forte, passa protetor' : ''}</span>
+    <span class="frase">${vaiChover(p)}</span></button>`;
+}
+function abrirTempo(){
+  const c = cidade(), ks = tempo && tempo.dias ? Object.keys(tempo.dias).filter(k => k >= chave(hoje)).sort() : [];
+  const ps = ks.map(k => tempo.dias[k]), lo = Math.min(...ps.map(p=>p.min)), hi = Math.max(...ps.map(p=>p.max)), esc = v => ((v-lo)/((hi-lo)||1))*100;
+  $('#modal').style.setProperty('--t','var(--natureza)');
+  $('#modal').innerHTML = `<button class="fechar" id="fechar">×</button><div class="figg">${tempo && tempo.atual ? tempoInfo(tempo.atual.cod, tempo.atual.dia)[0] : '🌦️'}</div>
+    <h2>Previsão do tempo</h2><p class="data">📍 ${escH(c.nome)}${tempo && tempo.em ? ' · atualizada às '+new Date(tempo.em).toTimeString().slice(0,5) : ''}</p>
+    ${ks.length ? ks.map((k,i) => { const p = tempo.dias[k], d = deChave(k), [ic, txt] = tempoInfo(p.cod,1);
+      return `<div class="prev"><span class="q">${i===0?'Hoje':i===1?'Amanhã':DIAS[d.getDay()]}<small>${d.getDate()}/${String(d.getMonth()+1).padStart(2,'0')}</small></span><span class="e" title="${txt}">${ic}</span>
+        <span><span class="barra-t"><i style="left:${esc(p.min)}%;right:${100-esc(p.max)}%"></i></span><span class="mm"><span>${grau(p.min)}</span><span>${txt}</span><span>${grau(p.max)}</span></span></span>
+        <span class="c">💧${p.chuva==null?'—':p.chuva+'%'}</span></div>`; }).join('') : '<p class="vazio">Não consegui pegar a previsão. Precisa de internet.</p>'}
+    <h3>📍 Trocar cidade</h3>
+    <div class="busca-cid"><input id="qCid" type="search" placeholder="Nome da cidade (ex: Rio de Janeiro)" enterkeyhint="search" /><button class="btn" id="bCid">🔍</button></div>
+    <div class="botoes" style="margin-top:0"><button class="btn" id="geoCid">📡 Usar minha localização</button>${c.nome!==CIDADE_PADRAO.nome?'<button class="btn" id="spCid">São Paulo</button>':''}</div>
+    <div class="cidades" id="resCid"></div>
+    <p class="data" style="margin-top:14px">Previsão de <a href="https://open-meteo.com" target="_blank" rel="noopener" style="color:var(--acento)">Open-Meteo.com</a>. Quanto mais longe o dia, menos certeira.</p>`;
+  $('#fundo').classList.add('on'); $('#fechar').onclick = fechar;
+  if (!ks.length) carregarTempo(true).then(() => { if (tempo && $('#fundo').classList.contains('on')) { render(); abrirTempo(); } });
+  const escolher = async (nova) => { guardar('cal.cidade', nova); toast('📍 '+nova.nome); await carregarTempo(true); render(); abrirTempo(); };
+  const buscar = async () => {
+    const q = $('#qCid').value.trim(); if (!q) return;
+    $('#resCid').innerHTML = '<p class="vazio">Procurando…</p>';
+    try {
+      const r = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=pt&format=json&name='+encodeURIComponent(q)); const j = await r.json();
+      const l = j.results || [];
+      $('#resCid').innerHTML = l.length ? l.map((x,i) => `<button class="btn" data-i="${i}" style="text-align:left">📍 ${escH(x.name)}${x.admin1?', '+escH(x.admin1):''}${x.country?' · '+escH(x.country):''}</button>`).join('') : '<p class="vazio">Não achei essa cidade.</p>';
+      $('#resCid').querySelectorAll('button').forEach(b => b.onclick = () => { const x = l[+b.dataset.i]; escolher({nome:x.name, lat:x.latitude, lon:x.longitude}); });
+    } catch(e) { $('#resCid').innerHTML = '<p class="vazio">Sem internet pra procurar 😕</p>'; }
+  };
+  $('#bCid').onclick = buscar; $('#qCid').onkeydown = e => { if (e.key==='Enter') buscar(); };
+  $('#geoCid').onclick = () => { if (!navigator.geolocation) return toast('Esse aparelho não tem localização 😕');
+    navigator.geolocation.getCurrentPosition(p => escolher({nome:'Minha localização', lat:+p.coords.latitude.toFixed(2), lon:+p.coords.longitude.toFixed(2)}), () => toast('Não deu pra pegar a localização 😕'), {timeout:10000}); };
+  const sp = $('#spCid'); if (sp) sp.onclick = () => escolher(CIDADE_PADRAO);
+}
+
 // cor e desenho de cada mês
 const MES_VIS = [['#ff8a3d','🎆'],['#c86bff','🎭'],['#2fbf71','🍀'],['#ff77b7','🐰'],['#ff5fa2','💐'],['#ff7a1a','🔥'],['#4ea1ff','🪁'],['#f2b134','🎂'],['#36c486','🌸'],['#ff8f1f','🎃'],['#22b8cf','🏁'],['#e63946','🎄']];
 // paisagem desenhada do topo, uma pra cada estação
@@ -894,8 +1007,10 @@ function topo(){
   $('#hojeCard').innerHTML = `<div class="folha"><span>${MESES[hoje.getMonth()].slice(0,3)}</span><b>${hoje.getDate()}</b></div>
     <div><div class="qd">Hoje é ${DIAS[hoje.getDay()]}${hoje.getDay()%6 ? '-feira' : ''}</div>
     <div class="evh">${evsHoje.length ? evsHoje.slice(0,3).map(e => e.fig+' '+e.nome).join(' · ') : 'Um dia normal. Que tal criar um evento?'}</div></div>
+    ${climaHoje()}
     <div class="contas">${contas.map(([e,f,txt]) => `<button class="conta1" data-id="${e.id}"><span class="f">${f}</span><span><b>${dias(e)===0?'HOJE':dias(e)+(dias(e)===1?' dia':' dias')}</b><small>${txt}</small></span></button>`).join('')}</div>`;
   $('#hojeCard').querySelectorAll('.conta1').forEach(b => b.onclick = () => abrir(b.dataset.id));
+  $('#clima').onclick = abrirTempo;
 }
 function renderMes(){
   const cal = $('#calendario'); cal.className = 'cal';
@@ -908,7 +1023,9 @@ function renderMes(){
     const folga = evs.some(ehFolga);
     const cls = ['dia', fora?'fora':'', (d.getDay()===0||d.getDay()===6)?'fds':'', chave(d)===chave(hoje)?'hoje':'', chave(d)===chave(sel)?'sel':'', folga?'folga':''].join(' ');
     const fav = favoritos();
-    html += `<div class="${cls}" data-k="${chave(d)}"><span class="num">${d.getDate()}</span>`;
+    const pt = tempoDoDia(d), molhado = pt && ((pt.chuva ?? 0) >= 60 || (pt.mm ?? 0) >= 3);
+    const tp = pt ? `<span class="tp${molhado?' mol':''}" title="${tempoInfo(pt.cod,1)[1]}: máx ${grau(pt.max)}, mín ${grau(pt.min)}, ${pt.chuva ?? '—'}% de chuva">${tempoInfo(pt.cod,1)[0]}<span class="gt">${grau(pt.max)}</span></span>` : '';
+    html += `<div class="${cls}" data-k="${chave(d)}"><div class="cab"><span class="num">${d.getDate()}</span>${tp}</div>`;
     const faixas = evs.filter(e => e.fim > e.inicio).slice(0,2), pont = evs.filter(e => !(e.fim > e.inicio));
     html += faixas.map(e => { const ini = chave(e.inicio)===chave(d), fim = chave(e.fim)===chave(d), rotulo = ini || d.getDay()===0 || d.getDate()===1 || !antes.has(e.id);
       const n = Math.min(Math.round((e.fim - d)/86400000), 6 - d.getDay()) + 1;
@@ -961,6 +1078,7 @@ function painel(){
   } else {
     const evs = eventosDoDia(sel);
     html += `<div class="diahead" style="--t:var(--${evs[0] ? evs[0].tipo : 'acento'})"><div class="dn"><span>${MESES[sel.getMonth()].slice(0,3)}</span><b>${sel.getDate()}</b></div><div><h3>${DIAS[sel.getDay()]}${sel.getDay()%6?'-feira':''}</h3><p class="sub">${chave(sel)===chave(hoje)?'Hoje · ':''}${evs.length ? evs.length+(evs.length>1?' eventos':' evento') : 'nenhum evento'} · ${sel.getFullYear()}</p></div></div>`;
+    html += cartaoTempo(sel);
     html += `<div class="lista">${evs.map(e=>cartaoEv(e,false)).join('') || '<p class="vazio">Dia normal, sem nada especial. Que tal criar um evento seu aqui embaixo?</p>'}</div>`;
     const prox = []; [ano, ano+1].forEach(y => eventosDoAno(y).forEach(ev => { if (ev.inicio > hoje && filtroOn[ev.tipo] && !REGIONAIS.has(ev.nome)) prox.push(ev); }));
     prox.sort((a,b)=>a.inicio-b.inicio);
@@ -976,6 +1094,7 @@ function painel(){
   // no celular, a busca esconde o calendário pra lista aparecer logo embaixo da caixa
   const estreito = innerWidth <= 900; $('#calendario').style.display = (termo && estreito) ? 'none' : ''; $('#filtros').style.display = (termo && estreito) ? 'none' : '';
   p.querySelectorAll('.ev').forEach(b => b.onclick = () => abrir(b.dataset.id));
+  const tc = $('#tcard'); if (tc) tc.onclick = abrirTempo;
   const vf = $('#verFeriados'); if (vf) vf.onclick = e => { e.preventDefault(); abrirFeriados(); };
   const f = $('#novo'); if (f) f.onsubmit = e => { e.preventDefault(); const l = meus(); l.push({id:'m'+Date.now(), nome:$('#nNome').value.trim(), fig:$('#nFig').value.trim()||'⭐', data:$('#nData').value, anual:$('#nAnual').checked}); salvarMeus(l); sel = deChave($('#nData').value); mes = sel.getMonth()+1; ano = sel.getFullYear(); render(); toast('Evento salvo! ⭐'); confete(); };
   const c = $('#cfg'); if (c) c.onclick = configEscola;
@@ -1180,6 +1299,9 @@ $('#busca').oninput = () => painel();
 $('#busca').onkeydown = e => { if (e.key==='Enter') $('#busca').blur(); };
 addEventListener('resize', () => painel());
 filtros(); render();
+carregarTempo().then(render);
+setInterval(() => carregarTempo().then(render), 30*60000);
+addEventListener('online', () => carregarTempo(true).then(render));
 
 // ---------- link que cria um evento: #evento=<base64url de {"n":nome,"f":emoji,"d":"AAAA-MM-DD","a":anual}> ----------
 function eventoDoLink(h){
