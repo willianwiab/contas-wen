@@ -14,6 +14,7 @@ Um calendário com **tudo mesmo**: feriados nacionais e de estados, pontos facul
 - **⚙️ Datas da minha escola**: ajusta volta às aulas, férias de julho e último dia de aula.
 - **📲 Instalar**: vira um app na tela inicial (Android, iPhone e computador) e funciona sem internet.
 - **🌦️ Tempo**: mostra a temperatura agora em graus Celsius, máxima e mínima, chance de chuva e se vai chover, no topo, nos próximos 16 dias do calendário e no painel do dia. Clique pra ver a previsão completa e trocar a cidade (procura pelo nome ou usa a localização do aparelho). A previsão vem do [Open-Meteo](https://open-meteo.com), grátis e sem cadastro; a cidade padrão é São Paulo.
+- **🎮 Diversão**: quiz "em que mês é?" com recorde, sorteio de brincadeiras (só de dentro de casa quando vai chover), dia surpresa e confete. No painel dá pra marcar como foi o dia com uma carinha, que aparece no calendário. Em dias especiais (Natal, aniversário do Jojo, Halloween, Páscoa…) caem emojis no topo, e clicar no ícone dá um oi.
 - **🔔 Avisos**: pede permissão e avisa quando chega o dia de um evento (feriados, férias, filmes, esporte, seus eventos e favoritos, ou tudo). No Chrome do Android o app checa sozinho de vez em quando, mesmo fechado; no iPhone e no computador o aviso aparece quando você abre o app.
 
 ## Como funciona
