@@ -1,0 +1,16 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "sala": {
+      ".read": "auth != null",
+      "$jogador": {
+        ".write": "auth != null && $jogador.beginsWith(auth.uid + '_')",
+        ".validate": "!newData.exists() || (newData.hasChildren(['d', 't']) && newData.child('d').isString() && newData.child('d').val().length < 2000 && newData.child('t').val() == now)",
+        "d": { ".validate": true },
+        "t": { ".validate": true },
+        "$outro": { ".validate": false }
+      }
+    }
+  }
+}
