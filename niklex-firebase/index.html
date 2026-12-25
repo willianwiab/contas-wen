@@ -946,9 +946,11 @@ cv.addEventListener('pointerdown',e=>{if(mode!=='play'||document.pointerLockElem
  else if(lid===null){lid=e.pointerId;lx=X;ly=Y}});
 cv.addEventListener('pointermove',e=>{const[X,Y]=pt(e);
  if(e.pointerId===sd2&&other){let x=(X-qx)/48,y=(Y-qy)/48;const n=Math.hypot(x,y);if(n>1){x/=n;y/=n}$('stick2').firstElementChild.style.transform=`translate(${x*46}px,${y*46}px)`;other.ix=n<.15?0:x;other.iy=n<.15?0:-y;return}
- if(e.pointerId===sid){let x=(X-sx)/48,y=(Y-sy)/48;const n=Math.hypot(x,y);if(n>1){x/=n;y/=n}knob.style.transform=`translate(${x*46}px,${y*46}px)`;const z=n<.15?0:1;inp.x=x*z;inp.y=-y*z}
+ if(e.pointerId===sid){let x=(X-sx)/48,y=(Y-sy)/48;const n=Math.hypot(x,y);if(n>1){x/=n;y/=n;sx=X-x*48;sy=Y-y*48;Object.assign($('stick').style,{left:sx-60+'px',top:sy-60+'px'})}knob.style.transform=`translate(${x*46}px,${y*46}px)`;const z=n<.15?0:1;inp.x=x*z;inp.y=-y*z}
  else if(e.pointerId===lid){yaw-=(X-lx)*.007;pit=Math.max(PMIN(),Math.min(1.2,pit+(Y-ly)*.005));lx=X;ly=Y}});
-for(const t of['pointerup','pointercancel'])cv.addEventListener(t,e=>{if(e.pointerId===sd2)up2();if(e.pointerId===lid)lid=null;if(e.pointerId===sid){sid=null;inp.x=inp.y=0;knob.style.transform='';Object.assign($('stick').style,{left:'',top:'',bottom:''})}});
+const up1=()=>{sid=null;inp.x=inp.y=0;knob.style.transform='';Object.assign($('stick').style,{left:'',top:'',bottom:''})};
+for(const t of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(t,e=>{if(e.pointerId===sd2)up2();if(e.pointerId===lid)lid=null;if(e.pointerId===sid)up1()});
+for(const t of['touchend','touchcancel'])addEventListener(t,e=>{if(e.touches.length)return;if(sid!==null)up1();lid=null;if(sd2!==null)up2()},{passive:true});
 $('jump').addEventListener('pointerdown',e=>{e.preventDefault();hop();jh=true;$('jump').classList.add('d')});
 for(const t of['pointerup','pointercancel','pointerleave'])$('jump').addEventListener(t,()=>{jh=false;$('jump').classList.remove('d')});
 $('duck').addEventListener('pointerdown',e=>{e.preventDefault();$('duck').setPointerCapture(e.pointerId);duck=true;$('duck').classList.add('d')});
