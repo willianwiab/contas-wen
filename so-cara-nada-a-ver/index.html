@@ -334,7 +334,7 @@ const sacode=f=>{if(conv)return manda({a:'s',f:n2(f)});mexeu();vivos().forEach((
 // dedo: a gravidade puxa para onde o dedo arrasta; toque rapido faz a cara pular
 const ray=new THREE.Raycaster(),m2=new THREE.Vector2(),q=new THREE.Vector3();let ini=null,sensor=false;
 let cheio=null,sopros=0,soproT=0,ultimo=null;
-let mao=null,peg=false,vel=0,torce=false,d2=null;
+let ultPuxa=-9,mao=null,peg=false,vel=0,torce=false,d2=null;
 function rodopia(b,x,y){if(conv)return manda({a:'r',i:b.id,x:n2(x),y:n2(y)});const l=Math.hypot(x,y)||1;b.gira=1.8;b.w.set(y/l*17,x/l*17,0);bipe(300,900,.35,'triangle',.1);mexeu();sente(b,[pick([RI,LINGUA]),1.9,pick(['Uiiii!','Tô girando!','Mais rápido!','Segura meu chapéu!','Sou um pião!','Woooow!'])],[EXPLODE,1.4,pick(['Tô tonto!','Tem três de você!','O mundo tá torto!','Onde é em cima?'])])}const alvoM=new THREE.Vector3();
 const olhaDedo=(x,y)=>{const h=7.8;foco.set((x/innerWidth*2-1)*h*cam.aspect,(1-y/innerHeight*2)*h,4);focoT=1.5};
 const mira=(x,y)=>{m2.set(x/innerWidth*2-1,1-y/innerHeight*2);ray.setFromCamera(m2,cam)};
@@ -348,7 +348,8 @@ const tamanho=b=>{let base=TAM*[.65,1,1.3][cfg.tam]*(1+b.peso);if(b.ef&&b.ef.n==
 function pegou(){if(mao)ultM=relo;if(mao&&!peg&&performance.now()-ini.t>280)agarra()}
 function anda(x,y){if(ferr){if(ini){ini.ux=x;ini.uy=y;usaF(x,y,false)}return}olhaDedo(x,y);if(!ini)return;const t=performance.now(),dt=Math.max(8,t-ini.ut);vel+=(Math.hypot(x-ini.ux,y-ini.uy)/dt-vel)*.35;ini.ux=x;ini.uy=y;ini.ut=t;if(!mao)return;
  if(peg)noDedo(x,y);
- if(peg&&vel>2.6){const b=mao;mao=null;b.v.clampLength(0,10);sente(b,[BRAVO,1.8,pick(['Não puxa!','Ei, sem puxar!'])])}}
+ // pode puxar rápido: o balão vem junto e se diverte
+ if(peg&&vel>2.6&&relo-ultPuxa>3){ultPuxa=relo;sente(mao,[RI,1.8,pick(['Uhuuu! Puxa mais!','Que passeio!','Mais rápido!','Eita! Segura firme!'])],[FELIZ,60,''])}}
 function sobe(ok){if(ferr){ini=null;return}if(!ini)return;const t0=ini.t,px=ini.ux,py=ini.uy,ini0=ini;torce=false;d2=null;const b=mao;mao=null;ini=null;if(b&&b.esp<=0){b.v.clampLength(0,8);const dx=px-ini0.x,dy=py-ini0.y;if(ok&&!peg)Math.hypot(dx,dy)>16?rodopia(b,dx,dy):(dispatchEvent(new Event('estourei')),estoura(b));else  sente(b,[LINGUA,1.4,pick(['Tchau!','Liberdade!','Ufa!','Foi legal!','Me pega de novo!'])])}else if(ok&&!b&&performance.now()-t0<450){mira(px,py);tocaMundo()}peg=false}
 // no celular: eventos de toque com preventDefault, para o sistema nao roubar o toque longo
 const cv=$('c');let dedo=null;const acha=l=>[...l].find(t=>t.identifier===dedo),nao={passive:false};
