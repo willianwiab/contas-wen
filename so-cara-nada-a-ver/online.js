@@ -4,22 +4,25 @@
    Conta quem marcou presença no último minuto. */
 (() => {
 const LUGAR = (window.CARAS_BANCO || 'https://conversa-com-a-familia-default-rtdb.firebaseio.com') + '/salas/so-cara-nada-online';
-const id = Math.random().toString(36).slice(2, 12);
+// o mesmo id sempre neste aparelho: os perfis (perfis.js) usam ele para saber quem está jogando
+let id = Math.random().toString(36).slice(2, 12);
+try { const v = localStorage.getItem('caras-id'); if (/^[a-z0-9]{6,12}$/.test(v)) id = v; else localStorage.setItem('caras-id', id); } catch (e) {}
 let gente = {}, diferenca = 0, fonte = null, vez = null;
 
 const css = document.createElement('style');
-css.textContent = `#online{position:absolute;z-index:9;left:12px;top:calc(max(12px,env(safe-area-inset-top,0px)) + 64px);display:flex;align-items:center;gap:7px;min-height:36px;padding:0 13px;border-radius:15px;background:#fff;color:var(--tinta);font:400 16px/1 "Lilita One",Impact,sans-serif;box-shadow:0 3px 0 #b9c9df,var(--sombra);pointer-events:none}
+css.textContent = `#online{position:absolute;z-index:4;left:70px;top:calc(max(12px,env(safe-area-inset-top,0px)) + 69px);display:flex;align-items:center;gap:7px;min-height:36px;padding:0 13px;border-radius:15px;background:#fff;color:var(--tinta);font:400 16px/1 "Lilita One",Impact,sans-serif;box-shadow:0 3px 0 #b9c9df,var(--sombra);pointer-events:none}
 #online i{width:11px;height:11px;border-radius:50%;background:#19b86b;box-shadow:0 0 0 3px #19b86b40;animation:pisca 1.6s ease-in-out infinite}@keyframes pisca{50%{opacity:.35}}
 body.pre #online,body:has(#pil:not([hidden])) #online{display:none}
-body.menu #online{top:max(12px,env(safe-area-inset-top,0px))}`;
+body.menu #online{z-index:9;top:calc(max(12px,env(safe-area-inset-top,0px)) + 7px)}`;
 document.head.append(css);
 const chip = document.createElement('div'); chip.id = 'online'; chip.hidden = true; chip.setAttribute('role', 'status');
 chip.innerHTML = '<i></i><span></span>';
 document.body.append(chip);
 
+const jogando = () => { const agora = Date.now() + diferenca; return new Set([id, ...Object.keys(gente).filter(k => typeof gente[k] === 'number' && agora - gente[k] < 60000)]); };
+window.carasOnline = { id, jogando };
 function conta() {
-  const agora = Date.now() + diferenca;
-  const n = Math.max(1, Object.entries(gente).filter(([k, t]) => k === id || (typeof t === 'number' && agora - t < 60000)).length);
+  const n = jogando().size;
   chip.querySelector('span').textContent = n === 1 ? '1 pessoa jogando' : n + ' pessoas jogando';
   chip.hidden = false;
 }
