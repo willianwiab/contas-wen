@@ -48,10 +48,10 @@ function confere(quieto) {
   medalhas();
 }
 let some = null, seguidos = 0, ultimo = -1e9;
-addEventListener('estourei', () => {
-  const t = performance.now(), antes = nivel(d.n); d.n++;
-  seguidos = t - ultimo < 1300 ? seguidos + 1 : 1; ultimo = t; d.combo = Math.max(d.combo, seguidos);
-  if (seguidos >= 3) { cb.textContent = 'Combo x' + seguidos + '!'; cb.classList.remove('vai'); void cb.offsetWidth; cb.classList.add('vai'); clearTimeout(some); some = setTimeout(() => { cb.textContent = ''; }, 1150); }
+addEventListener('estourei', e => {
+  const t = performance.now(), antes = nivel(d.n); d.n += e.detail || 1;
+  if (!e.detail) seguidos = t - ultimo < 1300 ? seguidos + 1 : 1; ultimo = t; d.combo = Math.max(d.combo, seguidos);
+  if (!e.detail && seguidos >= 3) { cb.textContent = 'Combo x' + seguidos + '!'; cb.classList.remove('vai'); void cb.offsetWidth; cb.classList.add('vai'); clearTimeout(some); some = setTimeout(() => { cb.textContent = ''; }, 1150); }
   if (nivel(d.n) > antes) avisa('⭐', 'Nível ' + nivel(d.n) + '!', 'Você subiu de nível!'), window.carasConfete?.();
   confere();
 });
@@ -76,6 +76,6 @@ function cartao() {
   const b = document.createElement('div'), i = document.createElement('i'), s = document.createElement('small'); b.className = 'barrap'; i.style.width = (z ? Math.max(4, (n - a) / (z - a) * 100) : 100) + '%'; b.append(i);
   s.textContent = z ? 'Faltam ' + (z - n).toLocaleString('pt-BR') + ' para o nível ' + (k + 1) : 'Nível máximo!'; x.append('⭐ Nível ' + k, b, s); return x;
 }
-window.carasNivel = { nivel, cartao, medalhas };
+window.carasNivel = { avisa, nivel, cartao, medalhas };
 confere(true);
 })();
