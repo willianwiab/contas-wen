@@ -1,7 +1,7 @@
 /* Só cara nada a ver: perfis de quem joga e ranking de estouros.
-   Sem senha, sem e-mail e sem texto livre: o apelido é montado com palavras prontas e o banco
-   guarda só os números delas, então nada escrito por outra pessoa aparece na tela.
-   Banco: salas/so-cara-nada-perfis/<id> = {a, b, c, n, t} (palavra 1, palavra 2, bicho, estouros, hora).
+   Sem senha e sem e-mail. A pessoa escreve o nome que quiser (campo nome) ou sorteia um. O banco é
+   aberto, então o nome passa por limpo() ao salvar E ao mostrar; se não servir, aparece o sorteado.
+   Banco: salas/so-cara-nada-perfis/<id> = {a, b, c, n, t, nome} (palavra 1, palavra 2, bicho, estouros, hora, nome escrito).
    Modo ADM: a senha abre a chave particular, que assina o id do ADM (campo s do perfil). Os outros
    aparelhos conferem com a chave pública, então ninguém ganha a coroa só escrevendo no banco.
    O id fica neste aparelho e é o mesmo do contador (online.js), para mostrar quem está jogando. */
@@ -15,7 +15,22 @@ const ADM = {"publica": "BE/qrce3uj3klA81mN0r3FzltgX2uK4QuZ9cbYegqhub3T7RO8SDS/F
 const $ = i => document.getElementById(i), sorte = n => Math.random() * n | 0;
 const inteiro = (v, max) => Number.isInteger(v) && v >= 0 && v < max;
 const vale = p => p && inteiro(p.a, NOMES.length) && inteiro(p.b, JEITOS.length) && inteiro(p.c, BICHOS.length) && inteiro(p.n, 1e7);
-const apelido = p => NOMES[p.a] + ' ' + JEITOS[p.b];
+// palavras que não podem no nome (embaralhadas para ninguém ler sem querer): no meio de tudo, e só como palavra inteira
+const FEIAS = atob('Y2FyYWxobyBjYXJhaSBwb3JyYSBtZXJkYSBib3N0YSBidWNldGEgYm9jZXRhIHBpcm9jYSBwdW5oZXRhIHZpYWRvIGZkcCBmb2RlciBmb2RhIGZvZGUgYXJyb21iYWQgY3V6YW8gY3V6aW4gdmFnYWJ1bmQgZGVzZ3JhY2EgeG94b3RhIHhlcmVjYSBzaXJpcmljYSBib3F1ZXRlIGVzdHVwciBwdXRhIHB1dG8gcHV0aW5oIG90YXJpbyBpZGlvdGEgaW1iZWNpbCByZXRhcmRhZCBiYWJhY2EgbmF6aXN0IGhpdGxlciBmdWNrIHNoaXQgYml0Y2ggbmlnZyBwb3JuIHNleG8=').split(' '), FEIAS_SO = atob('Y3UgcGljYSByb2xhIHBpbnRvIHBhdSB2c2YgcHFwIHRuYyBrcmwgY3JsIHNleCBhZG0gYWRtaW4=').split(' ');
+const junta = t => t.replace(/(.)\1+/g, '$1'), LEET = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't' };
+function limpo(t) {
+  if (typeof t !== 'string' || t.length > 60) return '';
+  t = t.normalize('NFC').replace(/\s+/g, ' ').trim();
+  // só letras do português, espaço e até 3 números (assim não cabe telefone nem site)
+  if (t.length < 2 || t.length > 20 || !/^[a-zà-öø-ÿ0-9 ]+$/i.test(t) || !/[a-zà-öø-ÿ]/i.test(t) || t.replace(/\D/g, '').length > 3) return '';
+  const base = t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  for (const v of [base, base.replace(/[013457]/g, x => LEET[x])]) {
+    const tudo = junta(v.replace(/ /g, '')), partes = v.split(' ').map(junta);
+    if (FEIAS.some(f => tudo.includes(junta(f))) || FEIAS_SO.some(f => partes.includes(f) || tudo === f)) return '';
+  }
+  return t;
+}
+const sorteado = p => NOMES[p.a] + ' ' + JEITOS[p.b], apelido = p => limpo(p.nome) || sorteado(p);
 
 let adm = '', chefes = new Set();
 let eu = null, estouros = 0, lista = {}, rascunho = null, espera = null, vez = null;
@@ -74,7 +89,7 @@ function manda(sempre) {
   clearTimeout(espera); espera = null;
   if (!eu) return Promise.resolve();
   eu.n = Math.min(estouros, 1e7 - 1); guarda();
-  return banco('PUT', '/' + meuId(), { a: eu.a, b: eu.b, c: eu.c, n: eu.n, t: { '.sv': 'timestamp' }, ...(adm ? { s: adm } : {}) }, sempre);
+  return banco('PUT', '/' + meuId(), { a: eu.a, b: eu.b, c: eu.c, n: eu.n, t: { '.sv': 'timestamp' }, ...(limpo(eu.nome) ? { nome: limpo(eu.nome) } : {}), ...(adm ? { s: adm } : {}) }, sempre);
 }
 // o jogo avisa cada balão que esta pessoa estoura; vai para o banco de pouco em pouco
 addEventListener('estourei', () => { estouros++; guarda(); if (eu && !espera) espera = setTimeout(() => manda().catch(() => {}), 4000); });
@@ -88,7 +103,7 @@ body.menu #bpf{z-index:9;top:max(12px,env(safe-area-inset-top,0px))}body.pre #bp
 #perfis .linha{display:flex;gap:8px;width:100%}#perfis .linha button{flex:1;min-height:48px;border-radius:17px;background:#fff;font-size:17px;padding:4px 8px}#perfis .linha .sim{background:#19b86b;color:#fff}
 #bichop{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:100%}#bichop button{min-height:46px;font-size:27px;border-radius:15px;background:#ffffff90}#bichop [aria-pressed=true]{background:#fff;box-shadow:inset 0 0 0 4px var(--sol)}
 #perfis .lis{list-style:none;margin:0;padding:0;display:grid;gap:6px}#perfis .lis li{display:flex;align-items:center;gap:9px;background:var(--suave);border-radius:17px;padding:8px 13px;font:400 18px/1.15 "Lilita One",Impact,sans-serif}#perfis .lis li.eu{background:#fff0bd}#perfis .lis .p{min-width:28px;text-align:center;color:#5a6d90}#perfis .lis .e{font-size:27px;line-height:1;position:relative}#perfis .lis .on::after{content:'';position:absolute;right:-3px;bottom:-2px;width:11px;height:11px;border-radius:50%;background:#19b86b;border:2px solid #fff}#perfis .lis .n{flex:1}#perfis .lis .q{white-space:nowrap;color:#5a6d90}
-#perfis h3{font-size:20px;margin-top:4px}#onpf{display:grid;gap:8px}#admpf{margin-top:8px}#perfis #admpf>button{background:var(--suave)}#admpf form{display:flex;gap:8px;width:100%}#admpf input{flex:1;min-width:0;font:800 17px Nunito,system-ui,sans-serif;color:var(--tinta);background:#fff;border:3px solid #9db4d3;border-radius:17px;padding:6px 12px;min-height:50px}#perfis #admpf form button{flex:0 0 100px}#perfis .lis .coroa{box-shadow:inset 0 0 0 3px var(--sol)}`;
+#nomepf{width:100%;min-height:54px;text-align:center;font:400 25px/1.1 "Lilita One",Impact,sans-serif;color:var(--tinta);background:#fff;border:3px solid #9db4d3;border-radius:18px;padding:6px 10px;user-select:text;-webkit-user-select:text}#rank .n,#listaon .n{min-width:0;overflow-wrap:anywhere}#perfis h3{font-size:20px;margin-top:4px}#onpf{display:grid;gap:8px}#admpf{margin-top:8px}#perfis #admpf>button{background:var(--suave)}#admpf form{display:flex;gap:8px;width:100%}#admpf input{flex:1;min-width:0;font:800 17px Nunito,system-ui,sans-serif;color:var(--tinta);background:#fff;border:3px solid #9db4d3;border-radius:17px;padding:6px 12px;min-height:50px}#perfis #admpf form button{flex:0 0 100px}#perfis .lis .coroa{box-shadow:inset 0 0 0 3px var(--sol)}`;
 document.head.append(css);
 
 const bt = document.createElement('button'); bt.id = 'bpf'; bt.setAttribute('aria-label', 'Perfis e ranking'); bt.setAttribute('aria-expanded', false); document.body.append(bt);
@@ -104,24 +119,30 @@ function meu() {
   const c = $('meupf'); c.textContent = ''; bt.textContent = eu ? BICHOS[eu.c] : '🏆';
   const p = rascunho || eu;
   if (!p) {
-    c.append(div('a', 'Crie o seu perfil!'), Object.assign(document.createElement('p'), { textContent: 'O apelido é sorteado e não tem senha. Todo mundo que joga pode ver.' }));
+    c.append(div('a', 'Crie o seu perfil!'), Object.assign(document.createElement('p'), { textContent: 'Escolha o nome que quiser. Não tem senha, e todo mundo que joga pode ver.' }));
     const l = div('linha'); l.append(botao('Criar perfil', () => { rascunho = { a: sorte(NOMES.length), b: sorte(JEITOS.length), c: sorte(BICHOS.length), n: 0 }; meu(); }, 'sim')); c.append(l); return;
   }
-  c.append(div('g', BICHOS[p.c]), div('a', apelido(p)));
+  c.append(div('g', BICHOS[p.c])); if (!rascunho) c.append(div('a', apelido(p)));
   const l = div('linha');
   if (rascunho) {
+    const i = document.createElement('input'); i.id = 'nomepf'; i.maxLength = 20; i.autocomplete = 'off'; i.spellcheck = false; i.enterKeyHint = 'done'; i.placeholder = 'Escreva seu nome'; i.setAttribute('aria-label', 'Seu nome no jogo'); i.value = rascunho.nome ?? sorteado(rascunho);
+    i.oninput = () => { rascunho.nome = i.value; }; i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); i.blur(); } };
+    c.append(i, Object.assign(document.createElement('p'), { textContent: 'Dica: use um apelido, não o seu nome completo.' }));
     const b = div(''); b.id = 'bichop';
     BICHOS.forEach((x, i) => { const k = botao(x, () => { rascunho.c = i; meu(); }); k.setAttribute('aria-pressed', i === p.c); b.append(k); });
     c.append(b);
-    l.append(botao('🎲 Outro apelido', () => { rascunho.a = sorte(NOMES.length); rascunho.b = sorte(JEITOS.length); meu(); }), botao('Salvar', salva, 'sim'));
+    l.append(botao('🎲 Sortear nome', () => { rascunho.nome = undefined; rascunho.a = sorte(NOMES.length); rascunho.b = sorte(JEITOS.length); meu(); }), botao('Salvar', salva, 'sim'));
   } else {
     c.append(Object.assign(document.createElement('p'), { textContent: conta(estouros) }), window.carasNivel.cartao());
-    l.append(botao('Mudar', () => { rascunho = { ...eu }; meu(); }), botao('Apagar perfil', apaga));
+    l.append(botao('Mudar', () => { rascunho = { ...eu, nome: apelido(eu) }; meu(); }), botao('Apagar perfil', apaga));
   }
   c.append(l);
 }
 const conta = n => n === 1 ? '1 estouro' : n.toLocaleString('pt-BR') + ' estouros';
 async function salva() {
+  const nome = limpo(rascunho.nome ?? sorteado(rascunho));
+  if (!nome) { aviso('Esse nome não pode. Use de 2 a 20 letras, sem palavra feia e com até 3 números.'); return; }
+  rascunho.nome = nome;
   const antes = eu; eu = { ...rascunho, n: estouros }; rascunho = null; meu(); aviso('Salvando...');
   try { await manda(); aviso(''); } catch (e) { eu = antes; guarda(); meu(); aviso('Não consegui salvar. Veja a internet e tente de novo!'); return; }
   busca();
