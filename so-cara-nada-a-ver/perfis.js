@@ -32,7 +32,7 @@ function limpo(t) {
 }
 const sorteado = p => NOMES[p.a] + ' ' + JEITOS[p.b], apelido = p => limpo(p.nome) || sorteado(p);
 
-let adm = '', chefes = new Set();
+let adm = '', chefes = new Set(), visitas = {};
 let eu = null, estouros = 0, lista = {}, rascunho = null, espera = null, vez = null;
 try { const v = JSON.parse(localStorage.getItem('caras-perfil')); if (vale(v)) eu = v; estouros = Math.max(0, +localStorage.getItem('caras-estouros') | 0); } catch (e) {}
 const guarda = () => { try { if (eu) localStorage.setItem('caras-perfil', JSON.stringify(eu)); else localStorage.removeItem('caras-perfil'); localStorage.setItem('caras-estouros', estouros); } catch (e) {} };
@@ -80,6 +80,21 @@ function online() {
   if (sem) { const li = document.createElement('li'); li.append(div('e', '👤'), div('n', sem === 1 ? '1 pessoa sem perfil' : sem + ' pessoas sem perfil')); u.append(li); }
 }
 
+const faz = ms => { const m = Math.max(1, Math.round(ms / 6e4)), h = Math.round(m / 60), d = Math.round(h / 24); return m < 60 ? 'há ' + m + ' min' : h < 24 ? 'há ' + h + (h === 1 ? ' hora' : ' horas') : 'há ' + d + (d === 1 ? ' dia' : ' dias'); };
+// só o ADM: quem já entrou e não está mais online, do mais novo para o mais antigo
+function antes() {
+  if (!adm) return;
+  const u = $('listaan'), on = window.carasOnline.jogando(), agora = window.carasOnline.agora(), hora = v => typeof v === 'number' && v > 1.7e12 && v < agora + 6e4 ? v : 0; u.textContent = '';
+  const l = [...new Set([...Object.keys(visitas), ...Object.keys(lista).filter(k => vale(lista[k]))])].filter(k => !on.has(k))
+    .map(k => [k, Math.max(hora(visitas[k]), hora(lista[k] && lista[k].t))]).filter(x => x[1]).sort((x, y) => y[1] - x[1]);
+  $('titan').textContent = '🕒 Entraram antes: ' + l.length;
+  for (const [k, t] of l.slice(0, 40)) {
+    const p = vale(lista[k]) ? lista[k] : null, li = document.createElement('li');
+    li.append(div('e', p ? BICHOS[p.c] : '👤'), div('n', p ? apelido(p) : 'Pessoa sem perfil'), div('q', faz(agora - t))); u.append(li);
+  }
+  if (!l.length) u.append(Object.assign(document.createElement('p'), { textContent: 'Ninguém por enquanto.' }));
+}
+
 async function banco(metodo, caminho, dado, sempre) {
   const r = await fetch(LUGAR + caminho + '.json', { method: metodo, body: dado === undefined ? undefined : JSON.stringify(dado), keepalive: !!sempre });
   if (!r.ok) throw new Error('banco ' + r.status);
@@ -103,12 +118,12 @@ body.menu #bpf{z-index:9;top:max(12px,env(safe-area-inset-top,0px))}body.pre #bp
 #perfis .linha{display:flex;gap:8px;width:100%}#perfis .linha button{flex:1;min-height:48px;border-radius:17px;background:#fff;font-size:17px;padding:4px 8px}#perfis .linha .sim{background:#19b86b;color:#fff}
 #bichop{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:100%}#bichop button{min-height:46px;font-size:27px;border-radius:15px;background:#ffffff90}#bichop [aria-pressed=true]{background:#fff;box-shadow:inset 0 0 0 4px var(--sol)}
 #perfis .lis{list-style:none;margin:0;padding:0;display:grid;gap:6px}#perfis .lis li{display:flex;align-items:center;gap:9px;background:var(--suave);border-radius:17px;padding:8px 13px;font:400 18px/1.15 "Lilita One",Impact,sans-serif}#perfis .lis li.eu{background:#fff0bd}#perfis .lis .p{min-width:28px;text-align:center;color:#5a6d90}#perfis .lis .e{font-size:27px;line-height:1;position:relative}#perfis .lis .on::after{content:'';position:absolute;right:-3px;bottom:-2px;width:11px;height:11px;border-radius:50%;background:#19b86b;border:2px solid #fff}#perfis .lis .n{flex:1}#perfis .lis .q{white-space:nowrap;color:#5a6d90}
-#nomepf{width:100%;min-height:54px;text-align:center;font:400 25px/1.1 "Lilita One",Impact,sans-serif;color:var(--tinta);background:#fff;border:3px solid #9db4d3;border-radius:18px;padding:6px 10px;user-select:text;-webkit-user-select:text}#rank .n,#listaon .n{min-width:0;overflow-wrap:anywhere}#perfis h3{font-size:20px;margin-top:4px}#onpf{display:grid;gap:8px}#admpf{margin-top:8px}#perfis #admpf>button{background:var(--suave)}#admpf form{display:flex;gap:8px;width:100%}#admpf input{flex:1;min-width:0;font:800 17px Nunito,system-ui,sans-serif;color:var(--tinta);background:#fff;border:3px solid #9db4d3;border-radius:17px;padding:6px 12px;min-height:50px}#perfis #admpf form button{flex:0 0 100px}#perfis .lis .coroa{box-shadow:inset 0 0 0 3px var(--sol)}`;
+#nomepf{width:100%;min-height:54px;text-align:center;font:400 25px/1.1 "Lilita One",Impact,sans-serif;color:var(--tinta);background:#fff;border:3px solid #9db4d3;border-radius:18px;padding:6px 10px;user-select:text;-webkit-user-select:text}#rank .n,#listaon .n,#listaan .n{min-width:0;overflow-wrap:anywhere}#perfis h3{font-size:20px;margin-top:4px}#onpf{display:grid;gap:8px}#admpf{margin-top:8px}#perfis #admpf>button{background:var(--suave)}#admpf form{display:flex;gap:8px;width:100%}#admpf input{flex:1;min-width:0;font:800 17px Nunito,system-ui,sans-serif;color:var(--tinta);background:#fff;border:3px solid #9db4d3;border-radius:17px;padding:6px 12px;min-height:50px}#perfis #admpf form button{flex:0 0 100px}#perfis .lis .coroa{box-shadow:inset 0 0 0 3px var(--sol)}`;
 document.head.append(css);
 
 const bt = document.createElement('button'); bt.id = 'bpf'; bt.setAttribute('aria-label', 'Perfis e ranking'); bt.setAttribute('aria-expanded', false); document.body.append(bt);
 const tela = document.createElement('section'); tela.id = 'perfis'; tela.className = 'folha'; tela.hidden = true; tela.setAttribute('aria-label', 'Perfis');
-tela.innerHTML = '<header><h2>Perfis</h2><button class="ok" id="okpf">Pronto</button></header><div class="rola"><div class="cartao" id="meupf"></div><p id="avisopf" role="status"></p><div id="onpf" hidden><h3 id="titon"></h3><ul id="listaon" class="lis"></ul></div><h3>🏆 Quem mais estourou</h3><ul id="rank" class="lis"></ul><h3 id="titmed"></h3><div id="medalhas"></div><div id="admpf" class="linha"></div></div>';
+tela.innerHTML = '<header><h2>Perfis</h2><button class="ok" id="okpf">Pronto</button></header><div class="rola"><div class="cartao" id="meupf"></div><p id="avisopf" role="status"></p><div id="onpf" hidden><h3 id="titon"></h3><ul id="listaon" class="lis"></ul><h3 id="titan"></h3><ul id="listaan" class="lis"></ul></div><h3>🏆 Quem mais estourou</h3><ul id="rank" class="lis"></ul><h3 id="titmed"></h3><div id="medalhas"></div><div id="admpf" class="linha"></div></div>';
 document.body.append(tela);
 
 const botao = (txt, faz, classe) => { const b = document.createElement('button'); b.textContent = txt; b.onclick = faz; if (classe) b.className = classe; return b; };
@@ -170,7 +185,8 @@ function ranking() {
 async function busca() {
   try { if (espera) await manda(); const v = await banco('GET', ''); lista = v && typeof v === 'object' ? v : {};
     const c = new Set(); await Promise.all(Object.keys(lista).filter(k => lista[k] && lista[k].s).map(async k => { if (await confere(k, lista[k].s)) c.add(k); })); chefes = c;
-    ranking(); online(); }
+    if (adm) try { const r = await fetch(LUGAR.replace(/perfis$/, 'visitas') + '.json'), w = r.ok ? await r.json() : null; visitas = w && typeof w === 'object' ? w : {}; } catch (e) {}
+    ranking(); online(); antes(); }
   catch (e) { aviso('Não consegui ver os perfis. Veja a internet!'); }
 }
 function abre() {

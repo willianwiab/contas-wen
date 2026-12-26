@@ -1,7 +1,9 @@
 /* Só cara nada a ver: quantas pessoas estão jogando agora.
    Cada aparelho com o jogo aberto marca presença no banco Firebase dos jogos do site
    (salas/so-cara-nada-online/<id> = hora do banco) a cada 20 segundos e sai quando fecha.
-   Conta quem marcou presença no último minuto. */
+   Conta quem marcou presença no último minuto.
+   Uma vez por minuto guarda também a última visita (salas/so-cara-nada-visitas/<id> = hora), que não
+   some quando a pessoa sai: é dela que o ADM vê quem entrou antes. */
 (() => {
 const LUGAR = (window.CARAS_BANCO || 'https://conversa-com-a-familia-default-rtdb.firebaseio.com') + '/salas/so-cara-nada-online';
 // o mesmo id sempre neste aparelho: os perfis (perfis.js) usam ele para saber quem está jogando
@@ -22,13 +24,18 @@ chip.innerHTML = '<i></i><span></span>';
 document.body.append(chip);
 
 const jogando = () => { const agora = Date.now() + diferenca; return new Set([id, ...Object.keys(gente).filter(k => typeof gente[k] === 'number' && agora - gente[k] < 60000)]); };
-window.carasOnline = { id, jogando };
+window.carasOnline = { id, jogando, agora: () => Date.now() + diferenca };
+let visita = -1e9;
 function conta() {
   const n = jogando().size;
   chip.querySelector('span').textContent = n === 1 ? '1 pessoa jogando' : n + ' pessoas jogando';
   chip.hidden = false;
 }
 async function marca() {
+  if (performance.now() - visita > 55000) {
+    visita = performance.now();
+    fetch(LUGAR.replace(/online$/, 'visitas') + '/' + id + '.json', { method: 'PUT', body: JSON.stringify({ '.sv': 'timestamp' }) }).catch(() => {});
+  }
   try {
     const r = await fetch(LUGAR + '/' + id + '.json', { method: 'PUT', body: JSON.stringify({ '.sv': 'timestamp' }) });
     const t = await r.json();
