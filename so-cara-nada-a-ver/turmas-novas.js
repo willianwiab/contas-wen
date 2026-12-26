@@ -1,0 +1,43 @@
+/* Turmas de balões que chegaram depois. As imagens ficam em baloes/<arq>-<número>.webp,
+   na mesma ordem de "nomes". Turma nova entra sempre no FIM da lista, para não trocar
+   os balões que as pessoas já escolheram.
+   de: qual cara usar em cada emoção, nesta ordem:
+   susto, brava, feliz, triste, psiu, pensando, língua, chorando, explodindo, rindo, dormindo */
+self.TURMAS_NOVAS = [
+  { arq: 'dino', nome: 'Dinossauros', curto: 'Dinos', cor: '#1f9d3a', capa: 3, voa: [3],
+    nomes: ['Dino nervoso', 'Dino bravo', 'Dino sorrindo', 'Dino feliz', 'Dino rindo', 'Dino assustado', 'Dino chorando', 'Dino explodindo', 'Dino dormindo', 'Dino chorando de rir'],
+    de: [5, 0, 3, 6, 2, 1, 4, 6, 7, 9, 8], som: /raur|roar/i, diz: 'Raaaur! ', come: ['bife', 'frango'], delicia: 'Raaaur! Churrasco!',
+    falas: ['Raaaur! Assustei? Não? Poxa...', 'Meus bracinhos não alcançam!', 'Raaaur! Sou o rei dos balões!', 'Alguém coça meu nariz? Não alcanço!', 'Tenho 66 milhões de anos. Tô novinho!', 'Raaaur! Isso ali é um meteoro?!', 'Quem quer bater palma comigo? Eu não consigo!', 'Extinto? Eu? Tô aqui, ó!', 'Raaaur! Quero um churrasco!', 'Dinossauro que voa é outro nível!'] },
+  { arq: 'urso', nome: 'Ursos', curto: 'Ursos', cor: '#a0643a', capa: 0, voa: [0],
+    nomes: ['Urso feliz', 'Urso bravo', 'Urso triste', 'Urso assustado', 'Urso com língua', 'Urso dormindo', 'Urso rindo', 'Urso nervoso', 'Urso chorando', 'Urso explodindo', 'Urso piscando'],
+    de: [3, 1, 0, 2, 2, 7, 4, 8, 9, 6, 5], som: /grr|urs/i, diz: 'Grrr! ', come: ['peixe'], delicia: 'Grrr! Peixinho fresco!',
+    falas: ['Grrr! Cadê meu mel?', 'Abraço de urso! Vem cá!', 'Vou dormir até a primavera!', 'Grrr! Quem comeu meu mingau?', 'Sou fofinho, mas sou bravo!', 'Tô com fome desde o inverno passado!', 'Grrr! Uma abelha! Corre!', 'Alguém coça minhas costas numa árvore?', 'Peixe com mel fica bom, sabia?', 'Meu pelo é de verdade. Pode apertar!'] },
+  { arq: 'caveira', nome: 'Caveiras', curto: 'Caveiras', cor: '#8d9bb0', capa: 1, voa: [1],
+    nomes: ['Caveira brava', 'Caveira feliz', 'Caveira triste', 'Caveira assustada', 'Caveira com língua', 'Caveira piscando', 'Caveira nervosa', 'Caveira chorando', 'Caveira explodindo', 'Caveira dormindo', 'Caveira rindo'],
+    de: [3, 0, 1, 2, 2, 6, 4, 7, 8, 10, 9], som: /clac|osso/i, diz: 'Clac clac! ', come: ['pizza', 'pilha'], delicia: 'Clac clac! Caiu tudo pelo queixo!',
+    falas: ['Clac clac! Perdi meu queixo!', 'Tô só o osso!', 'Buuu! Assustou? Nem um pouquinho?', 'Cadê o resto de mim?', 'Clac! Eu não tenho barriga, mas tenho fome!', 'Que frio nos ossos!', 'Tô com cosquinha, mas nem tenho pele!', 'Clac clac! Hoje é Dia das Bruxas?', 'Eu escovo os dentes. É só o que eu tenho!', 'O cachorro tá me olhando de um jeito estranho...'] },
+  { arq: 'galinha', nome: 'Galinhas', curto: 'Galinhas', cor: '#ef4b4b', capa: 0, voa: [0],
+    nomes: ['Galinha feliz', 'Galinha brava', 'Galinha triste', 'Galinha assustada', 'Galinha piscando', 'Galinha nervosa', 'Galinha zoando', 'Galinha chorando', 'Galinha explodindo', 'Galinha dormindo', 'Galinha rindo'],
+    de: [3, 1, 0, 2, 2, 5, 4, 7, 8, 10, 9], som: /c[óo]/i, diz: 'Cocoricó! ', come: ['capim'], delicia: 'Có có! Matinho fresquinho!',
+    falas: ['Cocoricó! Acorda, gente!', 'Có có! Botei um ovo no céu!', 'Quem veio primeiro? Fui eu!', 'Galinha não voa? Olha eu aqui!', 'Có! Quem falou em franguinho?!', 'Vou ciscar uma nuvem!', 'Cadê meus pintinhos?', 'Có có! Um milho! Ah, era o sol.', 'Por que eu atravessei o céu? Pra chegar do outro lado!', 'Có! Minha crista tá torta?'] },
+  { arq: 'coco', nome: 'Cocôs', curto: 'Cocôs', cor: '#7a4526', capa: 1, voa: [1],
+    nomes: ['Cocô bravo', 'Cocô feliz', 'Cocô assustado', 'Cocô triste', 'Cocô com língua', 'Cocô dormindo', 'Cocô rindo', 'Cocô piscando', 'Cocô nervoso', 'Cocô chorando', 'Cocô explodindo'],
+    de: [2, 0, 1, 3, 3, 8, 4, 9, 10, 6, 5], som: /ploft|pum/i, diz: 'Ploft! ', come: ['pizza', 'capim'], delicia: 'Ploft! Já já sai outro!',
+    falas: ['Ploft! Cheguei!', 'Não fui eu! Tá, fui eu.', 'Quem deu a descarga?!', 'Eu sou cheiroso! Só que não!', 'Ploft! Não pisa em mim!', 'Cadê o papel?', 'Todo mundo me faz e ninguém me abraça!', 'Tô voando! Cuidado aí embaixo!', 'Pum é meu primo!', 'Ploft! Uma mosca me elogiou hoje!'] },
+  { arq: 'alien', nome: 'Alienígenas', curto: 'Aliens', cor: '#3fa7a0', capa: 1, voa: [1],
+    nomes: ['Alien bravo', 'Alien feliz', 'Alien assustado', 'Alien triste', 'Alien piscando', 'Alien nervoso', 'Alien dormindo', 'Alien rindo', 'Alien chorando', 'Alien explodindo'],
+    de: [2, 0, 1, 3, 3, 5, 4, 8, 9, 7, 6], som: /zup|blip/i, diz: 'Zup zup! ', come: ['pilha', 'pizza'], delicia: 'Zup zup! Comida da Terra!',
+    falas: ['Zup zup! Vim em paz!', 'Me levem ao seu líder!', 'Estacionei minha nave na lua!', 'No meu planeta todo mundo tem corpo!', 'Zup! O que é um dever de casa?', 'Vim buscar uma vaca emprestada!', 'Zup zup! Que planeta azul bonito!', 'Aqui tem wi-fi?', 'Perdi minha nave. Alguém viu?', 'Zup! Terráqueos são muito engraçados!'] },
+  { arq: 'macaco', nome: 'Macacos', curto: 'Macacos', cor: '#c08a3e', capa: 1, voa: [1],
+    nomes: ['Macaco bravo', 'Macaco feliz', 'Macaco triste', 'Macaco assustado', 'Macaco piscando', 'Macaco nervoso', 'Macaco com língua', 'Macaco dormindo', 'Macaco rindo', 'Macaco chorando'],
+    de: [3, 0, 1, 2, 2, 5, 6, 9, 3, 8, 7], som: /uh|banana/i, diz: 'Uh uh ah ah! ', come: ['pizza', 'capim'], delicia: 'Uh uh ah ah! Tem banana na sobremesa?',
+    falas: ['Uh uh ah ah! Cadê minha banana?', 'Quem escondeu o cipó?', 'Vou pular de nuvem em nuvem!', 'Uh uh! Eu sou o rei da bagunça!', 'Macaco voador? Presente!', 'Tô procurando uma pulga em você!', 'Banana de manhã, banana de tarde!', 'Uh uh ah ah! Me imita aí!', 'Escorreguei na casca. No céu!', 'Quem sobe mais alto ganha uma banana!'] },
+  { arq: 'polvo', nome: 'Polvos', curto: 'Polvos', cor: '#c2385a', capa: 1, voa: [1],
+    nomes: ['Polvo bravo', 'Polvo feliz', 'Polvo assustado', 'Polvo triste', 'Polvo piscando', 'Polvo nervoso', 'Polvo chorando', 'Polvo explodindo', 'Polvo dormindo', 'Polvo rindo'],
+    de: [2, 0, 1, 3, 3, 5, 4, 6, 7, 9, 8], som: /blub|splash/i, diz: 'Blub blub! ', come: ['peixe'], delicia: 'Blub blub! Peixinho no capricho!',
+    falas: ['Blub blub! Quer oito abraços?', 'Perdi um tênis. Faltam sete!', 'Blub! Eu bato palma quatro vezes!', 'Soltei tinta sem querer!', 'Dou um nó em mim mesmo toda hora!', 'Blub blub! Cadê o mar?', 'Lavo a louça rapidinho!', 'Jogo oito videogames de uma vez!', 'Blub! Não me aperta que eu grudo!', 'Sou um balão com pernas demais!'] },
+  { arq: 'coruja', nome: 'Corujas', curto: 'Corujas', cor: '#d9822b', capa: 1, voa: [1],
+    nomes: ['Coruja brava', 'Coruja feliz', 'Coruja triste', 'Coruja assustada', 'Coruja com língua', 'Coruja dormindo', 'Coruja rindo', 'Coruja piscando', 'Coruja nervosa', 'Coruja chorando', 'Coruja explodindo'],
+    de: [3, 0, 1, 2, 7, 8, 4, 9, 10, 6, 5], som: /u+h/i, diz: 'Uhuuu! ', come: ['bife', 'peixe'], delicia: 'Uhuuu! Lanchinho da madrugada!',
+    falas: ['Uhuuu! Quem apagou o sol?', 'Eu giro a cabeça quase toda!', 'Shhh! De dia eu durmo!', 'Uhuuu! Tô de olho em você!', 'Já li todos os livros. Duas vezes!', 'Que olhão? O meu?', 'Uhuuu! Eu sou sábia. Pergunta aí!', 'A lua é meu abajur!', 'Eu vi quem pegou o biscoito!', 'Uhuuu! Hora de acordar... ah, é de manhã.'] }
+];
