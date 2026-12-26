@@ -93,7 +93,7 @@ document.head.append(css);
 
 const bt = document.createElement('button'); bt.id = 'bpf'; bt.setAttribute('aria-label', 'Perfis e ranking'); bt.setAttribute('aria-expanded', false); document.body.append(bt);
 const tela = document.createElement('section'); tela.id = 'perfis'; tela.className = 'folha'; tela.hidden = true; tela.setAttribute('aria-label', 'Perfis');
-tela.innerHTML = '<header><h2>Perfis</h2><button class="ok" id="okpf">Pronto</button></header><div class="rola"><div class="cartao" id="meupf"></div><p id="avisopf" role="status"></p><div id="onpf" hidden><h3 id="titon"></h3><ul id="listaon" class="lis"></ul></div><h3>🏆 Quem mais estourou</h3><ul id="rank" class="lis"></ul><div id="admpf" class="linha"></div></div>';
+tela.innerHTML = '<header><h2>Perfis</h2><button class="ok" id="okpf">Pronto</button></header><div class="rola"><div class="cartao" id="meupf"></div><p id="avisopf" role="status"></p><div id="onpf" hidden><h3 id="titon"></h3><ul id="listaon" class="lis"></ul></div><h3>🏆 Quem mais estourou</h3><ul id="rank" class="lis"></ul><h3 id="titmed"></h3><div id="medalhas"></div><div id="admpf" class="linha"></div></div>';
 document.body.append(tela);
 
 const botao = (txt, faz, classe) => { const b = document.createElement('button'); b.textContent = txt; b.onclick = faz; if (classe) b.className = classe; return b; };
@@ -115,7 +115,7 @@ function meu() {
     c.append(b);
     l.append(botao('🎲 Outro apelido', () => { rascunho.a = sorte(NOMES.length); rascunho.b = sorte(JEITOS.length); meu(); }), botao('Salvar', salva, 'sim'));
   } else {
-    c.append(Object.assign(document.createElement('p'), { textContent: conta(estouros) }));
+    c.append(Object.assign(document.createElement('p'), { textContent: conta(estouros) }), window.carasNivel.cartao());
     l.append(botao('Mudar', () => { rascunho = { ...eu }; meu(); }), botao('Apagar perfil', apaga));
   }
   c.append(l);
@@ -142,7 +142,7 @@ function ranking() {
     if (i >= 50 && k !== id) return;
     li.className = (k === id ? 'eu ' : '') + (chefe ? 'coroa' : '');
     const e = div('e' + (on.has(k) ? ' on' : ''), BICHOS[p.c]); if (on.has(k)) e.title = 'Jogando agora';
-    li.append(div('p', chefe ? '👑' : ['🥇', '🥈', '🥉'][lugar - 1] || lugar), e, div('n', apelido(p) + (chefe ? ' · ADM' : '') + (k === id ? ' (você)' : '')), div('q', '💥 ' + p.n.toLocaleString('pt-BR'))); r.append(li);
+    li.append(div('p', chefe ? '👑' : ['🥇', '🥈', '🥉'][lugar - 1] || lugar), e, div('n', apelido(p) + (chefe ? ' · ADM' : '') + (k === id ? ' (você)' : '')), div('q', '⭐' + window.carasNivel.nivel(p.n) + ' 💥' + p.n.toLocaleString('pt-BR'))); r.append(li);
   });
   if (!l.length) r.append(Object.assign(document.createElement('p'), { textContent: 'Ninguém ainda. Seja o primeiro!' }));
 }
@@ -154,7 +154,7 @@ async function busca() {
 }
 function abre() {
   document.querySelectorAll('.folha:not([hidden]) .ok').forEach(b => b.click());
-  rascunho = null; aviso(''); meu(); modoAdm(); online(); tela.hidden = false; $('pe').hidden = true; bt.setAttribute('aria-expanded', true); busca(); clearInterval(vez); vez = setInterval(busca, 15000);
+  rascunho = null; aviso(''); meu(); modoAdm(); online(); window.carasNivel.medalhas(); tela.hidden = false; $('pe').hidden = true; bt.setAttribute('aria-expanded', true); busca(); clearInterval(vez); vez = setInterval(busca, 15000);
 }
 function fecha() { if (tela.hidden) return; tela.hidden = true; $('pe').hidden = false; bt.setAttribute('aria-expanded', false); clearInterval(vez); }
 bt.onclick = () => tela.hidden ? abre() : fecha(); $('okpf').onclick = fecha;

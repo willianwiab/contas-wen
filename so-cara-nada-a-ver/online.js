@@ -13,6 +13,8 @@ const css = document.createElement('style');
 css.textContent = `#online{position:absolute;z-index:4;left:70px;top:calc(max(12px,env(safe-area-inset-top,0px)) + 69px);display:flex;align-items:center;gap:7px;min-height:36px;padding:0 13px;border-radius:15px;background:#fff;color:var(--tinta);font:400 16px/1 "Lilita One",Impact,sans-serif;box-shadow:0 3px 0 #b9c9df,var(--sombra);pointer-events:none}
 #online i{width:11px;height:11px;border-radius:50%;background:#19b86b;box-shadow:0 0 0 3px #19b86b40;animation:pisca 1.6s ease-in-out infinite}@keyframes pisca{50%{opacity:.35}}
 body.pre #online,body:has(#pil:not([hidden])) #online{display:none}
+@media(max-height:560px){body:not(.menu) #online{display:none}}
+@media(max-width:480px){body.menu #inicio{padding-top:max(9vh,76px)}}
 body.menu #online{z-index:9;top:calc(max(12px,env(safe-area-inset-top,0px)) + 7px)}`;
 document.head.append(css);
 const chip = document.createElement('div'); chip.id = 'online'; chip.hidden = true; chip.setAttribute('role', 'status');
