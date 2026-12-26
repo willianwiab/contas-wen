@@ -107,7 +107,7 @@ function manda(sempre) {
   return banco('PUT', '/' + meuId(), { a: eu.a, b: eu.b, c: eu.c, n: eu.n, t: { '.sv': 'timestamp' }, ...(limpo(eu.nome) ? { nome: limpo(eu.nome) } : {}), ...(adm ? { s: adm } : {}) }, sempre);
 }
 // o jogo avisa cada balão que esta pessoa estoura; vai para o banco de pouco em pouco
-addEventListener('estourei', () => { estouros++; guarda(); if (eu && !espera) espera = setTimeout(() => manda().catch(() => {}), 4000); });
+addEventListener('estourei', e => { estouros += e.detail || 1; guarda(); if (eu && !espera) espera = setTimeout(() => manda().catch(() => {}), 4000); });
 addEventListener('pagehide', () => { if (espera) manda(true).catch(() => {}); });
 
 const css = document.createElement('style');
@@ -123,7 +123,7 @@ document.head.append(css);
 
 const bt = document.createElement('button'); bt.id = 'bpf'; bt.setAttribute('aria-label', 'Perfis e ranking'); bt.setAttribute('aria-expanded', false); document.body.append(bt);
 const tela = document.createElement('section'); tela.id = 'perfis'; tela.className = 'folha'; tela.hidden = true; tela.setAttribute('aria-label', 'Perfis');
-tela.innerHTML = '<header><h2>Perfis</h2><button class="ok" id="okpf">Pronto</button></header><div class="rola"><div class="cartao" id="meupf"></div><p id="avisopf" role="status"></p><div id="onpf" hidden><h3 id="titon"></h3><ul id="listaon" class="lis"></ul><h3 id="titan"></h3><ul id="listaan" class="lis"></ul></div><h3>🏆 Quem mais estourou</h3><ul id="rank" class="lis"></ul><h3 id="titmed"></h3><div id="medalhas"></div><div id="admpf" class="linha"></div></div>';
+tela.innerHTML = '<header><h2>Perfis</h2><button class="ok" id="okpf">Pronto</button></header><div class="rola"><div class="cartao" id="meupf"></div><p id="avisopf" role="status"></p><div id="missao"></div><div id="onpf" hidden><h3 id="titon"></h3><ul id="listaon" class="lis"></ul><h3 id="titan"></h3><ul id="listaan" class="lis"></ul></div><h3>🏆 Quem mais estourou</h3><ul id="rank" class="lis"></ul><h3 id="titmed"></h3><div id="medalhas"></div><div id="admpf" class="linha"></div></div>';
 document.body.append(tela);
 
 const botao = (txt, faz, classe) => { const b = document.createElement('button'); b.textContent = txt; b.onclick = faz; if (classe) b.className = classe; return b; };
@@ -191,7 +191,7 @@ async function busca() {
 }
 function abre() {
   document.querySelectorAll('.folha:not([hidden]) .ok').forEach(b => b.click());
-  rascunho = null; aviso(''); meu(); modoAdm(); online(); window.carasNivel.medalhas(); tela.hidden = false; $('pe').hidden = true; bt.setAttribute('aria-expanded', true); busca(); clearInterval(vez); vez = setInterval(busca, 15000);
+  rascunho = null; aviso(''); meu(); modoAdm(); online(); window.carasNivel.medalhas(); window.carasMissao(); tela.hidden = false; $('pe').hidden = true; bt.setAttribute('aria-expanded', true); busca(); clearInterval(vez); vez = setInterval(busca, 15000);
 }
 function fecha() { if (tela.hidden) return; tela.hidden = true; $('pe').hidden = false; bt.setAttribute('aria-expanded', false); clearInterval(vez); }
 bt.onclick = () => tela.hidden ? abre() : fecha(); $('okpf').onclick = fecha;

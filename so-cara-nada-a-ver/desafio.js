@@ -45,11 +45,17 @@ function acaba() {
   const f = faz('div', 'fimde'), d = faz('div'), l = faz('div'); f.setAttribute('role', 'dialog'); f.setAttribute('aria-label', 'Fim do desafio'); l.className = 'linha';
   const num = faz('div', '', pontos); num.className = 'num';
   const a = faz('button', '', 'Fechar'), b = faz('button', '', 'De novo!'); b.className = 'sim'; a.onclick = () => f.remove(); b.onclick = comeca; l.append(a, b);
-  d.append(faz('h2', '', novo ? 'Recorde novo! 🏆' : 'Acabou o tempo!'), num, faz('div', '', (pontos === 1 ? 'balão estourado' : 'balões estourados') + ' em 30 segundos'), faz('div', '', 'Seu recorde: ' + recorde), l); f.append(d); document.body.append(f);
+  const am = faz('button', '', '📣 Desafiar um amigo'); am.style.cssText = 'width:100%;background:var(--sol)';
+  am.onclick = async () => {
+    const texto = `Estourei ${pontos} ${pontos === 1 ? 'balão' : 'balões'} em 30 segundos no Só cara nada a ver! Você ganha de mim?`, url = 'https://socaranadaaver.vercel.app';
+    try { if (navigator.share) await navigator.share({ text: texto, url }); else { await navigator.clipboard.writeText(texto + ' ' + url); am.textContent = 'Copiado! Agora é só colar'; } } catch (e) { if (e.name !== 'AbortError') am.textContent = 'Não deu para compartilhar'; }
+  };
+  d.append(faz('h2', '', novo ? 'Recorde novo! 🏆' : 'Acabou o tempo!'), num, faz('div', '', (pontos === 1 ? 'balão estourado' : 'balões estourados') + ' em 30 segundos'), faz('div', '', 'Seu recorde: ' + recorde), am, l); f.append(d); document.body.append(f);
   // quem está batucando na tela não fecha sem querer
-  a.disabled = b.disabled = true; setTimeout(() => { a.disabled = b.disabled = false; }, 700);
+  a.disabled = b.disabled = am.disabled = true; setTimeout(() => { a.disabled = b.disabled = am.disabled = false; }, 700);
 }
-addEventListener('estourei', () => { if (estado === 'vale') { pontos++; mostra(Math.max(0, Math.ceil((fim - performance.now()) / 1000))); } });
+addEventListener('estourei', e => { if (estado === 'vale' && !e.detail) { pontos++; // prêmio não conta: o desafio é só na mão
+  mostra(Math.max(0, Math.ceil((fim - performance.now()) / 1000))); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden && estado) para(); });
 bt.onclick = () => estado ? para() : comeca();
 window.carasConfete = confete;
