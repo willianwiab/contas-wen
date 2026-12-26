@@ -2,6 +2,7 @@
    Cada aparelho com o jogo aberto marca presença no banco Firebase dos jogos do site
    (salas/so-cara-nada-online/<id> = hora do banco) a cada 20 segundos e sai quando fecha.
    Conta quem marcou presença no último minuto.
+   Só marca depois do primeiro toque: a Vercel abre o site com robôs a cada publicação e eles contavam.
    Uma vez por minuto guarda também a última visita (salas/so-cara-nada-visitas/<id> = hora), que não
    some quando a pessoa sai: é dela que o ADM vê quem entrou antes. */
 (() => {
@@ -25,13 +26,14 @@ document.body.append(chip);
 
 const jogando = () => { const agora = Date.now() + diferenca; return new Set([id, ...Object.keys(gente).filter(k => typeof gente[k] === 'number' && agora - gente[k] < 60000)]); };
 window.carasOnline = { id, jogando, agora: () => Date.now() + diferenca };
-let visita = -1e9;
+let visita = -1e9, mexeu = false;
 function conta() {
   const n = jogando().size;
   chip.querySelector('span').textContent = n === 1 ? '1 pessoa jogando' : n + ' pessoas jogando';
   chip.hidden = false;
 }
 async function marca() {
+  if (!mexeu) return conta();
   if (performance.now() - visita > 55000) {
     visita = performance.now();
     fetch(LUGAR.replace(/online$/, 'visitas') + '/' + id + '.json', { method: 'PUT', body: JSON.stringify({ '.sv': 'timestamp' }) }).catch(() => {});
@@ -58,7 +60,7 @@ function escuta() {
 }
 function sai() { fetch(LUGAR + '/' + id + '.json', { method: 'DELETE', keepalive: true }).catch(() => {}); }
 function liga() { if (vez) return; marca(); escuta(); vez = setInterval(marca, 20000); }
-function desliga() { clearInterval(vez); vez = null; if (fonte) fonte.close(); fonte = null; sai(); }
+function desliga() { clearInterval(vez); vez = null; if (fonte) fonte.close(); fonte = null; if (mexeu) sai(); }
 
 // quem fica muito tempo sem marcar some sozinho da conta; o primeiro a ver apaga do banco
 setInterval(() => {
@@ -70,5 +72,12 @@ setInterval(() => {
 addEventListener('pagehide', desliga);
 addEventListener('pageshow', liga);
 document.addEventListener('visibilitychange', () => document.hidden ? desliga() : liga());
+// toque, clique ou tecla de verdade (isTrusted) mostra que tem alguém aí
+const chegou = e => {
+  if (!e.isTrusted || mexeu) return;
+  mexeu = true; for (const t of ['pointerdown', 'keydown']) removeEventListener(t, chegou, true);
+  if (vez) marca();
+};
+for (const t of ['pointerdown', 'keydown']) addEventListener(t, chegou, true);
 liga();
 })();
