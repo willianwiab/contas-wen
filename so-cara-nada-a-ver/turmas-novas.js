@@ -6,7 +6,7 @@
 self.TURMAS_NOVAS = [
   { arq: 'dino', nome: 'Dinossauros', curto: 'Dinos', cor: '#1f9d3a', capa: 3, voa: [3],
     nomes: ['Dino nervoso', 'Dino bravo', 'Dino sorrindo', 'Dino feliz', 'Dino rindo', 'Dino assustado', 'Dino chorando', 'Dino explodindo', 'Dino dormindo', 'Dino chorando de rir'],
-    de: [5, 0, 3, 6, 2, 1, 4, 6, 7, 9, 8], som: /raur|roar/i, diz: 'Raaaur! ', come: ['bife', 'frango'], delicia: 'Raaaur! Churrasco!',
+    de: [5, 0, 3, 6, 2, 1, 4, 6, 7, 9, 8], som: /ra+ur/i, diz: 'Raaaur! ', come: ['bife', 'frango'], delicia: 'Raaaur! Churrasco!',
     falas: ['Raaaur! Assustei? Não? Poxa...', 'Meus bracinhos não alcançam!', 'Raaaur! Sou o rei dos balões!', 'Alguém coça meu nariz? Não alcanço!', 'Tenho 66 milhões de anos. Tô novinho!', 'Raaaur! Isso ali é um meteoro?!', 'Quem quer bater palma comigo? Eu não consigo!', 'Extinto? Eu? Tô aqui, ó!', 'Raaaur! Quero um churrasco!', 'Dinossauro que voa é outro nível!'] },
   { arq: 'urso', nome: 'Ursos', curto: 'Ursos', cor: '#a0643a', capa: 0, voa: [0],
     nomes: ['Urso feliz', 'Urso bravo', 'Urso triste', 'Urso assustado', 'Urso com língua', 'Urso dormindo', 'Urso rindo', 'Urso nervoso', 'Urso chorando', 'Urso explodindo', 'Urso piscando'],
