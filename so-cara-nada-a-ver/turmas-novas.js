@@ -20,7 +20,7 @@ self.TURMAS_NOVAS = [
     nomes: ['Galinha feliz', 'Galinha brava', 'Galinha triste', 'Galinha assustada', 'Galinha piscando', 'Galinha nervosa', 'Galinha zoando', 'Galinha chorando', 'Galinha explodindo', 'Galinha dormindo', 'Galinha rindo'],
     de: [3, 1, 0, 2, 2, 5, 4, 7, 8, 10, 9], som: /c[óo]/i, diz: 'Cocoricó! ', come: ['capim'], delicia: 'Có có! Matinho fresquinho!',
     falas: ['Cocoricó! Acorda, gente!', 'Có có! Botei um ovo no céu!', 'Quem veio primeiro? Fui eu!', 'Galinha não voa? Olha eu aqui!', 'Có! Quem falou em franguinho?!', 'Vou ciscar uma nuvem!', 'Cadê meus pintinhos?', 'Có có! Um milho! Ah, era o sol.', 'Por que eu atravessei o céu? Pra chegar do outro lado!', 'Có! Minha crista tá torta?'] },
-  { arq: 'coco', nome: 'Cocôs', curto: 'Cocôs', cor: '#7a4526', capa: 1, voa: [1],
+  { arq: 'coco', nome: 'Cocôs', curto: 'Cocôs', chega: 'Sai da frente que eu sou o cocô voador! Se estourar, vai ter risada pra todo lado!', cor: '#7a4526', capa: 1, voa: [1],
     nomes: ['Cocô bravo', 'Cocô feliz', 'Cocô assustado', 'Cocô triste', 'Cocô com língua', 'Cocô dormindo', 'Cocô rindo', 'Cocô piscando', 'Cocô nervoso', 'Cocô chorando', 'Cocô explodindo'],
     de: [2, 0, 1, 3, 3, 8, 4, 9, 10, 6, 5], som: /ploft|pum/i, diz: 'Ploft! ', come: ['pizza', 'capim'], delicia: 'Ploft! Já já sai outro!',
     falas: ['Ploft! Cheguei!', 'Não fui eu! Tá, fui eu.', 'Quem deu a descarga?!', 'Eu sou cheiroso! Só que não!', 'Ploft! Não pisa em mim!', 'Cadê o papel?', 'Todo mundo me faz e ninguém me abraça!', 'Tô voando! Cuidado aí embaixo!', 'Pum é meu primo!', 'Ploft! Uma mosca me elogiou hoje!'] },
