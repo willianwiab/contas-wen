@@ -310,7 +310,7 @@ function conversa(){if(agora){const p=relo-agora.t0,v=agora.v,min=.8+agora.t.len
   if(v&&v.erro&&!v.ini){falhas++;if(falhas>1)modo='claude';agora.v=blabla(agora.b,agora.t);agora.t0=relo;return}
   if(v&&v.nao){tt=null;agora.v=blabla(agora.b,agora.t);agora.t0=relo;return}
   if(v&&v.ini&&v.u)falhas=0;
-  const acabou=v?(v.fim?p>.6:!v.ini&&p>2.5?p>min:p>8+agora.t.length*.15):p>min;
+  const acabou=v?(v.fim?p>Math.max(.6,agora.t.length*.055):!v.ini&&p>2.5?p>min:p>8+agora.t.length*.15):p>min;
   if(!acabou||agora.b.bug)return;agora=null;falas[0].l=.25;conversa.pausa=relo+.3;return}
  if(relo<(conversa.pausa||0))return;
  while(espera.length){const x=espera.shift();if(!B.includes(x.b)||x.b.esp>0||relo-x.q>7)continue;
@@ -598,7 +598,7 @@ function apagaMeu(i){const n=i-BASE;if(n<0||rede||recebe.vai)return;if(quer[i]&&
 contaMeus();
 grade();resto();resto();NOVAS.forEach((t,k)=>{const b=document.createElement('button');b.id='t'+(k+6);b.textContent=t.curto;$('turmas').append(b)});TURMAS.forEach((f,k)=>{const m=new Image();m.src=IMG[[2,14,18,29,38,46][k]??f.i+f.capa];m.alt='';$('t'+k).prepend(m)});$('icom').src=FOTOS.pizza;
 $('abas').onclick=e=>{const a=e.target.dataset.a;if(!a)return;$('menu').dataset.aba=a;document.querySelectorAll('#abas button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.a===a));document.querySelector('#menu .trilho').scrollLeft=0};
-TURMAS.forEach((f,k)=>$('t'+k).onclick=()=>{quer=IMG.map((_,i)=>i>=f.i&&i<f.i+f.n);mexeu();aplica();$('grade').scrollTop=$('grade').querySelectorAll('button')[f.i].offsetTop-40;diz(TODOS[f.i],'Chegamos!')});
+TURMAS.forEach((f,k)=>$('t'+k).onclick=()=>{quer=IMG.map((_,i)=>i>=f.i&&i<f.i+f.n);mexeu();aplica();$('grade').scrollTop=$('grade').querySelectorAll('button')[f.i].offsetTop-40;diz(TODOS[f.i+(f.chega?f.capa:0)],f.chega||'Chegamos!',!!f.chega)});
 $('todas').onclick=()=>{quer=quer.map(()=>true);aplica()};$('sorte').onclick=()=>{const n=1+(R()*4|0),o=IMG.map((_,i)=>i).sort(()=>R()-.5).slice(0,n);quer=IMG.map((_,i)=>o.includes(i));aplica()};
 // ---- trocar o fundo ----
 $('cenas').innerHTML=FUNDOS.map((f,i)=>'<button data-i="'+i+'"><img alt="" src="'+FSRC[i]+'"><span>'+f[0]+'</span></button>').join('');
