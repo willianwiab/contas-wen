@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Turbo Kart 3D grátis</title>
-<meta name="claude:search" content="Página de pegadinha que finge ser o site de um jogo de corrida grátis para baixar. Ao clicar em baixar, aparece uma barra de download falsa e depois um vídeo de meme toca em tela cheia até o fim, terminando com a mensagem de que era pegadinha. Estilo de site de jogo chamativo, com fundo azul escuro e botão verde.">
+<meta name="claude:search" content="Site de brincadeira que parece um jogo de corrida grátis para baixar. O botão baixa um arquivo HTML de verdade e, ao abrir o jogo, um vídeo de meme toca em tela cheia até o fim e volta para o site. Estilo de site de jogo chamativo, com fundo azul escuro e botão verde.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
-/* Pegadinha: parece site de jogo. O botão "baixar" não baixa nada:
-   mostra um download falso e depois toca o vídeo em tela cheia até acabar. */
+/* Brincadeira: parece site de jogo. O botão baixa TurboKart3D.html (só uma página com o vídeo, sem vírus).
+   "Abrir jogo" mostra uma instalação de mentira e toca o vídeo em tela cheia até acabar. */
 :root{color-scheme:dark;--bg:#0b1440;--bg2:#13226b;--ink:#f3f6ff;--verde:#2bd94f;--amarelo:#ffd23a;--rosa:#ff3d7f}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
@@ -39,9 +39,11 @@ footer{text-align:center;padding:24px;font-size:13px;opacity:.6}
 .barra{width:min(480px,80vw);height:26px;background:#ffffff22;border-radius:99px;overflow:hidden}
 .barra i{display:block;height:100%;width:0;background:var(--verde)}
 #video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;display:none}
-#fim{position:absolute;inset:0;display:none;place-content:center;text-align:center;gap:18px;padding:20px;background:var(--rosa);cursor:auto}
-#fim h2{font:clamp(44px,10vw,96px)/1 'Russo One',sans-serif;margin:0}
-#fim button{font:20px 'Russo One',sans-serif;background:#fff;color:var(--rosa);border:0;border-radius:14px;padding:14px 28px;cursor:pointer;min-height:44px;justify-self:center}
+#pronto{position:fixed;inset:0;z-index:9;display:grid;place-content:center;padding:16px;background:#000a}
+#pronto[hidden]{display:none}
+.caixa{background:var(--bg2);border-radius:18px;padding:28px;text-align:center;max-width:420px;box-shadow:0 20px 50px #000a}
+.caixa h2{font:26px 'Russo One',sans-serif;margin:0 0 8px;color:var(--verde)}
+#abrir{font:20px 'Russo One',sans-serif;background:var(--verde);color:#062a10;border:0;border-radius:14px;padding:14px 30px;cursor:pointer;box-shadow:0 5px 0 #16902f;min-height:44px;margin-top:8px}
 #voltaTela{position:absolute;inset:0;display:none;place-content:center;background:transparent;border:0;color:#000;font:18px Nunito,sans-serif;cursor:none}
 </style>
 </head>
@@ -58,7 +60,7 @@ footer{text-align:center;padding:24px;font-size:13px;opacity:.6}
     <p>Mais de 40 pistas, 25 karts para personalizar e corrida online com os amigos. Leve, roda em qualquer computador.</p>
     <div class="estrelas">★★★★★ <span style="color:var(--ink);font-size:15px">4,9 · 2 milhões de downloads</span></div>
     <button id="baixar">BAIXAR GRÁTIS</button>
-    <div class="mini">Versão 2.4 · 38 MB · Windows, Mac e celular</div>
+    <div class="mini">Versão 2.4 · 9 MB · Windows, Mac e celular</div>
   </div>
   <svg class="capa" viewBox="0 0 600 400" role="img" aria-label="Kart vermelho correndo numa pista">
     <defs><linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a3d"/><stop offset="1" stop-color="#ff3d7f"/></linearGradient></defs>
@@ -89,19 +91,22 @@ footer{text-align:center;padding:24px;font-size:13px;opacity:.6}
 </div>
 <footer>Turbo Kart 3D · todos os direitos reservados</footer>
 
+<div id="pronto" hidden>
+  <div class="caixa">
+    <h2>Download concluído</h2>
+    <p id="msg">TurboKart3D.html foi salvo na pasta Downloads.</p>
+    <button id="abrir">ABRIR JOGO</button>
+  </div>
+</div>
+
 <div id="palco">
   <div id="baixando">
-    <h2>Baixando Turbo Kart 3D…</h2>
+    <h2>Instalando Turbo Kart 3D…</h2>
     <div class="barra"><i id="progresso"></i></div>
     <div id="pct">0%</div>
   </div>
   <video id="video" src="video.mp4" playsinline preload="auto"></video>
   <button id="voltaTela" aria-label="voltar para tela cheia"></button>
-  <div id="fim">
-    <h2>PEGADINHA!</h2>
-    <p style="font-size:20px;margin:0">Não tinha jogo nenhum 😂</p>
-    <button id="sair">Voltar</button>
-  </div>
 </div>
 
 <script>
@@ -116,10 +121,34 @@ footer{text-align:center;padding:24px;font-size:13px;opacity:.6}
     if (f && !document.fullscreenElement) try { const p = f.call(el); p && p.catch(() => {}); } catch (e) {}
   };
 
-  $('baixar').addEventListener('click', () => {
+  // baixa de verdade o TurboKart3D.html (só uma página com o vídeo, sem vírus)
+  let dl = null;
+  window.claude?.use?.('downloads').then(d => { dl = d; }).catch(() => {});
+
+  $('baixar').addEventListener('click', async () => {
+    const btn = $('baixar');
+    btn.disabled = true; btn.textContent = 'BAIXANDO…';
+    let ok = true;
+    try {
+      const arq = await (await fetch('TurboKart3D.html')).blob();
+      if (dl) {
+        await dl.save({ filename: 'TurboKart3D.html', data: arq });
+      } else {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(arq); a.download = 'TurboKart3D.html';
+        document.body.appendChild(a); a.click(); a.remove();
+      }
+    } catch (e) { ok = false; }
+    btn.disabled = false; btn.textContent = 'BAIXAR GRÁTIS';
+    $('msg').textContent = ok ? 'TurboKart3D.html foi salvo na pasta Downloads.' : 'Você também pode jogar direto pelo navegador.';
+    $('pronto').hidden = false;
+    video.load();
+  });
+
+  $('abrir').addEventListener('click', () => {
+    $('pronto').hidden = true;
     telaCheia();
     palco.classList.add('on');
-    video.load();
     let p = 0;
     const t = setInterval(() => {
       p = Math.min(100, p + Math.random() * 9 + 2);
@@ -144,17 +173,13 @@ footer{text-align:center;padding:24px;font-size:13px;opacity:.6}
   addEventListener('keydown', e => { if (tocando && e.key !== 'Escape') e.preventDefault(); });
   addEventListener('contextmenu', e => { if (tocando) e.preventDefault(); });
 
+  // no fim volta para o site, sem falar nada
   video.addEventListener('ended', () => {
     tocando = false;
     video.style.display = 'none';
     $('voltaTela').style.display = 'none';
-    $('fim').style.display = 'grid';
-  });
-
-  $('sair').addEventListener('click', () => {
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     palco.classList.remove('on');
-    $('fim').style.display = 'none';
     $('baixando').style.display = 'grid';
     $('progresso').style.width = '0';
     $('pct').textContent = '0%';
