@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>yaaih</title>
+<meta name="claude:search" content="Site de pegadinha chamado yaaih com um botão que promete 1 milhão de reais. Ao clicar, abre uma janelinha com o vídeo do meme you are an idiot, e cada vez que você tenta fechar a janela ela se multiplica em mais janelas, igual à pegadinha clássica. É só uma página, não mexe no computador.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Pegadinha "yaaih". É SÓ uma página: não mexe em nada do computador.
+   O botão abre uma janelinha com o vídeo you-are-an-idiot. Ao tentar fechar (X),
+   ela se multiplica em mais janelinhas, até um limite seguro pra não travar. */
+*{box-sizing:border-box;margin:0}
+:root{--roxo:#6a2cff;--rosa:#ff3dae;--amarelo:#ffe03d;--verde:#39e65a}
+html,body{height:100%;overflow:hidden;font-family:Fredoka,system-ui,sans-serif;background:#1a0a3a}
+body{background:
+  radial-gradient(circle at 20% 20%,#ff3dae55,#0000 40%),
+  radial-gradient(circle at 80% 70%,#2cd4ff55,#0000 45%),
+  linear-gradient(135deg,#4a0f8a,#1a0a3a)}
+
+#home{position:fixed;inset:0;display:grid;place-content:center;place-items:center;gap:20px;text-align:center;padding:20px;z-index:1}
+.logo{font-family:'Luckiest Guy',cursive;font-size:clamp(70px,20vw,170px);line-height:.9;
+  background:linear-gradient(#fff,#ffe03d);-webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:3px #ff3dae;filter:drop-shadow(0 6px 0 #00000040);transform:rotate(-3deg)}
+.chamada{font-family:'Luckiest Guy',cursive;font-size:clamp(24px,5.5vw,46px);color:#fff;text-shadow:0 3px 0 #6a2cff,0 0 18px #ff3dae;max-width:14ch}
+.premio{font-size:clamp(28px,7vw,60px);color:var(--amarelo);font-weight:700;text-shadow:0 2px 0 #b8860b}
+#gatilho{font-family:'Luckiest Guy',cursive;font-size:clamp(26px,6vw,46px);color:#1a0a3a;
+  background:linear-gradient(#fff700,#ffb300);border:0;border-radius:22px;padding:22px 46px;cursor:pointer;
+  box-shadow:0 10px 0 #a05a00,0 14px 24px #0007;animation:pulsa 1s ease-in-out infinite}
+#gatilho:active{transform:translateY(8px);box-shadow:0 2px 0 #a05a00}
+#gatilho:focus-visible{outline:4px solid #fff;outline-offset:4px}
+@keyframes pulsa{50%{transform:scale(1.06) rotate(-1deg)}}
+.estrelas{font-size:28px;letter-spacing:6px}
+.mini{color:#ffffffcc;font-weight:500;font-size:14px;max-width:34ch}
+@media(prefers-reduced-motion:reduce){#gatilho{animation:none}}
+
+/* janelinhas */
+.jan{position:fixed;width:260px;background:#d9d9d9;border:3px solid #000;border-radius:6px;
+  box-shadow:4px 4px 0 #0007;z-index:10;overflow:hidden;font-family:'MS Sans Serif',Tahoma,sans-serif}
+.jan .topo{display:flex;align-items:center;justify-content:space-between;gap:6px;
+  background:linear-gradient(#2a2aff,#0000c8);color:#fff;padding:5px 8px;cursor:move;user-select:none}
+.jan .tit{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jan .x{flex:none;width:22px;height:22px;border:2px solid #000;background:#d9d9d9;border-radius:3px;
+  font-weight:900;font-size:14px;line-height:1;cursor:pointer;color:#000}
+.jan .x:active{background:#aaa}
+.jan video{display:block;width:100%;height:auto;background:#000}
+.jan .rodape{background:#ff0;color:#000;font-weight:900;text-align:center;padding:4px;font-size:13px;font-family:Fredoka,sans-serif}
+
+#dica{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9999;
+  background:#000a;color:#fff;padding:8px 16px;border-radius:99px;font-size:13px;display:none}
+</style>
+</head>
+<body>
+<main id="home">
+  <div class="estrelas">✨🤑✨</div>
+  <div class="logo">yaaih</div>
+  <div class="chamada">APERTE E GANHE</div>
+  <div class="premio">R$ 1.000.000,00</div>
+  <button id="gatilho">QUERO MEU MILHÃO!</button>
+  <div class="mini">* É uma brincadeira. Dica: para sair, feche a aba ou aperte Esc.</div>
+</main>
+
+<div id="dica">Tentou fechar? Elas se multiplicam! 😈 — aperte Esc para parar</div>
+
+<script>
+{
+  const MAX = 18;                 // limite de janelas (segurança/desempenho)
+  const PLAYING = 5;              // só as últimas tocam vídeo, pra não travar
+  const janelas = [];
+  const dica = document.getElementById('dica');
+  const titulos = ['PARABÉNS!!!', 'VOCÊ GANHOU', 'CLIQUE AQUI', 'PRÊMIO!!!', 'yaaih.exe', 'R$ 1.000.000', '100% REAL'];
+  let z = 10, primeira = true;
+
+  function pos() {
+    const w = 260, h = 230;
+    return {
+      x: Math.max(4, Math.random() * (innerWidth - w - 8)),
+      y: Math.max(4, Math.random() * (innerHeight - h - 8))
+    };
+  }
+
+  function criar(x, y, comSom) {
+    if (janelas.length >= MAX) return;
+    const j = document.createElement('div');
+    j.className = 'jan';
+    const p = (x == null) ? pos() : { x, y };
+    j.style.left = p.x + 'px';
+    j.style.top = p.y + 'px';
+    j.style.zIndex = ++z;
+    const tit = titulos[(Math.random() * titulos.length) | 0];
+    j.innerHTML =
+      '<div class="topo"><span class="tit">' + tit + '</span>' +
+      '<button class="x" aria-label="fechar">✕</button></div>' +
+      '<video src="idiota.mp4" loop playsinline' + (comSom ? '' : ' muted') + '></video>' +
+      '<div class="rodape">VOCÊ GANHOU 1 MILHÃO!</div>';
+    document.body.appendChild(j);
+    janelas.push(j);
+
+    const vid = j.querySelector('video');
+    vid.play().catch(() => { vid.muted = true; vid.play().catch(() => {}); });
+
+    // fechar -> multiplica em 2 (ou menos, se chegar no limite)
+    j.querySelector('.x').addEventListener('click', e => {
+      e.stopPropagation();
+      fechar(j);
+      const faltam = MAX - janelas.length;
+      const quantas = Math.min(2, Math.max(1, faltam));   // some 1, nascem até 2
+      for (let i = 0; i < quantas; i++) criar(null, null, true);
+      dica.style.display = 'block';
+    });
+
+    arrastar(j);
+    limitarVideos();
+    return j;
+  }
+
+  function fechar(j) {
+    const i = janelas.indexOf(j);
+    if (i > -1) janelas.splice(i, 1);
+    j.remove();
+  }
+
+  // só as últimas PLAYING janelas tocam vídeo; o resto congela (desempenho)
+  function limitarVideos() {
+    janelas.forEach((j, i) => {
+      const v = j.querySelector('video');
+      if (i < janelas.length - PLAYING) { if (!v.paused) v.pause(); }
+      else if (v.paused) v.play().catch(() => {});
+    });
+  }
+
+  function arrastar(j) {
+    const topo = j.querySelector('.topo');
+    let ox = 0, oy = 0, pego = false;
+    const inicio = e => {
+      if (e.target.closest('.x')) return;
+      pego = true; j.style.zIndex = ++z;
+      const t = e.touches ? e.touches[0] : e;
+      ox = t.clientX - j.offsetLeft; oy = t.clientY - j.offsetTop;
+      e.preventDefault();
+    };
+    const move = e => {
+      if (!pego) return;
+      const t = e.touches ? e.touches[0] : e;
+      j.style.left = Math.min(innerWidth - 40, Math.max(-220, t.clientX - ox)) + 'px';
+      j.style.top = Math.min(innerHeight - 30, Math.max(0, t.clientY - oy)) + 'px';
+    };
+    const fim = () => { pego = false; };
+    topo.addEventListener('mousedown', inicio);
+    topo.addEventListener('touchstart', inicio, { passive: false });
+    addEventListener('mousemove', move);
+    addEventListener('touchmove', move, { passive: false });
+    addEventListener('mouseup', fim);
+    addEventListener('touchend', fim);
+  }
+
+  document.getElementById('gatilho').addEventListener('click', () => {
+    criar(null, null, true);
+    primeira = false;
+  });
+
+  // Esc: fecha tudo e volta pro começo
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      janelas.slice().forEach(fechar);
+      dica.style.display = 'none';
+    }
+  });
+}
+</script>
+</body>
+</html>
