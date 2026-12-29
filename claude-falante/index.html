@@ -302,7 +302,7 @@ const LUGARES={nada:{n:'Desenho'},arcoiris:{n:'Arco-íris'},campo:{n:'Árvore'}}
 const EXTRAS={maos:{n:'Mãos laranja',i:'mao-aberta'},oculos:{n:'Óculos'},mascara:{n:'Máscara do lado'},bigode:{n:'Bigode'},fita:{n:'Fita em X'}};
 const AMIGOS={nugget:{n:'Nugget'}};
 const FUNDOS={pato:{n:'Patinho'},banana:{n:'Banana'},monstrinho:{n:'Monstrinho'},dedos:{n:'Dedos'},letreiro:{n:'Letreiro'},matrix:{n:'Buraco verde'},vidro:{n:'Vidro quebrado'},tiros:{n:'Furos',i:'tiro2'},falha:{n:'Tela com defeito'}};
-let na=0,nx=0,ny=0,pulo=-9999;
+let na=0,nx=0,ny=0,salto=-9999;
 let look={roupa:'robo',rosto:'boca',olhos:'muda',chapeu:'nada',lugar:'nada',liga:['maos','nugget']};
 try{const g=JSON.parse(localStorage.getItem('look')||'null');if(g&&ROUPAS[g.roupa]&&BOCAS[g.rosto]&&OLHOS[g.olhos]&&Array.isArray(g.liga))look={...look,...g};if(!CHAPEUS[look.chapeu])look.chapeu='nada';if(!LUGARES[look.lugar])look.lugar='nada'}catch{}
 const arq=n=>`roupa/${n}.webp`,tem=n=>look.liga.includes(n),im=(n,x,y,w,h,mais='')=>`<image href="${arq(n)}" x="${x}" y="${y}" width="${w}" height="${h}" ${mais}/>`;
@@ -334,7 +334,7 @@ $('lojas').onclick=e=>{const b=e.target.closest('button');if(!b)return;const[g,k
 $('troca').onclick=()=>$('armario').showModal();$('fecha').onclick=()=>$('armario').close();
 $('armario').onclick=e=>{if(e.target===$('armario'))$('armario').close()};veste();
 const TRISTE=['triste','medo','enjoado','bravo','confuso'];let miolo=0;
-$('amigo').onclick=()=>{pulo=performance.now()};
+$('amigo').onclick=()=>{salto=performance.now()};
 
 let vezToque=0;$('maos').onclick=$('roupa').onclick=$('logo').onclick=()=>{const ks=Object.keys(H),k=ks[++vezToque%ks.length];sacode=1;humor(k);diz(H[k].f)};
 function quadro(t){
@@ -358,7 +358,7 @@ function quadro(t){
  // miolo cheio atrás do rosto, boca no ritmo da voz e mãos que acenam
  miolo+=(86-miolo)*q;$('miolo').setAttribute('r',miolo);$('miolo').setAttribute('fill',$('petalas').getAttribute('fill'));
  const boca=$('boca');if(boca){boca.setAttribute('transform',`translate(0 14) scale(${1-abre*.08} ${.5+abre*.75})`);const tr1=TRISTE.includes(humorAgora);if($('bf')){$('bf').style.display=tr1?'none':'';$('bt').style.display=tr1?'':'none'}}
- const nug=$('nug');if(nug){const u=Math.min(1,(performance.now()-pulo)/800),al=Math.sin(u*Math.PI);nug.setAttribute('transform',`translate(0 ${-al*na*.6-abre*na*.09}) rotate(${(u<1?u*360:0)+(m?Math.sin(t/300)*(3+abre*8):0)} 0 ${-na*.5}) scale(${1+abre*.05} ${1-abre*.05})`)}
+ const nug=$('nug');if(nug){const u=Math.min(1,(performance.now()-salto)/800),al=Math.sin(u*Math.PI);nug.setAttribute('transform',`translate(0 ${-al*na*.6-abre*na*.09}) rotate(${(u<1?u*360:0)+(m?Math.sin(t/300)*(3+abre*8):0)} 0 ${-na*.5}) scale(${1+abre*.05} ${1-abre*.05})`)}
  document.querySelectorAll('.mao').forEach((g,i)=>g.setAttribute('transform',`rotate(${m?Math.sin(t/(i?420:260))*(5+abre*16)+tr*14:0}) translate(0 ${-abre*10})`));
  pets.forEach((p,i)=>{
   let a=i*360/N+GRAU[i]*(1-Math.max(V.cor,V.est));const rad=a*Math.PI/180;
