@@ -75,6 +75,11 @@ body.foto .texto{background:rgba(255,255,255,.86);border-radius:24px;padding:14p
 @media(max-width:799px){.fundo.pato{bottom:46%;right:2%}.fundo.banana{bottom:46%}}
 .fundo.bilhete{left:44%;top:12%;width:clamp(58px,9vw,130px)}@media(max-width:799px){.fundo.bilhete{left:3%;top:3%}}
 #tres{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}body.tres #ondas,body.tres #petalas,body.tres #miolo,body.tres #rosto,body.tres #acess,body.tres #chapeu{opacity:0}body.tres #logo{touch-action:none;cursor:grab}body.pega #tres{z-index:4}
+/* botões: ícones pequenos na esquerda; o nome aparece ao passar o mouse */
+.pe{position:fixed;left:8px;top:64px;z-index:3;flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:6px}
+.pe button,.pe #rep{position:relative;min-width:0;width:36px;min-height:36px;height:36px;padding:0;border-radius:11px;background:#fff;color:#3a1220;border-color:#3a1220}.pe #rep,body.foto .pe #rep{background:#3a1220;color:#ffd45c}.pe button svg{width:18px;height:18px}
+.pe button span{position:absolute;left:42px;top:50%;translate:0 -50%;padding:4px 10px;border-radius:9px;background:#3a1220;color:#fff;font-size:14px;line-height:1.2;white-space:nowrap;opacity:0;pointer-events:none}.pe button:focus-visible span,.pe .diz span{opacity:1}@media(hover:hover){.pe button:hover span{opacity:1}}
+body.solto #palco,body.solto #tres{z-index:2;pointer-events:none}body.solto:not(.baixo) :is(#logo,#maos){pointer-events:auto}body.baixo :is(#logo,#maos){pointer-events:none}
 #brinq{position:fixed;inset:0;z-index:2;overflow:hidden;pointer-events:none}.mao{touch-action:none}
 </style></head><body><div id="cena" data-c="dia" aria-hidden="true"><svg id="estrelas"></svg><div id="astro"></div><svg class="nuvem" style="left:5%;top:9%" viewBox="0 0 200 80"><path d="M40 78a30 30 0 0 1-2-60 48 48 0 0 1 84-4 36 36 0 0 1 44 28 19 19 0 0 1-4 36Z"/></svg><svg class="nuvem" style="right:16%;top:20%;animation-delay:-14s" viewBox="0 0 200 80"><path d="M40 78a30 30 0 0 1-2-60 48 48 0 0 1 84-4 36 36 0 0 1 44 28 19 19 0 0 1-4 36Z"/></svg><div id="foto"></div><svg id="morros" viewBox="0 0 1000 500" preserveAspectRatio="none"><path fill="var(--m1)" d="M0 90C140 10 260 20 420 90S760 150 1000 40V500H0Z"/><path fill="var(--m2)" d="M0 190C180 130 330 210 520 190S840 110 1000 170V500H0Z"/><path fill="var(--m3)" d="M0 350C220 290 420 370 620 340S880 300 1000 330V500H0Z"/></svg><svg class="arvore" style="left:3%;top:52%" viewBox="0 0 80 110"><rect x="35" y="66" width="10" height="44" rx="4" fill="#8a5a44"/><path d="M40 0C62 0 72 18 68 34C84 48 74 78 40 78S-4 48 12 34C8 18 18 0 40 0Z"/></svg><svg class="arvore" style="left:12%;top:49%;scale:.75;transform-origin:50% 0" viewBox="0 0 80 110"><rect x="35" y="66" width="10" height="44" rx="4" fill="#8a5a44"/><path d="M40 0C62 0 72 18 68 34C84 48 74 78 40 78S-4 48 12 34C8 18 18 0 40 0Z"/></svg><svg class="arvore" style="right:3%;top:52%" viewBox="0 0 80 110"><rect x="35" y="66" width="10" height="44" rx="4" fill="#8a5a44"/><path d="M40 0C62 0 72 18 68 34C84 48 74 78 40 78S-4 48 12 34C8 18 18 0 40 0Z"/></svg><svg class="casa" viewBox="0 0 120 100"><rect class="parede" x="16" y="42" width="88" height="58" rx="4" fill="#fff6e6"/><path class="teto" d="M4 46L60 4l56 42Z"/><rect class="luz" x="28" y="56" width="22" height="20" rx="3"/><path d="M66 100V66a12 12 0 0 1 24 0v34Z" fill="#8a5a44"/></svg><svg id="chuva"></svg></div>
 <main>
@@ -267,8 +272,9 @@ $('rep').onclick=()=>brinca?.ativo||falando||ctx?pare():repete();
 import('./brinca.js').then(m=>{brinca=m.abre({$,AND,praPalco,audio,cala,humor,cor:()=>corV,mudo:()=>mudo,tres:{liga:liga3d,ligado:()=>!!tres?.ligado()},cab:()=>ROUPAS[look.roupa].cab,olhos:()=>`roupa/olho-${OLHAR[humorAgora]||'alegres'}.webp`,
  som(para){const v=vez;ctx={close(){medidor=null;para()}};return{voz(an){medidor=an;falando=1},solta(){if(v===vez){falando=0;medidor=null;ctx=null}}}}});conta()}).catch(e=>{erroB=String(e?.stack||e).slice(0,300);conta()});
 // Botão Reiniciar: aumentar VERSAO a cada atualização. No artefato, gravar o mesmo número em chat/versao = {v}, depois de publicar.
-const VERSAO=12;$('ver').textContent='Versão '+VERSAO;
-let novT=0;function dizNov(t,ms){$('novt').textContent=t;clearTimeout(novT);if(ms)novT=setTimeout(()=>{$('novt').textContent='Reiniciar'},ms)}
+const VERSAO=13;$('ver').textContent='Versão '+VERSAO;
+let novT=0;document.querySelectorAll('.pe button').forEach(b=>[...b.childNodes].forEach(n=>{if(n.nodeType===3&&n.data.trim()){const s=document.createElement('span');s.textContent=n.data.trim();n.replaceWith(s);if(!b.querySelector('svg'))b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>')}}));
+function dizNov(t,ms){$('novt').textContent=t;$('nov').classList.toggle('diz',t!=='Reiniciar');clearTimeout(novT);if(ms)novT=setTimeout(()=>dizNov('Reiniciar'),ms)}
 async function ultima(){
  if(dbv){const sn=await dbv.doc('chat/versao').get();return sn.exists?+sn.data().v:VERSAO}
  if(self.claude?.use)throw 0;
@@ -391,6 +397,8 @@ function limites(){
  const dir=largo&&falando?document.querySelector('.texto').getBoundingClientRect().left:innerWidth;
  const a=praPalco(0,0)[0]+meia,b=praPalco(dir,0)[0]-meia;return a<b?[a,b]:[0,0];
 }
+// só a logo: passeia na tela inteira, na frente do texto; em cima dos botões, o clique passa por ela
+function altura(){const r=190*ROUPAS[look.roupa].cab*.8,a=praPalco(0,0)[1]+r*(look.chapeu==='nada'?1:1.6),b=praPalco(0,innerHeight)[1]-r;return a<b?[a,b]:[0,0]}
 function vaiPara(x,y){const[a,b]=limites();AND.ax=Math.max(a,Math.min(b,x));AND.ay=y}
 // "licença": sai da tela por 5 segundos e volta (faz:{sai:segundos} em chat/agora)
 let saida=null;
@@ -407,8 +415,9 @@ function passeia(t,dt,m){
  }
  else if(lado!=='livre'){const[a,b]=limites();vaiPara(lado==='esquerda'?a:lado==='direita'?b:0,0)}
  else if(!m||R.fixa){AND.ax=AND.ay=0}
- else if(t>AND.prox&&!document.hidden){AND.prox=t+3500+Math.random()*4500;const[a,b]=limites();vaiPara(a+Math.random()*(b-a),solta?(Math.random()-.5)*130:-Math.random()*34)}
- else if(falando)vaiPara(AND.ax,AND.ay);
+ else if(t>AND.prox&&!document.hidden){AND.prox=t+3500+Math.random()*4500;const[a,b]=limites();vaiPara(a+Math.random()*(b-a),solta?(falando?(Math.random()-.5)*130:(([c,d])=>c+Math.random()*(d-c))(altura())):-Math.random()*34)}
+ else if(falando)vaiPara(AND.ax,solta?Math.max(-65,Math.min(65,AND.ay)):AND.ay);
+ document.body.classList.toggle('solto',solta&&!falando&&lado==='livre');document.body.classList.toggle('baixo',solta&&AND.y>praPalco(0,document.querySelector('.texto').getBoundingClientRect().top)[1]-190*R.cab);
  const dx=AND.ax-AND.x,dy=AND.ay-AND.y,d=Math.hypot(dx,dy),v=Math.min(1,d/40)*(falando&&innerWidth>=800&&d>150?.3:.11)*(saida?7:1)*dt;
  if(!m||d<1){AND.x=AND.ax;AND.y=AND.ay;AND.passo*=.8}else{AND.x+=dx/d*Math.min(d,v);AND.y+=dy/d*Math.min(d,v);AND.passo+=(Math.min(1,d/30)-AND.passo)*.1}
  $('andante').setAttribute('transform',R.fixa&&!saida&&lado==='livre'?'':`translate(${AND.x} ${AND.y-(solta?0:Math.abs(Math.sin(t/140))*9*AND.passo)}) rotate(${solta?Math.sign(dx)*6*AND.passo:Math.sin(t/140)*3*AND.passo} 0 512)`+(R.fixa?'':brinca?.extra||''));
