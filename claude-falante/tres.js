@@ -6,8 +6,10 @@ export function abre({$,forma,cor}){
  const cena=new T.Scene(),D=1500,cam=new T.PerspectiveCamera(40,1,100,4000),boneco=new T.Group();cam.position.z=D;cena.add(boneco);
  cena.add(new T.HemisphereLight('#ffffff','#9a5a48',2.1));const sol=new T.DirectionalLight('#fff6e0',2.3);sol.position.set(-500,800,900);cena.add(sol);
  const pele=new T.MeshStandardMaterial({roughness:.42}),pt=new T.CapsuleGeometry(17,143,8,18);pt.translate(0,88.5,0);
- const pets=forma.map((_,i)=>{const g=new T.Group(),m=new T.Mesh(pt,pele);m.rotation.x=(i%2?1:-1)*.2;g.add(m);boneco.add(g);return m});
- const bola=new T.Mesh(new T.SphereGeometry(90,40,28),pele);bola.scale.z=.86;boneco.add(bola);
+ // contorno preto: a mesma forma um pouco maior, vista pelo avesso
+ const tinta=new T.MeshBasicMaterial({color:'#2b0f1a',side:T.BackSide}),ct=new T.CapsuleGeometry(22.5,143,8,18);ct.translate(0,88.5,0);
+ const pets=forma.map((_,i)=>{const g=new T.Group(),m=new T.Mesh(pt,pele);m.rotation.x=(i%2?1:-1)*.2;m.add(new T.Mesh(ct,tinta));g.add(m);boneco.add(g);return m});
+ const bola=new T.Mesh(new T.SphereGeometry(90,40,28),pele);bola.scale.z=.86;bola.add(new T.Mesh(new T.SphereGeometry(96,40,28),tinta));boneco.add(bola);
  // cada imagem do rosto vira uma folha curvada na frente da bola; o chapéu dá a volta na cabeça
  const enf=new T.Group(),guarda=new Map(),carrega=new T.TextureLoader();boneco.add(enf);let marca='',itens=[];
  function textura(h){let t=guarda.get(h);if(!t){t=carrega.load(h,()=>{t.pronta=true;marca=''});t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;guarda.set(h,t)}return t}

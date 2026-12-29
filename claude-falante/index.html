@@ -264,6 +264,8 @@ function repete(){sacode=.4;dizTrechos(doChat?separa(doChat.t):[{k:humorAgora,t:
 const forma=Array.from({length:N},()=>[0,160,17]);let tres=null;
 function liga3d(sim){try{sim?localStorage.removeItem('so2d'):localStorage.setItem('so2d','1')}catch{}if(tres){tres.liga(sim);return bota3d()}if(sim)return import('./tres.js').then(m=>{tres=m.abre({$,forma,cor:()=>corV});bota3d();conta()}).catch(e=>{erroB='3D '+String(e?.message||e).slice(0,200);conta()})}
 let quer3d=true;try{quer3d=!localStorage.getItem('so2d')}catch{}setTimeout(()=>quer3d?liga3d(true):bota3d());
+// contorno, sombra e desenhos dos sentimentos
+let efeitos=null;import('./efeitos.js').then(m=>{efeitos=m.abre({$,forma,humor:()=>humorAgora,falando:()=>falando,solta:()=>look.roupa==='nada',quieto:()=>!!brinca?.correndo||!!document.querySelector('dialog[open]')})}).catch(e=>{erroB='efeitos '+String(e?.message||e).slice(0,200);conta()});
 let brinca=null,limpaFila=()=>{},pareV='',erroB='';
 $('brincar').onclick=()=>aviso('A brincadeira ainda está carregando… '+erroB,1);
 function pare(){limpaFila();brinca?.para();cala()}
@@ -272,7 +274,7 @@ $('rep').onclick=()=>brinca?.ativo||falando||ctx?pare():repete();
 import('./brinca.js').then(m=>{brinca=m.abre({$,AND,praPalco,audio,cala,humor,cor:()=>corV,mudo:()=>mudo,tres:{liga:liga3d,ligado:()=>!!tres?.ligado()},cab:()=>ROUPAS[look.roupa].cab,olhos:()=>`roupa/olho-${OLHAR[humorAgora]||'alegres'}.webp`,
  som(para){const v=vez;ctx={close(){medidor=null;para()}};return{voz(an){medidor=an;falando=1},solta(){if(v===vez){falando=0;medidor=null;ctx=null}}}}});conta()}).catch(e=>{erroB=String(e?.stack||e).slice(0,300);conta()});
 // Botão Reiniciar: aumentar VERSAO a cada atualização. No artefato, gravar o mesmo número em chat/versao = {v}, depois de publicar.
-const VERSAO=15;$('ver').textContent='Versão '+VERSAO;
+const VERSAO=16;$('ver').textContent='Versão '+VERSAO;
 let novT=0;document.querySelectorAll('.pe button').forEach(b=>[...b.childNodes].forEach(n=>{if(n.nodeType===3&&n.data.trim()){const s=document.createElement('span');s.textContent=n.data.trim();n.replaceWith(s);if(!b.querySelector('svg'))b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>')}}));
 function dizNov(t,ms){$('novt').textContent=t;$('nov').classList.toggle('diz',t!=='Reiniciar');clearTimeout(novT);if(ms)novT=setTimeout(()=>dizNov('Reiniciar'),ms)}
 async function ultima(){
@@ -538,7 +540,7 @@ function quadro(t){
  poe('x-la',V.la*Math.min(1,4-g*4),`translate(96 ${40+g*120}) scale(${Math.min(1.5,.5+g*3)})`);
  poe('x-no',V.no,'');$('n1').setAttribute('transform',`translate(158 ${-128+s1*9}) rotate(${s1*8})`);$('n2').setAttribute('transform',`translate(-190 ${-112-s1*9}) rotate(${-s1*10})`);
  poe('x-qm',V.qm,`translate(150 ${-128+s1*6}) rotate(${8+s1*6})`);poe('x-zz',V.zz,`translate(${128+s1*4} ${-104-s1*4})`);
- tres?.quadro(t,dt);
+ tres?.quadro(t,dt);efeitos?.quadro(t);
  requestAnimationFrame(quadro);
 }
 humor('feliz');requestAnimationFrame(quadro);

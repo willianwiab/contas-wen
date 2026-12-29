@@ -6,7 +6,7 @@ const CSS=`#jogos{width:min(100%,640px);max-width:none;max-height:80vh;margin:au
 #jogos .lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 #jogos .lista button{justify-content:center;min-height:60px;border:3px solid transparent;border-radius:18px;background:#fff1c4;color:#3a1220}#jogos .lista button[aria-pressed=true]{border-color:#d8502f;background:#ffd45c}
 #jogos .reac{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}#jogos .reac button{flex-direction:column;gap:6px;padding:8px}#jogos .reac img{width:100%;height:74px;object-fit:cover;border-radius:11px}
-#reacao{position:fixed;z-index:4;top:15vh;width:min(46vw,300px);max-height:46vh;object-fit:cover;border:5px solid #fff;outline:4px solid #2b0f1a;border-radius:22px;box-shadow:0 12px 0 #2b0f1a55;pointer-events:none;animation:pula .5s cubic-bezier(.2,1.7,.4,1)}#reacao.esq{left:76px;rotate:-6deg}#reacao.dir{right:22px;rotate:6deg}#reacao.some{opacity:0;scale:.5;transition:.28s}@keyframes pula{from{scale:0;transform:translateY(60px)}}@media(prefers-reduced-motion:reduce){#reacao{animation:none}}
+#reacao{position:fixed;z-index:4;top:15vh;width:min(38vw,300px);max-height:46vh;object-fit:cover;border:5px solid #fff;outline:4px solid #2b0f1a;border-radius:22px;box-shadow:0 12px 0 #2b0f1a55;pointer-events:none;animation:pula .5s cubic-bezier(.2,1.7,.4,1)}#reacao.esq{left:76px;rotate:-6deg}#reacao.dir{right:22px;rotate:6deg}@media(min-width:800px){#reacao{top:auto;bottom:4vh;max-height:40vh}}@media(max-width:480px){#reacao{width:32vw}}#reacao.some{opacity:0;scale:.5;transition:.28s}@keyframes pula{from{scale:0;transform:translateY(60px)}}@media(prefers-reduced-motion:reduce){#reacao{animation:none}}
 #placar{position:fixed;z-index:5;left:50%;bottom:12px;translate:-50% 0;padding:10px 20px;border-radius:99px;background:#3a1220;color:#fff;font-size:clamp(14px,3.8vw,18px);font-weight:600;white-space:nowrap;pointer-events:none}
 body.pega #palco{z-index:4;pointer-events:none}body.pega #maos,body.pega #sinal{visibility:hidden}
 #mini{position:fixed;z-index:2;left:0;top:0;width:100px;height:100px;margin:-50px 0 0 -50px;padding:0;border:0;min-height:0;background:none;cursor:pointer;touch-action:manipulation}#mini svg{width:100%;height:100%;overflow:visible;display:block}`;
@@ -117,11 +117,13 @@ export function abre(p){
   mini.style.color=`rgb(${p.cor().map(Math.round)})`;const o=p.olhos();if(o!==M.olho){M.olho=o;mini.querySelector('image').setAttribute('href',o)}
  }
  // reações: as figuras que o usuário mandou pulam ao lado da logo e somem sozinhas
- let figT=0;
+ let figT=0,lugar=null;
  function reage(k){
   if(!Object.hasOwn(REACOES,k))return;document.querySelector('#reacao')?.remove();clearTimeout(figT);
   const m=$('palco').getScreenCTM(),x=new DOMPoint(AND.x,AND.y).matrixTransform(m).x,f=E('img',{id:'reacao',src:`reacao/${k}.webp`,alt:REACOES[k][0]});
-  f.className=x>innerWidth/2?'esq':'dir';document.body.append(f);bip(...REACOES[k][1]);figT=setTimeout(()=>{f.classList.add('some');setTimeout(()=>f.remove(),300)},5000);
+  f.className=innerWidth<800&&x>innerWidth/2?'esq':'dir';document.body.append(f);
+  // ele abre espaço: vai para o lado contrário e só volta a passear quando a figura some
+  const r=200*m.a*p.cab();lugar=p.praPalco(f.className==='esq'?innerWidth-r:r+(innerWidth>500?60:40),0)[0];bip(...REACOES[k][1]);figT=setTimeout(()=>{lugar=null;f.classList.add('some');setTimeout(()=>f.remove(),300)},5000);
  }
  // tocar na logo às vezes solta uma reação
  $('logo').addEventListener('click',()=>{if(!atual&&Math.random()<.4){const l=Object.keys(REACOES);reage(l[Math.random()*l.length|0])}});
@@ -134,5 +136,5 @@ export function abre(p){
  addEventListener('keydown',e=>{if(e.key==='Escape'&&atual)para()});
  try{if(localStorage.getItem('mini'))liga(true)}catch{}
  return Object.assign(eu,{para,faz(n){if(typeof n==='string'&&n.startsWith('reacao-'))return reage(n.slice(7));({pega,dancar:danca,cantar:()=>canta('brilha'),natal:()=>canta('sinos'),mini:()=>liga(true),'mini-nao':()=>liga(false)})[n]?.()},
-  quadro(t,dt){atual?.quadro?.(t,dt);if(mini)mexeMini(t,dt)}});
+  quadro(t,dt){if(lugar!=null&&!eu.correndo){AND.ax=lugar;AND.ay=0;AND.prox=t+800}atual?.quadro?.(t,dt);if(mini)mexeMini(t,dt)}});
 }
