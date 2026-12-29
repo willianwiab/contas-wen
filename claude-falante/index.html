@@ -142,8 +142,14 @@ let onde='';
 function registra(modo,code=''){
  if(modo==='aparelho'||modo==='propria')code+=' vozes:'+(sint?.getVoices().length||0);code+=onde;
  if(VOZ[modo]!=null){$('ligar').hidden=true;aviso(VOZ[modo])}
- if(modo+code===ultV)return;ultV=modo+code;try{dbv?.doc('chat/voz').set({modo,code,em:new Date().toISOString()}).catch(()=>{})}catch{}
+ if(modo+code===ultV)return;ultV=modo+code;conta();try{dbv?.doc('chat/voz').set({modo,code,em:new Date().toISOString()}).catch(()=>{})}catch{}
 }
+// Conta ao Claude o que está na tela (só em palavras, só para o dono): chat/tela-app no aplicativo, chat/tela-pagina na página.
+let contaT=0,contaV='';
+function conta(){clearTimeout(contaT);contaT=setTimeout(()=>{try{
+ if(!dbv)return;const d={roupa:look.roupa,boca:look.rosto,olhos:look.olhos,chapeu:look.chapeu,maos:look.mao,fundo:look.lugar,ligados:look.liga,sentimento:humorAgora,texto:$('fala').textContent.trim().slice(0,200),recado:doChat?.n||0,voz:ultV.trim(),aviso:$('vozst').textContent,mudo,falando:!!falando,visivel:!document.hidden,janela:innerWidth+'x'+innerHeight};
+ const v=JSON.stringify(d);if(v===contaV)return;contaV=v;dbv.doc(onde?'chat/tela-app':'chat/tela-pagina').set({...d,em:new Date().toISOString()}).catch(()=>{})}catch{}},2500)}
+document.addEventListener('visibilitychange',conta);addEventListener('resize',conta);
 const esperaTts=new Promise(ok=>{if(!self.claude?.use){tts=null;setTimeout(ligaVoz);return ok()}
  setTimeout(()=>{if(tts===undefined)tts=null;ok()},6000);
  Promise.resolve(self.claude.use('tts')).then(async t=>{
@@ -287,7 +293,7 @@ let escrito='';function escreve(t){
  f.replaceChildren(...t.split(/\s+/).flatMap((w,i)=>{const e=document.createElement('span');e.textContent=w;e.style.animationDelay=Math.min(i*70,2500)+'ms';return[e,' ']}));
 }
 function humor(k,fala,temp){
- clearTimeout(volta);humorAgora=k;olha();if(!temp){atual=k;dita=fala||H[k].f}
+ clearTimeout(volta);humorAgora=k;olha();conta();if(!temp){atual=k;dita=fala||H[k].f}
  escreve(fala||H[k].f);V.alvo={...ZERO,...H[k].p};
  if(temp)volta=setTimeout(function fim(){if(falando)volta=setTimeout(fim,400);else humor(atual,dita)},2200);
 }
@@ -430,7 +436,7 @@ function veste(){
 $('lojas').innerHTML=[['Roupa','roupa',ROUPAS],['Boca','rosto',BOCAS],['Olhos','olhos',OLHOS],['Chapéu','chapeu',CHAPEUS],['Mãos','mao',MAOS],['Acessórios','liga',EXTRAS],['Fundo','lugar',LUGARES],['','liga',FUNDOS]].map(([t,g,o])=>(t?`<h3>${t}</h3>`:'')+`<div class="itens">`+Object.entries(o).map(([k,v])=>`<button type="button" data-v="${g}:${k}">${k==='nada'?'':`<img src="${arq(v.i||k)}" alt="" loading="lazy">`}${v.n}</button>`).join('')+'</div>').join('');
 $('lojas').onclick=e=>{const b=e.target.closest('button');if(!b)return;const[g,k]=b.dataset.v.split(':');
  if(g==='liga')look.liga=tem(k)?look.liga.filter(x=>x!==k):[...look.liga,k];else look[g]=k;
- try{localStorage.setItem('look',JSON.stringify(look))}catch{}veste();sacode=.6};
+ try{localStorage.setItem('look',JSON.stringify(look))}catch{}veste();conta();sacode=.6};
 $('troca').onclick=()=>$('armario').showModal();$('fecha').onclick=()=>$('armario').close();
 $('armario').onclick=e=>{if(e.target===$('armario'))$('armario').close()};veste();
 const TRISTE=['triste','medo','enjoado','bravo','confuso'];let miolo=0;
