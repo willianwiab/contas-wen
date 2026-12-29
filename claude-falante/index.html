@@ -274,7 +274,7 @@ if(self.claude?.use)Promise.resolve(self.claude.use('db')).then(db=>{
   doChat=fila.shift();repete();if(fila.length)rodando=setTimeout(anda,Math.max(2500,mudo?doChat.t.length*65:0))};
  db?.doc('chat/agora').onSnapshot(sn=>{
   const d=sn.exists?sn.data():null,ult=fila.at(-1)||doChat;
-  if(typeof d?.t==='string'&&d.n!==ult?.n){$('rep').hidden=false;const novo={n:d.n,t:d.t};if(!primeira&&d.faz?.sai)setTimeout(()=>licenca(d.faz.sai),600);if(!primeira&&['pato','banana','monstrinho'].includes(d.faz?.pega)){const q=d.faz;if(!tem(q.pega)){look.liga=[...look.liga,q.pega];veste()}setTimeout(()=>pega(document.querySelector('#brinq .'+q.pega),+q.x||.5,+q.y||.8,q.modo),1500)}if(primeira)doChat=novo;else{fila.push(novo);anda()}}
+  if(typeof d?.t==='string'&&d.n!==ult?.n){$('rep').hidden=false;const novo={n:d.n,t:d.t};if(d.faz?.fica)ficaEm(d.faz.fica);if(!primeira&&d.faz?.sai)setTimeout(()=>licenca(d.faz.sai),600);if(!primeira&&['pato','banana','monstrinho'].includes(d.faz?.pega)){const q=d.faz;if(!tem(q.pega)){look.liga=[...look.liga,q.pega];veste()}setTimeout(()=>pega(document.querySelector('#brinq .'+q.pega),+q.x||.5,+q.y||.8,q.modo),1500)}if(primeira)doChat=novo;else{fila.push(novo);anda()}}
   if(!sn.metadata?.fromCache)primeira=false;
  },()=>{});
  // chat/estado = {e:'pesquisando'|'parado', em}: a logo gira enquanto o Claude trabalha (no máximo 15 min sem notícia).
@@ -353,6 +353,9 @@ function limites(){
 function vaiPara(x,y){const[a,b]=limites();AND.ax=Math.max(a,Math.min(b,x));AND.ay=y}
 // "licença": sai da tela por 5 segundos e volta (faz:{sai:segundos} em chat/agora)
 let saida=null;
+// faz:{fica:'esquerda'|'direita'|'meio'|'livre'}: escolhe um lado e para de passear, até mandarem outra coisa
+let lado='livre';try{lado=localStorage.lado||'livre'}catch{}
+function ficaEm(l){if(!['esquerda','direita','meio','livre'].includes(l))return;lado=l;try{localStorage.lado=l}catch{}}
 function licenca(seg){MAO.forEach(h=>{if(h.leva)larga(h)});saida={seg:Math.min(60,Math.max(1,+seg||5)),fim:0}}
 function passeia(t,dt,m){
  const R=ROUPAS[look.roupa],solta=look.roupa==='nada';
@@ -361,12 +364,13 @@ function passeia(t,dt,m){
   if(!saida.volta){AND.ax=praPalco(innerWidth,0)[0]+cw*1.1;if(AND.x>AND.ax-4){saida.fim=saida.fim||t+saida.seg*1000;if(t>saida.fim)saida.volta=true}}
   else{AND.ax=0;if(Math.abs(AND.x)<3)saida=null}
  }
+ else if(lado!=='livre'){const[a,b]=limites();vaiPara(lado==='esquerda'?a:lado==='direita'?b:0,0)}
  else if(!m||R.fixa){AND.ax=AND.ay=0}
  else if(t>AND.prox&&!document.hidden){AND.prox=t+3500+Math.random()*4500;const[a,b]=limites();vaiPara(a+Math.random()*(b-a),solta?(Math.random()-.5)*130:-Math.random()*34)}
  else if(falando)vaiPara(AND.ax,AND.ay);
  const dx=AND.ax-AND.x,dy=AND.ay-AND.y,d=Math.hypot(dx,dy),v=Math.min(1,d/40)*(falando&&innerWidth>=800&&d>150?.3:.11)*(saida?7:1)*dt;
  if(!m||d<1){AND.x=AND.ax;AND.y=AND.ay;AND.passo*=.8}else{AND.x+=dx/d*Math.min(d,v);AND.y+=dy/d*Math.min(d,v);AND.passo+=(Math.min(1,d/30)-AND.passo)*.1}
- $('andante').setAttribute('transform',R.fixa&&!saida?'':`translate(${AND.x} ${AND.y-(solta?0:Math.abs(Math.sin(t/140))*9*AND.passo)}) rotate(${solta?Math.sign(dx)*6*AND.passo:Math.sin(t/140)*3*AND.passo} 0 512)`);
+ $('andante').setAttribute('transform',R.fixa&&!saida&&lado==='livre'?'':`translate(${AND.x} ${AND.y-(solta?0:Math.abs(Math.sin(t/140))*9*AND.passo)}) rotate(${solta?Math.sign(dx)*6*AND.passo:Math.sin(t/140)*3*AND.passo} 0 512)`);
 }
 // uma mão vai até o brinquedo, pega, brinca (joga, gira ou passa de uma mão para a outra) e leva para outro lugar
 function pega(e,vx,vy,modo){
