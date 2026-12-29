@@ -93,7 +93,7 @@ body.foto .texto{background:rgba(255,255,255,.86);border-radius:24px;padding:14p
 <p id="fala" aria-live="polite">Oi! Eu sou o El Claude. Toque em mim para ver meus sentimentos.</p>
 <p id="vozst" aria-live="polite"></p>
 <button id="ligar" type="button" hidden>Ligar minha voz</button></div>
-<div class="pe"><button id="rep" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5M4.6 14.5a8 8 0 1 0 1-7.2L4 10"/></svg>Repetir</button><button id="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.500V5.500L7.500 9.500Z"/><path class="o" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg><span id="somt">Desligar a voz</span></button><button id="troca" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3.500 7l2 4L8 10v10h8V10l2.500 1 2-4L15 4a3 3 0 0 1-6 0Z"/></svg>Roupas</button><button id="conversa" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/></svg>Chat</button><button id="nov" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v5h-5M4 20v-5h5M19.500 9a8 8 0 0 0-14-2.500M4.500 15a8 8 0 0 0 14 2.500"/></svg><span id="novt" aria-live="polite">Procurar novidades</span></button><button id="inst" type="button" hidden>Instalar no meu computador</button></div>
+<div class="pe"><button id="rep" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5M4.6 14.5a8 8 0 1 0 1-7.2L4 10"/></svg>Repetir</button><button id="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.500V5.500L7.500 9.500Z"/><path class="o" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg><span id="somt">Desligar a voz</span></button><button id="troca" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3.500 7l2 4L8 10v10h8V10l2.500 1 2-4L15 4a3 3 0 0 1-6 0Z"/></svg>Roupas</button><button id="conversa" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/></svg>Chat</button><button id="nov" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v5h-5M4 20v-5h5M19.500 9a8 8 0 0 0-14-2.500M4.500 15a8 8 0 0 0 14 2.500"/></svg><span id="novt" aria-live="polite">Reiniciar</span></button><button id="inst" type="button" hidden>Instalar no meu computador</button></div>
 <p class="nota">Brinquedo de fã, feito com o Claude. Não é um site oficial da Anthropic.</p>
 </main>
 <div id="brinq" aria-hidden="true"></div>
@@ -253,24 +253,23 @@ $('ligar').onclick=()=>{mudo=false;$('somt').textContent='Desligar a voz';$('lig
 function boasVindas(){sacode=.6;dizTrechos(doChat?separa(doChat.t):[{k:'feliz',t:'Oi! Eu sou o El Claude. Toque em mim para ver meus sentimentos.'}])}
 function repete(){if(!doChat)return;sacode=.4;dizTrechos(separa(doChat.t))}
 $('rep').onclick=repete;
-// Procurar novidades: aumentar VERSAO a cada atualização. No artefato, gravar o mesmo número em chat/versao = {v}, depois de publicar.
-const VERSAO=6;
-let novT=0;function dizNov(t,ms){$('novt').textContent=t;clearTimeout(novT);if(ms)novT=setTimeout(()=>{$('novt').textContent='Procurar novidades'},ms)}
+// Botão Reiniciar: aumentar VERSAO a cada atualização. No artefato, gravar o mesmo número em chat/versao = {v}, depois de publicar.
+const VERSAO=7;
+let novT=0;function dizNov(t,ms){$('novt').textContent=t;clearTimeout(novT);if(ms)novT=setTimeout(()=>{$('novt').textContent='Reiniciar'},ms)}
 async function ultima(){
  if(dbv){const sn=await dbv.doc('chat/versao').get();return sn.exists?+sn.data().v:VERSAO}
  if(self.claude?.use)throw 0;
  const r=await fetch(location.pathname,{cache:'no-store'});if(!r.ok)throw 0;return+(await r.text()).match(/const VERSAO=(\d+)/)[1];
 }
+// Reinicia sempre, com ou sem novidade, e mesmo sem internet para conferir.
 $('nov').onclick=async()=>{
  $('nov').disabled=true;dizNov('Procurando…');
- try{const v=await Promise.race([ultima(),new Promise((_,x)=>setTimeout(x,8000))]);
-  if(!(v>VERSAO))dizNov('Tudo em dia!',5000);
-  else{let ja='';try{ja=sessionStorage.nov;sessionStorage.nov=v}catch{}
-   if(ja==v)dizNov('Tem novidade! Feche e abra de novo',9000);else{dizNov('Tem novidade! Reiniciando…');setTimeout(()=>location.reload(),900);setTimeout(()=>{$('nov').disabled=false;dizNov('Feche e abra de novo',9000)},6000);return}}
- }catch{dizNov('Não consegui ver. Tente de novo',5000)}
- $('nov').disabled=false;
+ let v=0;try{v=await Promise.race([ultima(),new Promise((_,x)=>setTimeout(x,4000))])}catch{}
+ try{sessionStorage.nov=v||VERSAO}catch{}
+ dizNov(v>VERSAO?'Tem novidade! Reiniciando…':'Reiniciando…');
+ setTimeout(()=>location.reload(),700);setTimeout(()=>{$('nov').disabled=false;dizNov('Feche e abra de novo',9000)},6000);
 };
-try{if(+sessionStorage.nov===VERSAO){sessionStorage.removeItem('nov');dizNov('Atualizado!',8000)}}catch{}
+try{const v=+sessionStorage.nov;sessionStorage.removeItem('nov');if(v)dizNov(v>VERSAO?'Tem novidade! Feche e abra de novo':'Reiniciei!',9000)}catch{}
 // Aplicativo de computador: botão só onde o app do Claude permite instalar.
 function icone(){
  const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
