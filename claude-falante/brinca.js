@@ -6,7 +6,7 @@ const CSS=`#jogos{width:min(100%,640px);max-width:none;max-height:80vh;margin:au
 #jogos .lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 #jogos .lista button{justify-content:center;min-height:60px;border:3px solid transparent;border-radius:18px;background:#fff1c4;color:#3a1220}#jogos .lista button[aria-pressed=true]{border-color:#d8502f;background:#ffd45c}
 #placar{position:fixed;z-index:5;left:50%;bottom:12px;translate:-50% 0;padding:10px 20px;border-radius:99px;background:#3a1220;color:#fff;font-size:clamp(14px,3.8vw,18px);font-weight:600;white-space:nowrap;pointer-events:none}
-body.pega #palco{z-index:4;pointer-events:none}body.pega #maos{display:none}
+body.pega #palco{z-index:4;pointer-events:none}body.pega #maos,body.pega #sinal{visibility:hidden}
 #mini{position:fixed;z-index:2;left:0;top:0;width:100px;height:100px;margin:-50px 0 0 -50px;padding:0;border:0;min-height:0;background:none;cursor:pointer;touch-action:manipulation}#mini svg{width:100%;height:100%;overflow:visible;display:block}`;
 // [semitom acima do dó, tempos]; baixo: nota do acompanhamento a cada 2 tempos
 const frase=s=>s.split(' ').map(x=>{const[n,d]=x.split(':');return[{C:0,D:2,E:4,F:5,G:7,A:9,g:-5}[n],+d||1]});

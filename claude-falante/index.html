@@ -88,7 +88,7 @@ body.foto .texto{background:rgba(255,255,255,.86);border-radius:24px;padding:14p
 <path id="x-la" fill="#fff" d="M0-15C9-2 11 3 11 8A11 11 0 0 1-11 8C-11 3-9-2 0-15Z"/>
 <g font-family="Fredoka,sans-serif" font-weight="600" id="marca" fill="var(--tinta)">
 <g id="x-no" fill="none" stroke="var(--tinta)" stroke-width="6" stroke-linejoin="round"><g id="n1"><path d="M8 0V-38L34-45V-8"/><ellipse rx="8" ry="6" fill="var(--tinta)"/><ellipse cx="26" cy="-8" rx="8" ry="6" fill="var(--tinta)"/></g><g id="n2"><path d="M8 0V-38Q12-26 24-22"/><ellipse rx="8" ry="6" fill="var(--tinta)"/></g></g>
-<text id="x-qm" font-size="78">?</text><g id="x-zz"><text font-size="34">z</text><text font-size="46" x="20" y="-26">z</text><text font-size="60" x="44" y="-58">z</text></g></g></g></g></g></g><g id="maos"></g></svg>
+<text id="x-qm" font-size="78">?</text><g id="x-zz"><text font-size="34">z</text><text font-size="46" x="20" y="-26">z</text><text font-size="60" x="44" y="-58">z</text></g></g></g></g></g></g><image id="sinal" width="150" height="150" x="-75" y="-75" style="display:none"/><g id="maos"></g></svg>
 <div class="texto"><p id="voce"></p>
 <p id="fala" aria-live="polite">Oi! Eu sou o El Claude. Toque em mim para ver meus sentimentos.</p>
 <p id="vozst" aria-live="polite"></p>
@@ -261,7 +261,7 @@ $('rep').onclick=()=>brinca?.ativo||falando||ctx?pare():repete();
 import('./brinca.js').then(m=>{brinca=m.abre({$,AND,praPalco,audio,cala,humor,mudo:()=>mudo,cab:()=>ROUPAS[look.roupa].cab,olhos:()=>`roupa/olho-${OLHAR[humorAgora]||'alegres'}.webp`,
  som(para){const v=vez;ctx={close(){medidor=null;para()}};return{voz(an){medidor=an;falando=1},solta(){if(v===vez){falando=0;medidor=null;ctx=null}}}}});conta()}).catch(e=>{erroB=String(e?.stack||e).slice(0,300);conta()});
 // Botão Reiniciar: aumentar VERSAO a cada atualização. No artefato, gravar o mesmo número em chat/versao = {v}, depois de publicar.
-const VERSAO=9;
+const VERSAO=10;
 let novT=0;function dizNov(t,ms){$('novt').textContent=t;clearTimeout(novT);if(ms)novT=setTimeout(()=>{$('novt').textContent='Reiniciar'},ms)}
 async function ultima(){
  if(dbv){const sn=await dbv.doc('chat/versao').get();return sn.exists?+sn.data().v:VERSAO}
@@ -297,10 +297,10 @@ if(self.claude?.use)Promise.resolve(self.claude.use('db')).then(db=>{
  if(db)import('./papo.js').then(m=>m.abre({db,separa,falar:t=>{sacode=.4;dizTrechos(separa(t))}})).catch(()=>{});
  const fila=[];let rodando=0;limpaFila=()=>{fila.length=0};
  const anda=()=>{clearTimeout(rodando);if(!fila.length)return;if(falando||brinca?.ativo||marcas.length&&!mudo&&tts===undefined){rodando=setTimeout(anda,400);return}
-  doChat=fila.shift();repete();if(fila.length)rodando=setTimeout(anda,Math.max(2500,mudo?doChat.t.length*65:0))};
+  doChat=fila.shift();sinal(doChat.s);repete();if(fila.length)rodando=setTimeout(anda,Math.max(2500,mudo?doChat.t.length*65:0))};
  db?.doc('chat/agora').onSnapshot(sn=>{
   const d=sn.exists?sn.data():null,ult=fila.at(-1)||doChat;
-  if(typeof d?.t==='string'&&d.n!==ult?.n){const novo={n:d.n,t:d.t};if(!primeira&&d.faz?.para)pare();if(!primeira&&d.faz?.brinca)setTimeout(()=>brinca?.faz(d.faz.brinca),600);if(d.faz?.fica)ficaEm(d.faz.fica);if(!primeira&&d.faz?.sai)setTimeout(()=>licenca(d.faz.sai),600);if(!primeira&&['pato','banana','monstrinho'].includes(d.faz?.pega)){const q=d.faz;if(!tem(q.pega)){look.liga=[...look.liga,q.pega];veste()}setTimeout(()=>pega(document.querySelector('#brinq .'+q.pega),+q.x||.5,+q.y||.8,q.modo),1500)}if(primeira){doChat=novo;if(!falando&&!trechos.length){const ts=separa(novo.t);humor(ts.at(-1).k,ts.map(x=>x.t).join(' '))}}else{fila.push(novo);anda()}}
+  if(typeof d?.t==='string'&&d.n!==ult?.n){const novo={n:d.n,t:d.t,s:d.faz?.sinal};if(primeira)sinal(novo.s);if(!primeira&&d.faz?.para)pare();if(!primeira&&d.faz?.brinca)setTimeout(()=>brinca?.faz(d.faz.brinca),600);if(d.faz?.fica)ficaEm(d.faz.fica);if(!primeira&&d.faz?.sai)setTimeout(()=>licenca(d.faz.sai),600);if(!primeira&&['pato','banana','monstrinho'].includes(d.faz?.pega)){const q=d.faz;if(!tem(q.pega)){look.liga=[...look.liga,q.pega];veste()}setTimeout(()=>pega(document.querySelector('#brinq .'+q.pega),+q.x||.5,+q.y||.8,q.modo),1500)}if(primeira){doChat=novo;if(!falando&&!trechos.length){const ts=separa(novo.t);humor(ts.at(-1).k,ts.map(x=>x.t).join(' '))}}else{fila.push(novo);anda()}}
   if(!sn.metadata?.fromCache)primeira=false;
  },()=>{});
  // chat/estado = {e:'pesquisando'|'parado', em}: a logo gira enquanto o Claude trabalha (no máximo 15 min sem notícia).
@@ -369,6 +369,10 @@ const GESTO={
  confuso:(i,s,t,c,mx,my)=>i?[112*c+Math.sin(t/90)*8,-82*c,-20,0]:[s*mx,my,0,0],
  enjoado:(i,s,t,c)=>[s*50*c,128*c,s*-30,0],tonto:(i,s,t,c)=>[Math.cos(t/420+i*3.14)*185*c,Math.sin(t/420+i*3.14)*60*c-30*c,t/9%360,0],
  descolado:(i,s,t,c,mx,my)=>[s*mx,my*.55+Math.sin(t/300+i)*10,s*-10,1],piscadinha:(i,s,t,c,mx,my)=>i?[mx*.95,my*.45,-12,1]:[s*mx,my,0,0]};
+// Sinais que a pessoa escolheu, em faz:{sinal}: ! = entendi, !? = não dá, ? = não entendi. Ficam até o próximo recado.
+let sinalT=0;function sinal(k){const ok=['entendi','naoda','naoentendi'].includes(k);if(ok){$('sinal').setAttribute('href',arq('sinal-'+k));sinalT=performance.now()}$('sinal').style.display=ok?'':'none'}
+function poeSinal(t,m){if($('sinal').style.display)return;const c=ROUPAS[look.roupa].cab,u=Math.min(1,(t-sinalT)/600),e=m?1+Math.pow(1-u,2)*Math.sin(u*9)*1.4-Math.pow(1-u,4):1,l=AND.x>40?-1:1;
+ $('sinal').setAttribute('transform',`translate(${AND.x+l*205*c} ${AND.y-125*c}) rotate(${m?Math.sin(t/500)*7:0}) scale(${Math.max(.05,e)*Math.max(.8,c)})`)}
 // passeio: a logo anda sozinha pela tela; ovo e papel ficam no lugar. Falando, não passa por cima do texto.
 const AND={x:0,y:0,ax:0,ay:0,prox:3500,passo:0};
 function limites(){
@@ -494,7 +498,7 @@ function quadro(t){
  // miolo cheio atrás do rosto, boca no ritmo da voz e mãos que acenam
  miolo+=(86-miolo)*q;$('miolo').setAttribute('r',miolo);$('miolo').setAttribute('fill',$('petalas').getAttribute('fill'));
  const boca=$('boca');if(boca){boca.setAttribute('transform',`translate(0 14) scale(${1-abre*.08} ${.5+abre*.75})`);const tr1=TRISTE.includes(humorAgora);if($('bf')){$('bf').style.display=tr1?'none':'';$('bt').style.display=tr1?'':'none'}}
- brinca?.quadro(t,dt);botaoPare();passeia(t,dt,m);mexeMaos(t,dt,m);
+ brinca?.quadro(t,dt);botaoPare();passeia(t,dt,m);poeSinal(t,m);mexeMaos(t,dt,m);
  pets.forEach((p,i)=>{
   let a=i*360/N+GRAU[i]*(1-Math.max(V.cor,V.est));const rad=a*Math.PI/180;
   let L=LADO[i]*(1+(m?Math.sin(fase+i*2.1)*V.amp+Math.sin(t/260+i*Math.PI/3)*V.onda:0));
