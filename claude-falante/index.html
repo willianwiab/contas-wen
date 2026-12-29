@@ -78,21 +78,21 @@ const V={...ZERO,...H.feliz.p};const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+
 const N=12,LADO=[1,.93,1.04,.96,1.02,.92,1,.97,1.05,.94,1.01,.95],GRAU=[0,2,-2,1,-1,2,0,-2,1,-1,2,-1];
 $('petalas').innerHTML=LADO.map(()=>'<path/>').join('');const pets=[...$('petalas').children],ondas=[...$('ondas').children];
 
-// Voz: a do Claude; sem ela, a voz própria (voz.js). Nunca a voz do aparelho, a pedido.
+// Voz: a do Claude; sem ela, a voz própria (voz/fala.js, gravada por uma pessoa). Nunca a voz do aparelho nem de robô, a pedido.
 const sint=self.speechSynthesis;let tts,oficial=false,somLigado=false,dbv=null,ultV='',ac=null;
 function audio(){try{ac=ac||new AudioContext();if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}return ac}
 // Mostra na tela qual voz saiu e guarda em chat/voz para o Claude poder ajudar.
 const TOQUE='Toque em qualquer lugar da página para ouvir minha voz.';
-const VOZ={claude:'',propria:'Usando minha voz de robozinho.',bipes:'Este aparelho não tem voz, então estou fazendo bipes.'};
+const VOZ={claude:'',propria:''};
 function aviso(t,forte){$('vozst').textContent=t;$('vozst').className=forte?'forte':''}
 const PEDE='Toque no botão de som aqui em cima, à direita, para ouvir minha voz.';
 let onde='';
 function registra(modo,code=''){
- if(modo==='aparelho'||modo==='propria'||modo==='bipes')code+=' vozes:'+(sint?.getVoices().length||0);code+=onde;
+ if(modo==='aparelho'||modo==='propria')code+=' vozes:'+(sint?.getVoices().length||0);code+=onde;
  if(VOZ[modo]!=null){$('ligar').hidden=true;aviso(VOZ[modo])}
  if(modo+code===ultV)return;ultV=modo+code;try{dbv?.doc('chat/voz').set({modo,code,em:new Date().toISOString()}).catch(()=>{})}catch{}
 }
-const esperaTts=new Promise(ok=>{if(!self.claude?.use){tts=null;return ok()}
+const esperaTts=new Promise(ok=>{if(!self.claude?.use){tts=null;setTimeout(ligaVoz);return ok()}
  setTimeout(()=>{if(tts===undefined)tts=null;ok()},6000);
  Promise.resolve(self.claude.use('tts')).then(async t=>{
   // Em celulares, Safari e Firefox o próprio Claude desenha o botão de som em cima de #slot, e só a pessoa liga.
@@ -100,7 +100,7 @@ const esperaTts=new Promise(ok=>{if(!self.claude?.use){tts=null;return ok()}
   $('slot').hidden=!oficial;
   if(oficial){document.querySelector('main').classList.add('oficial');$('ligar').hidden=$('som').hidden=true;aviso(PEDE,1);
    t.onSound?.(({on})=>{const antes=somLigado;somLigado=on;if(on&&!antes){mudo=false;tocou=true;aviso('');setTimeout(boasVindas,150)}else if(!on){falando=0;aviso(PEDE,1)}registra(on?'som-ligado':'som-desligado')})}
-  tts=t||null},()=>{tts=null}).then(()=>{setTimeout(()=>registra('carregou',(tts?'claude':'sem-claude')+(oficial?'-oficial':'')+(sint?'-aparelho':'')),1500);ok()})});
+  tts=t||null},()=>{tts=null}).then(()=>{if(!tts)ligaVoz();setTimeout(()=>registra('carregou',(tts?'claude':'sem-claude')+(oficial?'-oficial':'')+(sint?'-aparelho':'')),1500);ok()})});
 // Tenta a voz do Claude; se não começar, passa uma única vez para a voz própria.
 function comTts(entrada,op,txt,v,aoFim){
  let comecou=false,trocou=false;
@@ -117,12 +117,7 @@ function comTts(entrada,op,txt,v,aoFim){
  .finally(()=>{clearTimeout(relogio);if(v===vez&&!trocou)falando=0;if(typeof tira==='function')tira();aoFim?.()});
 }let mudo=false,falando=0,vez=0,ctx,abre=0;
 function cala(){vez++;falando=0;try{tts?.stop()?.catch?.(()=>{})}catch{}calaLocal()}
-function calaLocal(){marcas.forEach(clearTimeout);marcas=[];trechos=[];try{sint?.cancel()}catch{}if(ctx){ctx.close();ctx=null}}
-function bipes(txt,v){
- if(v!==vez)return;const n=Math.min(60,Math.max(4,Math.round(txt.length*.6)));falando=1;porTempo(v,n*110/txt.length);
- try{const a=audio(),sai=a.createGain();sai.connect(a.destination);ctx={close:()=>sai.disconnect()};registra('bipes');for(let i=0;i<n;i++){const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+.05+i*.11;o.type='triangle';o.frequency.value=330+Math.random()*260;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.02);g.gain.linearRampToValueAtTime(0,t+.09);o.connect(g).connect(sai);o.start(t);o.stop(t+.1)}}catch{}
- setTimeout(()=>{if(v===vez){falando=0;ctx?.close();ctx=null}},n*110+150);
-}
+function calaLocal(){marcas.forEach(clearTimeout);marcas=[];trechos=[];wk?.postMessage({minimo:pedN+1});if(ctx){ctx.close();ctx=null}}
 // Fala trechos [{k:humor,t:texto}] trocando de cara quando cada trecho começa a ser dito.
 let trechos=[],marcas=[],dita='',doChat=null,tocou=false;
 function cara(i,v){if(v===vez&&trechos[i])humor(trechos[i].k,trechos[i].t)}
@@ -142,12 +137,17 @@ function diz(txt,lingua='pt-BR'){
  const v=++vez;calaLocal();
  comTts(txt.slice(0,1900),{voice:'rounded',language:lingua},txt,v);
 }
-// Voz própria (voz.js, num Worker): funciona mesmo sem a voz do Claude e sem voz no aparelho.
-let wk=null,pedN=0;const espW=new Map();
-function sintetiza(texto){
- if(!wk){wk=new Worker('voz.js');wk.onmessage=({data})=>{espW.get(data.id)?.(data.wav);espW.delete(data.id)};wk.onerror=()=>{espW.forEach(f=>f(null));espW.clear();wk=null}}
- return new Promise(ok=>{const id=++pedN;espW.set(id,ok);wk.postMessage({id,texto})});
+// Voz própria (voz/fala.js, num Worker): funciona mesmo sem a voz do Claude. Baixa uns 47 MB na primeira vez.
+let wk=null,pedN=0,carga=0;const espW=new Map();
+function ligaVoz(){
+ if(wk)return;const w=wk=new Worker('voz/fala.js',{type:'module'});carga=0;
+ const cai=m=>{if(wk!==w)return;w.terminate();wk=null;registra('falhou','voz '+m);espW.forEach(f=>f(null));espW.clear()};
+ w.onmessage=({data:d})=>{if(d.erro)return cai(d.erro);if(d.carga!=null){carga=d.carga;if(espW.size)mostraCarga();return}
+  if(d.falhou)registra('falhou','voz '+d.falhou);espW.get(d.id)?.(d.som?d:null);espW.delete(d.id)};
+ w.onerror=e=>cai(e.message||'worker');
 }
+function mostraCarga(){aviso(carga<100?`Carregando minha voz… ${carga}%`:'')}
+function sintetiza(texto){ligaVoz();return new Promise(ok=>{const id=++pedN;espW.set(id,ok);wk.postMessage({id,texto});mostraCarga()})}
 async function propria(txt,v){
  const partes=trechos.length?trechos.slice():[{t:txt}],temCara=trechos.length>0;
  try{
@@ -156,14 +156,14 @@ async function propria(txt,v){
   if(a.state!=='running'){pedeToque();return porTempo(v,65)}
   for(let i=0;i<partes.length;i++){
    const w=await wavs[i];if(v!==vez)return;if(!w)throw 0;
-   const buf=await a.decodeAudioData(w);if(v!==vez)return;
-   const src=a.createBufferSource(),sai=a.createGain();sai.gain.value=1.4;src.buffer=buf;src.connect(sai).connect(a.destination);
+   const buf=a.createBuffer(1,w.som.length,w.taxa);buf.copyToChannel(w.som,0);
+   const src=a.createBufferSource(),sai=a.createGain();src.buffer=buf;src.connect(sai).connect(a.destination);
    ctx={close:()=>{try{src.stop()}catch{}sai.disconnect()}};
    if(temCara)cara(i,v);falando=1;registra('propria');
    await new Promise(k=>{src.onended=k;src.start()});if(v!==vez)return;falando=i<partes.length-1?1:0;ctx=null;
    await new Promise(k=>setTimeout(k,140));if(v!==vez)return;
   }
- }catch{if(v===vez){falando=0;ctx=null;bipes(txt,v)}}
+ }catch{if(v===vez){falando=0;ctx=null;aviso('Não consegui carregar minha voz. Recarregue a página para tentar de novo.',1);porTempo(v,65)}}
 }
 function dizLocal(txt,v){
  if(!tocou&&!navigator.userActivation?.hasBeenActive){pedeToque();return porTempo(v,65)}
