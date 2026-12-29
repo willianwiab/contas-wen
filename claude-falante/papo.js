@@ -1,6 +1,7 @@
 // Chat do El Claude: a pessoa pede, e o El Claude põe sites (procurando na internet) e imagens (desenhos), e fala.
 // Cada recado é um documento em chat/papo/itens = {de:'voce'|'claude', t, em, sites?:[{t,u}], svg?, img?, app?:{t,u}}.
 // app: um artefato da própria pessoa, que abre funcionando dentro do chat. Os que ela tem ficam em chat/jogos = {lista:[{t,u}]}. Sites de fora só abrem por link.
+// app.u pode ser sites/<nome>/index.html: cópia guardada no próprio artefato, que abre também no aplicativo instalado.
 // img: id de um arquivo do artefato (/_blob/id), para o Claude Code pôr imagens daqui de fora.
 export function abre({db,falar,separa}){
 const E=(n,p={},...f)=>{const e=Object.assign(document.createElement(n),p);e.append(...f);return e};
@@ -12,10 +13,10 @@ document.head.append(E('style',{textContent:`
 #papol .r{position:relative;max-width:86%;padding:10px 14px;border-radius:20px;background:#fff1c4;overflow-wrap:anywhere;white-space:pre-line;align-self:flex-start}
 #papol .voce{align-self:flex-end;background:#ffd45c;padding-right:46px}
 #papol img{display:block;max-width:100%;max-height:260px;border-radius:12px;margin-bottom:6px}
-#papol a{color:#8a2410;font-weight:600}
+#papol a{color:#3a1220;font-weight:600}
 #papol .tira{position:absolute;top:0;right:0;width:44px;height:44px;min-height:0;padding:0;border:0;color:#3a1220}
 #papov{margin:auto;text-align:center;max-width:28ch}
-#papol .r.largo{align-self:stretch;max-width:none}#papol .app{height:min(56vh,520px);margin-top:8px}#papol .app a{display:block;padding:14px}#papol .abre{margin-top:8px;min-height:48px;background:#fff;color:#3a1220}
+#papol .r.largo{align-self:stretch;max-width:none}#papol .app{height:min(56vh,520px);margin-top:8px}#papol .app iframe{display:block;width:100%;height:100%;border:0;border-radius:14px;background:#fff}#papol .r p{margin:6px 0 0}#papol .abre{margin-top:8px;min-height:48px;background:#fff;color:#3a1220}
 #papos{margin:0;font-size:15px}#papos:empty{display:none}
 #papol .sites{display:grid;gap:8px;margin-top:8px}#papol .sites a{display:block;padding:10px 12px;border-radius:14px;background:#fff;text-decoration:none}#papol .sites small{display:block;font-size:13px;font-weight:500;color:#3a1220}
 #papof{display:flex;align-items:flex-end;gap:8px;padding-top:8px}
@@ -38,13 +39,27 @@ function comLinks(t){
  f.append(t.slice(i));return f;
 }
 // Site vivo: abre um por vez e desliga quando o chat fecha, para o som não continuar.
-const vivos=new Map(),eLink=u=>/^https:\/\/claude\.ai\/artifact\/[\w-]{8,64}$/.test(u||'');let aberto=null;
+const vivos=new Map(),daqui=u=>/^sites\/[\w-]+\/index\.html$/.test(u||''),eLink=u=>daqui(u)||/^https:\/\/claude\.ai\/artifact\/[\w-]{8,64}$/.test(u||'');let aberto=null;
+// Conta ao Claude Code se o site abriu mesmo: chat/embutido.
+const conta=(t,como)=>db.doc('chat/embutido').set({t:String(t||''),como,em:new Date().toISOString()}).catch(()=>{});
 function fechado(id){const{r,v}=vivos.get(id),x=E('button',{type:'button',className:'abre',textContent:'Abrir '+String(r.app.t||'site').slice(0,60)+' aqui'});x.onclick=()=>abreVivo(id);v.replaceChildren(x)}
 function desliga(){if(!aberto)return;const a=aberto;aberto=null;try{a.e?.remove?.()}catch{}if(vivos.has(a.id))fechado(a.id)}
 async function abreVivo(id){
- desliga();const{r,v}=vivos.get(id),eu=aberto={id},c=E('div',{className:'app',title:String(r.app.t||'Site')},E('a',{href:r.app.u,target:'_blank',rel:'noopener noreferrer',textContent:'Abrir '+String(r.app.t||'o site')+' em outra janela'}));
- v.replaceChildren(c);lista.scrollTop=lista.scrollHeight;
- try{const em=await self.claude.use('embed');if(aberto!==eu)return;const e=await em?.render?.(c,{server:'Artifacts',tool:'render_artifact',input:{slug:r.app.u}});if(aberto===eu)eu.e=e;else e?.remove?.()}catch{}
+ desliga();const{r,v}=vivos.get(id),eu=aberto={id},nome=String(r.app.t||'Site'),c=E('div',{className:'app',title:nome});
+ v.replaceChildren(c);
+ if(daqui(r.app.u)){
+  const q=E('iframe',{src:r.app.u,title:nome,allow:'autoplay; fullscreen; gamepad'});eu.e=q;
+  q.onload=()=>{let t='';try{t=q.contentDocument.title}catch{}conta(nome,t?'abriu: '+t:'não abriu')};c.append(q);
+ }else{
+  // Os outros artefatos dependem do Claude deixar: se não deixar, diz isso em vez de ficar só um link solto.
+  const nao=p=>{if(aberto!==eu)return;conta(nome,p);aberto=null;v.replaceChildren(E('p',{textContent:'Este não abre aqui dentro.'}),E('div',{className:'sites'},E('a',{href:r.app.u,target:'_blank',rel:'noopener noreferrer',textContent:'Abrir '+nome})))};
+  c.append('Abrindo…');
+  try{const em=await self.claude.use('embed');if(aberto!==eu)return;if(!em?.render)return nao('sem embed');
+   const e=await em.render(c,{server:'Artifacts',tool:'render_artifact',input:{slug:r.app.u}});if(aberto!==eu){e?.remove?.();return}
+   eu.e=e;const ve=x=>{if(x?.status==='live')conta(nome,'abriu');else if(x?.status==='blocked'||x?.status==='fallback')nao(x.status+' '+(x.reason||''))};ve(e);e?.onStatus?.(ve);
+  }catch(x){nao('erro '+(x?.code||x?.message||''))}
+ }
+ lista.scrollTop=lista.scrollHeight;
 }
 const limpo=t=>separa(t).map(x=>x.t).join(' ');
 function balao(r){
