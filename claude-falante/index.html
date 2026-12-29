@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude falante</title>
+<meta name="description" content="Uma logo que fala! Toque na estrela de pétalas e veja 19 sentimentos diferentes, com voz em português.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:#ffc93c;color:#3a1220;font:500 17px/1.4 Fredoka,"Trebuchet MS",sans-serif;transition:background .6s;overflow-x:clip}
+main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;padding:20px 16px 24px}
+h1{margin:0;font-size:clamp(32px,6vw,46px);line-height:1.05;font-weight:600;text-align:center}
+#fala{margin:0;min-height:2.8em;max-width:40ch;overflow-wrap:anywhere;display:grid;place-items:center;text-align:center;font-size:20px}
+svg{flex:1 1 300px;width:100%;max-width:820px;min-height:230px;max-height:70vh;overflow:visible;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+#logo{cursor:pointer}.nota{margin:0;font-size:14px;text-align:center}.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+button{min-height:46px;padding:8px 18px;border:0;border-radius:23px;background:#fff;color:#3a1220;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#3a1220;color:#fff}
+button:focus-visible{outline:3px solid #3a1220;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){body{transition:none}}
+#voce{margin:0;max-width:44ch;text-align:center;overflow-wrap:anywhere}#voce:empty{display:none}
+[hidden]{display:none!important}
+.pe{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+main{position:relative}#slot{position:absolute;top:14px;right:14px;width:48px;height:48px}
+main.oficial h1{padding:0 56px}#vozst.forte{color:#3a1220;padding:12px 20px;border-radius:22px;background:#fff;font-size:18px}
+#ligar{min-height:54px;padding:10px 30px;border-radius:27px;background:#d9203f;color:#fff;font-size:20px;font-weight:600}#vozst{margin:0;max-width:44ch;text-align:center;font-size:15px}#vozst:empty{display:none}
+.pe button{background:none;color:inherit;text-decoration:underline;min-height:44px}
+</style></head><body><main>
+<h1 class="so-leitor">Claude falante</h1>
+<div id="slot" hidden></div>
+<svg id="palco" viewBox="-230 -215 460 430" role="img" aria-label="Logo: uma estrela de pétalas que gira ao pesquisar e muda de cor, forma e movimento com o sentimento">
+<g id="logo"><circle r="190" fill="transparent"/><g id="petalas"></g></g>
+<g pointer-events="none">
+<path id="x-la" fill="#fff" d="M0-15C9-2 11 3 11 8A11 11 0 0 1-11 8C-11 3-9-2 0-15Z"/>
+<g font-family="Fredoka,sans-serif" font-weight="600" id="marca" fill="#3a1220">
+<g id="x-no" fill="none" stroke="#3a1220" stroke-width="6" stroke-linejoin="round"><g id="n1"><path d="M8 0V-38L34-45V-8"/><ellipse rx="8" ry="6" fill="#3a1220"/><ellipse cx="26" cy="-8" rx="8" ry="6" fill="#3a1220"/></g><g id="n2"><path d="M8 0V-38Q12-26 24-22"/><ellipse rx="8" ry="6" fill="#3a1220"/></g></g>
+<text id="x-qm" font-size="78">?</text><g id="x-zz"><text font-size="34">z</text><text font-size="46" x="20" y="-26">z</text><text font-size="60" x="44" y="-58">z</text></g></g></g></svg>
+<p id="vozst" aria-live="polite"></p>
+<p id="voce"></p>
+<p id="fala" aria-live="polite">Oi! Toque em mim para ver meus sentimentos.</p>
+<button id="ligar" type="button" hidden>Ligar minha voz</button>
+<div class="pe"><button id="inst" type="button" hidden>Instalar no meu computador</button><button id="rep" type="button" hidden>Repetir o que falei no chat</button><button id="som" type="button">Desligar a voz</button></div>
+<p class="nota">Brinquedo de fã, feito com o Claude. Não é um site oficial da Anthropic.</p>
+</main><script>{
+const $=i=>document.getElementById(i),calmo=matchMedia('(prefers-reduced-motion:reduce)');
+// cor, fundo e jeito de cada sentimento. Movimento: tam (tamanho), vel (ritmo), amp (quanto as pétalas mexem), pul (pulsar),
+// quica, treme, inc (inclinação), cai (pétalas caídas), gor (largura), solo (pétala de baixo esticada), onda, gira; forma: cor(ação) e est(rela).
+const H={
+feliz:{c:'#ffd45c',l:'#d8502f',f:'Oi! Toque em mim para ver meus sentimentos.',p:{amp:.07,vel:1.2}},
+curioso:{c:'#7fdcd0',l:'#c9452a',f:'Hmm, e como isso funciona por dentro?',p:{inc:14,amp:.08,vel:1.1}},
+pensando:{c:'#bccaff',l:'#4a4fc4',f:'Peraí, estou juntando as ideias…',p:{onda:.2,vel:.8,amp:.02}},
+surpreso:{c:'#ffb0cb',l:'#d3265b',f:'Uau! Por essa eu não esperava!',p:{tam:1.14,gor:.72,amp:.1,vel:2.6}},
+rindo:{c:'#ffe066',l:'#e2562b',f:'Hahaha! Para, que eu não aguento!',p:{quica:1,amp:.1,vel:3}},
+bravo:{c:'#ffab8c',l:'#a81220',f:'Grrr! Deu medo? Nem um pouquinho?',p:{gor:.6,treme:.7,est:.35,amp:.09,vel:4}},
+sono:{c:'#aab5ea',l:'#59508f',f:'Só cinco minutinhos… zzz',p:{tam:.86,cai:.35,amp:.06,vel:.35,inc:9,zz:1}},
+apaixonado:{c:'#ffc0d0',l:'#dc1f4c',f:'Ai, ai… que coisa mais linda!',p:{cor:1,pul:1,amp:.01,gor:1.15}},
+maravilhado:{c:'#5a3fb0',l:'#ffd23f',f:'Uaaau! Isso é incrível!',p:{est:1,tam:1.08,pul:.4,amp:.03,vel:1.5}},
+triste:{c:'#a3c9f1',l:'#2f5f9e',f:'Poxa… fiquei tristinho.',p:{cai:1,tam:.88,amp:.02,vel:.4,la:1}},
+medo:{c:'#cbbef6',l:'#6a3fa8',f:'Q-q-quem está aí?',p:{tam:.66,treme:1.6,amp:.05,vel:3}},
+vergonha:{c:'#ffd3c4',l:'#e23f5d',f:'Ai, para! Assim eu fico vermelho!',p:{tam:.72,inc:-16,cai:.3,amp:.03,vel:.7}},
+piscadinha:{c:'#92e2ec',l:'#cf4a2c',f:'Fica só entre nós, hein?',p:{pisca:1,inc:10,amp:.05}},
+careta:{c:'#ffdc55',l:'#d92f6c',f:'Bleeeh! Peguei você!',p:{solo:1,inc:-8,amp:.06,vel:2}},
+tonto:{c:'#e6e283',l:'#a0591c',f:'Eita… o mundo está rodando…',p:{bamba:1,amp:.14,vel:1.6}},
+descolado:{c:'#78c8ff',l:'#14264a',f:'Relaxa. Está tudo sob controle.',p:{ginga:1,amp:.03,vel:.7}},
+cantando:{c:'#ffc27d',l:'#b83280',f:'Lá, lá, lá, laaaá!',p:{onda:.28,ginga:.6,amp:.05,vel:1.6,no:1}},
+enjoado:{c:'#eaf2c2',l:'#6f8a24',f:'Urgh… acho que comi um byte estragado.',p:{cai:.5,bamba:.35,amp:.05,vel:.6}},
+confuso:{c:'#f7c1e8',l:'#8c3a9c',f:'Hã? Agora eu não entendi nada!',p:{inc:22,amp:.16,vel:.9,qm:1}}};
+const ZERO={tam:1,gor:1,amp:.05,vel:1,pul:0,quica:0,treme:0,inc:0,cai:0,solo:0,onda:0,cor:0,est:0,pisca:0,bamba:0,ginga:0,la:0,no:0,qm:0,zz:0};
+const V={...ZERO,...H.feliz.p};const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));let corAlvo=rgb(H.feliz.l),corV=corAlvo.slice(),atual='feliz',volta=0,sacode=0,pesquisa=false,girando=0,rot=0,fase=0,antesT=0;
+const N=12,LADO=[1,.93,1.04,.96,1.02,.92,1,.97,1.05,.94,1.01,.95],GRAU=[0,2,-2,1,-1,2,0,-2,1,-1,2,-1];
+$('petalas').innerHTML=LADO.map(()=>'<path/>').join('');const pets=[...$('petalas').children];
+
+// Voz: usa a voz do aparelho; se não houver, faz bipes de robozinho.
+const sint=self.speechSynthesis;let tts,oficial=false,somLigado=false,dbv=null,ultV='',ac=null;
+function audio(){try{ac=ac||new AudioContext();if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}return ac}
+// Mostra na tela qual voz saiu e guarda em chat/voz para o Claude poder ajudar.
+const TOQUE='Toque em qualquer lugar da página para ouvir minha voz.';
+const VOZ={claude:'',aparelho:'Usando a voz do seu aparelho.',propria:'Usando minha voz de robozinho.',bipes:'Este aparelho não tem voz, então estou fazendo bipes.'};
+function aviso(t,forte){$('vozst').textContent=t;$('vozst').className=forte?'forte':''}
+const PEDE='Toque no botão de som aqui em cima, à direita, para ouvir minha voz.';
+let onde='',semSint=false;
+function registra(modo,code=''){
+ if(modo==='aparelho'||modo==='propria'||modo==='bipes')code+=' vozes:'+(sint?.getVoices().length||0);code+=onde;
+ if(VOZ[modo]!=null){$('ligar').hidden=true;aviso(VOZ[modo])}
+ if(modo+code===ultV)return;ultV=modo+code;try{dbv?.doc('chat/voz').set({modo,code,em:new Date().toISOString()}).catch(()=>{})}catch{}
+}
+const esperaTts=new Promise(ok=>{if(!self.claude?.use){tts=null;return ok()}
+ setTimeout(()=>{if(tts===undefined)tts=null;ok()},6000);
+ Promise.resolve(self.claude.use('tts')).then(async t=>{
+  // Em celulares, Safari e Firefox o próprio Claude desenha o botão de som em cima de #slot, e só a pessoa liga.
+  if(t?.soundButton){$('slot').hidden=false;oficial=await t.soundButton($('slot'),{tone:'dark'}).catch(()=>false)}
+  $('slot').hidden=!oficial;
+  if(oficial){document.querySelector('main').classList.add('oficial');$('ligar').hidden=$('som').hidden=true;aviso(PEDE,1);
+   t.onSound?.(({on})=>{const antes=somLigado;somLigado=on;if(on&&!antes){mudo=false;tocou=true;aviso('');setTimeout(boasVindas,150)}else if(!on){falando=0;aviso(PEDE,1)}registra(on?'som-ligado':'som-desligado')})}
+  tts=t||null},()=>{tts=null}).then(()=>{setTimeout(()=>registra('carregou',(tts?'claude':'sem-claude')+(oficial?'-oficial':'')+(sint?'-aparelho':'')),1500);ok()})});
+// Tenta a voz do Claude; se não começar, passa uma única vez para a voz do aparelho.
+function comTts(entrada,op,txt,v,aoFim){
+ let comecou=false,trocou=false;
+ const troca=code=>{if(trocou||comecou||v!==vez)return;trocou=true;registra('falhou',code);
+  if(code==='not_granted')aviso('A voz está desligada nas permissões desta página. Ligue por lá para me ouvir.',1);
+  if(code==='no_gesture'&&!oficial){if(tocou)$('ligar').hidden=false;else pedeToque()}
+  if(oficial&&!somLigado)aviso(PEDE,1);
+  if(oficial||['not_granted','busy','no_gesture'].includes(code)){porTempo(v,65);return}
+  dizLocal(txt,v)};
+ const tira=tts.onState(({state})=>{if(v!==vez||trocou)return;falando=state==='speaking'?1:0;if(falando){comecou=true;registra('claude')}});
+ const relogio=setTimeout(()=>{if(!comecou&&v===vez&&!oficial){const t=tts;troca('demorou');try{t.stop()?.catch?.(()=>{})}catch{}}},12000);
+ let fala;try{fala=Promise.resolve(tts.speak(entrada,op))}catch(e){fala=Promise.reject(e)}
+ fala.catch(e=>{if(e?.code==='stopped'&&!(oficial&&!somLigado))registra('falhou','stopped-'+e.reason);else troca(String(e?.code||e?.message||'erro').slice(0,80))})
+ .finally(()=>{clearTimeout(relogio);if(v===vez&&!trocou)falando=0;if(typeof tira==='function')tira();aoFim?.()});
+}let mudo=false,falando=0,vez=0,ctx,abre=0,fraseViva;
+function cala(){vez++;falando=0;try{tts?.stop()?.catch?.(()=>{})}catch{}calaLocal()}
+function calaLocal(){marcas.forEach(clearTimeout);marcas=[];trechos=[];try{sint?.cancel()}catch{}if(ctx){ctx.close();ctx=null}}
+function bipes(txt,v){
+ if(v!==vez)return;const n=Math.min(60,Math.max(4,Math.round(txt.length*.6)));falando=1;porTempo(v,n*110/txt.length);
+ try{const a=audio(),sai=a.createGain();sai.connect(a.destination);ctx={close:()=>sai.disconnect()};registra('bipes');for(let i=0;i<n;i++){const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+.05+i*.11;o.type='triangle';o.frequency.value=330+Math.random()*260;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.02);g.gain.linearRampToValueAtTime(0,t+.09);o.connect(g).connect(sai);o.start(t);o.stop(t+.1)}}catch{}
+ setTimeout(()=>{if(v===vez){falando=0;ctx?.close();ctx=null}},n*110+150);
+}
+// Fala trechos [{k:humor,t:texto}] trocando de cara quando cada trecho começa a ser dito.
+let trechos=[],marcas=[],dita='',doChat=null,tocou=false;
+function cara(i,v){if(v===vez&&trechos[i])humor(trechos[i].k,trechos[i].t)}
+function porTempo(v,ms){let c=0;trechos.forEach((x,i)=>{marcas.push(setTimeout(()=>cara(i,v),c*ms));c+=x.t.length})}
+function dizTrechos(ts){
+ const txt=ts.map(x=>x.t).join(' ');
+ if(tts===undefined&&!mudo){cala();const v=vez;trechos=ts;cara(0,v);esperaTts.then(()=>{if(v===vez)dizTrechos(ts)});return}
+ if(mudo||!tts){cala();trechos=ts;cara(0,vez);if(mudo)porTempo(vez,65);else dizLocal(txt,vez);return}
+ const v=++vez;calaLocal();trechos=ts;cara(0,v);
+ const linhas=ts.flatMap((x,i)=>(x.t.match(/[\s\S]{1,1900}/g)||[]).map((text,j)=>({text,voice:'rounded',id:i+'-'+j})));
+ const tira=tts.onLine?.(({id})=>{if(id!=null)cara(parseInt(id),v)});
+ comTts(linhas,undefined,txt,v,()=>typeof tira==='function'&&tira());
+}
+function diz(txt,lingua='pt-BR'){
+ if(tts===undefined&&!mudo){cala();const v=vez;esperaTts.then(()=>{if(v===vez)diz(txt,lingua)});return}
+ if(!tts||mudo){cala();return mudo?0:dizLocal(txt,vez)}
+ const v=++vez;calaLocal();
+ comTts(txt.slice(0,1900),{voice:'rounded',language:lingua},txt,v);
+}
+// Voz própria (voz.js, num Worker): funciona mesmo sem a voz do Claude e sem voz no aparelho.
+let wk=null,pedN=0;const espW=new Map();
+function sintetiza(texto){
+ if(!wk){wk=new Worker('voz.js');wk.onmessage=({data})=>{espW.get(data.id)?.(data.wav);espW.delete(data.id)};wk.onerror=()=>{espW.forEach(f=>f(null));espW.clear();wk=null}}
+ return new Promise(ok=>{const id=++pedN;espW.set(id,ok);wk.postMessage({id,texto})});
+}
+async function propria(txt,v){
+ const partes=trechos.length?trechos.slice():[{t:txt}],temCara=trechos.length>0;
+ try{
+  const a=audio(),wavs=partes.map(x=>sintetiza(x.t));
+  await Promise.race([a.resume(),new Promise(k=>setTimeout(k,700))]);if(v!==vez)return;
+  if(a.state!=='running'){pedeToque();return porTempo(v,65)}
+  for(let i=0;i<partes.length;i++){
+   const w=await wavs[i];if(v!==vez)return;if(!w)throw 0;
+   const buf=await a.decodeAudioData(w);if(v!==vez)return;
+   const src=a.createBufferSource(),sai=a.createGain();sai.gain.value=1.4;src.buffer=buf;src.connect(sai).connect(a.destination);
+   ctx={close:()=>{try{src.stop()}catch{}sai.disconnect()}};
+   if(temCara)cara(i,v);falando=1;registra('propria');
+   await new Promise(k=>{src.onended=k;src.start()});if(v!==vez)return;falando=i<partes.length-1?1:0;ctx=null;
+   await new Promise(k=>setTimeout(k,140));if(v!==vez)return;
+  }
+ }catch{if(v===vez){falando=0;ctx=null;bipes(txt,v)}}
+}
+function dizLocal(txt,v){
+ if(!tocou&&!navigator.userActivation?.hasBeenActive){pedeToque();return porTempo(v,65)}
+ if(semSint||!sint||!self.SpeechSynthesisUtterance||!sint.getVoices().some(x=>/^pt/i.test(x.lang)))return propria(txt,v);
+ const vozes=sint.getVoices(),pt=vozes.find(x=>/^pt[-_]br/i.test(x.lang))||vozes.find(x=>/^pt/i.test(x.lang));
+ const u=fraseViva=new SpeechSynthesisUtterance(txt);u.lang='pt-BR';if(pt)u.voice=pt;u.pitch=1.35;u.rate=1.05;
+ let foi=false;const reserva=()=>{if(!foi&&v===vez){foi=true;semSint=true;try{sint.cancel()}catch{}propria(txt,v)}};
+ u.onstart=()=>{if(v===vez&&!foi){foi=true;falando=1;registra('aparelho')}};u.onboundary=e=>{if(v!==vez||!trechos.length)return;let c=0,i=0;while(i<trechos.length-1&&e.charIndex>=c+trechos[i].t.length+1)c+=trechos[i++].t.length+1;if(i!==u.i){u.i=i;cara(i,v)}};u.onend=()=>{if(v===vez&&foi&&!ctx)falando=0};u.onerror=reserva;
+ try{sint.speak(u)}catch{reserva()}setTimeout(reserva,2500);
+}
+try{sint?.getVoices()}catch{}
+$('som').onclick=()=>{mudo=!mudo;$('som').textContent=mudo?'Ligar a voz':'Desligar a voz';if(mudo)cala();else diz('Voltei!')};
+let pedido=null;
+const limpa=t=>t.replace(/\s*\[[\p{L}_]*(\]\s*|$)/gu,' ').replace(/\*\*?/g,'').trim();
+function separa(text){const ts=[];let k='feliz';
+  for(const p of text.split(/(\[[\p{L}_]+\])/u)){const m=p.match(/^\[(.+)\]$/)?.[1].toLowerCase();if(m){if(H[m])k=m}else{const t=limpa(p);if(t){if(ts.at(-1)?.k===k)ts.at(-1).t+=' '+t;else ts.push({k,t})}}}
+  if(!ts.length)ts.push({k,t:'Hmm!'});return ts}
+// Ponte: o que o Claude escreve no chat chega em chat/agora = {n, t} e o rosto fala.
+for(const e of ['pointerdown','click','keydown'])addEventListener(e,x=>{if(!x.isTrusted)return;
+ if(!tocou&&e!=='pointerdown'){try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;sint?.speak(u)}catch{}}
+ audio();if(e==='pointerdown')return;
+ const primeiro=!tocou;tocou=true;
+ // Primeiro toque em qualquer lugar: começa a falar, a não ser que o próprio toque já tenha feito o rosto falar.
+ if(primeiro&&!oficial&&!mudo){const v=vez;if($('vozst').textContent===TOQUE)aviso('');setTimeout(()=>{if(v===vez&&!pedido&&!falando&&!mudo)boasVindas()},60)}},true);
+function pedeToque(){if(!tocou&&!mudo)aviso(TOQUE,1)}
+// Ao abrir, tenta falar sozinho; espera um pouco pelo último recado do chat.
+esperaTts.then(()=>setTimeout(()=>{if(tocou||mudo||oficial||pedido)return;if(tts)boasVindas();else pedeToque()},1200));
+$('ligar').onclick=()=>{mudo=false;$('som').textContent='Desligar a voz';$('ligar').hidden=true;boasVindas()};
+function boasVindas(){sacode=.6;dizTrechos(doChat?separa(doChat.t):[{k:'feliz',t:'Oi! Toque em mim para ver meus sentimentos.'}])}
+function repete(){if(!doChat)return;$('voce').textContent=pesquisa?'Pesquisando…':'';sacode=.4;dizTrechos(separa(doChat.t))}
+$('rep').onclick=repete;
+// Aplicativo de computador: botão só onde o app do Claude permite instalar.
+function icone(){
+ const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+ g.fillStyle='#ffd45c';g.beginPath();g.roundRect(8,8,240,240,54);g.fill();g.translate(128,128);g.lineCap='round';g.strokeStyle='#d8502f';g.lineWidth=17;
+ LADO.forEach((l,i)=>{g.save();g.rotate((i*360/N+GRAU[i])*Math.PI/180);g.beginPath();g.moveTo(0,0);g.lineTo(0,-80*l);g.stroke();g.restore()});return c.toDataURL('image/png');
+}
+if(self.claude?.use)Promise.resolve(self.claude.use('desktop')).then(async d=>{
+ if(d?.app)onde=' app';
+ if(d?.app?.dock)d.app.dock.setIcon(icone()).catch(()=>{});
+ if(!d?.install||d.app)return;const b=$('inst');
+ const ver=e=>{b.hidden=!(e==='available'||(e==='installed'&&d.install.open));if(!b.hidden){b.textContent=e==='installed'?'Abrir o aplicativo':'Instalar no meu computador';b.dataset.e=e}};
+ ver(await d.install.state());
+ b.onclick=async()=>{try{const e=await d.install[b.dataset.e==='installed'?'open':'request']();if(e==='installed')ver(e);else if(e==='failed'||e==='unavailable')aviso('Não consegui instalar agora. Tente pelo menu desta página no aplicativo do Claude.',1)}catch{aviso('Não consegui instalar agora. Tente de novo.',1)}};
+}).catch(()=>{});
+if(self.claude?.use)Promise.resolve(self.claude.use('db')).then(db=>{
+ let primeira=true;dbv=db;
+ const fila=[];let rodando=0;
+ const anda=()=>{clearTimeout(rodando);if(!fila.length)return;if(falando||marcas.length&&!mudo&&tts===undefined){rodando=setTimeout(anda,400);return}
+  doChat=fila.shift();repete();if(fila.length)rodando=setTimeout(anda,Math.max(2500,mudo?doChat.t.length*65:0))};
+ db?.doc('chat/agora').onSnapshot(sn=>{
+  const d=sn.exists?sn.data():null,ult=fila.at(-1)||doChat;
+  if(typeof d?.t==='string'&&d.n!==ult?.n){$('rep').hidden=false;const novo={n:d.n,t:d.t};if(primeira)doChat=novo;else{fila.push(novo);anda()}}
+  if(!sn.metadata?.fromCache)primeira=false;
+ },()=>{});
+ // chat/estado = {e:'pesquisando'|'parado', em}: a logo gira enquanto o Claude trabalha (no máximo 15 min sem notícia).
+ let fim=0;db?.doc('chat/estado').onSnapshot(sn=>{
+  const d=sn.exists?sn.data():null,resta=9e5-(Date.now()-Date.parse(d?.em||0));clearTimeout(fim);
+  pesquisa=d?.e==='pesquisando'&&resta>0;if(pesquisa)fim=setTimeout(()=>{pesquisa=false;$('voce').textContent=''},resta);
+  $('voce').textContent=pesquisa?'Pesquisando…':'';
+ },()=>{});
+}).catch(()=>{});
+function humor(k,fala,temp){
+ clearTimeout(volta);if(!temp){atual=k;dita=fala||H[k].f}
+ document.body.style.background=H[k].c;$('fala').textContent=fala||H[k].f;V.alvo={...ZERO,...H[k].p};corAlvo=rgb(H[k].l);document.body.style.color=k==='maravilhado'?'#fff':'';
+ if(temp)volta=setTimeout(function fim(){if(falando)volta=setTimeout(fim,400);else humor(atual,dita)},2200);
+}
+let vezToque=0;$('logo').onclick=()=>{const ks=Object.keys(H),k=ks[++vezToque%ks.length];sacode=1;humor(k);diz(H[k].f)};
+function quadro(t){
+ const m=!calmo.matches,dt=Math.min(50,t-antesT||16),q=m?1-Math.pow(.88,dt/16):1,A=V.alvo;antesT=t;
+ for(const k in A)V[k]+=(A[k]-V[k])*q;
+ corV=corV.map((c,i)=>c+(corAlvo[i]-c)*q);$('petalas').setAttribute('fill',`rgb(${corV.map(Math.round)})`);
+ fase+=dt/1000*V.vel*3;sacode*=.95;
+ // giro da pesquisa: acelera, e quando acaba freia até voltar ao lugar
+ girando+=((pesquisa&&m?1:0)-girando)*.05;rot+=girando*dt*.2;if(!pesquisa){const falta=Math.ceil(rot/360-.001)*360-rot;rot+=falta*.06}
+ abre+=((falando?(m?.25+.75*Math.abs(Math.sin(t/88)*Math.cos(t/213)):.5):0)-abre)*(m?.4:1);
+ const s1=m?Math.sin(t/300):0,tr=m?Math.sin(t/38)*sacode:0,bate=m?Math.pow(Math.abs(Math.sin(t/330)),6):0,cl=m&&t%2600<260?Math.sin(t%2600/260*Math.PI):0;
+ const esc=V.tam*(1+V.pul*bate*.13+abre*.05),x=m?Math.sin(t/22)*V.treme*4:0,y=(m?-Math.abs(Math.sin(t/140))*V.quica*26:0)-Math.abs(tr)*12;
+ const ang=V.inc+tr*7+s1*V.ginga*13+(m?Math.sin(t/520)*V.bamba*38:0)+rot;
+ $('logo').setAttribute('transform',`translate(${x+V.ginga*s1*16} ${y+V.cai*18}) rotate(${ang}) scale(${esc} ${esc*(1-V.pisca*cl*.85)})`);
+ pets.forEach((p,i)=>{
+  let a=i*360/N+GRAU[i]*(1-Math.max(V.cor,V.est));const rad=a*Math.PI/180;
+  let L=LADO[i]*(1+(m?Math.sin(fase+i*2.1)*V.amp+Math.sin(t/260+i*Math.PI/3)*V.onda:0));
+  L=L*(1-V.est)+V.est*(i%2?.5:1.12);
+  const coracao=[.52,.98,1.06,.86,.74,.76,1.06][i>6?N-i:i];L=L*(1-V.cor)+coracao*V.cor;
+  if(i===N/2)L*=1+V.solo*(.45+s1*.1);
+  L*=1+(m?abre*.24*Math.sin(t/70+i*2.4):abre*.05);
+  // tristeza: as pétalas escorregam para baixo e as de cima encolhem
+  a+=V.cai*Math.sin(rad)*34;L*=1-V.cai*.2*(1+Math.cos(rad));
+  const R=160*L,w=17*V.gor,b=w*.5;
+  p.setAttribute('d',`M${-b} 0L${-w} ${-R+w}A${w} ${w} 0 0 1 ${w} ${-R+w}L${b} 0Z`);p.setAttribute('transform',`rotate(${a})`);
+ });
+ const poe=(id,op,tf)=>{$(id).setAttribute('opacity',op<.02?0:Math.min(1,op));$(id).setAttribute('transform',tf)},g=m?t/1800%1:.35;
+ poe('x-la',V.la*Math.min(1,4-g*4),`translate(96 ${40+g*120}) scale(${Math.min(1.5,.5+g*3)})`);
+ poe('x-no',V.no,'');$('n1').setAttribute('transform',`translate(158 ${-128+s1*9}) rotate(${s1*8})`);$('n2').setAttribute('transform',`translate(-190 ${-112-s1*9}) rotate(${-s1*10})`);
+ poe('x-qm',V.qm,`translate(150 ${-128+s1*6}) rotate(${8+s1*6})`);poe('x-zz',V.zz,`translate(${128+s1*4} ${-104-s1*4})`);
+ requestAnimationFrame(quadro);
+}
+humor('feliz');requestAnimationFrame(quadro);
+}</script></body></html>
