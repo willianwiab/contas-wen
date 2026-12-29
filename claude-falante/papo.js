@@ -16,7 +16,7 @@ document.head.append(E('style',{textContent:`
 #papol a{color:#3a1220;font-weight:600}
 #papol .tira{position:absolute;top:0;right:0;width:44px;height:44px;min-height:0;padding:0;border:0;color:#3a1220}
 #papov{margin:auto;text-align:center;max-width:28ch}
-#papol .r.largo{align-self:stretch;max-width:none}#papol .app{height:min(56vh,520px);margin-top:8px}#papol .app iframe{display:block;width:100%;height:100%;border:0;border-radius:14px;background:#fff}#papol .r p{margin:6px 0 0}#papol .abre{margin-top:8px;min-height:48px;background:#fff;color:#3a1220}
+#papol .r.largo{align-self:stretch;max-width:none}#papol .app{height:min(56vh,520px);margin-top:8px}#papol audio{display:block;width:min(100%,420px);min-width:240px;margin-top:8px}#papol .app iframe{display:block;width:100%;height:100%;border:0;border-radius:14px;background:#fff}#papol .r p{margin:6px 0 0}#papol .abre{margin-top:8px;min-height:48px;background:#fff;color:#3a1220}
 #papos{margin:0;font-size:15px}#papos:empty{display:none}
 #papol .sites{display:grid;gap:8px;margin-top:8px}#papol .sites a{display:block;padding:10px 12px;border-radius:14px;background:#fff;text-decoration:none}#papol .sites small{display:block;font-size:13px;font-weight:500;color:#3a1220}
 #papof{display:flex;align-items:flex-end;gap:8px;padding-top:8px}
@@ -44,12 +44,17 @@ const vivos=new Map(),daqui=u=>/^sites\/[\w-]+\/index\.html$/.test(u||''),eLink=
 const conta=(t,como)=>db.doc('chat/embutido').set({t:String(t||''),como,em:new Date().toISOString()}).catch(()=>{});
 function fechado(id){const{r,v}=vivos.get(id),x=E('button',{type:'button',className:'abre',textContent:'Abrir '+String(r.app.t||'site').slice(0,60)+' aqui'});x.onclick=()=>abreVivo(id);v.replaceChildren(x)}
 function desliga(){if(!aberto)return;const a=aberto;aberto=null;try{a.e?.remove?.()}catch{}if(vivos.has(a.id))fechado(a.id)}
+// Onde a moldura não acha a página (o aplicativo instalado), lê o arquivo e põe o texto dele na moldura.
+async function porDentro(q,u,nome){
+ try{const url=new URL(u,document.baseURI).href,x=await fetch(url);if(!x.ok)throw x.status;const h=await x.text();q.srcdoc=h.replace(/<head[^>]*>/i,m=>m+'<base href="'+url.replace(/[&"]/g,c=>c==='&'?'&amp;':'&quot;')+'">')}
+ catch(e){q.replaceWith(E('p',{textContent:'Não consegui abrir '+nome+' aqui.'}));conta(nome,'não abriu: '+String(e?.message||e).slice(0,100))}
+}
 async function abreVivo(id){
  desliga();const{r,v}=vivos.get(id),eu=aberto={id},nome=String(r.app.t||'Site'),c=E('div',{className:'app',title:nome});
  v.replaceChildren(c);
  if(daqui(r.app.u)){
   const q=E('iframe',{src:r.app.u,title:nome,allow:'autoplay; fullscreen; gamepad'});eu.e=q;
-  q.onload=()=>{let t='';try{t=q.contentDocument.title}catch{}conta(nome,t?'abriu: '+t:'não abriu')};c.append(q);
+  q.onload=()=>{let t='';try{t=q.contentDocument.title}catch{}if(!t||/^not found$/i.test(t)){let u='';try{u=q.contentWindow.location.href}catch{}eu.volta=true;return porDentro(q,/^http/.test(u)?u:r.app.u,nome)}conta(nome,(eu.volta?'abriu por dentro: ':'abriu: ')+t)};c.append(q);
  }else{
   // Os outros artefatos dependem do Claude deixar: se não deixar, diz isso em vez de ficar só um link solto.
   const nao=p=>{if(aberto!==eu)return;conta(nome,p);aberto=null;v.replaceChildren(E('p',{textContent:'Este não abre aqui dentro.'}),E('div',{className:'sites'},E('a',{href:r.app.u,target:'_blank',rel:'noopener noreferrer',textContent:'Abrir '+nome})))};
@@ -69,6 +74,8 @@ function balao(r){
  b.append(comLinks(r.de==='voce'?String(r.t||''):limpo(String(r.t||''))));
  const sites=(Array.isArray(r.sites)?r.sites:[]).flatMap(x=>{try{const u=new URL(x.u);return u.protocol==='https:'?[E('a',{href:u.href,target:'_blank',rel:'noopener noreferrer'},String(x.t||u.hostname).slice(0,120),E('small',{textContent:u.hostname.replace(/^www\./,'')}))]:[]}catch{return[]}});
  if(sites.length)b.append(E('div',{className:'sites'},...sites));
+ // música guardada no próprio artefato: toca direto no recado
+ if(/^sites\/[\w-]+\/[\w-]+\.mp3$/.test(r.som||''))b.append(E('audio',{src:r.som,controls:true,loop:true,preload:'metadata',onplaying:()=>conta(r.som,'tocou'),onerror:()=>conta(r.som,'não tocou')}));
  if(eLink(r.app?.u)){b.classList.add('largo');const v=E('div');b.append(v);vivos.set(r.id,{r,v});fechado(r.id)}
  if(r.de==='voce'){const x=E('button',{type:'button',className:'tira',textContent:'✕'});x.setAttribute('aria-label','Apagar este recado');
   x.onclick=async()=>{x.disabled=true;try{await itens.doc(r.id).delete()}catch{x.disabled=false;status.textContent='Não consegui apagar. Tente de novo.'}};b.append(x)}

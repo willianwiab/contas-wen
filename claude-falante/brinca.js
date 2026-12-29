@@ -114,9 +114,9 @@ export function abre(p){
   const o=p.olhos();if(o!==M.olho){M.olho=o;mini.querySelector('image').setAttribute('href',o)}
  }
  const bot=(t,f)=>{const b=E('button',{type:'button',textContent:t});b.onclick=()=>f(b);return b},cx=E('dialog',{id:'jogos'}),vai=f=>()=>{cx.close();f()};
- cx.setAttribute('aria-labelledby','jogt');const bm=bot('Mini Claude',()=>{liga(!mini);marca()}),marca=()=>{bm.setAttribute('aria-pressed',!!mini);bm.textContent=mini?'Mini Claude: ligado':'Mini Claude: desligado'};
+ cx.setAttribute('aria-labelledby','jogt');const b3=bot('3D',async()=>{await p.tres.liga(!p.tres.ligado());marca()}),bm=bot('Mini Claude',()=>{liga(!mini);marca()}),marca=()=>{const s=p.tres.ligado();b3.setAttribute('aria-pressed',s);b3.textContent=s?'3D: ligado':'3D: desligado';bm.setAttribute('aria-pressed',!!mini);bm.textContent=mini?'Mini Claude: ligado':'Mini Claude: desligado'};
  cx.append(E('div',{className:'topo'},E('h2',{id:'jogt',textContent:'Brincar'}),Object.assign(bot('Pronto',()=>cx.close()),{className:'fecha'})),
-  E('div',{className:'lista'},bot('Pega-pega',vai(pega)),bot('Dançar',vai(danca)),bm),E('h3',{textContent:'Cantar'}),E('div',{className:'lista'},...Object.entries(MUSICAS).map(([k,m])=>bot(m.n,vai(()=>canta(k))))));
+  E('div',{className:'lista'},bot('Pega-pega',vai(pega)),bot('Dançar',vai(danca)),bm,b3),E('h3',{textContent:'Cantar'}),E('div',{className:'lista'},...Object.entries(MUSICAS).map(([k,m])=>bot(m.n,vai(()=>canta(k))))));
  cx.onclick=e=>{if(e.target===cx)cx.close()};document.body.append(cx);
  $('brincar').hidden=false;$('brincar').onclick=()=>{marca();cx.showModal()};
  addEventListener('keydown',e=>{if(e.key==='Escape'&&atual)para()});
