@@ -30,9 +30,27 @@ button svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke
 .pe{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 #slot{position:absolute;z-index:2;top:14px;right:14px;width:48px;height:48px}
 [hidden]{display:none!important}
+/* cenário: dia, tarde, noite ou chuva, conforme o sentimento */
+#cena{--m1:#c3e69a;--m2:#a9db84;--m3:#93cf72;--copa:#4f9e58;--astro:#fff3b0;--nuvem:#fff;position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#cena[data-c=tarde]{--m1:#f6b7a0;--m2:#f3a58f;--m3:#ef9784;--copa:#b5566a;--astro:#fff0c2}
+#cena[data-c=noite]{--m1:#2f3f7d;--m2:#27346b;--m3:#1f2a59;--copa:#16204a;--astro:#fdf3c7;--nuvem:#6b6fb0}
+#cena[data-c=chuva]{--m1:#a5cdbb;--m2:#94c1ae;--m3:#86b5a2;--copa:#4d8579;--nuvem:#e6eef7}
+#cena *{transition:fill .6s,background .6s,opacity .6s}
+#cena>svg{position:absolute}
+#morros{left:0;bottom:0;width:100%;height:56%}
+#astro{position:absolute;right:9%;top:7%;width:clamp(58px,10vw,130px);aspect-ratio:1;border-radius:50%;background:var(--astro)}
+[data-c=tarde] #astro{top:34%}[data-c=chuva] #astro{opacity:0}
+.nuvem{width:clamp(84px,15vw,210px);fill:var(--nuvem);opacity:.85;animation:passeia 38s ease-in-out infinite alternate}
+@keyframes passeia{to{transform:translateX(7vw)}}
+.arvore{width:clamp(46px,8vw,112px);transform:translateY(-100%)}.arvore path,.casa .teto{fill:var(--copa)}
+.casa{width:clamp(62px,10vw,140px);transform:translateY(-100%)}.casa .luz{fill:#8fd3ee}[data-c=noite] .luz,[data-c=tarde] .luz{fill:#ffd95e}[data-c=noite] .parede{fill:#8b8fc4}
+#estrelas,#chuva{inset:0;width:100%;height:100%;opacity:0}[data-c=noite] #estrelas,[data-c=chuva] #chuva{opacity:1}
+#estrelas circle{animation:brilha 2.6s ease-in-out infinite alternate}@keyframes brilha{from{opacity:.25}}
+#chuva line{animation:cai .9s linear infinite}@keyframes cai{from{transform:translateY(-110vh)}to{transform:translateY(110vh)}}
 @media(max-width:420px){button{padding:10px 16px;font-size:16px}}
-@media(prefers-reduced-motion:reduce){body,button{transition:none}#fala span{animation:none}}
-</style></head><body><main>
+@media(prefers-reduced-motion:reduce){body,button{transition:none}#fala span,#cena *{animation:none}}
+</style></head><body><div id="cena" data-c="dia" aria-hidden="true"><svg id="estrelas"></svg><div id="astro"></div><svg class="nuvem" style="left:5%;top:9%" viewBox="0 0 200 80"><path d="M40 78a30 30 0 0 1-2-60 48 48 0 0 1 84-4 36 36 0 0 1 44 28 19 19 0 0 1-4 36Z"/></svg><svg class="nuvem" style="right:16%;top:20%;animation-delay:-14s" viewBox="0 0 200 80"><path d="M40 78a30 30 0 0 1-2-60 48 48 0 0 1 84-4 36 36 0 0 1 44 28 19 19 0 0 1-4 36Z"/></svg><svg id="morros" viewBox="0 0 1000 500" preserveAspectRatio="none"><path fill="var(--m1)" d="M0 90C140 10 260 20 420 90S760 150 1000 40V500H0Z"/><path fill="var(--m2)" d="M0 190C180 130 330 210 520 190S840 110 1000 170V500H0Z"/><path fill="var(--m3)" d="M0 350C220 290 420 370 620 340S880 300 1000 330V500H0Z"/></svg><svg class="arvore" style="left:3%;top:52%" viewBox="0 0 80 110"><rect x="35" y="66" width="10" height="44" rx="4" fill="#8a5a44"/><path d="M40 0C62 0 72 18 68 34C84 48 74 78 40 78S-4 48 12 34C8 18 18 0 40 0Z"/></svg><svg class="arvore" style="left:12%;top:49%;scale:.75;transform-origin:50% 0" viewBox="0 0 80 110"><rect x="35" y="66" width="10" height="44" rx="4" fill="#8a5a44"/><path d="M40 0C62 0 72 18 68 34C84 48 74 78 40 78S-4 48 12 34C8 18 18 0 40 0Z"/></svg><svg class="arvore" style="right:3%;top:52%" viewBox="0 0 80 110"><rect x="35" y="66" width="10" height="44" rx="4" fill="#8a5a44"/><path d="M40 0C62 0 72 18 68 34C84 48 74 78 40 78S-4 48 12 34C8 18 18 0 40 0Z"/></svg><svg class="casa" style="right:12%;top:55.500%" viewBox="0 0 120 100"><rect class="parede" x="16" y="42" width="88" height="58" rx="4" fill="#fff6e6"/><path class="teto" d="M4 46L60 4l56 42Z"/><rect class="luz" x="28" y="56" width="22" height="20" rx="3"/><path d="M66 100V66a12 12 0 0 1 24 0v34Z" fill="#8a5a44"/></svg><svg id="chuva"></svg></div>
+<main>
 <h1 class="so-leitor">Claude falante</h1>
 <div id="slot" hidden></div>
 <svg id="palco" viewBox="-230 -215 460 430" role="img" aria-label="Logo: uma estrela de pétalas que gira ao pesquisar e muda de cor, forma e movimento com o sentimento">
@@ -40,8 +58,8 @@ button svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke
 <g id="logo"><circle r="190" fill="transparent"/><g id="petalas"></g></g>
 <g pointer-events="none">
 <path id="x-la" fill="#fff" d="M0-15C9-2 11 3 11 8A11 11 0 0 1-11 8C-11 3-9-2 0-15Z"/>
-<g font-family="Fredoka,sans-serif" font-weight="600" id="marca" fill="#3a1220">
-<g id="x-no" fill="none" stroke="#3a1220" stroke-width="6" stroke-linejoin="round"><g id="n1"><path d="M8 0V-38L34-45V-8"/><ellipse rx="8" ry="6" fill="#3a1220"/><ellipse cx="26" cy="-8" rx="8" ry="6" fill="#3a1220"/></g><g id="n2"><path d="M8 0V-38Q12-26 24-22"/><ellipse rx="8" ry="6" fill="#3a1220"/></g></g>
+<g font-family="Fredoka,sans-serif" font-weight="600" id="marca" fill="var(--tinta)">
+<g id="x-no" fill="none" stroke="var(--tinta)" stroke-width="6" stroke-linejoin="round"><g id="n1"><path d="M8 0V-38L34-45V-8"/><ellipse rx="8" ry="6" fill="var(--tinta)"/><ellipse cx="26" cy="-8" rx="8" ry="6" fill="var(--tinta)"/></g><g id="n2"><path d="M8 0V-38Q12-26 24-22"/><ellipse rx="8" ry="6" fill="var(--tinta)"/></g></g>
 <text id="x-qm" font-size="78">?</text><g id="x-zz"><text font-size="34">z</text><text font-size="46" x="20" y="-26">z</text><text font-size="60" x="44" y="-58">z</text></g></g></g></svg>
 <div class="texto"><p id="voce"></p>
 <p id="fala" aria-live="polite">Oi! Toque em mim para ver meus sentimentos.</p>
@@ -60,11 +78,11 @@ pensando:{c:'#bccaff',l:'#4a4fc4',f:'Peraí, estou juntando as ideias…',p:{ond
 surpreso:{c:'#ffb0cb',l:'#d3265b',f:'Uau! Por essa eu não esperava!',p:{tam:1.14,gor:.72,amp:.1,vel:2.6}},
 rindo:{c:'#ffe066',l:'#e2562b',f:'Hahaha! Para, que eu não aguento!',p:{quica:1,amp:.1,vel:3}},
 bravo:{c:'#ffab8c',l:'#a81220',f:'Grrr! Deu medo? Nem um pouquinho?',p:{gor:.6,treme:.7,est:.35,amp:.09,vel:4}},
-sono:{c:'#aab5ea',l:'#59508f',f:'Só cinco minutinhos… zzz',p:{tam:.86,cai:.35,amp:.06,vel:.35,inc:9,zz:1}},
+sono:{c:'#3b3f86',l:'#b9b4f2',f:'Só cinco minutinhos… zzz',p:{tam:.86,cai:.35,amp:.06,vel:.35,inc:9,zz:1}},
 apaixonado:{c:'#ffc0d0',l:'#dc1f4c',f:'Ai, ai… que coisa mais linda!',p:{cor:1,pul:1,amp:.01,gor:1.15}},
 maravilhado:{c:'#5a3fb0',l:'#ffd23f',f:'Uaaau! Isso é incrível!',p:{est:1,tam:1.08,pul:.4,amp:.03,vel:1.5}},
 triste:{c:'#a3c9f1',l:'#2f5f9e',f:'Poxa… fiquei tristinho.',p:{cai:1,tam:.88,amp:.02,vel:.4,la:1}},
-medo:{c:'#cbbef6',l:'#6a3fa8',f:'Q-q-quem está aí?',p:{tam:.66,treme:1.6,amp:.05,vel:3}},
+medo:{c:'#43307a',l:'#cfa8ff',f:'Q-q-quem está aí?',p:{tam:.66,treme:1.6,amp:.05,vel:3}},
 vergonha:{c:'#ffd3c4',l:'#e23f5d',f:'Ai, para! Assim eu fico vermelho!',p:{tam:.72,inc:-16,cai:.3,amp:.03,vel:.7}},
 piscadinha:{c:'#92e2ec',l:'#cf4a2c',f:'Fica só entre nós, hein?',p:{pisca:1,inc:10,amp:.05}},
 careta:{c:'#ffdc55',l:'#d92f6c',f:'Bleeeh! Peguei você!',p:{solo:1,inc:-8,amp:.06,vel:2}},
@@ -73,10 +91,13 @@ descolado:{c:'#78c8ff',l:'#14264a',f:'Relaxa. Está tudo sob controle.',p:{ginga
 cantando:{c:'#ffc27d',l:'#b83280',f:'Lá, lá, lá, laaaá!',p:{onda:.28,ginga:.6,amp:.05,vel:1.6,no:1}},
 enjoado:{c:'#eaf2c2',l:'#6f8a24',f:'Urgh… acho que comi um byte estragado.',p:{cai:.5,bamba:.35,amp:.05,vel:.6}},
 confuso:{c:'#f7c1e8',l:'#8c3a9c',f:'Hã? Agora eu não entendi nada!',p:{inc:22,amp:.16,vel:.9,qm:1}}};
+const CENA={sono:'noite',medo:'noite',maravilhado:'noite',triste:'chuva',apaixonado:'tarde',cantando:'tarde',vergonha:'tarde',bravo:'tarde'};
 const ZERO={tam:1,gor:1,amp:.05,vel:1,pul:0,quica:0,treme:0,inc:0,cai:0,solo:0,onda:0,cor:0,est:0,pisca:0,bamba:0,ginga:0,la:0,no:0,qm:0,zz:0};
 const V={...ZERO,...H.feliz.p};const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));let corAlvo=rgb(H.feliz.l),corV=corAlvo.slice(),atual='feliz',volta=0,sacode=0,pesquisa=false,girando=0,rot=0,fase=0,antesT=0;
 const N=12,LADO=[1,.93,1.04,.96,1.02,.92,1,.97,1.05,.94,1.01,.95],GRAU=[0,2,-2,1,-1,2,0,-2,1,-1,2,-1];
-$('petalas').innerHTML=LADO.map(()=>'<path/>').join('');const pets=[...$('petalas').children],ondas=[...$('ondas').children];
+$('petalas').innerHTML=LADO.map(()=>'<path/>').join('');$('estrelas').innerHTML=Array.from({length:34},(_,i)=>`<circle cx="${i*37.7%100}%" cy="${i*i*7.3%46}%" r="${1.4+i%3*.8}" fill="#fff" style="animation-delay:-${i%7*.6}s"/>`).join('');
+$('chuva').innerHTML=Array.from({length:26},(_,i)=>`<line x1="${i*39.3%100}%" x2="${i*39.3%100}%" y1="${i*17%40}%" y2="${i*17%40+4}%" stroke="#fff" stroke-width="3" stroke-linecap="round" style="animation-delay:-${i*.37%1}s"/>`).join('');
+const pets=[...$('petalas').children],ondas=[...$('ondas').children];
 
 // Voz: a do Claude; sem ela, a voz própria (voz/fala.js, gravada por uma pessoa). Nunca a voz do aparelho nem de robô, a pedido.
 const sint=self.speechSynthesis;let tts,oficial=false,somLigado=false,dbv=null,ultV='',ac=null;
@@ -229,7 +250,7 @@ let escrito='';function escreve(t){
 }
 function humor(k,fala,temp){
  clearTimeout(volta);if(!temp){atual=k;dita=fala||H[k].f}
- document.body.style.setProperty('--fundo',H[k].c);escreve(fala||H[k].f);V.alvo={...ZERO,...H[k].p};corAlvo=rgb(H[k].l);document.body.style.setProperty('--tinta',k==='maravilhado'?'#fff':'#3a1220');
+ document.body.style.setProperty('--fundo',H[k].c);escreve(fala||H[k].f);V.alvo={...ZERO,...H[k].p};corAlvo=rgb(H[k].l);const cena=CENA[k]||'dia';$('cena').dataset.c=cena;document.body.style.setProperty('--tinta',cena==='noite'?'#fff':'#3a1220');
  if(temp)volta=setTimeout(function fim(){if(falando)volta=setTimeout(fim,400);else humor(atual,dita)},2200);
 }
 let vezToque=0;$('logo').onclick=()=>{const ks=Object.keys(H),k=ks[++vezToque%ks.length];sacode=1;humor(k);diz(H[k].f)};
