@@ -1,0 +1,20 @@
+rules_version = '2';
+// Perfis do NikleX: cada jogador só lê e escreve os próprios perfis.
+// Caminho: data/users/<id do jogador>/<id do perfil>
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /data/users/{uid}/{perfil} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && perfil.matches('^[a-z0-9]{4,20}$')
+        && request.resource.data.keys().hasOnly(['n', 'at', 'd'])
+        && request.resource.data.n is string && request.resource.data.n.size() <= 12
+        && request.resource.data.at is number
+        && request.resource.data.d is map;
+    }
+    // Todo o resto fica fechado.
+    match /{tudo=**} {
+      allow read, write: if false;
+    }
+  }
+}
