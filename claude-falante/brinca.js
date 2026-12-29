@@ -102,7 +102,7 @@ export function abre(p){
   try{sim?localStorage.setItem('mini','1'):localStorage.removeItem('mini')}catch{}
   if(!sim){mini?.remove();mini=null;return}if(mini)return;
   mini=E('button',{id:'mini',type:'button',title:'Mini Claude'});mini.setAttribute('aria-label','Mini Claude');
-  mini.innerHTML='<svg viewBox="-200 -200 400 400"><g>'+Array.from({length:12},(_,i)=>`<rect x="-17" y="${-168-(i%3)*8}" width="34" height="${168+(i%3)*8}" rx="17" fill="#e8683f" transform="rotate(${i*30})"/>`).join('')+'<circle r="92" fill="#e8683f"/></g><image x="-80" y="-86" width="160" height="96"/><path d="M-26 30Q0 62 26 30Z" fill="#5c0f1c"/></svg>';
+  mini.innerHTML='<svg viewBox="-200 -200 400 400"><g>'+Array.from({length:12},(_,i)=>`<rect x="-17" y="${-168-(i%3)*8}" width="34" height="${168+(i%3)*8}" rx="17" fill="currentColor" transform="rotate(${i*30})"/>`).join('')+'<circle r="92" fill="currentColor"/></g><image x="-80" y="-86" width="160" height="96"/><path d="M-26 30Q0 62 26 30Z" fill="#5c0f1c"/></svg>';
   mini.onclick=()=>{M.salto=performance.now();bip(880,1175,1568)};document.body.append(mini);M.x=-80;M.y=innerHeight*.6;
  }
  function mexeMini(t,dt){
@@ -111,7 +111,7 @@ export function abre(p){
   const vx=ax-M.x;M.x+=vx*k;M.y+=(ay-M.y)*k;const anda=Math.min(1,Math.abs(vx)/40),u=Math.min(1,(t-M.salto)/700),dan=atual?.pu!=null;
   const y=M.y-Math.abs(Math.sin(t/110))*10*anda-Math.sin(u*Math.PI)*70-(dan?(1-atual.pu)*30:0),g=(M.salto?u*360:0)+Math.sin(t/(dan?160:420))*(dan?18:6);
   mini.style.transform=`translate(${M.x}px,${y}px) rotate(${g}deg) scale(${tam/50})`;
-  const o=p.olhos();if(o!==M.olho){M.olho=o;mini.querySelector('image').setAttribute('href',o)}
+  mini.style.color=`rgb(${p.cor().map(Math.round)})`;const o=p.olhos();if(o!==M.olho){M.olho=o;mini.querySelector('image').setAttribute('href',o)}
  }
  const bot=(t,f)=>{const b=E('button',{type:'button',textContent:t});b.onclick=()=>f(b);return b},cx=E('dialog',{id:'jogos'}),vai=f=>()=>{cx.close();f()};
  cx.setAttribute('aria-labelledby','jogt');const b3=bot('3D',async()=>{await p.tres.liga(!p.tres.ligado());marca()}),bm=bot('Mini Claude',()=>{liga(!mini);marca()}),marca=()=>{const s=p.tres.ligado();b3.setAttribute('aria-pressed',s);b3.textContent=s?'3D: ligado':'3D: desligado';bm.setAttribute('aria-pressed',!!mini);bm.textContent=mini?'Mini Claude: ligado':'Mini Claude: desligado'};
