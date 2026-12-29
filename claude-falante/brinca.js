@@ -1,0 +1,126 @@
+// Brincadeiras do El Claude: pega-pega com o mouse, cantar, dançar e o irmãozinho Mini Claude.
+// O index.html chama quadro(t,dt) a cada quadro e usa extra (movimento), mao (gesto) e correndo (pega-pega).
+const E=(t,p={},...f)=>{const e=Object.assign(document.createElement(t),p);e.append(...f);return e};
+const CSS=`#jogos{width:min(100%,640px);max-width:none;max-height:80vh;margin:auto auto 0;padding:0 16px 20px;border:0;border-radius:26px 26px 0 0;background:#fff;color:#3a1220;overflow-y:auto}
+#jogos::backdrop{background:rgba(58,18,32,.35)}#jogos h3{margin:14px 0 8px;font-size:17px}#jogos .fecha{border:0;background:#3a1220;color:#fff;min-height:44px}
+#jogos .lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+#jogos .lista button{justify-content:center;min-height:60px;border:3px solid transparent;border-radius:18px;background:#fff1c4;color:#3a1220}#jogos .lista button[aria-pressed=true]{border-color:#d8502f;background:#ffd45c}
+#placar{position:fixed;z-index:5;left:50%;bottom:12px;translate:-50% 0;padding:10px 20px;border-radius:99px;background:#3a1220;color:#fff;font-size:clamp(14px,3.8vw,18px);font-weight:600;white-space:nowrap;pointer-events:none}
+body.pega #palco{z-index:4;pointer-events:none}body.pega #maos{display:none}
+#mini{position:fixed;z-index:2;left:0;top:0;width:100px;height:100px;margin:-50px 0 0 -50px;padding:0;border:0;min-height:0;background:none;cursor:pointer;touch-action:manipulation}#mini svg{width:100%;height:100%;overflow:visible;display:block}`;
+// [semitom acima do dó, tempos]; baixo: nota do acompanhamento a cada 2 tempos
+const frase=s=>s.split(' ').map(x=>{const[n,d]=x.split(':');return[{C:0,D:2,E:4,F:5,G:7,A:9,g:-5}[n],+d||1]});
+const br1='C C G G A A G:2 F F E E D D C:2',jb1='E E E:2 E E E:2 E G C:1.5 D:.5 E:4 F F F:1.5 F:.5 F E E:1 E:1',od1='E E F G G F E D C C D E';
+const MUSICAS={
+ brilha:{n:'Brilha, brilha, estrelinha',bpm:112,m:frase(br1+' G G F F E E D:2 G G F F E E D:2 '+br1),b:[0,0,5,0,5,0,7,0, 0,5,0,7,0,5,0,7, 0,0,5,0,5,0,7,0]},
+ sinos:{n:'Bate o sino (Natal)',bpm:176,m:frase(jb1+' E D D E D:2 G:2 '+jb1+' G G F D C:4'),b:[0,0,0,0,0,0,0,0,5,5,0,0,2,2,7,7, 0,0,0,0,0,0,0,0,5,5,0,0,7,7,0,0]},
+ alegria:{n:'Hino à Alegria',bpm:132,m:frase(od1+' E:1.5 D:.5 D:2 '+od1+' D:1.5 C:.5 C:2'),b:[0,0,7,7,0,0,0,7, 0,0,7,7,0,0,7,0]}};
+export function abre(p){
+ const{$,AND,praPalco}=p;document.head.append(E('style',{textContent:CSS}));
+ const eu={extra:'',mao:null,correndo:false,ativo:false};let atual=null;
+ // tudo que toca passa por um único volume, para parar de uma vez
+ function banda(){
+  const a=p.audio();if(!a||p.mudo())return null;const sai=a.createGain(),nos=[];sai.connect(a.destination);
+  const toca=(n,t,d)=>{n.start(t);n.stop(t+d);nos.push(n)};
+  return{a,sai,t0:a.currentTime+.12,toca,
+   nota(f,t,d,v=.12,tipo='triangle'){const o=a.createOscillator(),g=a.createGain();o.type=tipo;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.setValueAtTime(v,t+Math.max(.02,d*.6));g.gain.linearRampToValueAtTime(0,t+d);o.connect(g).connect(sai);toca(o,t,d+.02)},
+   bumbo(t){const o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.4,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(sai);toca(o,t,.2)},
+   prato(t,v=.06){const n=a.sampleRate*.05|0,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='highpass';f.frequency.value=6000;g.gain.value=v;s.connect(f).connect(g).connect(sai);toca(s,t,.06)},
+   para(){nos.forEach(n=>{try{n.stop()}catch{}});sai.disconnect()}};
+ }
+ const bip=(...fs)=>{const b=banda();if(!b)return;fs.forEach((f,i)=>b.nota(f,b.t0-.1+i*.08,.1,.14,'square'));setTimeout(()=>b.para(),900)};
+ function para(){const x=atual;if(!x)return;atual=null;clearTimeout(x.tm);x.fim?.();eu.extra='';eu.mao=null;eu.ativo=eu.correndo=false;document.body.classList.remove('pega');$('placar')?.remove()}
+ function comeca(x){para();p.cala();atual=x;eu.ativo=true;return x}
+ // Cantar: voz/la.wav é um "lá" dito pela própria voz; cada nota é esse "lá" afinado, com o meio repetido para durar.
+ const LA={laco:[0.07029478458049887,0.15356009070294785],f0:132.11};let la=null;
+ async function canta(nome){
+  const M=MUSICAS[nome]||MUSICAS.brilha;if(p.mudo())return p.humor('cantando','Ligue a voz para me ouvir cantar!');
+  const eu1=comeca({});p.humor('cantando','Afinando a voz…');
+  try{la=la||await fetch('voz/la.wav').then(r=>r.ok?r.arrayBuffer():null).then(x=>x&&p.audio().decodeAudioData(x))}catch{}
+  if(atual!==eu1)return;const b=banda();if(!b)return para();
+  await Promise.race([b.a.resume(),new Promise(k=>setTimeout(k,700))]);if(atual!==eu1)return b.para();
+  b.t0=b.a.currentTime+.15;
+  const seg=60/M.bpm,an=b.a.createAnalyser(),voz=b.a.createGain();an.fftSize=1024;voz.gain.value=.75;voz.connect(b.sai);voz.connect(an);
+  const buf=la;
+  // tom perto da voz falada, para não ficar fina demais
+  let tom=130.8;if(la){while(tom*1.35<LA.f0*.9)tom*=1.0595;while(tom*1.35>LA.f0*1.25)tom/=1.0595}else tom=261.6;
+  let t=b.t0;for(const[n,d]of M.m){const f=tom*2**(n/12),dur=d*seg*.94;
+   if(buf){const s=b.a.createBufferSource(),g=b.a.createGain();s.buffer=buf;s.loop=true;[s.loopStart,s.loopEnd]=LA.laco;s.playbackRate.value=f/LA.f0;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.02);g.gain.setValueAtTime(1,t+Math.max(.04,dur-.07));g.gain.linearRampToValueAtTime(0,t+dur);s.connect(g).connect(voz);s.start(t);s.stop(t+dur+.02);b.toca({start(){},stop:()=>s.stop()},t,dur)}
+   else{b.nota(f,t,dur,.2,'triangle')}
+   t+=d*seg}
+  let c=tom;while(c>110)c/=2;M.b.forEach((n,i)=>{const q=b.t0+i*2*seg;if(q<t-.01){b.nota(c*2**(n/12)*2,q,seg*1.7,.13);b.nota(c*2**((n+(n===2?3:4))/12)*4,q+seg,seg*.7,.05);b.prato(q+seg,.04)}});
+  const som=p.som(()=>{b.para();if(atual===eu1)para()});eu1.fim=()=>{b.para();som.solta()};som.voz(an);
+  p.humor('cantando','♪ '+M.n+' ♪ Lá, lá, lá, lá!');
+  eu1.tm=setTimeout(()=>{if(atual===eu1){para();p.humor('rindo','Obrigado, obrigado! Gostou?')}},(t-b.t0)*1000+300);
+ }
+ // Dançar: sem falar, só música. Quatro passos: ladinho, pulo, giro e rebolado.
+ function danca(){
+  const x=comeca({}),b=banda(),T=.5,N=48;p.humor('descolado','Olha a minha dança!');
+  if(b){for(let i=0;i<N;i++){const t=b.t0+i*T,r=[0,0,5,7][(i>>3)%4],f=110*2**(r/12);b.bumbo(t);b.prato(t+T/2);if(i%2)b.prato(t,.1);b.nota(f,t+T/2,.2,.14,'sawtooth');
+   [0,4,7,12].forEach((n,k)=>{if((i*4+k)%3)b.nota(f*4*2**(n/12),t+k*T/4,.1,.045,'square')})}
+   const som=p.som(()=>{b.para();if(atual===x)para()});x.fim=()=>{b.para();som.solta()}}
+  const ini=performance.now()+120;
+  x.quadro=t=>{const q=Math.max(0,(t-ini)/1000/T),passo=Math.floor(q/4)%4,s=Math.sin(q*Math.PI),pu=Math.abs(s);let dx=0,dy=0,g=0,sx=1,sy=1;
+   if(passo===0){dx=Math.sin(q*Math.PI/2)*70;dy=-pu*22;g=s*9}
+   if(passo===1){dy=-pu*75;sy=1+(pu-.4)*.16;sx=1-(pu-.4)*.12}
+   if(passo===2){sx=Math.cos(q*Math.PI);dy=-pu*18;if(Math.abs(sx)<.06)sx=.06}
+   if(passo===3){g=s*16;dx=s*26;sy=1-pu*.08}
+   eu.extra=` translate(${dx} ${dy}) rotate(${g}) scale(${sx} ${sy})`;x.pu=pu;
+   eu.mao=(i,sd,_,c,mx,my)=>passo===0?[sd*mx+dx,my-90-sd*s*90,sd*s*25,0]:passo===1?[sd*150*c,-90*c+dy,s*20,0]:passo===2?[sd*mx*(.5+.5*Math.abs(sx)),my-60,sd*20,0]:[sd*mx+dx,-30-sd*s*70,s*24,1];
+   if(q>N){para();p.humor('rindo','Ufa! Cansei!')}};
+ }
+ // Pega-pega: ele foge do mouse; quem é pego vira o pegador. Encostar já vale.
+ const mouse={x:innerWidth/2,y:innerHeight*.9,vivo:false};
+ for(const n of['pointermove','pointerdown'])addEventListener(n,e=>{mouse.x=e.clientX;mouse.y=e.clientY;mouse.vivo=true},{passive:true});
+ function pega(){
+  const x=comeca({}),R=52,pl=E('div',{id:'placar'});document.body.append(pl);pl.setAttribute('role','status');document.body.classList.add('pega');eu.correndo=true;
+  const c=new DOMPoint(AND.x,AND.y).matrixTransform($('palco').getScreenCTM());let gx=c.x,gy=c.y,vx=0,vy=0,foge=true,livre=performance.now()+2000,pulo=0,ate=performance.now()+45000,voce=0,ele=0,visto='',rumo=0,troca=0;mouse.vivo=false;
+  p.humor('careta','Você não me pega!');
+  x.quadro=(t,dt)=>{const s=dt/1000,W=innerWidth,A=innerHeight,dx=gx-mouse.x,dy=gy-mouse.y,d=Math.hypot(dx,dy)||1;let ax=0,ay=0,max=430;
+   if(foge){
+    if(t>troca){troca=t+900+Math.random()*900;rumo=Math.random()*6.28}
+    ax=Math.cos(rumo)*500;ay=Math.sin(rumo)*500;
+    if(mouse.vivo&&d<260){ax+=dx/d*2600;ay+=dy/d*2600}
+    // de canto em canto: as paredes empurram para o meio
+    const b=130;if(gx<b)ax+=(b-gx)*30;if(gx>W-b)ax-=(gx-W+b)*30;if(gy<b)ay+=(b-gy)*30;if(gy>A-b)ay-=(gy-A+b)*30;
+    if(mouse.vivo&&d<130&&t>pulo){pulo=t+1700;const lado=Math.random()<.5?1:-1,px=W/2-gx,py=A/2-gy,h=Math.hypot(px,py)||1;vx=(dx/d*.5-dy/d*lado+px/h)*620;vy=(dy/d*.5+dx/d*lado+py/h)*620}
+    if(t<pulo-1350)max=1100;
+   }else if(t>livre-600){ax=-dx/d*2200;ay=-dy/d*2200;max=330+ele*25}
+   vx+=ax*s;vy+=ay*s;const v=Math.hypot(vx,vy);if(v>max){vx*=max/v;vy*=max/v}
+   gx=Math.max(R,Math.min(W-R,gx+vx*s));gy=Math.max(R,Math.min(A-R,gy+vy*s));
+   if(mouse.vivo&&t>livre&&d<R){livre=t+1800;if(foge){voce++;bip(660,440);p.humor('surpreso','Você me pegou! Agora eu pego você. Corre!')}else{ele++;bip(440,660,880);p.humor('rindo','Te peguei! Agora me pega!')}foge=!foge;vx=vy=0}
+   const u=$('palco').getScreenCTM().a||1,e=R/(200*u*p.cab()),q=praPalco(gx,gy);AND.x=AND.ax=q[0];AND.y=AND.ay=q[1];
+   $('andante').setAttribute('transform',`translate(${q[0]} ${q[1]}) rotate(${Math.max(-18,Math.min(18,vx*.03))}) scale(${e})`);
+   const txt=`Você ${voce} × ${ele} El Claude · ${foge?'pegue ele!':'fuja!'} · ${Math.max(0,Math.ceil((ate-t)/1000))} s`;if(txt!==visto)pl.textContent=visto=txt;
+   if(t>ate){para();AND.x=AND.ax=AND.y=AND.ay=0;AND.prox=t+3000;p.humor(voce>ele?'surpreso':voce<ele?'rindo':'piscadinha',voce>ele?`Você ganhou de ${voce} a ${ele}!`:voce<ele?`Ganhei de ${ele} a ${voce}! Quer revanche?`:`Empate: ${voce} a ${ele}!`)}};
+  x.fim=()=>{AND.x=AND.ax=AND.y=AND.ay=0;AND.prox=performance.now()+3000};
+ }
+ // Mini Claude: só aparece quando a pessoa liga; anda atrás do irmão e pula quando tocam nele.
+ let mini=null;const M={x:0,y:0,salto:0,olho:''};
+ function liga(sim){
+  try{sim?localStorage.setItem('mini','1'):localStorage.removeItem('mini')}catch{}
+  if(!sim){mini?.remove();mini=null;return}if(mini)return;
+  mini=E('button',{id:'mini',type:'button',title:'Mini Claude'});mini.setAttribute('aria-label','Mini Claude');
+  mini.innerHTML='<svg viewBox="-200 -200 400 400"><g>'+Array.from({length:12},(_,i)=>`<rect x="-17" y="${-168-(i%3)*8}" width="34" height="${168+(i%3)*8}" rx="17" fill="#e8683f" transform="rotate(${i*30})"/>`).join('')+'<circle r="92" fill="#e8683f"/></g><image x="-80" y="-86" width="160" height="96"/><path d="M-26 30Q0 62 26 30Z" fill="#5c0f1c"/></svg>';
+  mini.onclick=()=>{M.salto=performance.now();bip(880,1175,1568)};document.body.append(mini);M.x=-80;M.y=innerHeight*.6;
+ }
+ function mexeMini(t,dt){
+  const m=$('palco').getScreenCTM(),c=new DOMPoint(AND.x,AND.y).matrixTransform(m),r=eu.correndo?52:200*m.a*p.cab(),tam=Math.max(30,Math.min(80,r*.42));
+  const lado=c.x>innerWidth/2?-1:1,ax=Math.max(tam,Math.min(innerWidth-tam,c.x+lado*r*1.02)),ay=Math.min(innerHeight-tam,c.y+r*.82),k=1-Math.pow(eu.correndo?.95:.97,dt/16);
+  const vx=ax-M.x;M.x+=vx*k;M.y+=(ay-M.y)*k;const anda=Math.min(1,Math.abs(vx)/40),u=Math.min(1,(t-M.salto)/700),dan=atual?.pu!=null;
+  const y=M.y-Math.abs(Math.sin(t/110))*10*anda-Math.sin(u*Math.PI)*70-(dan?(1-atual.pu)*30:0),g=(M.salto?u*360:0)+Math.sin(t/(dan?160:420))*(dan?18:6);
+  mini.style.transform=`translate(${M.x}px,${y}px) rotate(${g}deg) scale(${tam/50})`;
+  const o=p.olhos();if(o!==M.olho){M.olho=o;mini.querySelector('image').setAttribute('href',o)}
+ }
+ const bot=(t,f)=>{const b=E('button',{type:'button',textContent:t});b.onclick=()=>f(b);return b},cx=E('dialog',{id:'jogos'}),vai=f=>()=>{cx.close();f()};
+ cx.setAttribute('aria-labelledby','jogt');const bm=bot('Mini Claude',()=>{liga(!mini);marca()}),marca=()=>{bm.setAttribute('aria-pressed',!!mini);bm.textContent=mini?'Mini Claude: ligado':'Mini Claude: desligado'};
+ cx.append(E('div',{className:'topo'},E('h2',{id:'jogt',textContent:'Brincar'}),Object.assign(bot('Pronto',()=>cx.close()),{className:'fecha'})),
+  E('div',{className:'lista'},bot('Pega-pega',vai(pega)),bot('Dançar',vai(danca)),bm),E('h3',{textContent:'Cantar'}),E('div',{className:'lista'},...Object.entries(MUSICAS).map(([k,m])=>bot(m.n,vai(()=>canta(k))))));
+ cx.onclick=e=>{if(e.target===cx)cx.close()};document.body.append(cx);
+ $('brincar').hidden=false;$('brincar').onclick=()=>{marca();cx.showModal()};
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&atual)para()});
+ try{if(localStorage.getItem('mini'))liga(true)}catch{}
+ return Object.assign(eu,{para,faz(n){({pega,dancar:danca,cantar:()=>canta('brilha'),natal:()=>canta('sinos'),mini:()=>liga(true),'mini-nao':()=>liga(false)})[n]?.()},
+  quadro(t,dt){atual?.quadro?.(t,dt);if(mini)mexeMini(t,dt)}});
+}
