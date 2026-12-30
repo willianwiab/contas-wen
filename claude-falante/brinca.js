@@ -1,11 +1,12 @@
 // Brincadeiras do El Claude: pega-pega com o mouse, cantar, dançar e o irmãozinho Mini Claude.
 // O index.html chama quadro(t,dt) a cada quadro e usa extra (movimento), mao (gesto) e correndo (pega-pega).
+import{parque}from'./parque.js';
 const E=(t,p={},...f)=>{const e=Object.assign(document.createElement(t),p);e.append(...f);return e};
 const CSS=`#jogos{width:min(100%,640px);max-width:none;max-height:80vh;margin:auto auto 0;padding:0 16px 20px;border:0;border-radius:26px 26px 0 0;background:#fff;color:#3a1220;overflow-y:auto}
 #jogos::backdrop{background:rgba(58,18,32,.35)}#jogos h3{margin:14px 0 8px;font-size:17px}#jogos .fecha{border:0;background:#3a1220;color:#fff;min-height:44px}
 #jogos .lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 #jogos .lista button{justify-content:center;min-height:60px;border:3px solid transparent;border-radius:18px;background:#fff1c4;color:#3a1220}#jogos .lista button[aria-pressed=true]{border-color:#d8502f;background:#ffd45c}
-#jogos .reac{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}#jogos .reac button{flex-direction:column;gap:6px;padding:8px}#jogos .reac img{width:100%;height:74px;object-fit:cover;border-radius:11px}
+#jogos .reac{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}#jogos .reac button{flex-direction:column;gap:6px;padding:8px}#jogos .reac img{width:100%;height:74px;object-fit:cover;border-radius:11px}#jogos .reac img.inteira{object-fit:contain}
 #reacao{position:fixed;z-index:4;top:15vh;width:min(38vw,300px);max-height:46vh;object-fit:cover;border:5px solid #fff;outline:4px solid #2b0f1a;border-radius:22px;box-shadow:0 12px 0 #2b0f1a55;pointer-events:none;animation:pula .5s cubic-bezier(.2,1.7,.4,1)}#reacao.esq{left:76px;rotate:-6deg}#reacao.dir{right:22px;rotate:6deg}@media(min-width:800px){#reacao{top:auto;bottom:4vh;max-height:40vh}}@media(max-width:480px){#reacao{width:32vw}}#reacao.some{opacity:0;scale:.5;transition:.28s}@keyframes pula{from{scale:0;transform:translateY(60px)}}@media(prefers-reduced-motion:reduce){#reacao{animation:none}}
 #placar{position:fixed;z-index:5;left:50%;bottom:12px;translate:-50% 0;padding:10px 20px;border-radius:99px;background:#3a1220;color:#fff;font-size:clamp(14px,3.8vw,18px);font-weight:600;white-space:nowrap;pointer-events:none}
 body.pega #palco{z-index:4;pointer-events:none}body.pega #maos,body.pega #sinal{visibility:hidden}
@@ -14,7 +15,8 @@ body.pega #palco{z-index:4;pointer-events:none}body.pega #maos,body.pega #sinal{
 const frase=s=>s.split(' ').map(x=>{const[n,d]=x.split(':');return[{C:0,D:2,E:4,F:5,G:7,A:9,g:-5}[n],+d||1]});
 const br1='C C G G A A G:2 F F E E D D C:2',jb1='E E E:2 E E E:2 E G C:1.5 D:.5 E:4 F F F:1.5 F:.5 F E E:1 E:1',od1='E E F G G F E D C C D E';
 // terceiro item, só para reação em vídeo: anda (figura animada), som e dura (ms)
-const REACOES={ceia:['Chocolex',[],{anda:'reacao/ceia-anda.webp',som:'reacao/ceia.mp3',dura:6200}],corre:['Corre!',[660,880,1175]],poder:['Superpoder',[392,523,784]],vaiver:['Agora vai ver',[196,185,175]],festa:['Festa ao contrário',[784,659,523]],tempestade:['Jaca torta',[330,294,262]],olhaso:['Olha só',[523,659,523]]};
+const REACOES={ceia:['Chocolex',[],{anda:'reacao/ceia-anda.webp',som:'reacao/ceia.mp3',dura:6200}],corre:['Corre!',[660,880,1175]],poder:['Superpoder',[392,523,784]],vaiver:['Agora vai ver',[196,185,175]],festa:['Festa ao contrário',[784,659,523]],tempestade:['Jaca torta',[330,294,262]],olhaso:['Olha só',[523,659,523]],
+ coelho:['Muito fácil',[784,988,1175]],macaco:['Impossível',[330,220,165]],conta:['Conta bancária',[440,415,392]],lombada:['A lombada!',[523,392,523]],aura:['Ligar aura',[131,165,196]],quadrinho:['Que confusão',[698,370,880]]};
 const MUSICAS={
  brilha:{n:'Brilha, brilha, estrelinha',bpm:112,m:frase(br1+' G G F F E E D:2 G G F F E E D:2 '+br1),b:[0,0,5,0,5,0,7,0, 0,5,0,7,0,5,0,7, 0,0,5,0,5,0,7,0]},
  sinos:{n:'Bate o sino (Natal)',bpm:176,m:frase(jb1+' E D D E D:2 G:2 '+jb1+' G G F D C:4'),b:[0,0,0,0,0,0,0,0,5,5,0,0,2,2,7,7, 0,0,0,0,0,0,0,0,5,5,0,0,7,7,0,0]},
@@ -100,6 +102,7 @@ export function abre(p){
    if(t>ate){para();AND.x=AND.ax=AND.y=AND.ay=0;AND.prox=t+3000;p.humor(voce>ele?'surpreso':voce<ele?'rindo':'piscadinha',voce>ele?`Você ganhou de ${voce} a ${ele}!`:voce<ele?`Ganhei de ${ele} a ${voce}! Quer revanche?`:`Empate: ${voce} a ${ele}!`)}};
   x.fim=()=>{AND.x=AND.ax=AND.y=AND.ay=0;AND.prox=performance.now()+3000};
  }
+ const PQ=parque({$,AND,p,eu,comeca,para,bip});
  // Mini Claude: só aparece quando a pessoa liga; anda atrás do irmão e pula quando tocam nele.
  let mini=null;const M={x:0,y:0,salto:0,olho:''};
  function liga(sim){
@@ -135,11 +138,11 @@ export function abre(p){
  const bot=(t,f)=>{const b=E('button',{type:'button',textContent:t});b.onclick=()=>f(b);return b},cx=E('dialog',{id:'jogos'}),vai=f=>()=>{cx.close();f()};
  cx.setAttribute('aria-labelledby','jogt');const b3=bot('3D',async()=>{await p.tres.liga(!p.tres.ligado());marca()}),bm=bot('Mini Claude',()=>{liga(!mini);marca()}),marca=()=>{const s=p.tres.ligado();b3.setAttribute('aria-pressed',s);b3.textContent=s?'3D: ligado':'3D: desligado';bm.setAttribute('aria-pressed',!!mini);bm.textContent=mini?'Mini Claude: ligado':'Mini Claude: desligado'};
  cx.append(E('div',{className:'topo'},E('h2',{id:'jogt',textContent:'Brincar'}),Object.assign(bot('Pronto',()=>cx.close()),{className:'fecha'})),
-  E('div',{className:'lista'},bot('Pega-pega',vai(pega)),bot('Dançar',vai(danca)),bm,b3),E('h3',{textContent:'Reações'}),E('div',{className:'lista reac'},...Object.entries(REACOES).map(([k,[n]])=>{const b=bot(n,vai(()=>reage(k)));b.prepend(E('img',{src:`reacao/${k}.webp`,alt:'',loading:'lazy'}));return b})),E('h3',{textContent:'Cantar'}),E('div',{className:'lista'},...Object.entries(MUSICAS).map(([k,m])=>bot(m.n,vai(()=>canta(k))))));
+  E('div',{className:'lista'},bot('Pega-pega',vai(pega)),bot('Dançar',vai(danca)),bm,b3),E('h3',{textContent:'Parquinho'}),E('div',{className:'lista reac'},...[['parquinho','Tudo','tubo'],['bola','Bola','bola'],['pula','Pula-pula','pula'],['escorregador','Escorregador','tubo']].map(([k,n,i])=>{const b=bot(n,vai(PQ[k]));b.prepend(E('img',{src:`parque/${i}.webp`,alt:'',className:'inteira'}));return b})),E('h3',{textContent:'Reações'}),E('div',{className:'lista reac'},...Object.entries(REACOES).map(([k,[n]])=>{const b=bot(n,vai(()=>reage(k)));b.prepend(E('img',{src:`reacao/${k}.webp`,alt:'',loading:'lazy'}));return b})),E('h3',{textContent:'Cantar'}),E('div',{className:'lista'},...Object.entries(MUSICAS).map(([k,m])=>bot(m.n,vai(()=>canta(k))))));
  cx.onclick=e=>{if(e.target===cx)cx.close()};document.body.append(cx);
  $('brincar').hidden=false;$('brincar').onclick=()=>{marca();cx.showModal()};
  addEventListener('keydown',e=>{if(e.key==='Escape'&&atual)para()});
  try{if(localStorage.getItem('mini'))liga(true)}catch{}
- return Object.assign(eu,{para(...a){calaR();return para(...a)},faz(n){if(typeof n==='string'&&n.startsWith('reacao-'))return reage(n.slice(7));({pega,dancar:danca,cantar:()=>canta('brilha'),natal:()=>canta('sinos'),mini:()=>liga(true),'mini-nao':()=>liga(false)})[n]?.()},
+ return Object.assign(eu,{para(...a){calaR();return para(...a)},faz(n){if(typeof n==='string'&&n.startsWith('reacao-'))return reage(n.slice(7));({...PQ,pega,dancar:danca,cantar:()=>canta('brilha'),natal:()=>canta('sinos'),mini:()=>liga(true),'mini-nao':()=>liga(false)})[n]?.()},
   quadro(t,dt){if(lugar!=null&&!eu.correndo){AND.ax=lugar;AND.ay=0;AND.prox=t+800}atual?.quadro?.(t,dt);if(mini)mexeMini(t,dt)}});
 }

@@ -1,0 +1,65 @@
+// Parquinho do El Claude: bola, pula-pula e escorregador. Tudo em pixels da tela.
+const CSS=`.parq{position:fixed;left:0;top:0;z-index:3;pointer-events:none;transform-origin:50% 100%;filter:drop-shadow(0 8px 0 #2b0f1a33)}
+.parq.toca{pointer-events:auto;cursor:pointer;touch-action:manipulation;z-index:5;transform-origin:50% 50%}body.pega.dentro :is(#palco,#tres){z-index:2}body.pega.some :is(#palco,#tres){visibility:hidden}`;
+// caminho por dentro do tubo, em fração da figura
+const TUBO=[[.62,.13],[.25,.13],[.12,.24],[.35,.36],[.68,.46],[.55,.56],[.2,.62],[.15,.74],[.4,.86],[.72,.87]];
+export function parque({$,AND,p,eu,comeca,para,bip}){
+ document.head.append(Object.assign(document.createElement('style'),{textContent:CSS}));
+ const chao=()=>Math.max(230,document.querySelector('.texto').getBoundingClientRect().top-16);
+ const seno=Math.sin,PI=Math.PI,prende=(v,a,b)=>Math.max(a,Math.min(b,v));
+ function monta(){
+  const x=comeca({}),figs=[];document.body.classList.add('pega');eu.correndo=true;
+  x.fig=(nome,w,razao)=>{const i=new Image;i.src=`parque/${nome}.webp`;i.alt='';i.className='parq';i.style.width=w+'px';i.style.height=w*razao+'px';document.body.append(i);figs.push(i);return i};
+  x.fim=()=>{figs.forEach(f=>f.remove());document.body.classList.remove('dentro','some');AND.x=AND.ax=AND.y=AND.ay=0;AND.prox=performance.now()+3000};
+  // com fantasia ele tem corpo: encolhe e sobe, para o pé ficar onde ficaria a base da logo
+  const bb=$('palco').viewBox.baseVal,k=Math.max(1,(bb.y+bb.height)/(200*p.cab())),m=k>1.4?.62:1;
+  x.poe=(gx,gy,R,g=0)=>{if(m<1){gy+=R-k*R*m;R*=m;g*=.4}const u=$('palco').getScreenCTM().a||1,q=p.praPalco(gx,gy);AND.x=AND.ax=q[0];AND.y=AND.ay=q[1];$('andante').setAttribute('transform',`translate(${q[0]} ${q[1]}) rotate(${g}) scale(${R/(200*u*p.cab())})`)};
+  return x;
+ }
+ const acaba=(x,fala,depois)=>{x.quadro=null;para();if(depois)depois();else p.humor('rindo',fala)};
+ // Pula-pula: cada toque na tela deixa o próximo pulo mais alto
+ function pula(depois){
+  const x=monta(),w=Math.min(innerWidth*.56,400),h=w*276/719,f=x.fig('pula',w,276/719),cx=innerWidth/2+20,R=Math.min(64,w*.17);
+  let ini=0,n=0,forca=.55,quer=0;p.humor('surpreso','Boing! Toque na tela para eu pular mais alto!');
+  const toque=()=>{quer=Math.min(.45,quer+.15)},solta=x.fim;addEventListener('pointerdown',toque);x.fim=()=>{removeEventListener('pointerdown',toque);solta()};
+  x.quadro=t=>{ini=ini||t;const base=chao(),lona=base-h*.84,alto=Math.max(40,lona-R*2.2)*forca,T=520+forca*520,u=(t-ini)/T;
+   if(u>=1){ini=t;n++;forca=prende(.5+n*.04+quer,.5,1);quer=0;bip(220+n*30,440+n*40);if(n>9)return acaba(x,'Que pulo alto! Quase bati no sol!',depois)}
+   const v=Math.min(1,u),y=4*v*(1-v),funda=Math.max(0,1-Math.min(v,1-v)*9);
+   f.style.transform=`translate(${cx-w/2}px,${base-h}px) scaleY(${1-funda*.1})`;
+   x.poe(cx+seno(n*1.7)*(1-v)*12,lona-R*.75-alto*y+funda*h*.08,R,n%2?v*360:seno(v*PI*2)*12)};
+ }
+ // Escorregador: sobe, entra no tubo, some lá dentro e sai pela boca
+ function desce(depois){
+  const x=monta(),base0=chao(),h=Math.min(base0-24,innerWidth*1.1,620),w=h*354/648,f=x.fig('tubo',w,648/354),R=Math.min(58,h*.12);
+  let ini=0,fase='';p.humor('feliz','Lá vou eu no escorregador!');
+  const X0=Math.max(70,(innerWidth-w)/2-innerWidth*.08);
+  x.quadro=t=>{ini=ini||t;const s=(t-ini)/1000,base=chao(),Y0=base-h,em=([a,b])=>[X0+a*w,Y0+b*h],dentro=s>=1.7&&s<4.1;
+   f.style.transform=`translate(${X0}px,${Y0}px) rotate(${dentro?seno(t/45)*1.2:0}deg)`;document.body.classList.toggle('dentro',s>1.3&&s<4.1);document.body.classList.toggle('some',dentro);
+   const topo=em([.66,.13]),boca=em([.78,.88]),fora=Math.min(innerWidth-R,X0+w+R*3.2);
+   if(s<1.7){const u=s/1.7,k=u*u*(3-2*u),dx=Math.min(innerWidth-R,X0+w+R*1.6);const xx=u<.7?dx:dx+(topo[0]-dx)*((u-.7)/.3),yy=base-R+(topo[1]-base+R)*Math.min(1,k/.784);x.poe(xx,yy-Math.abs(seno(u*PI*5))*10,R*(u<.7?1:1-(u-.7)/.3*.62),seno(u*PI*5)*10)}
+   else if(dentro){if(fase!=='d'){fase='d';bip(1175,988,880,784,659,587,494,440)}const u=(s-1.7)/2.4,q=u*u*(TUBO.length-1),i=Math.min(TUBO.length-2,q|0),a=em(TUBO[i]),b=em(TUBO[i+1]);x.poe(a[0]+(b[0]-a[0])*(q-i),a[1]+(b[1]-a[1])*(q-i),R*.38,q*150)}
+   else if(s<5.3){if(fase!=='f'){fase='f';bip(523,784,1047);p.humor('rindo','Uhuuu! Saí!')}const u=(s-4.1)/1.2,k=1-(1-u)**2;x.poe(boca[0]+(fora-boca[0])*k,boca[1]+(base-R-boca[1])*Math.min(1,u*2)-seno(Math.min(1,u*1.4)*PI)*R*.9,R*(.45+.55*Math.min(1,u*2.4)),k*360)}
+   else if(s<6.6)x.poe(fora,base-R-Math.abs(seno((s-5.3)*PI*2.3))*24,R);
+   else acaba(x,'De novo! De novo!',depois)};
+ }
+ // Bola: ele corre atrás e chuta; quem toca na bola também chuta
+ function bola(depois){
+  const x=monta(),D=prende(innerWidth*.13,58,92),r=D/2,f=x.fig('bola',D,1),R=Math.min(60,innerWidth*.12),E=78;f.classList.add('toca');
+  let gx=innerWidth*.35,vx=0,bx=innerWidth*.6,by=90,bvx=-60,bvy=0,g=0,n=0,livre=0,pulo=-9e9,ate=performance.now()+20000;
+  const pl=Object.assign(document.createElement('div'),{id:'placar'});pl.setAttribute('role','status');document.body.append(pl);
+  p.humor('careta','Chuta pra mim! Toque na bola!');
+  const chuta=(dir,fo)=>{bvx=dir*(180+Math.random()*230);bvy=-fo;n++;bip(300,520)};
+  f.onpointerdown=e=>{e.preventDefault();const b=f.getBoundingClientRect();chuta(e.clientX<b.x+b.width/2?1:-1,760)};
+  x.quadro=(t,dt)=>{const s=Math.min(.04,dt/1000),base=chao(),W=innerWidth;
+   bvy+=1150*s;bx+=bvx*s;by+=bvy*s;bvx*=1-.25*s;
+   if(by>base-r){by=base-r;bvy=Math.abs(bvy)>90?-Math.abs(bvy)*.72:0;bvx*=.96}if(by<r&&bvy<0){by=r;bvy*=-.6}
+   if(bx<E+r){bx=E+r;bvx=Math.abs(bvx)*.85}if(bx>W-r){bx=W-r;bvx=-Math.abs(bvx)*.85}
+   g+=bvx*s/r*57;f.style.transform=`translate(${bx-r}px,${by-r}px) rotate(${g}deg)`;
+   const falta=bx-gx;vx+=(prende(falta*5,-420,420)-vx)*Math.min(1,s*7);gx=prende(gx+vx*s,E+R,W-R);
+   const u=prende((t-pulo)/420,0,1),gy=base-R-seno(u*PI)*60-Math.abs(seno(t/90))*Math.min(10,Math.abs(vx)*.05);
+   if(t>livre&&Math.hypot(bx-gx,by-gy)<R*.85+r){livre=t+500;pulo=t;chuta(gx>W*.62?-1:gx<W*.38?1:Math.random()<.5?-1:1,560+Math.random()*260)}
+   x.poe(gx,gy,R,prende(vx*.05,-20,20));const txt=`Chutes: ${n} · ${Math.max(0,Math.ceil((ate-t)/1000))} s`;if(pl.textContent!==txt)pl.textContent=txt;
+   if(t>ate)acaba(x,`Gol! Foram ${n} chutes!`,depois)};
+ }
+ return{bola:()=>bola(),pula:()=>pula(),escorregador:()=>desce(),parquinho:()=>desce(()=>pula(()=>bola()))};
+}
