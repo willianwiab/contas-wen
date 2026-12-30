@@ -16,7 +16,7 @@ const frase=s=>s.split(' ').map(x=>{const[n,d]=x.split(':');return[{C:0,D:2,E:4,
 const br1='C C G G A A G:2 F F E E D D C:2',jb1='E E E:2 E E E:2 E G C:1.5 D:.5 E:4 F F F:1.5 F:.5 F E E:1 E:1',od1='E E F G G F E D C C D E';
 // terceiro item, só para reação em vídeo: anda (figura animada), som e dura (ms)
 const REACOES={ceia:['Chocolex',[],{anda:'reacao/ceia-anda.webp',som:'reacao/ceia.mp3',dura:6200}],corre:['Corre!',[660,880,1175]],poder:['Superpoder',[392,523,784]],vaiver:['Agora vai ver',[196,185,175]],festa:['Festa ao contrário',[784,659,523]],tempestade:['Jaca torta',[330,294,262]],olhaso:['Olha só',[523,659,523]],
- coelho:['Muito fácil',[784,988,1175]],macaco:['Impossível',[330,220,165]],conta:['Conta bancária',[440,415,392]],lombada:['A lombada!',[523,392,523]],aura:['Ligar aura',[131,165,196]],quadrinho:['Que confusão',[698,370,880]]};
+ coelho:['Muito fácil',[784,988,1175]],gato:['Impossível',[330,220,165]],macaco:['Que surpresa',[523,784,1047]],conta:['Conta bancária',[440,415,392]],lombada:['A lombada!',[523,392,523]],aura:['Ligar aura',[131,165,196]],quadrinho:['Que confusão',[698,370,880]]};
 const MUSICAS={
  brilha:{n:'Brilha, brilha, estrelinha',bpm:112,m:frase(br1+' G G F F E E D:2 G G F F E E D:2 '+br1),b:[0,0,5,0,5,0,7,0, 0,5,0,7,0,5,0,7, 0,0,5,0,5,0,7,0]},
  sinos:{n:'Bate o sino (Natal)',bpm:176,m:frase(jb1+' E D D E D:2 G:2 '+jb1+' G G F D C:4'),b:[0,0,0,0,0,0,0,0,5,5,0,0,2,2,7,7, 0,0,0,0,0,0,0,0,5,5,0,0,7,7,0,0]},
