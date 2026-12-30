@@ -28,19 +28,22 @@ export function parque({$,AND,p,eu,comeca,para,bip}){
    f.style.transform=`translate(${cx-w/2}px,${base-h}px) scaleY(${1-funda*.1})`;
    x.poe(cx+seno(n*1.7)*(1-v)*12,lona-R*.75-alto*y+funda*h*.08,R,n%2?v*360:seno(v*PI*2)*12)};
  }
+ // vezes: quantas descidas; com muitas, cada volta é mais rápida que a outra
  // Escorregador: sobe, entra no tubo, some lá dentro e sai pela boca
- function desce(depois){
+ function desce(depois,vezes=1){
   const x=monta(),base0=chao(),h=Math.min(base0-24,innerWidth*1.1,620),w=h*354/648,f=x.fig('tubo',w,648/354),R=Math.min(58,h*.12);
-  let ini=0,fase='';p.humor('feliz','Lá vou eu no escorregador!');
+  let s=0,fase='',n=1;p.humor('feliz',vezes>1?`Lá vou eu! ${vezes} vezes!`:'Lá vou eu no escorregador!');
+  const pl=vezes>1&&Object.assign(document.createElement('div'),{id:'placar',textContent:`Descida 1 de ${vezes}`});if(pl){pl.setAttribute('role','status');document.body.append(pl)}
   const X0=Math.max(70,(innerWidth-w)/2-innerWidth*.08);
-  x.quadro=t=>{ini=ini||t;const s=(t-ini)/1000,base=chao(),Y0=base-h,em=([a,b])=>[X0+a*w,Y0+b*h],dentro=s>=1.7&&s<4.1;
+  x.quadro=(t,dt)=>{s+=Math.min(.1,dt/1000)*Math.min(4.5,1+(n-1)*.15);const base=chao(),Y0=base-h,em=([a,b])=>[X0+a*w,Y0+b*h],dentro=s>=1.7&&s<4.1;
    f.style.transform=`translate(${X0}px,${Y0}px) rotate(${dentro?seno(t/45)*1.2:0}deg)`;document.body.classList.toggle('dentro',s>1.3&&s<4.1);document.body.classList.toggle('some',dentro);
    const topo=em([.66,.13]),boca=em([.78,.88]),fora=Math.min(innerWidth-R,X0+w+R*3.2);
    if(s<1.7){const u=s/1.7,k=u*u*(3-2*u),dx=Math.min(innerWidth-R,X0+w+R*1.6);const xx=u<.7?dx:dx+(topo[0]-dx)*((u-.7)/.3),yy=base-R+(topo[1]-base+R)*Math.min(1,k/.784);x.poe(xx,yy-Math.abs(seno(u*PI*5))*10,R*(u<.7?1:1-(u-.7)/.3*.62),seno(u*PI*5)*10)}
    else if(dentro){if(fase!=='d'){fase='d';bip(1175,988,880,784,659,587,494,440)}const u=(s-1.7)/2.4,q=u*u*(TUBO.length-1),i=Math.min(TUBO.length-2,q|0),a=em(TUBO[i]),b=em(TUBO[i+1]);x.poe(a[0]+(b[0]-a[0])*(q-i),a[1]+(b[1]-a[1])*(q-i),R*.38,q*150)}
-   else if(s<5.3){if(fase!=='f'){fase='f';bip(523,784,1047);p.humor('rindo','Uhuuu! Saí!')}const u=(s-4.1)/1.2,k=1-(1-u)**2;x.poe(boca[0]+(fora-boca[0])*k,boca[1]+(base-R-boca[1])*Math.min(1,u*2)-seno(Math.min(1,u*1.4)*PI)*R*.9,R*(.45+.55*Math.min(1,u*2.4)),k*360)}
-   else if(s<6.6)x.poe(fora,base-R-Math.abs(seno((s-5.3)*PI*2.3))*24,R);
-   else acaba(x,'De novo! De novo!',depois)};
+   else if(s<5.3){if(fase!=='f'){fase='f';bip(523,784,1047);if(vezes<2)p.humor('rindo','Uhuuu! Saí!');else if(n%10===0&&n<vezes)p.humor(n<50?'rindo':n<80?'tonto':'surpreso',n===50?'Metade! Estou ficando tonto!':`Já foram ${n}!`)}const u=(s-4.1)/1.2,k=1-(1-u)**2;x.poe(boca[0]+(fora-boca[0])*k,boca[1]+(base-R-boca[1])*Math.min(1,u*2)-seno(Math.min(1,u*1.4)*PI)*R*.9,R*(.45+.55*Math.min(1,u*2.4)),k*360)}
+   else if(s<(n<vezes?5.5:6.6))x.poe(fora,base-R-Math.abs(seno((s-5.3)*PI*2.3))*24,R);
+   else if(n<vezes){n++;s=0;fase='';pl.textContent=`Descida ${n} de ${vezes}`}
+   else acaba(x,vezes>1?`Consegui! ${vezes} vezes! Estou muito tonto!`:'De novo! De novo!',depois)};
  }
  // Bola: ele corre atrás e chuta; quem toca na bola também chuta
  function bola(depois){
@@ -61,5 +64,5 @@ export function parque({$,AND,p,eu,comeca,para,bip}){
    x.poe(gx,gy,R,prende(vx*.05,-20,20));const txt=`Chutes: ${n} · ${Math.max(0,Math.ceil((ate-t)/1000))} s`;if(pl.textContent!==txt)pl.textContent=txt;
    if(t>ate)acaba(x,`Gol! Foram ${n} chutes!`,depois)};
  }
- return{bola:()=>bola(),pula:()=>pula(),escorregador:()=>desce(),parquinho:()=>desce(()=>pula(()=>bola()))};
+ return{bola:()=>bola(),pula:()=>pula(),escorregador:()=>desce(),'escorregador-100':()=>desce(null,100),parquinho:()=>desce(()=>pula(()=>bola()))};
 }
