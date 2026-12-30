@@ -13,7 +13,8 @@ body.pega #palco{z-index:4;pointer-events:none}body.pega #maos,body.pega #sinal{
 // [semitom acima do dó, tempos]; baixo: nota do acompanhamento a cada 2 tempos
 const frase=s=>s.split(' ').map(x=>{const[n,d]=x.split(':');return[{C:0,D:2,E:4,F:5,G:7,A:9,g:-5}[n],+d||1]});
 const br1='C C G G A A G:2 F F E E D D C:2',jb1='E E E:2 E E E:2 E G C:1.5 D:.5 E:4 F F F:1.5 F:.5 F E E:1 E:1',od1='E E F G G F E D C C D E';
-const REACOES={corre:['Corre!',[660,880,1175]],poder:['Superpoder',[392,523,784]],vaiver:['Agora vai ver',[196,185,175]],festa:['Festa ao contrário',[784,659,523]],tempestade:['Jaca torta',[330,294,262]],olhaso:['Olha só',[523,659,523]]};
+// terceiro item, só para reação em vídeo: anda (figura animada), som e dura (ms)
+const REACOES={ceia:['Chocolex',[],{anda:'reacao/ceia-anda.webp',som:'reacao/ceia.mp3',dura:6200}],corre:['Corre!',[660,880,1175]],poder:['Superpoder',[392,523,784]],vaiver:['Agora vai ver',[196,185,175]],festa:['Festa ao contrário',[784,659,523]],tempestade:['Jaca torta',[330,294,262]],olhaso:['Olha só',[523,659,523]]};
 const MUSICAS={
  brilha:{n:'Brilha, brilha, estrelinha',bpm:112,m:frase(br1+' G G F F E E D:2 G G F F E E D:2 '+br1),b:[0,0,5,0,5,0,7,0, 0,5,0,7,0,5,0,7, 0,0,5,0,5,0,7,0]},
  sinos:{n:'Bate o sino (Natal)',bpm:176,m:frase(jb1+' E D D E D:2 G:2 '+jb1+' G G F D C:4'),b:[0,0,0,0,0,0,0,0,5,5,0,0,2,2,7,7, 0,0,0,0,0,0,0,0,5,5,0,0,7,7,0,0]},
@@ -117,13 +118,17 @@ export function abre(p){
   mini.style.color=`rgb(${p.cor().map(Math.round)})`;const o=p.olhos();if(o!==M.olho){M.olho=o;mini.querySelector('image').setAttribute('href',o)}
  }
  // reações: as figuras que o usuário mandou pulam ao lado da logo e somem sozinhas
- let figT=0,lugar=null;
+ let figT=0,lugar=null,somR=null;const calaR=()=>{try{somR?.stop()}catch{}somR=null};
+ async function tocaR(u,f){
+  try{const a=p.audio();if(!a||p.mudo())return;const b=await a.decodeAudioData(await(await fetch(u)).arrayBuffer());if(!f.isConnected||p.mudo())return;
+   calaR();const s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=.7;s.connect(g).connect(a.destination);s.start();somR=s}catch{}
+ }
  function reage(k){
-  if(!Object.hasOwn(REACOES,k))return;document.querySelector('#reacao')?.remove();clearTimeout(figT);
-  const m=$('palco').getScreenCTM(),x=new DOMPoint(AND.x,AND.y).matrixTransform(m).x,f=E('img',{id:'reacao',src:`reacao/${k}.webp`,alt:REACOES[k][0]});
+  if(!Object.hasOwn(REACOES,k))return;document.querySelector('#reacao')?.remove();clearTimeout(figT);calaR();const v=REACOES[k][2];
+  const m=$('palco').getScreenCTM(),x=new DOMPoint(AND.x,AND.y).matrixTransform(m).x,f=E('img',{id:'reacao',src:v?.anda||`reacao/${k}.webp`,alt:REACOES[k][0]});
   f.className=innerWidth<800&&x>innerWidth/2?'esq':'dir';document.body.append(f);
   // ele abre espaço: vai para o lado contrário e só volta a passear quando a figura some
-  const r=200*m.a*p.cab();lugar=p.praPalco(f.className==='esq'?innerWidth-r:r+(innerWidth>500?60:40),0)[0];bip(...REACOES[k][1]);figT=setTimeout(()=>{lugar=null;f.classList.add('some');setTimeout(()=>f.remove(),300)},5000);
+  const r=200*m.a*p.cab();lugar=p.praPalco(f.className==='esq'?innerWidth-r:r+(innerWidth>500?60:40),0)[0];v?tocaR(v.som,f):bip(...REACOES[k][1]);figT=setTimeout(()=>{lugar=null;f.classList.add('some');setTimeout(()=>f.remove(),300)},v?.dura||5000);
  }
  // tocar na logo às vezes solta uma reação
  $('logo').addEventListener('click',()=>{if(!atual&&Math.random()<.4){const l=Object.keys(REACOES);reage(l[Math.random()*l.length|0])}});
@@ -135,6 +140,6 @@ export function abre(p){
  $('brincar').hidden=false;$('brincar').onclick=()=>{marca();cx.showModal()};
  addEventListener('keydown',e=>{if(e.key==='Escape'&&atual)para()});
  try{if(localStorage.getItem('mini'))liga(true)}catch{}
- return Object.assign(eu,{para,faz(n){if(typeof n==='string'&&n.startsWith('reacao-'))return reage(n.slice(7));({pega,dancar:danca,cantar:()=>canta('brilha'),natal:()=>canta('sinos'),mini:()=>liga(true),'mini-nao':()=>liga(false)})[n]?.()},
+ return Object.assign(eu,{para(...a){calaR();return para(...a)},faz(n){if(typeof n==='string'&&n.startsWith('reacao-'))return reage(n.slice(7));({pega,dancar:danca,cantar:()=>canta('brilha'),natal:()=>canta('sinos'),mini:()=>liga(true),'mini-nao':()=>liga(false)})[n]?.()},
   quadro(t,dt){if(lugar!=null&&!eu.correndo){AND.ax=lugar;AND.ay=0;AND.prox=t+800}atual?.quadro?.(t,dt);if(mini)mexeMini(t,dt)}});
 }
