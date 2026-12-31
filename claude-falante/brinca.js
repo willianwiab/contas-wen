@@ -79,7 +79,7 @@ export function abre(p){
  // Pega-pega: ele foge do mouse; quem é pego vira o pegador. Encostar já vale.
  const mouse={x:innerWidth/2,y:innerHeight*.9,vivo:false};
  for(const n of['pointermove','pointerdown'])addEventListener(n,e=>{mouse.x=e.clientX;mouse.y=e.clientY;mouse.vivo=true},{passive:true});
- // Pega-pega: a pessoa, o El Claude o Verity, o Caine e o Jax (se estiverem na tela). q = quem é o pegador; quem é pego vira o pegador.
+ // Pega-pega: a pessoa, o El Claude os amigos (se estiverem na tela). q = quem é o pegador; quem é pego vira o pegador.
  function pega(){
   const x=comeca({}),R=52,pl=E('div',{id:'placar'}),anel=E('div',{className:'anel'});document.body.append(pl,anel);pl.setAttribute('role','status');document.body.classList.add('pega');eu.correndo=true;
   Object.assign(anel.style,{position:'fixed',left:'0',top:'0',zIndex:4,width:'128px',height:'128px',margin:'-64px',border:'6px dashed #ff3b4e',borderRadius:'50%',pointerEvents:'none'});
@@ -112,7 +112,7 @@ export function abre(p){
    $('andante').setAttribute('transform',`translate(${z[0]} ${z[1]}) rotate(${Math.max(-18,Math.min(18,cl.vx*.03))}) scale(${e})`);
    for(const b of bots)if(b.am)b.am.e.style.transform=`translate(${b.x-b.R}px,${b.y-b.R}px) rotate(${Math.max(-18,Math.min(18,b.vx*.04))}deg)`;
    anel.hidden=q===voce&&!mouse.vivo;anel.style.transform=`translate(${q.x}px,${q.y}px) rotate(${t*.12}deg)`;
-   const txt=[voce,...bots].map(b=>b.n+' '+b.pts).join(' · ')+` · ${q===voce?(ve?'Pegue um!':'Pegue ele!'):'Fuja: '+q.n+'!'} · ${Math.max(0,Math.ceil((ate-t)/1000))} s`;if(txt!==visto)pl.textContent=visto=txt;
+   const txt=[voce,...bots].map(b=>b.n.replace(' ','\u00a0')+'\u00a0'+b.pts).join(' · ')+` · ${q===voce?(ve?'Pegue um!':'Pegue ele!'):'Fuja: '+q.n+'!'} · ${Math.max(0,Math.ceil((ate-t)/1000))} s`;if(txt!==visto)pl.textContent=visto=txt;
    if(t>ate){para();const m=Math.max(voce.pts,...bots.map(b=>b.pts)),g=[voce,...bots].filter(b=>b.pts===m);p.humor(g.length>1?'piscadinha':g[0]===cl?'rindo':'surpreso',g.length>1?`Empate, com ${m}! Quer revanche?`:g[0]===voce?`Você ganhou! Pegou ${m}!`:g[0]===cl?`Ganhei! Peguei ${m}! Quer revanche?`:`O ${g[0].n} ganhou! Pegou ${m}!`)}};
   x.fim=()=>{anel.remove();am.forEach(a=>a.sai());AND.x=AND.ax=AND.y=AND.ay=0;AND.prox=performance.now()+3000};
  }

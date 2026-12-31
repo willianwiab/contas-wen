@@ -1,4 +1,4 @@
-// Base dos amigos com inteligência própria (sample), chat próprio e poses em figura: o Caine (caine.js) e o Jax (jax.js).
+// Base dos amigos com inteligência própria (sample), chat próprio e poses em figura: o Caine (caine.js) o Jax (jax.js) e o Bubble (bubble.js).
 // Recados em chat/<id>/itens = {de:'voce'|<id>, t, em, sites?:[{t,u}]}. c = {id, p (letra dos ids), nome, art, poses, padrao, fala, pensa, jogo, css, alt, voz, tom, dica, ola, sem, vazio, chamou, regras}
 import{CSS}from'./verity.js';
 export function criaAmigo({db,fala,livre=()=>true},c){
@@ -23,7 +23,7 @@ const todos=E('button',{type:'button',textContent:'Conversar com a turma'});todo
 const caixa=E('dialog',{id:P+'papo'},E('div',{className:'topo'},E('h2',{id:P+'pt',textContent:c.nome}),E('div',{},tira,fecha)),lista,st,todos,forma);caixa.setAttribute('aria-labelledby',P+'pt');
 document.body.append(bola,diz,caixa);
 // linha e mostra também servem à conversa da turma (turma.js)
-const linha=t=>({q:c.id,...marca(t),voz:c.voz,tom:c.tom}),mostra=(l,som)=>{bola.classList.toggle('fala',!!(l&&som));poe(l?l.c:c.padrao);diz.textContent=l?l.t:''};
+const linha=t=>({q:c.id,...marca(t),voz:c.voz,tom:c.tom,ritmo:c.ritmo}),mostra=(l,som)=>{bola.classList.toggle('fala',!!(l&&som));poe(l?l.c:c.padrao);diz.textContent=l?l.t:''};
 async function falam(ls){ls=ls.map(l=>linha(l.t)).filter(l=>l.t);if(ls.length)await fala(ls,mostra)}
 const itens=db.collection(`chat/${c.id}/itens`);let recados=[],sample=null,ocupado=false;
 function desenha(){lista.replaceChildren(...recados.map(r=>{const d=E('div',{className:r.de==='voce'?'voce':c.id});if(r.de!=='voce')d.append(E('b',{textContent:c.nome}));d.append(r.de==='voce'?String(r.t||''):marca(r.t).t);for(const x of Array.isArray(r.sites)?r.sites:[]){try{const u=new URL(x.u);if(u.protocol==='https:')d.append(E('a',{href:u.href,target:'_blank',rel:'noopener noreferrer',textContent:String(x.t||u.hostname).slice(0,90)}))}catch{}}return d}));if(!recados.length)lista.append(E('p',{textContent:c.ola}));lista.scrollTop=lista.scrollHeight}
@@ -55,7 +55,7 @@ addEventListener('pointermove',e=>{rx=e.clientX;ry=e.clientY},{passive:true});
  if(joga){bola.style.translate='';const b=bola.getBoundingClientRect();bx=b.x;by=b.y;prox=0;return}
  const quieto=!jogo&&(calmo.matches||!!diz.textContent||!!document.querySelector('dialog[open]')||Math.hypot(rx-bx-w/2,ry-by-h/2)<w*.8);
  if(jogo){ax=Math.max(x0,x1-c.vaga*(w+8));ay=y0;prox=0}
- else if(!quieto&&t>prox){prox=t+5000+Math.random()*5000;const o=['vbola','cbola','jbola'].filter(k=>k!==bola.id).map(k=>document.getElementById(k)).filter(e=>e?.offsetWidth).map(e=>e.getBoundingClientRect());let m=-1;for(let i=0;i<8;i++){const X=x0+Math.random()*(x1-x0),Y=y0+Math.random()*(y1-y0),d=Math.min(9e3,...o.map(v=>Math.hypot(X-v.x,Y-v.y)));if(d>m){m=d;ax=X;ay=Y}if(d>w*2)break}}
+ else if(!quieto&&t>prox){prox=t+5000+Math.random()*5000;const o=['vbola','cbola','jbola','bbola'].filter(k=>k!==bola.id).map(k=>document.getElementById(k)).filter(e=>e?.offsetWidth).map(e=>e.getBoundingClientRect());let m=-1;for(let i=0;i<8;i++){const X=x0+Math.random()*(x1-x0),Y=y0+Math.random()*(y1-y0),d=Math.min(9e3,...o.map(v=>Math.hypot(X-v.x,Y-v.y)));if(d>m){m=d;ax=X;ay=Y}if(d>w*2)break}}
  if(!quieto){const dx=ax-bx,dy=ay-by,d=Math.hypot(dx,dy);if(d>2){const v=Math.min(d*1.4,jogo?600:80)*dt;bx+=dx/d*v;by+=dy/d*v}}
  bx=Math.max(8,Math.min(x1,bx));by=Math.max(y0,Math.min(y1,by));bola.style.translate=`${bx.toFixed(1)}px ${by.toFixed(1)}px`;
  if(diz.textContent){const l=diz.offsetWidth,X=bx+w/2>W/2?bx-l-8:bx+w+8;diz.style.translate=`${Math.max(8,Math.min(W-l-8,X))}px ${Math.max(8,by)}px`}

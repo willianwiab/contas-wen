@@ -5,11 +5,14 @@ const QUEM={
  claude:['El Claude','CLAUDE: El Claude, a logo falante em forma de estrela. Alegre, curioso, gentil e um pouco atrapalhado. Caras: [feliz], [rindo], [surpreso], [pensando], [careta].'],
  verity:['Verity','VERITY: uma bola amarela sorridente que saiu de uma caixa. Animado e convencido: brinca que sabe tudo. Adora caixas. Caras: [feliz], [rindo], [susto].'],
  caine:['Caine','CAINE: o apresentador do circo, uma dentadura de cartola. Teatral e exagerado, trata tudo como um grande espetáculo. Caras: [certo], [duvida], [estrela], [bravo].'],
- jax:['Jax','JAX: um coelho roxo alto de macacão. Debochado, preguiçoso e brincalhão, se acha o mais legal, mas nunca é maldoso. Caras: [normal], [festa], [esperto], [rindo], [olha], [sentado], [bravo].']};
+ jax:['Jax','JAX: um coelho roxo alto de macacão. Debochado, preguiçoso e brincalhão, se acha o mais legal, mas nunca é maldoso. Caras: [normal], [festa], [esperto], [rindo], [olha], [sentado], [bravo].'],
+ bubble:['Bubble','BUBBLE: uma bolha de sabão lilás com dentes pontudos e língua comprida, ajudante do Caine. Bobo, empolgado e distraído, quer lamber tudo e filma tudo. Caras: [feliz], [rindo], [lingua], [filma].']};
 const REGRAS='Você escreve conversas engraçadas entre amigos, dentro de um aplicativo de família. Só estes personagens estão aqui:\n';
 const LIMITES='\nCrianças leem e conversam: só conteúdo próprio para elas. Ninguém assusta, ameaça, humilha, xinga, tem ciúme nem pede segredo. Ninguém pede nome completo, endereço, escola, senha nem foto. Se a pessoa parecer triste ou em perigo, sejam carinhosos e digam para falar com um adulto de confiança. Se perguntarem, digam que são inteligência artificial, não pessoas. Português do Brasil, palavras simples, frases curtas, sem emoji, sem links e sem formatação. Um responde ao que o outro disse. Escreva só as falas, uma por linha, no formato NOME: [cara] fala\n';
 // Conversas prontas, para quando a inteligência não liga. Usa-se a que só tem quem está na tela.
 const PRONTAS=[
+ ['bubble|[lingua] Caine, posso lamber o microfone?','caine|[bravo] Não! O microfone é para falar!','bubble|[rindo] E se eu falar enquanto lambo?','claude|[surpreso] Eu acho que não funciona assim!','bubble|[lingua] Blé! Tem gosto de festa!'],
+ ['bubble|[filma] Luz, câmera, ação! Estou filmando todo mundo!','jax|[esperto] Filma o meu lado bonito.','bubble|[feliz] Qual é?','jax|[festa] Todos!','verity|[rindo] O meu lado é redondo!','caine|[estrela] Corta! Que cena maravilhosa!'],
  ['claude|[feliz] Pessoal, o que vamos fazer hoje?','caine|[estrela] Um espetáculo gigante, com luzes e confete!','jax|[sentado] Eu voto em ficar deitado.','verity|[rindo] Eu voto em abrir uma caixa!','caine|[duvida] E o que tem dentro da caixa?','verity|[susto] Eu! Eu saí de uma!','jax|[rindo] Então fecha a caixa de novo. Brincadeira!','claude|[rindo] Vocês são a melhor turma do mundo!'],
  ['jax|[esperto] Eu sou o mais bonito daqui.','verity|[feliz] Errado! Eu sou o mais redondo.','jax|[olha] Isso não é a mesma coisa.','verity|[rindo] É sim! Eu sei tudo!','claude|[careta] E eu, que tenho pétalas?','jax|[rindo] Você parece um sol que perdeu o pente!'],
  ['caine|[estrela] Senhoras e senhores, com vocês, o El Claude!','claude|[surpreso] Eu? Mas eu não ensaiei nada!','caine|[certo] Ótimo! O improviso é a alma do circo!','claude|[rindo] Então eu vou girar até ficar tonto!'],
@@ -19,7 +22,7 @@ const PRONTAS=[
 export function abre({db,fala,amigos,aviso}){
 const E=(n,p={},...f)=>{const e=Object.assign(document.createElement(n),p);e.append(...f);return e},ids=t=>t.replace(/#v(?=papo|lista|st|pt)/g,'#t');
 // só as regras da janela interessam: as da bola ficam sem uso com outro nome
-document.head.append(E('style',{textContent:ids(CSS).replace(/#v(?=bola|diz|caras|mic|roupa)/g,'#nada-')+'#tpapo .topo{background:#2f9e6b}#tpapo .topo h2{color:#fff}#tlista div.claude{background:#ffe0cf}#tlista div.verity{background:#fff1a8}#tlista div.caine{background:#ffdfe4}#tlista div.jax{background:#e6dcff}#tlista div.voce{background:#d3f0c8}'}));
+document.head.append(E('style',{textContent:ids(CSS).replace(/#v(?=bola|diz|caras|mic|roupa)/g,'#nada-')+'#tpapo .topo{background:#2f9e6b}#tpapo .topo h2{color:#fff}#tlista div.claude{background:#ffe0cf}#tlista div.verity{background:#fff1a8}#tlista div.caine{background:#ffdfe4}#tlista div.jax{background:#e6dcff}#tlista div.bubble{background:#f7d9f5}#tlista div.voce{background:#d3f0c8}'}));
 const lista=E('div',{id:'tlista'}),st=E('p',{id:'tst'}),texto=E('textarea',{rows:1,maxLength:600,placeholder:'Fale com todos'}),envia=E('button',{className:'am',textContent:'Enviar'}),fecha=E('button',{type:'button',textContent:'Pronto'}),ouve=E('button',{type:'button',textContent:'Ouvir a turma conversando'}),forma=E('form',{},texto,envia);
 texto.setAttribute('aria-label','Mensagem para a turma');st.setAttribute('role','status');
 const caixa=E('dialog',{id:'tpapo'},E('div',{className:'topo'},E('h2',{id:'tpt',textContent:'Turma'}),fecha),lista,st,ouve,forma);caixa.setAttribute('aria-labelledby','tpt');document.body.append(caixa);
@@ -35,7 +38,7 @@ async function conta(ls){
  const a=amigos(),tem=aqui();ls=ls.filter(l=>l&&tem.includes(l.q)&&sem(l.t)).slice(0,10).map(l=>l.q==='claude'?{q:'claude',k:String(l.t).match(/\[([\p{L}_]+)\]/u)?.[1].toLowerCase(),t:sem(l.t)}:a[l.q].linha(l.t));if(!ls.length)return;
  await fala(ls,(l,som)=>{for(const k of tem)if(k!=='claude')a[k].mostra(l?.q===k?l:null,som)});
 }
-const tira=(t,tem)=>t.split('\n').map(l=>l.replace(/[*_#]/g,'').match(/^\s*(?:EL )?(CLAUDE|VERITY|CAINE|JAX)\s*:\s*(.+)/i)).filter(Boolean).map(m=>({q:m[1].toLowerCase(),t:m[2].slice(0,300)})).filter(l=>tem.includes(l.q)&&sem(l.t)).slice(0,8);
+const tira=(t,tem)=>t.split('\n').map(l=>l.replace(/[*_#]/g,'').match(/^\s*(?:EL )?(CLAUDE|VERITY|CAINE|JAX|BUBBLE)\s*:\s*(.+)/i)).filter(Boolean).map(m=>({q:m[1].toLowerCase(),t:m[2].slice(0,300)})).filter(l=>tem.includes(l.q)&&sem(l.t)).slice(0,8);
 function pronta(tem){const ps=PRONTAS.map((p,i)=>[i,p.map(l=>{const[q,t]=l.split('|');return{q,t}})]).filter(([,p])=>p.every(l=>tem.includes(l.q))),ns=tem.length>1?ps.filter(([,p])=>new Set(p.map(l=>l.q)).size>1):ps,o=ns.filter(([i])=>i!==ultima),[i,p]=(o.length?o:ns)[Math.random()*(o.length||ns.length)|0];ultima=i;return p}
 const ERRO={not_granted:'Para a turma pensar, permita que esta página use o Claude.',rate_limited:'A turma precisa descansar um pouco. Tente mais tarde.'};
 async function conversa(pessoa=''){

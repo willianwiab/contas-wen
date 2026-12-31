@@ -1,6 +1,6 @@
 // Parquinho do El Claude: bola, pula-pula e escorregador. Tudo em pixels da tela.
 // amigos na tela (Verity e Caine) que podem jogar
-export const amigos=()=>[['vbola','Verity'],['cbola','Caine'],['jbola','Jax']].map(([id,n])=>({e:document.getElementById(id),n})).filter(a=>a.e?.offsetWidth).map(a=>({...a,R:a.e.offsetWidth/2,cara:k=>a.e.dispatchEvent(new CustomEvent('cara',{detail:k})),entra(){Object.assign(a.e.style,{left:'0',top:'0',right:'auto',animation:'none',zIndex:4})},sai(){a.e.removeAttribute('style');a.e.dispatchEvent(new CustomEvent('cara',{detail:''}))}}));
+export const amigos=()=>[['vbola','Verity'],['cbola','Caine'],['jbola','Jax'],['bbola','Bubble']].map(([id,n])=>({e:document.getElementById(id),n})).filter(a=>a.e?.offsetWidth).map(a=>({...a,R:a.e.offsetWidth/2,cara:k=>a.e.dispatchEvent(new CustomEvent('cara',{detail:k})),entra(){Object.assign(a.e.style,{left:'0',top:'0',right:'auto',animation:'none',zIndex:4})},sai(){a.e.removeAttribute('style');a.e.dispatchEvent(new CustomEvent('cara',{detail:''}))}}));
 const CSS=`.parq{position:fixed;left:0;top:0;z-index:3;pointer-events:none;transform-origin:50% 100%;filter:drop-shadow(0 8px 0 #2b0f1a33)}
 .parq.toca{pointer-events:auto;cursor:pointer;touch-action:manipulation;z-index:5;transform-origin:50% 50%}body.pega.dentro :is(#palco,#tres){z-index:2}body.pega.some :is(#palco,#tres){visibility:hidden}
 .cama{position:fixed;left:0;top:0;z-index:1;pointer-events:none;box-sizing:border-box}.cama *{position:absolute;box-sizing:border-box}
@@ -54,13 +54,13 @@ export function parque({$,AND,p,eu,comeca,para,bip}){
    else if(n<vezes){n++;s=0;fase='';pl.textContent=`Descida ${n} de ${vezes}`}
    else acaba(x,vezes>1?`Consegui! ${vezes} vezes! Estou muito tonto!`:'De novo! De novo!',depois)};
  }
- // Bola: ele corre atrás e chuta; quem toca na bola também chuta. Com o Verity, o Caine e o Jax na tela, cada um cuida de uma parte do campo
+ // Bola: ele corre atrás e chuta; quem toca na bola também chuta. Com amigos na tela, cada um cuida de uma parte do campo
  function bola(depois){
   const x=monta(),D=prende(innerWidth*.13,58,92),r=D/2,f=x.fig('bola',D,1),R=Math.min(60,innerWidth*.12),E=78;f.classList.add('toca');
   let passe=0,gx=innerWidth*.35,vx=0,bx=innerWidth*.6,by=90,bvx=-60,bvy=0,g=0,n=0,livre=0,pulo=-9e9,ate=performance.now()+20000;
   const am=amigos(),so=!am.length,nomes=am.map(a=>a.n).join(' e ');
   // campo: El Claude à esquerda; os outros no meio; Verity à direita
-  const M=[[.54],[.54],[.42,.7],[.34,.56,.78]][am.length];am.push(...am.splice(0,am.findIndex(a=>a.n==='Verity')+1));/* o Verity é o último, à direita */am.forEach((a,i)=>{a.i=i+1;a.x=innerWidth*(M[i]+(M[i+1]||1))/2;a.v=0;a.k=0;a.livre=0;a.pulo=-9e9;a.ri=0;a.pe=a.e.id==='cbola'?a.R*1.05:a.e.id==='jbola'?a.R*1.75:a.e.classList.contains('calcado')?a.R*.9:0});
+  const M=[[.54],[.54],[.42,.7],[.34,.56,.78],[.28,.46,.64,.82]][am.length];am.push(...am.splice(0,am.findIndex(a=>a.n==='Verity')+1));/* o Verity é o último, à direita */am.forEach((a,i)=>{a.i=i+1;a.x=innerWidth*(M[i]+(M[i+1]||1))/2;a.v=0;a.k=0;a.livre=0;a.pulo=-9e9;a.ri=0;a.pe=a.e.id==='cbola'?a.R*1.05:a.e.id==='jbola'?a.R*1.75:a.e.id==='bbola'?a.R*.3:a.e.classList.contains('calcado')?a.R*.9:0});
   if(!so){ate+=10000;const solta=x.fim;am.forEach(a=>a.entra());x.fim=()=>{am.forEach(a=>a.sai());solta()}}
   const pl=Object.assign(document.createElement('div'),{id:'placar'});pl.setAttribute('role','status');document.body.append(pl);
   p.humor('careta',so?'Chuta pra mim! Toque na bola!':`Passa pra mim, ${am.at(-1).n}!`);
@@ -77,7 +77,7 @@ export function parque({$,AND,p,eu,comeca,para,bip}){
    for(const a of am){const ult=a.i===am.length,q=prende(ult?bx+r*.6:bx,W*M[a.i-1],ult?W:W*M[a.i])-a.x;a.v+=(prende(q*5,-400,400)-a.v)*Math.min(1,s*7);a.x=prende(a.x+a.v*s,E+a.R,W-a.R-4);const u2=prende((t-a.pulo)/420,0,1),hy=base-a.R-a.pe-seno(u2*PI)*56-Math.abs(seno(t/100+a.i))*Math.min(10,Math.abs(a.v)*.05);
     if(t>a.livre&&t>passe&&Math.hypot(bx-a.x,by-hy)<a.R*.9+r){a.livre=t+500;passe=t+260;a.pulo=t;a.k++;chuta(ult||Math.random()<.5?-1:1,560+Math.random()*260);n--;a.cara('rindo');a.ri=t+650}else if(a.ri&&t>a.ri){a.ri=0;a.cara('fala')}
     a.e.style.transform=`translate(${a.x-a.R}px,${hy-a.R}px) rotate(${prende(a.v*.06,-24,24)}deg)`}
-   x.poe(gx,gy,R,prende(vx*.05,-20,20));const txt=(so?`Chutes: ${n} · `:['El Claude '+n,...am.map(a=>a.n+' '+a.k)].join(' · ')+' · ')+`${Math.max(0,Math.ceil((ate-t)/1000))} s`;if(pl.textContent!==txt)pl.textContent=txt;
+   x.poe(gx,gy,R,prende(vx*.05,-20,20));const txt=(so?`Chutes: ${n} · `:['El\u00a0Claude\u00a0'+n,...am.map(a=>a.n+'\u00a0'+a.k)].join(' · ')+' · ')+`${Math.max(0,Math.ceil((ate-t)/1000))} s`;if(pl.textContent!==txt)pl.textContent=txt;
    if(t>ate)acaba(x,so?`Gol! Foram ${n} chutes!`:(m=>{const g=[{n:'El Claude',k:n},...am].filter(a=>a.k===m);return g.length>1?`Empate, com ${m}! Somos um timão!`:g[0].n==='El Claude'?`Ganhei, com ${m} chutes! Boa partida, ${nomes}!`:`O ${g[0].n} ganhou, com ${m} chutes! Ele joga muito!`})(Math.max(n,...am.map(a=>a.k))),depois)};
  }
   // Piscina de bolinhas: a figura fica atrás e a parte de baixo dela na frente, com ele no meio
@@ -99,9 +99,10 @@ export function parque({$,AND,p,eu,comeca,para,bip}){
  // Medidas em larguras do lugar da cama. arte: [figura, largura, altura]; cob: a parte da figura que fica por cima; deita: [x, y do centro, largura]; pinta: a figura já traz o personagem deitado
  const CAMA={'El Claude':{arte:['estrelas',1.06,.99],cob:'polygon(0 57%,30% 53%,60% 47%,94% 40%,100% 46%,100% 100%,0 100%)'},
   Verity:{arte:['minecraft',1.08,1.058],cob:'polygon(31% 14%,89% 33%,100% 36%,100% 100%,0 100%,0 58%)',deita:[.69,.46,.52]},
-  Caine:{arte:['caine',1.1,.896],pinta:1,deita:[.62,.6,.4]},Jax:{arte:['jax',.86,1.09],pinta:1,deita:[.5,.75,.4]}};
+  Caine:{arte:['caine',1.1,.896],pinta:1,deita:[.62,.6,.4]},Jax:{arte:['jax',.86,1.09],pinta:1,deita:[.5,.75,.4]},
+  Bubble:{arte:['cesto',1.04,.556],cob:'polygon(0 31%,6% 36%,16% 44%,32% 50%,50% 52%,68% 50%,84% 44%,94% 36%,100% 31%,100% 100%,0 100%)',deita:[.5,.62,.64],olhos:[.14,.13]}};
  function dormir(){
-  const x=monta(),am=amigos(),n=am.length+1,base=chao(),W=innerWidth,cols=W<700&&n>2?2:n,lin=Math.ceil(n/cols),cai=(W-88)/cols,w=Math.min(cai-16,(base-16)/lin/1.3-8,230),h=w*1.27,camas=[];
+  const x=monta(),am=amigos(),n=am.length+1,base=chao(),W=innerWidth,cols=W<700&&n>2?2:n>4&&W<1000?3:n,lin=Math.ceil(n/cols),cai=(W-88)/cols,w=Math.min(cai-16,(base-16)/lin/1.3-8,n>4?176:230),h=w*1.27,camas=[];
   const E=(c,...f)=>{const e=document.createElement('div');e.className=c;e.append(...f);return e},I=(q,c='')=>Object.assign(new Image,{src:`cama/${q}.webp`,alt:'',className:c});
   const lugar=i=>{const l=i/cols|0,q=Math.min(cols,n-l*cols);return[80+(W-88)/2+(i%cols-(q-1)/2)*cai-w/2,base-(lin-l)*(h+8)+4]};
   const faz=(i,nome)=>{const c=CAMA[nome],[q,lw,lh]=c.arte,[X,Y]=lugar(i),a=E('cama'),b=E('cama coberta',E('de',nome)),peca=k=>{const e=E('arte '+k,I(q));Object.assign(e.style,{width:lw*w+'px',height:lh*w+'px',left:(1-lw)/2*w+'px'});return e};
@@ -118,7 +119,7 @@ export function parque({$,AND,p,eu,comeca,para,bip}){
    x.poe(eu0.X+w/2,eu0.Y+w*.58-pulo*(1-k),w*.31*(1+(1-k)*.5),seno(t/1300)*3+(1-k)*200);
    for(const a of am){const[dx,dy,dl]=a.c.deita,X=a.X+w*(dx-dl/2),Y=a.Y+w*(dy-dl/2),s=1+(a.s-1)*k;a.e.style.transform=`translate(${a.x0+(X-a.x0)*k}px,${a.y0+(Y-a.y0)*k-pulo}px) scale(${s})`;if(a.fig){const f=prende((u-.75)*4,0,1);a.fig.style.opacity=f;a.e.style.opacity=1-f}}
    if(u>=1&&!deitou){deitou=true;bip(523,392,330,262);p.humor('sono',`Boa noite${am.length?', turma':''}! Toque na tela para acordar.`);
-    for(const a of am){a.nome.style.visibility='hidden';a.e.classList.add('dorme');if(a.fig)continue;const[dx,dy,dl]=a.c.deita,m=E('masc');m.style.setProperty('--m',.38);m.style.left=dx*100+'%';m.style.top=(dy-dl*.12)*w/h*100+'%';a.b.append(m)}
+    for(const a of am){a.nome.style.visibility='hidden';a.e.classList.add('dorme');if(a.fig)continue;const[dx,dy,dl]=a.c.deita,m=E('masc');m.style.setProperty('--m',.38);const[mx,my]=a.c.olhos||[0,-.12];m.style.left=(dx+dl*mx)*100+'%';m.style.top=(dy+dl*my)*w/h*100+'%';a.b.append(m)}
     camas.filter((_,i)=>i%2).forEach((b,i)=>{const z=E('z','Z'),z2=E('z','z');z.style.animationDelay=i*.4+'s';z2.style.animationDelay=i*.4+1.5+'s';b.append(z,z2)})}
    if(acorda||q>60){bip(262,330,392,523);acaba(x,am.length?'Bom dia, turma! Dormi muito bem!':'Bom dia! Dormi muito bem!')}};
  }
