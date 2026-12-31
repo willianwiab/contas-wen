@@ -255,12 +255,12 @@ async function falaVerity(ls,ao){
   await esperaTts;if(v!==vez)return;
   if(mudo||oficial&&!somLigado)return await calado(0);
   if(tts){let foi=0;const tira=tts.onLine?.(({id})=>{if(v===vez&&ls[id]){foi=+id;vai(ls[id],true)}});
-   vai(ls[0],true);try{await tts.speak(ls.map((l,i)=>({text:l.t,voice:l.q==='verity'?'airy':'rounded',id:String(i)})))}catch(e){if(e?.code!=='stopped')await calado(foi)}finally{if(typeof tira==='function')tira()}return}
+   vai(ls[0],true);try{await tts.speak(ls.map((l,i)=>({text:l.t,voice:l.q==='verity'?l.voz||'airy':'rounded',id:String(i)})))}catch(e){if(e?.code!=='stopped')await calado(foi)}finally{if(typeof tira==='function')tira()}return}
   const a=audio(),sons=ls.map(l=>sintetiza(l.t));await Promise.race([a.resume(),espera(700)]);if(v!==vez)return;
   if(a.state!=='running'){pedeToque();return await calado(0)}
   for(let i=0;i<ls.length;i++){
    const w=await sons[i];if(v!==vez)return;if(!w)return await calado(i);
-   const b=a.createBuffer(1,w.som.length,w.taxa),s=a.createBufferSource(),g=a.createGain();b.copyToChannel(w.som,0);s.buffer=b;if(ls[i].q==='verity')s.playbackRate.value=1.28;
+   const b=a.createBuffer(1,w.som.length,w.taxa),s=a.createBufferSource(),g=a.createGain();b.copyToChannel(w.som,0);s.buffer=b;if(ls[i].q==='verity')s.playbackRate.value=ls[i].tom||1.28;
    s.connect(g).connect(a.destination);const an=a.createAnalyser();an.fftSize=1024;g.connect(an);medidor=an;
    ctx={close:()=>{medidor=null;try{s.stop()}catch{}g.disconnect()}};vai(ls[i],true);await new Promise(k=>{s.onended=k;s.start()});if(v!==vez)return;medidor=null;falando=0;ctx=null;await espera(180);if(v!==vez)return}
  }catch{if(v===vez)await calado(0)}finally{if(v===vez){falando=0;ctx=null}ao(null)}
@@ -292,7 +292,7 @@ $('rep').onclick=()=>brinca?.ativo||falando||ctx?pare():repete();
 import('./brinca.js').then(m=>{brinca=m.abre({$,AND,praPalco,audio,cala,humor,cor:()=>corV,mudo:()=>mudo,tres:{liga:liga3d,ligado:()=>!!tres?.ligado()},cab:()=>ROUPAS[look.roupa].cab,olhos:()=>`roupa/olho-${OLHAR[humorAgora]||'alegres'}.webp`,
  som(para){const v=vez;ctx={close(){medidor=null;para()}};return{voz(an){medidor=an;falando=1},solta(){if(v===vez){falando=0;medidor=null;ctx=null}}}}});conta()}).catch(e=>{erroB=String(e?.stack||e).slice(0,300);conta()});
 // Botão Reiniciar: aumentar VERSAO a cada atualização. No artefato, gravar o mesmo número em chat/versao = {v}, depois de publicar.
-const VERSAO=26;$('ver').textContent='Versão '+VERSAO;
+const VERSAO=27;$('ver').textContent='Versão '+VERSAO;
 let novT=0;document.querySelectorAll('.pe button').forEach(b=>[...b.childNodes].forEach(n=>{if(n.nodeType===3&&n.data.trim()){const s=document.createElement('span');s.textContent=n.data.trim();n.replaceWith(s);if(!b.querySelector('svg'))b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>')}}));
 function dizNov(t,ms){$('novt').textContent=t;$('nov').classList.toggle('diz',t!=='Reiniciar');clearTimeout(novT);if(ms)novT=setTimeout(()=>dizNov('Reiniciar'),ms)}
 async function ultima(){
@@ -324,25 +324,25 @@ if(self.claude?.use)Promise.resolve(self.claude.use('desktop')).then(async d=>{
  b.onclick=async()=>{try{const e=await d.install[b.dataset.e==='installed'?'open':'request']();if(e==='installed')ver(e);else if(e==='failed'||e==='unavailable')aviso('Não consegui instalar agora. Tente pelo menu desta página no aplicativo do Claude.',1)}catch{aviso('Não consegui instalar agora. Tente de novo.',1)}};
 }).catch(()=>{});
 if(self.claude?.use)Promise.resolve(self.claude.use('db')).then(db=>{
- let primeira=true,verity=null;dbv=db;
+ let primeira=true,verity=null,veVem=0;dbv=db;
  // Chat em que o El Claude põe sites e imagens (papo.js): só onde dá para guardar, no artefato.
  if(db)import('./papo.js').then(m=>m.abre({db,separa,falar:t=>{sacode=.4;dizTrechos(separa(t))}})).catch(()=>{});
- if(db)import('./verity.js').then(m=>{verity=m.abre({db,fala:falaVerity})}).catch(e=>{erroB='verity '+String(e?.message||e).slice(0,200);conta()});
+ if(db)import('./verity.js').then(m=>{verity=m.abre({db,fala:falaVerity,livre:()=>!falando&&!ctx&&!fila.length&&!brinca?.ativo&&!marcas.length})}).catch(e=>{erroB='verity '+String(e?.message||e).slice(0,200);conta()});
  const fila=[];let rodando=0;limpaFila=()=>{fila.length=0};
  const anda=()=>{clearTimeout(rodando);if(!fila.length)return;if(falando||brinca?.ativo||marcas.length&&!mudo&&tts===undefined){rodando=setTimeout(anda,400);return}
   doChat=fila.shift();sinal(doChat.s);repete();if(fila.length)rodando=setTimeout(anda,Math.max(2500,mudo?doChat.t.length*65:0))};
  db?.doc('chat/agora').onSnapshot(sn=>{
   const d=sn.exists?sn.data():null,ult=fila.at(-1)||doChat;
-  if(typeof d?.t==='string'&&d.n!==ult?.n){const novo={n:d.n,t:d.t,s:d.faz?.sinal};if(primeira)sinal(novo.s);if(!primeira&&d.faz?.para)pare();if(!primeira&&d.faz?.brinca)setTimeout(()=>brinca?.faz(d.faz.brinca),600);if(!primeira&&typeof d.faz?.verity==='string'){const n=d.n,q=()=>{if((doChat?.n||0)>n)return;fila.length||falando||ctx||doChat?.n!==n?setTimeout(q,500):verity?.falam([{q:'verity',t:d.faz.verity}])};setTimeout(q,3500)}if(!primeira&&d.faz?.fogos)mundo?.fogos(+d.faz.fogos||14);if(!primeira&&d.faz?.hora)mundo?.hora(d.faz.hora);if(d.faz?.fica)ficaEm(d.faz.fica);if(!primeira&&d.faz?.cor)pinta(d.faz.cor);if(!primeira&&typeof d.faz?.em3d==='boolean')liga3d(d.faz.em3d);if(!primeira&&d.faz?.sai)setTimeout(()=>licenca(d.faz.sai),600);if(!primeira&&['pato','banana','monstrinho'].includes(d.faz?.pega)){const q=d.faz;if(!tem(q.pega)){look.liga=[...look.liga,q.pega];veste()}setTimeout(()=>pega(document.querySelector('#brinq .'+q.pega),+q.x||.5,+q.y||.8,q.modo),1500)}if(primeira){doChat=novo;if(!falando&&!trechos.length){const ts=separa(novo.t);humor(ts.at(-1).k,ts.map(x=>x.t).join(' '))}}else{fila.push(novo);anda()}}
+  if(typeof d?.t==='string'&&d.n!==ult?.n){const novo={n:d.n,t:d.t,s:d.faz?.sinal};if(primeira)sinal(novo.s);if(!primeira&&d.faz?.para)pare();if(!primeira&&d.faz?.brinca)setTimeout(()=>brinca?.faz(d.faz.brinca),600);if(!primeira&&typeof d.faz?.verity==='string'){veVem=Date.now();const n=d.n,q=()=>{if((doChat?.n||0)>n)return;fila.length||falando||ctx||doChat?.n!==n?setTimeout(q,500):verity?.falam([{q:'verity',t:d.faz.verity}])};setTimeout(q,3500)}if(!primeira&&d.faz?.fogos)mundo?.fogos(+d.faz.fogos||14);if(!primeira&&d.faz?.hora)mundo?.hora(d.faz.hora);if(d.faz?.fica)ficaEm(d.faz.fica);if(!primeira&&d.faz?.cor)pinta(d.faz.cor);if(!primeira&&typeof d.faz?.em3d==='boolean')liga3d(d.faz.em3d);if(!primeira&&d.faz?.sai)setTimeout(()=>licenca(d.faz.sai),600);if(!primeira&&['pato','banana','monstrinho'].includes(d.faz?.pega)){const q=d.faz;if(!tem(q.pega)){look.liga=[...look.liga,q.pega];veste()}setTimeout(()=>pega(document.querySelector('#brinq .'+q.pega),+q.x||.5,+q.y||.8,q.modo),1500)}if(primeira){doChat=novo;if(!falando&&!trechos.length){const ts=separa(novo.t);humor(ts.at(-1).k,ts.map(x=>x.t).join(' '))}}else{fila.push(novo);anda()}}
   if(!sn.metadata?.fromCache)primeira=false;
  },()=>{});
  // chat/estado = {e:'pesquisando'|'parado', em}: a logo gira enquanto o Claude trabalha (no máximo 15 min sem notícia).
- let fim=0,disse=null;const legenda=()=>{$('voce').textContent=[disse&&'Você: '+(disse.length>160?disse.slice(0,157)+'…':disse),pesquisa&&'Pesquisando…'].filter(Boolean).join('\n')};
+ let fim=0,disse=null;/* o Verity responde ao nome, se eu não mandei fala para ele junto */const chamou=t=>{if(/\bver+[iy]+t+[iy]+/i.test(t))setTimeout(()=>{if(Date.now()-veVem>12000)dispatchEvent(new CustomEvent('chamou-verity',{detail:t}))},2500)};const legenda=()=>{$('voce').textContent=[disse&&'Você: '+(disse.length>160?disse.slice(0,157)+'…':disse),pesquisa&&'Pesquisando…'].filter(Boolean).join('\n')};
  db?.doc('chat/estado').onSnapshot(sn=>{
   const d=sn.exists?sn.data():null,resta=9e5-(Date.now()-Date.parse(d?.em||0));clearTimeout(fim);
   pesquisa=d?.e==='pesquisando'&&resta>0;if(pesquisa)fim=setTimeout(()=>{pesquisa=false;legenda()},resta);
   // u = o que a pessoa acabou de escrever no chat: aparece na tela e a logo se vira para prestar atenção.
-  if(typeof d?.u==='string'&&d.u!==disse){const nova=disse!==null;disse=d.u;if(nova&&!falando){sacode=.4;humor('curioso','Estou vendo o que você escreveu…')}}
+  if(typeof d?.u==='string'&&d.u!==disse){const nova=disse!==null;disse=d.u;if(nova)chamou(d.u);if(nova&&!falando){sacode=.4;humor('curioso','Estou vendo o que você escreveu…')}}
   legenda();
  },()=>{});
 }).catch(()=>{});
@@ -376,7 +376,7 @@ const CHAPEUS={nada:{n:'Sem chapéu'},gorro:{n:'Gorro monstro',b:[-124,-224,248,
 const LUGARES={mundo:{n:'Mundo mágico'},nada:{n:'Desenho'},arcoiris:{n:'Arco-íris'},campo:{n:'Árvore'}};
 const MAOS={auto:{n:'O Claude escolhe',i:'mao-aberta'},'mao-aberta':{n:'Mãos abertas'},'mao-aponta':{n:'Mãos apontando'},nada:{n:'Sem mãos'}};
 const EXTRAS={oculos:{n:'Óculos'},mascara:{n:'Máscara do lado'},bigode:{n:'Bigode'},fita:{n:'Fita em X'}};
-const FUNDOS={pato:{n:'Patinho'},banana:{n:'Banana'},monstrinho:{n:'Monstrinho'},dedos:{n:'Dedos'},letreiro:{n:'Letreiro'},matrix:{n:'Buraco verde'},vidro:{n:'Vidro quebrado'},tiros:{n:'Furos',i:'tiro2'},falha:{n:'Tela com defeito'}};
+const FUNDOS={pato:{n:'Patinho'},banana:{n:'Banana'},monstrinho:{n:'Monstrinho'},dedos:{n:'Dedos'},letreiro:{n:'Letreiro',i:'letreiro2'},matrix:{n:'Buraco verde'},vidro:{n:'Vidro quebrado'},tiros:{n:'Furos',i:'tiro2'},falha:{n:'Tela com defeito'}};
 let look={roupa:'robo',rosto:'boca',olhos:'muda',chapeu:'nada',lugar:'mundo',mao:'auto',cor:'laranja',liga:['pato']};
 // cor da logo: [nome, cor, filtro para as mãos, que são figuras laranja]
 const CORES={laranja:['Laranja','#d8502f',''],vermelho:['Vermelho','#d81f2a','hue-rotate(-28deg)'],rosa:['Rosa','#ee5fa7','hue-rotate(-65deg) brightness(1.25)'],roxo:['Roxo','#8045c9','hue-rotate(-115deg)'],azul:['Azul','#2f74e0','hue-rotate(185deg)'],verde:['Verde','#35a344','hue-rotate(95deg)'],amarelo:['Amarelo','#f2bd1d','hue-rotate(20deg) brightness(1.35)'],preto:['Preto','#3a3a42','grayscale(1) brightness(.55)'],branco:['Branco','#f3f1ec','grayscale(1) brightness(1.7)'],arcoiris:['Arco-íris','','']};
@@ -506,7 +506,7 @@ function veste(){
  const mw=R.maos[2];$('maos').innerHTML=look.mao==='nada'?'':[0,1].map(i=>`<g class="mao"><g>${im('mao-aberta',-mw/2,-mw*.55,mw,mw*1.03)}</g><g>${im('mao-aponta',-mw*.62,-mw*.5,mw*1.15,mw)}</g></g>`).join('');
  if(look.cor!=='arcoiris')corAlvo=rgb(CORES[look.cor][1]);$('maos').style.filter=CORES[look.cor][2];
  document.querySelectorAll('.fundo').forEach(e=>e.remove());
- $('morros').insertAdjacentHTML('beforebegin',['letreiro','matrix'].filter(tem).map(n=>`<img class="fundo ${n}" src="${arq(n)}" alt="">`).join(''));
+ $('morros').insertAdjacentHTML('beforebegin',['letreiro','matrix'].filter(tem).map(n=>`<img class="fundo ${n}" src="${arq(FUNDOS[n].i||n)}" alt="">`).join(''));
  $('brinq').innerHTML=['pato','banana','monstrinho'].filter(tem).map(n=>`<img class="fundo ${n}" src="${arq(n)}" alt="">`).join('');
  document.querySelectorAll('#brinq .fundo').forEach(e=>{const l=postos[nomeDe(e)];if(l)poeEm(e,Math.min(94,Math.max(6,l[0])),Math.min(innerWidth<800?60:92,Math.max(7,l[1])))});MAO.forEach(h=>{h.leva=null});
  $('tela').innerHTML=(tem('vidro')?`<img src="${arq('vidro')}" alt="" style="right:-6vmin;top:-6vmin;width:62vmin">`:'')+(tem('falha')?`<img src="${arq('falha')}" alt="" style="left:0;bottom:0;height:min(34vh,34vw)">`:'')+(tem('tiros')?[[1,6,12,9],[2,84,46,13],[3,8,60,11],[1,90,80,8],[2,3,34,10]].map(([n,x,y,w])=>`<img src="${arq('tiro'+n)}" alt="" style="left:${x}%;top:${y}%;width:${w}vmin">`).join(''):'');
