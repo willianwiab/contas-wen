@@ -16,7 +16,7 @@ export const CSS=`
 #vpapo{width:min(100%,640px);max-width:none;height:min(78vh,720px);max-height:none;margin:auto auto 0;padding:0 18px 16px;border:4px solid #2b0f1a;border-bottom:0;border-radius:30px 30px 0 0;background:#fff;color:#2b0f1a;overflow:hidden}
 #vpapo[open]{display:flex;flex-direction:column}#vpapo::backdrop{background:#3a122040}
 #vpapo .topo{margin:0 -18px;padding:10px 18px;border-bottom:4px solid #2b0f1a;background:#ffd93b}#vpapo h2{font-size:26px}
-#vpapo button{min-height:44px;border:3px solid #2b0f1a;background:#fff;color:#2b0f1a;box-shadow:0 3px 0 #2b0f1a}#vpapo button.am{background:#ffd93b}#vpapo button:disabled{opacity:.5}
+#vpapo button{min-height:44px;border:3px solid #2b0f1a;background:#fff;color:#2b0f1a;box-shadow:0 3px 0 #2b0f1a}#vpapo>button+button{margin-top:8px}#vpapo button.am{background:#ffd93b}#vpapo button:disabled{opacity:.5}
 #vlista{flex:1;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding:14px 0}
 #vlista div{max-width:86%;padding:9px 14px;border:2.5px solid #2b0f1a;border-radius:20px;background:#fff3b8;overflow-wrap:anywhere;white-space:pre-line;align-self:flex-start}
 #vlista .voce{align-self:flex-end;background:#c9f0bd}#vlista .claude{background:#ffd9c9}#vlista a{display:block;margin-top:7px;padding:8px 12px;border:2px solid #2b0f1a;border-radius:14px;background:#fff;color:#2b0f1a;font-size:15px}#vlista b{display:block;font-size:14px}
@@ -46,7 +46,7 @@ bola.addEventListener('cara',e=>poe(CARAS[e.detail]?e.detail:calma));
 const semMarca=t=>{const m=String(t).match(/\[(normal|feliz|rindo|susto)\]/i);return{c:m?m[1].toLowerCase().replace('feliz','normal'):'',t:String(t).replace(/\[[^\]]*\]\s*/g,'').trim()}};
 bola.setAttribute('aria-label','Conversar com o Verity');
 const diz=E('div',{id:'vdiz'}),lista=E('div',{id:'vlista'}),st=E('p',{id:'vst'}),texto=E('textarea',{rows:1,maxLength:1000,placeholder:'Pergunte qualquer coisa'}),envia=E('button',{className:'am',textContent:'Enviar'}),
- dois=E('button',{type:'button',textContent:'Ouvir os dois conversando'}),fecha=E('button',{type:'button',textContent:'Pronto'}),mic=E('button',{type:'button',id:'vmic',hidden:true}),forma=E('form',{},mic,texto,envia);
+ dois=E('button',{type:'button',textContent:'Ouvir os dois conversando'}),todos=E('button',{type:'button',textContent:'Conversar com a turma'}),fecha=E('button',{type:'button',textContent:'Pronto'}),mic=E('button',{type:'button',id:'vmic',hidden:true}),forma=E('form',{},mic,texto,envia);
 mic.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';mic.setAttribute('aria-label','Falar com o Verity');
 diz.setAttribute('role','status');st.setAttribute('role','status');texto.setAttribute('aria-label','Seu recado para o Verity');
 const caras=E('div',{id:'vcaras'},...Object.entries(CARAS).map(([k,n])=>{const b=E('button',{type:'button',title:n},E('img',{src:`verity/${k}.webp`,alt:''}));b.setAttribute('aria-label','Cara: '+n);b.onclick=()=>{calma=k;try{localStorage.verityCara=k}catch{}poe(k);marca()};b.dataset.k=k;return b}));
@@ -59,16 +59,18 @@ function mostraRoupa(){
   ...fila('Acessórios',...Object.entries(ACES).map(([n,v])=>bt(v[0],vl.aces.includes(n),()=>{vl.aces=vl.aces.includes(n)?vl.aces.filter(a=>a!==n):[...vl.aces,n]},fig(n)))),...fila('Tamanho',...um('tam',TAM)),
   ...fila('Voz',...Object.entries(VOZV).map(([n,v])=>{const b=bt(v[0],vl.voz===n,()=>{vl.voz=n;falam([{q:'verity',t:'Oi! Essa é a minha voz!'}])});return b})),...fila('Passear',bt('Anda pela tela',vl.anda,()=>{vl.anda=true}),bt('Fica parado',!vl.anda,()=>{vl.anda=false})));
 }
-vestir.onclick=()=>{const v=roupa.hidden;roupa.hidden=!v;for(const e of[lista,caras,dois,forma])e.hidden=v;vestir.textContent=v?'Conversar':'Personalizar';if(v)mostraRoupa()};
-const caixa=E('dialog',{id:'vpapo'},E('div',{className:'topo'},E('h2',{id:'vpt',textContent:'Verity'}),E('div',{},vestir,fecha)),roupa,lista,st,caras,dois,forma);caixa.setAttribute('aria-labelledby','vpt');
+vestir.onclick=()=>{const v=roupa.hidden;roupa.hidden=!v;for(const e of[lista,caras,dois,todos,forma])e.hidden=v;vestir.textContent=v?'Conversar':'Personalizar';if(v)mostraRoupa()};
+const caixa=E('dialog',{id:'vpapo'},E('div',{className:'topo'},E('h2',{id:'vpt',textContent:'Verity'}),E('div',{},vestir,fecha)),roupa,lista,st,caras,dois,todos,forma);todos.onclick=()=>dispatchEvent(new CustomEvent('turma'));caixa.setAttribute('aria-labelledby','vpt');
 document.body.append(bola,diz,caixa);
 // Fala: linhas [{q:'verity'|'claude',t}]
 let mexe=0,some=0;
+// linha e mostra também servem à conversa da turma (turma.js)
+const linha=t=>({q:'verity',...semMarca(t),tom:VOZV[vl.voz][1],voz:VOZV[vl.voz][2]});
+function mostra(l,som){clearInterval(mexe);poe(calma);diz.textContent=l?.q==='verity'?l.t:'';if(l?.q!=='verity')return;
+ const c=l.c||calma;poe(c);if(som&&c!=='susto'){const base=c==='fala'?'normal':c;let a=0;mexe=setInterval(()=>poe((a=!a)?'fala':base),170)}}
 async function falam(ls){
- ls=ls.map(l=>({...l,...semMarca(l.t)})).filter(l=>l.t).map(l=>l.q==='verity'?{...l,tom:VOZV[vl.voz][1],voz:VOZV[vl.voz][2]}:l);if(!ls.length)return;
- clearTimeout(some);
- await fala(ls,(l,som)=>{clearInterval(mexe);poe(calma);if(!l){diz.textContent='';return}
-  diz.textContent=l.q==='verity'?l.t:'';if(l.q!=='verity')return;const c=l.c||calma;poe(c);if(som&&c!=='susto'){const base=c==='fala'?'normal':c;let a=0;mexe=setInterval(()=>poe((a=!a)?'fala':base),170)}});
+ ls=ls.map(l=>l.q==='verity'?linha(l.t):{...l,...semMarca(l.t)}).filter(l=>l.t);if(!ls.length)return;
+ clearTimeout(some);await fala(ls,mostra);
 }
 const itens=db.collection('chat/verity/itens');let recados=[],sample=null,ocupado=false;
 const nome={verity:'Verity',claude:'El Claude'};
@@ -124,5 +126,5 @@ Promise.resolve(self.claude?.use('dictation')).then(d=>{if(!d)return;mic.hidden=
  d.onPartial(({text})=>{texto.value=(junta+' '+text).trim()});d.onFinal(({text})=>{junta=(junta+' '+text).trim();texto.value=junta});
  d.onState(({state})=>{const antes=ouve;ouve=state==='listening';mic.classList.toggle('ouve',ouve);st.textContent=ouve?'Pode falar! Clique de novo para enviar.':'';if(antes&&!ouve&&texto.value.trim())forma.requestSubmit()});
  mic.onclick=()=>{if(ouve)return d.stop();junta='';d.start().catch(e=>{st.textContent=e?.code==='not_granted'?'O microfone não foi permitido. Dá para escrever!':'O microfone não ligou. Tente de novo.'})}}).catch(()=>{});
-return{falam};
+return{falam,linha,mostra};
 }
