@@ -13,7 +13,7 @@ document.head.append(E('style',{textContent:ids(CSS).replaceAll('var(--t,1)','1.
 const figs=Object.fromEntries(Object.entries(c.poses).map(([k,m])=>{const s=E('span',{className:'pose'},E('img',{src:`${c.id}/${k}.webp`,alt:'',draggable:false}));Object.assign(s.style,m?{height:m[2]*100+'%',aspectRatio:m[0]+'/'+m[1]}:{width:'100%',height:'100%'});return[k,s]}));
 const bola=E('button',{id:P+'bola',type:'button'},E('span',{className:'figs'},...Object.values(figs)),E('span',{className:'nome',textContent:c.nome}));bola.setAttribute('aria-label','Conversar com o '+c.nome);
 const poe=k=>{for(const n in figs)figs[n].hidden=n!==k};poe(c.padrao);
-bola.addEventListener('cara',e=>poe(c.jogo[e.detail]||c.padrao));
+bola.addEventListener('cara',e=>poe(c.jogo[e.detail]||(e.detail in c.poses?e.detail:c.padrao)));
 const NOMES=new RegExp('\\[('+Object.keys(c.poses).join('|')+')\\]','i');
 const marca=t=>({c:String(t).match(NOMES)?.[1].toLowerCase()||c.fala,t:String(t).replace(/\[[^\]]*\]\s*/g,'').trim()});
 const diz=E('div',{id:P+'diz'}),lista=E('div',{id:P+'lista'}),st=E('p',{id:P+'st'}),texto=E('textarea',{rows:1,maxLength:1000,placeholder:'Fale com o '+c.nome}),envia=E('button',{className:'am',textContent:'Enviar'}),fecha=E('button',{type:'button',textContent:'Pronto'}),forma=E('form',{},texto,envia);

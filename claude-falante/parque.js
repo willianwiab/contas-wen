@@ -1,5 +1,6 @@
 // Parquinho do El Claude: bola, pula-pula e escorregador. Tudo em pixels da tela.
 // amigos na tela (Verity e Caine) que podem jogar
+import{praia}from'./praia.js';
 export const amigos=()=>[['vbola','Verity'],['cbola','Caine'],['jbola','Jax'],['bbola','Bubble']].map(([id,n])=>({e:document.getElementById(id),n})).filter(a=>a.e?.offsetWidth).map(a=>({...a,R:a.e.offsetWidth/2,cara:k=>a.e.dispatchEvent(new CustomEvent('cara',{detail:k})),entra(){Object.assign(a.e.style,{left:'0',top:'0',right:'auto',animation:'none',zIndex:4})},sai(){a.e.removeAttribute('style');a.e.dispatchEvent(new CustomEvent('cara',{detail:''}))}}));
 const CSS=`.parq{position:fixed;left:0;top:0;z-index:3;pointer-events:none;transform-origin:50% 100%;filter:drop-shadow(0 8px 0 #2b0f1a33)}
 .parq.toca{pointer-events:auto;cursor:pointer;touch-action:manipulation;z-index:5;transform-origin:50% 50%}body.pega.dentro :is(#palco,#tres){z-index:2}body.pega.some :is(#palco,#tres){visibility:hidden}
@@ -139,5 +140,6 @@ export function parque({$,AND,p,eu,comeca,para,bip}){
    const manha=longa&&new Date().getHours()>=7;
    if(acorda||(longa?manha:q>60)){bip(262,330,392,523);acaba(x,manha?'Bom dia! Já são 7 horas! Hora de acordar!':am.length?'Bom dia, turma! Dormi muito bem!':'Bom dia! Dormi muito bem!')}};
  }
- return{dormir:()=>dormir(),'dormir-noite':()=>dormir(true),piscina:()=>piscina(),bola:()=>bola(),pula:()=>pula(),escorregador:()=>desce(),'escorregador-100':()=>desce(null,100),parquinho:()=>desce(()=>pula(()=>piscina(()=>bola())))};
+ const onda=praia({monta,acaba,amigos,chao,p,bip});
+ return{onda:()=>onda(),dormir:()=>dormir(),'dormir-noite':()=>dormir(true),piscina:()=>piscina(),bola:()=>bola(),pula:()=>pula(),escorregador:()=>desce(),'escorregador-100':()=>desce(null,100),parquinho:()=>desce(()=>pula(()=>piscina(()=>bola())))};
 }
