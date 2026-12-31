@@ -170,8 +170,8 @@ const esperaTts=new Promise(ok=>{if(!self.claude?.use){tts=null;setTimeout(ligaV
   tts=t||null},()=>{tts=null}).then(()=>{if(!tts)ligaVoz();setTimeout(()=>registra('carregou',(tts?'claude':'sem-claude')+(oficial?'-oficial':'')+(sint?'-aparelho':'')),1500);ok()})});
 // Tenta a voz do Claude; se não começar, passa uma única vez para a voz própria.
 function comTts(entrada,op,txt,v,aoFim){
- let comecou=false,trocou=false;
- const troca=code=>{if(trocou||comecou||v!==vez)return;trocou=true;registra('falhou',code);
+ let comecou=false,trocou=false;prep=v;
+ const troca=code=>{if(trocou||comecou||v!==vez)return;trocou=true;prep=-1;registra('falhou',code);
   if(code==='not_granted')aviso('A voz está desligada nas permissões desta página. Ligue por lá para me ouvir.',1);
   if(code==='no_gesture'&&!oficial){if(tocou)$('ligar').hidden=false;else pedeToque()}
   if(oficial&&!somLigado)aviso(PEDE,1);
@@ -181,14 +181,16 @@ function comTts(entrada,op,txt,v,aoFim){
  const relogio=setTimeout(()=>{if(!comecou&&v===vez&&!oficial){const t=tts;troca('demorou');try{t.stop()?.catch?.(()=>{})}catch{}}},12000);
  let fala;try{fala=Promise.resolve(tts.speak(entrada,op))}catch(e){fala=Promise.reject(e)}
  fala.catch(e=>{if(e?.code==='stopped'&&!(oficial&&!somLigado))registra('falhou','stopped-'+e.reason);else troca(String(e?.code||e?.message||'erro').slice(0,80))})
- .finally(()=>{clearTimeout(relogio);if(v===vez&&!trocou)falando=0;if(typeof tira==='function')tira();aoFim?.()});
+ .finally(()=>{clearTimeout(relogio);if(prep===v&&!trocou)prep=-1;if(v===vez&&!trocou)falando=0;if(typeof tira==='function')tira();aoFim?.()});
 }let mudo=false,falando=0,vez=0,ctx,abre=0;
+// vindo(): a fala já foi pedida, mas a voz ainda está sendo preparada (ou o texto ainda está passando sem som). Ninguém pode cortar.
+let prep=-1,lendo=-1;const vindo=()=>prep===vez||lendo===vez;
 function cala(){vez++;falando=0;try{tts?.stop()?.catch?.(()=>{})}catch{}calaLocal()}
 function calaLocal(){marcas.forEach(clearTimeout);marcas=[];trechos=[];wk?.postMessage({minimo:pedN+1});if(ctx){ctx.close();ctx=null}}
 // Fala trechos [{k:humor,t:texto}] trocando de cara quando cada trecho começa a ser dito.
 let trechos=[],marcas=[],dita='',doChat=null,tocou=false;
 function cara(i,v){if(v===vez&&trechos[i])humor(trechos[i].k,trechos[i].t)}
-function porTempo(v,ms){let c=0;trechos.forEach((x,i)=>{marcas.push(setTimeout(()=>cara(i,v),c*ms));c+=x.t.length})}
+function porTempo(v,ms){let c=0;lendo=v;trechos.forEach((x,i)=>{marcas.push(setTimeout(()=>cara(i,v),c*ms));c+=x.t.length});marcas.push(setTimeout(()=>{if(lendo===v)lendo=-1},c*ms))}
 function dizTrechos(ts){
  const txt=ts.map(x=>x.t).join(' ');
  if(tts===undefined&&!mudo){cala();const v=vez;trechos=ts;cara(0,v);esperaTts.then(()=>{if(v===vez)dizTrechos(ts)});return}
@@ -223,7 +225,7 @@ function ligaVoz(){
 function mostraCarga(){aviso(carga<100?`Carregando minha voz… ${carga}%`:'')}
 function sintetiza(texto){ligaVoz();return new Promise(ok=>{const id=++pedN;espW.set(id,ok);wk.postMessage({id,texto});mostraCarga()})}
 async function propria(txt,v){
- const partes=trechos.length?trechos.slice():[{t:txt}],temCara=trechos.length>0;
+ const temCara=trechos.length>0,partes=(temCara?trechos:[{t:txt}]).flatMap((x,j)=>(x.t.match(/[^.!?…]+[.!?…]*[\s"”)]*/g)||[x.t]).filter(t=>/[\p{L}\d]/u.test(t)).map((t,k)=>({t:t.trim(),j,novo:!k})));prep=v;
  try{
   const a=audio(),wavs=partes.map(x=>sintetiza(x.t));
   await Promise.race([a.resume(),new Promise(k=>setTimeout(k,700))]);if(v!==vez)return;
@@ -233,11 +235,11 @@ async function propria(txt,v){
    const buf=a.createBuffer(1,w.som.length,w.taxa);buf.copyToChannel(w.som,0);
    const src=a.createBufferSource(),sai=a.createGain();src.buffer=buf;src.connect(sai).connect(a.destination);const an=a.createAnalyser();an.fftSize=1024;sai.connect(an);medidor=an;
    ctx={close:()=>{try{src.stop()}catch{}sai.disconnect()}};
-   if(temCara)cara(i,v);falando=1;registra('propria');
+   if(temCara&&partes[i].novo)cara(partes[i].j,v);falando=1;registra('propria');
    await new Promise(k=>{src.onended=k;src.start()});medidor=null;if(v!==vez)return;falando=i<partes.length-1?1:0;ctx=null;
    await new Promise(k=>setTimeout(k,140));if(v!==vez)return;
   }
- }catch{if(v===vez){falando=0;ctx=null;aviso('Não consegui carregar minha voz. Recarregue a página para tentar de novo.',1);porTempo(v,65)}}
+ }catch{if(v===vez){falando=0;ctx=null;aviso('Não consegui carregar minha voz. Recarregue a página para tentar de novo.',1);porTempo(v,65)}}finally{if(prep===v)prep=-1}
 }
 function dizLocal(txt,v){
  if(!tocou&&!navigator.userActivation?.hasBeenActive){pedeToque();return porTempo(v,65)}
@@ -294,7 +296,7 @@ $('rep').onclick=()=>brinca?.ativo||falando||ctx?pare():repete();
 import('./brinca.js').then(m=>{brinca=m.abre({$,AND,praPalco,audio,cala,humor,cor:()=>corV,mudo:()=>mudo,tres:{liga:liga3d,ligado:()=>!!tres?.ligado()},cab:()=>ROUPAS[look.roupa].cab,olhos:()=>`roupa/olho-${OLHAR[humorAgora]||'alegres'}.webp`,
  som(para){const v=vez;ctx={close(){medidor=null;para()}};return{voz(an){medidor=an;falando=1},solta(){if(v===vez){falando=0;medidor=null;ctx=null}}}}});conta()}).catch(e=>{erroB=String(e?.stack||e).slice(0,300);conta()});
 // Botão Reiniciar: aumentar VERSAO a cada atualização. No artefato, gravar o mesmo número em chat/versao = {v}, depois de publicar.
-const VERSAO=40;$('ver').textContent='Versão '+VERSAO;
+const VERSAO=41;$('ver').textContent='Versão '+VERSAO;
 let novT=0;document.querySelectorAll('.pe button').forEach(b=>[...b.childNodes].forEach(n=>{if(n.nodeType===3&&n.data.trim()){const s=document.createElement('span');s.textContent=n.data.trim();n.replaceWith(s);if(!b.querySelector('svg'))b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>')}}));
 function dizNov(t,ms){$('novt').textContent=t;$('nov').classList.toggle('diz',t!=='Reiniciar');clearTimeout(novT);if(ms)novT=setTimeout(()=>dizNov('Reiniciar'),ms)}
 async function ultima(){
@@ -329,22 +331,22 @@ if(self.claude?.use)Promise.resolve(self.claude.use('db')).then(db=>{
  let primeira=true,verity=null,caine=null,jax=null,bubble=null,turma=null,veVem=0;dbv=db;
  // Chat em que o El Claude põe sites e imagens (papo.js): só onde dá para guardar, no artefato.
  if(db)import('./papo.js').then(m=>m.abre({db,separa,falar:t=>{sacode=.4;dizTrechos(separa(t))}})).catch(()=>{});
- if(db)import('./caine.js').then(m=>{caine=m.abre({db,fala:falaVerity,livre:()=>!falando&&!ctx&&!fila.length&&!brinca?.ativo&&!marcas.length&&!$('vdiz')?.textContent})}).catch(e=>{erroB='caine '+String(e?.message||e).slice(0,200);conta()});
- if(db)import('./jax.js').then(m=>{jax=m.abre({db,fala:falaVerity,livre:()=>!falando&&!ctx&&!fila.length&&!brinca?.ativo&&!marcas.length&&!$('vdiz')?.textContent&&!$('cdiz')?.textContent})}).catch(e=>{erroB='jax '+String(e?.message||e).slice(0,200);conta()});
- if(db)import('./bubble.js').then(m=>{bubble=m.abre({db,fala:falaVerity,livre:()=>!falando&&!ctx&&!fila.length&&!brinca?.ativo&&!marcas.length&&!$('vdiz')?.textContent&&!$('cdiz')?.textContent&&!$('jdiz')?.textContent})}).catch(e=>{erroB='bubble '+String(e?.message||e).slice(0,200);conta()});
- if(db)import('./turma.js').then(m=>{turma=m.abre({db,fala:falaVerity,amigos:()=>({verity,caine,jax,bubble}),aviso,livre:()=>!falando&&!ctx&&!fila.length&&!brinca?.ativo&&!marcas.length});$('turma').hidden=false;$('turma').onclick=()=>dispatchEvent(new CustomEvent('turma'))}).catch(e=>{erroB='turma '+String(e?.message||e).slice(0,200);conta()});
- if(db)import('./verity.js').then(m=>{verity=m.abre({db,fala:falaVerity,livre:()=>!falando&&!ctx&&!fila.length&&!brinca?.ativo&&!marcas.length})}).catch(e=>{erroB='verity '+String(e?.message||e).slice(0,200);conta()});
+ if(db)import('./caine.js').then(m=>{caine=m.abre({db,fala:falaVerity,livre:()=>!falando&&!ctx&&!vindo()&&!fila.length&&!brinca?.ativo&&!marcas.length&&!$('vdiz')?.textContent})}).catch(e=>{erroB='caine '+String(e?.message||e).slice(0,200);conta()});
+ if(db)import('./jax.js').then(m=>{jax=m.abre({db,fala:falaVerity,livre:()=>!falando&&!ctx&&!vindo()&&!fila.length&&!brinca?.ativo&&!marcas.length&&!$('vdiz')?.textContent&&!$('cdiz')?.textContent})}).catch(e=>{erroB='jax '+String(e?.message||e).slice(0,200);conta()});
+ if(db)import('./bubble.js').then(m=>{bubble=m.abre({db,fala:falaVerity,livre:()=>!falando&&!ctx&&!vindo()&&!fila.length&&!brinca?.ativo&&!marcas.length&&!$('vdiz')?.textContent&&!$('cdiz')?.textContent&&!$('jdiz')?.textContent})}).catch(e=>{erroB='bubble '+String(e?.message||e).slice(0,200);conta()});
+ if(db)import('./turma.js').then(m=>{turma=m.abre({db,fala:falaVerity,amigos:()=>({verity,caine,jax,bubble}),aviso,livre:()=>!falando&&!ctx&&!vindo()&&!fila.length&&!brinca?.ativo&&!marcas.length});$('turma').hidden=false;$('turma').onclick=()=>dispatchEvent(new CustomEvent('turma'))}).catch(e=>{erroB='turma '+String(e?.message||e).slice(0,200);conta()});
+ if(db)import('./verity.js').then(m=>{verity=m.abre({db,fala:falaVerity,livre:()=>!falando&&!ctx&&!vindo()&&!fila.length&&!brinca?.ativo&&!marcas.length})}).catch(e=>{erroB='verity '+String(e?.message||e).slice(0,200);conta()});
  const fila=[];let rodando=0;
  // Da meia-noite às 7 a turma dorme. Se alguém acorda todos, eles voltam para a cama depois de 3 minutos sem ninguém mexer.
  let mexeuEm=0,dormiu=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{mexeuEm=Date.now()});
  setInterval(()=>{const noite=new Date().getHours()<7;if(!noite){dormiu=false;return}
-  if(!brinca||brinca.ativo||falando||ctx||fila.length||document.hidden||document.querySelector('dialog[open]')||['vdiz','cdiz','jdiz','bdiz'].some(i=>$(i)?.textContent)||performance.now()<12000||dormiu&&Date.now()-mexeuEm<180000)return;
+  if(!brinca||brinca.ativo||falando||ctx||vindo()||fila.length||document.hidden||document.querySelector('dialog[open]')||['vdiz','cdiz','jdiz','bdiz'].some(i=>$(i)?.textContent)||performance.now()<12000||dormiu&&Date.now()-mexeuEm<180000)return;
   dormiu=true;brinca.faz('dormir-noite')},4000);limpaFila=()=>{fila.length=0};
- const anda=()=>{clearTimeout(rodando);if(!fila.length)return;if(brinca?.noite){mexeuEm=Date.now();brinca.para()}if(falando||brinca?.ativo||marcas.length&&!mudo&&tts===undefined){rodando=setTimeout(anda,400);return}
+ const anda=()=>{clearTimeout(rodando);if(!fila.length)return;if(brinca?.noite){mexeuEm=Date.now();brinca.para()}if(falando||vindo()||brinca?.ativo||marcas.length&&!mudo&&tts===undefined){rodando=setTimeout(anda,400);return}
   doChat=fila.shift();sinal(doChat.s);repete();if(fila.length)rodando=setTimeout(anda,Math.max(2500,mudo?doChat.t.length*65:0))};
  db?.doc('chat/agora').onSnapshot(sn=>{
   const d=sn.exists?sn.data():null,ult=fila.at(-1)||doChat;
-  if(typeof d?.t==='string'&&d.n!==ult?.n){const novo={n:d.n,t:d.t,s:d.faz?.sinal};if(primeira)sinal(novo.s);if(!primeira&&d.faz?.para)pare();if(!primeira&&d.faz?.brinca)setTimeout(()=>d.faz.brinca==='conversa'?turma?.conversa():brinca?.faz(d.faz.brinca),600);if(!primeira&&(typeof d.faz?.verity==='string'||typeof d.faz?.caine==='string'||typeof d.faz?.jax==='string'||typeof d.faz?.bubble==='string'||Array.isArray(d.faz?.conversa))){veVem=Date.now();const n=d.n,q=()=>{if((doChat?.n||0)>n)return;fila.length||falando||ctx||doChat?.n!==n?setTimeout(q,500):(async()=>{if(d.faz.verity)await verity?.falam([{q:'verity',t:d.faz.verity}]);if(d.faz.caine&&doChat?.n===n)await caine?.falam([{t:d.faz.caine}]);if(d.faz.jax&&doChat?.n===n)await jax?.falam([{t:d.faz.jax}]);if(d.faz.bubble&&doChat?.n===n)await bubble?.falam([{t:d.faz.bubble}]);if(Array.isArray(d.faz.conversa)&&doChat?.n===n)await turma?.conta(d.faz.conversa)})()};setTimeout(q,3500)}if(!primeira&&d.faz?.fogos)mundo?.fogos(+d.faz.fogos||14);if(!primeira&&d.faz?.amigos)for(const n of['verity','caine','jax','bubble'])if(typeof d.faz.amigos[n]==='boolean')amigo(n,d.faz.amigos[n]);if(!primeira&&d.faz?.hora)mundo?.hora(d.faz.hora);if(d.faz?.fica)ficaEm(d.faz.fica);if(!primeira&&d.faz?.cor)pinta(d.faz.cor);if(!primeira&&typeof d.faz?.em3d==='boolean')liga3d(d.faz.em3d);if(!primeira&&d.faz?.sai)setTimeout(()=>licenca(d.faz.sai),600);if(!primeira&&['pato','banana','monstrinho','peludo','piscina'].includes(d.faz?.pega)){const q=d.faz;if(!tem(q.pega)){look.liga=[...look.liga,q.pega];veste()}setTimeout(()=>pega(document.querySelector('#brinq .'+q.pega),+q.x||.5,+q.y||.8,q.modo),1500)}if(primeira){doChat=novo;if(!falando&&!trechos.length){const ts=separa(novo.t);humor(ts.at(-1).k,ts.map(x=>x.t).join(' '))}}else{fila.push(novo);anda()}}
+  if(typeof d?.t==='string'&&d.n!==ult?.n){const novo={n:d.n,t:d.t,s:d.faz?.sinal};if(primeira)sinal(novo.s);if(!primeira&&d.faz?.para)pare();if(!primeira&&d.faz?.brinca)setTimeout(()=>d.faz.brinca==='conversa'?turma?.conversa():brinca?.faz(d.faz.brinca),600);if(!primeira&&(typeof d.faz?.verity==='string'||typeof d.faz?.caine==='string'||typeof d.faz?.jax==='string'||typeof d.faz?.bubble==='string'||Array.isArray(d.faz?.conversa))){veVem=Date.now();const n=d.n,q=()=>{if((doChat?.n||0)>n)return;fila.length||falando||ctx||vindo()||doChat?.n!==n?setTimeout(q,500):(async()=>{if(d.faz.verity)await verity?.falam([{q:'verity',t:d.faz.verity}]);if(d.faz.caine&&doChat?.n===n)await caine?.falam([{t:d.faz.caine}]);if(d.faz.jax&&doChat?.n===n)await jax?.falam([{t:d.faz.jax}]);if(d.faz.bubble&&doChat?.n===n)await bubble?.falam([{t:d.faz.bubble}]);if(Array.isArray(d.faz.conversa)&&doChat?.n===n)await turma?.conta(d.faz.conversa)})()};setTimeout(q,3500)}if(!primeira&&d.faz?.fogos)mundo?.fogos(+d.faz.fogos||14);if(!primeira&&d.faz?.amigos)for(const n of['verity','caine','jax','bubble'])if(typeof d.faz.amigos[n]==='boolean')amigo(n,d.faz.amigos[n]);if(!primeira&&d.faz?.hora)mundo?.hora(d.faz.hora);if(d.faz?.fica)ficaEm(d.faz.fica);if(!primeira&&d.faz?.cor)pinta(d.faz.cor);if(!primeira&&typeof d.faz?.em3d==='boolean')liga3d(d.faz.em3d);if(!primeira&&d.faz?.sai)setTimeout(()=>licenca(d.faz.sai),600);if(!primeira&&['pato','banana','monstrinho','peludo','piscina'].includes(d.faz?.pega)){const q=d.faz;if(!tem(q.pega)){look.liga=[...look.liga,q.pega];veste()}setTimeout(()=>pega(document.querySelector('#brinq .'+q.pega),+q.x||.5,+q.y||.8,q.modo),1500)}if(primeira){doChat=novo;if(!falando&&!trechos.length){const ts=separa(novo.t);humor(ts.at(-1).k,ts.map(x=>x.t).join(' '))}}else{fila.push(novo);anda()}}
   if(!sn.metadata?.fromCache)primeira=false;
  },()=>{});
  // chat/estado = {e:'pesquisando'|'parado', em}: a logo gira enquanto o Claude trabalha (no máximo 15 min sem notícia).
