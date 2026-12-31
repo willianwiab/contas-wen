@@ -84,10 +84,10 @@ export function abre({cena,botao,parado=()=>false}){
  function refaz(){W=innerWidth;H=innerHeight;D=Math.min(1.5,devicePixelRatio||1);cv.width=W*D;cv.height=H*D;velha=null;cam=monta(hora||(hora=relogio()));anda()}
  function muda(h){if(h===hora&&cam)return;const k=document.createElement('canvas');k.width=cv.width;k.height=cv.height;k.getContext('2d').drawImage(cv,0,0);hora=h;velha=k;troca=0;cam=monta(h);rotulo();anda()}
  const NOME={dia:'Pôr do sol',tarde:'Noite',noite:'Dia'},SEG={dia:'tarde',tarde:'noite',noite:'dia'},rotulo=()=>{botao.lastElementChild.textContent=NOME[hora]};
- let naMao=false;botao.onclick=()=>{naMao=true;muda(SEG[hora]);if(hora==='noite')fila=6};
- setInterval(()=>{if(ligado&&!naMao&&relogio()!==hora)muda(relogio())},60000);
+ let naMao=false,empresta='';botao.onclick=()=>{naMao=true;muda(SEG[hora]);if(hora==='noite')fila=6};
+ setInterval(()=>{if(ligado&&!naMao&&!empresta&&relogio()!==hora)muda(relogio())},60000);
  let rz;addEventListener('resize',()=>{if(ligado&&(innerWidth!==W||innerHeight!==H)){clearTimeout(rz);rz=setTimeout(refaz,150)}});
  addEventListener('pointermove',e=>{if(e.pointerType==='mouse')mx=(.5-e.clientX/innerWidth)*M*1.6},{passive:true});
  addEventListener('pointerdown',e=>{if(!ligado||parado()||e.target.closest?.('button,dialog,a,.fundo,.mao,#logo,#roupa,.texto'))return;solta(e.clientX,e.clientY);anda()});
- return{liga(v){cv.hidden=botao.hidden=!v;if(v===ligado)return;ligado=v;if(v){refaz();rotulo()}else{cancelAnimationFrame(raf);raf=0}},fogos(n=14){fila=Math.min(60,n);proxF=0;anda()},hora:h=>{if(PAL[h]&&ligado){naMao=true;muda(h)}}};
+ return{liga(v){cv.hidden=botao.hidden=!v;if(v===ligado)return;ligado=v;if(v){refaz();rotulo()}else{cancelAnimationFrame(raf);raf=0}},fogos(n=14){fila=Math.min(60,n);proxF=0;anda()},noite(v){/* emprestada para a hora de dormir; depois volta a que estava */if(!ligado)return;if(v){empresta=hora;muda('noite')}else if(empresta){const h=naMao?empresta:relogio();empresta='';muda(h)}},hora:h=>{if(PAL[h]&&ligado){naMao=true;muda(h)}}};
 }
