@@ -79,29 +79,44 @@ export function abre(p){
  // Pega-pega: ele foge do mouse; quem é pego vira o pegador. Encostar já vale.
  const mouse={x:innerWidth/2,y:innerHeight*.9,vivo:false};
  for(const n of['pointermove','pointerdown'])addEventListener(n,e=>{mouse.x=e.clientX;mouse.y=e.clientY;mouse.vivo=true},{passive:true});
+ // Pega-pega: a pessoa, o El Claude e o Verity (se estiver na tela). q = quem é o pegador; quem é pego vira o pegador.
  function pega(){
-  const x=comeca({}),R=52,pl=E('div',{id:'placar'});document.body.append(pl);pl.setAttribute('role','status');document.body.classList.add('pega');eu.correndo=true;
-  const c=new DOMPoint(AND.x,AND.y).matrixTransform($('palco').getScreenCTM());let gx=c.x,gy=c.y,vx=0,vy=0,foge=true,livre=performance.now()+2000,pulo=0,ate=performance.now()+45000,voce=0,ele=0,visto='',rumo=0,troca=0;mouse.vivo=false;
-  p.humor('careta','Você não me pega!');
-  x.quadro=(t,dt)=>{const s=dt/1000,W=innerWidth,A=innerHeight,dx=gx-mouse.x,dy=gy-mouse.y,d=Math.hypot(dx,dy)||1;let ax=0,ay=0,max=430;
-   if(foge){
-    if(t>troca){troca=t+900+Math.random()*900;rumo=Math.random()*6.28}
-    ax=Math.cos(rumo)*500;ay=Math.sin(rumo)*500;
-    if(mouse.vivo&&d<260){ax+=dx/d*2600;ay+=dy/d*2600}
-    // de canto em canto: as paredes empurram para o meio
-    const b=130;if(gx<b)ax+=(b-gx)*30;if(gx>W-b)ax-=(gx-W+b)*30;if(gy<b)ay+=(b-gy)*30;if(gy>A-b)ay-=(gy-A+b)*30;
-    if(mouse.vivo&&d<130&&t>pulo){pulo=t+1700;const lado=Math.random()<.5?1:-1,px=W/2-gx,py=A/2-gy,h=Math.hypot(px,py)||1;vx=(dx/d*.5-dy/d*lado+px/h)*620;vy=(dy/d*.5+dx/d*lado+py/h)*620}
-    if(t<pulo-1350)max=1100;
-   }else if(t>livre-600){ax=-dx/d*2200;ay=-dy/d*2200;max=330+ele*25}
-   vx+=ax*s;vy+=ay*s;const v=Math.hypot(vx,vy);if(v>max){vx*=max/v;vy*=max/v}
-   gx=Math.max(R,Math.min(W-R,gx+vx*s));gy=Math.max(R,Math.min(A-R,gy+vy*s));
-   if(mouse.vivo&&t>livre&&d<R){livre=t+1800;if(foge){voce++;bip(660,440);p.humor('surpreso','Você me pegou! Agora eu pego você. Corre!')}else{ele++;bip(440,660,880);p.humor('rindo','Te peguei! Agora me pega!')}foge=!foge;vx=vy=0}
-   const u=$('palco').getScreenCTM().a||1,e=R/(200*u*p.cab()),q=praPalco(gx,gy);AND.x=AND.ax=q[0];AND.y=AND.ay=q[1];
-   $('andante').setAttribute('transform',`translate(${q[0]} ${q[1]}) rotate(${Math.max(-18,Math.min(18,vx*.03))}) scale(${e})`);
-   const txt=`Você ${voce} × ${ele} El Claude · ${foge?'pegue ele!':'fuja!'} · ${Math.max(0,Math.ceil((ate-t)/1000))} s`;if(txt!==visto)pl.textContent=visto=txt;
-   if(t>ate){para();AND.x=AND.ax=AND.y=AND.ay=0;AND.prox=t+3000;p.humor(voce>ele?'surpreso':voce<ele?'rindo':'piscadinha',voce>ele?`Você ganhou de ${voce} a ${ele}!`:voce<ele?`Ganhei de ${ele} a ${voce}! Quer revanche?`:`Empate: ${voce} a ${ele}!`)}};
-  x.fim=()=>{AND.x=AND.ax=AND.y=AND.ay=0;AND.prox=performance.now()+3000};
+  const x=comeca({}),R=52,pl=E('div',{id:'placar'}),anel=E('div',{className:'anel'});document.body.append(pl,anel);pl.setAttribute('role','status');document.body.classList.add('pega');eu.correndo=true;
+  Object.assign(anel.style,{position:'fixed',left:'0',top:'0',zIndex:4,width:'128px',height:'128px',margin:'-64px',border:'6px dashed #ff3b4e',borderRadius:'50%',pointerEvents:'none'});
+  const ve=document.getElementById('vbola'),cara=k=>ve?.dispatchEvent(new CustomEvent('cara',{detail:k})),c=new DOMPoint(AND.x,AND.y).matrixTransform($('palco').getScreenCTM()),bot=(n,x,y,R)=>({n,x,y,R,vx:0,vy:0,rumo:0,troca:0,pulo:0,pts:0});
+  const voce={n:'Você',pts:0,R:0,get x(){return mouse.x},get y(){return mouse.y}},cl=bot('El Claude',c.x,c.y,R),bots=[cl];mouse.vivo=false;
+  if(ve){const b=ve.getBoundingClientRect(),r=ve.offsetWidth/2;bots.push(bot('Verity',b.x+r,b.y+r,r));Object.assign(ve.style,{left:'0',top:'0',right:'auto',animation:'none',zIndex:4})}
+  const vb=bots[1];let q=voce,alvo=null,escolhe=0,livre=performance.now()+2000,ate=performance.now()+(ve?60000:45000),visto='';
+  p.humor('careta',ve?'Você não pega a gente! Corre, Verity!':'Você não me pega!');
+  const pegou=(a,t)=>{q.pts++;const de=q;q=a;livre=t+1800;alvo=null;escolhe=0;for(const b of bots)b.vx=b.vy=0;de===voce?bip(660,440):bip(440,660,880);
+   if(de===voce)p.humor('surpreso',a===cl?'Você me pegou! Agora eu pego. Corre!':'Você pegou o Verity! Cuidado com ele!');
+   else if(de===cl)p.humor('rindo',a===voce?(ve?'Te peguei! Agora pega a gente!':'Te peguei! Agora me pega!'):'Peguei o Verity! Fuja dele!');
+   else p.humor(a===voce?'rindo':'surpreso',a===voce?'O Verity te pegou! Sua vez!':'O Verity me pegou! Agora eu pego!');cara(de===vb?'rindo':a===vb?'fala':'')};
+  x.quadro=(t,dt)=>{const s=Math.min(.05,dt/1000),W=innerWidth,A=innerHeight;
+   if(q!==voce&&t>escolhe){escolhe=t+1600;const ps=[...(mouse.vivo?[voce]:[]),...bots].filter(b=>b!==q);alvo=ps.sort((a,b)=>Math.hypot(a.x-q.x,a.y-q.y)-Math.hypot(b.x-q.x,b.y-q.y))[0]||null}
+   for(const b of bots){let ax=0,ay=0,max=430;
+    if(b===q){if(alvo&&t>livre-600){const dx=alvo.x-b.x,dy=alvo.y-b.y,d=Math.hypot(dx,dy)||1;ax=dx/d*2200;ay=dy/d*2200}max=330+b.pts*25}
+    else{
+     if(t>b.troca){b.troca=t+900+Math.random()*900;b.rumo=Math.random()*6.28}
+     ax=Math.cos(b.rumo)*500;ay=Math.sin(b.rumo)*500;const medo=q!==voce||mouse.vivo,dx=b.x-q.x,dy=b.y-q.y,d=Math.hypot(dx,dy)||1;
+     if(q!==voce)max=300;if(medo&&d<260){ax+=dx/d*2600;ay+=dy/d*2600}
+     // de canto em canto: as paredes empurram para o meio
+     const k=130;if(b.x<k)ax+=(k-b.x)*30;if(b.x>W-k)ax-=(b.x-W+k)*30;if(b.y<k)ay+=(k-b.y)*30;if(b.y>A-k)ay-=(b.y-A+k)*30;
+     if(q===voce&&medo&&d<130&&t>b.pulo){b.pulo=t+1700;const lado=Math.random()<.5?1:-1,px=W/2-b.x,py=A/2-b.y,h=Math.hypot(px,py)||1;b.vx=(dx/d*.5-dy/d*lado+px/h)*620;b.vy=(dy/d*.5+dx/d*lado+py/h)*620}
+     if(q===voce&&t<b.pulo-1350)max=1100;
+     for(const o of bots)if(o!==b&&o!==q){const ex=b.x-o.x,ey=b.y-o.y,e=Math.hypot(ex,ey)||1;if(e<130){ax+=ex/e*1500;ay+=ey/e*1500}}}
+    b.vx+=ax*s;b.vy+=ay*s;const v=Math.hypot(b.vx,b.vy);if(v>max){b.vx*=max/v;b.vy*=max/v}
+    b.x=Math.max(b.R,Math.min(W-b.R,b.x+b.vx*s));b.y=Math.max(b.R,Math.min(A-b.R,b.y+b.vy*s))}
+   if(t>livre)for(const a of[voce,...bots]){if(a===q||(a===voce||q===voce)&&!mouse.vivo)continue;if(Math.hypot(a.x-q.x,a.y-q.y)<(a===voce||q===voce?Math.max(a.R,q.R):(a.R+q.R)*.85)){pegou(a,t);break}}
+   const u=$('palco').getScreenCTM().a||1,e=R/(200*u*p.cab()),z=praPalco(cl.x,cl.y);AND.x=AND.ax=z[0];AND.y=AND.ay=z[1];
+   $('andante').setAttribute('transform',`translate(${z[0]} ${z[1]}) rotate(${Math.max(-18,Math.min(18,cl.vx*.03))}) scale(${e})`);
+   if(vb)ve.style.transform=`translate(${vb.x-vb.R}px,${vb.y-vb.R}px) rotate(${Math.max(-18,Math.min(18,vb.vx*.04))}deg)`;
+   anel.hidden=q===voce&&!mouse.vivo;anel.style.transform=`translate(${q.x}px,${q.y}px) rotate(${t*.12}deg)`;
+   const txt=[voce,...bots].map(b=>b.n+' '+b.pts).join(' · ')+` · ${q===voce?(ve?'Pegue um!':'Pegue ele!'):'Fuja: '+q.n+'!'} · ${Math.max(0,Math.ceil((ate-t)/1000))} s`;if(txt!==visto)pl.textContent=visto=txt;
+   if(t>ate){para();const m=Math.max(voce.pts,...bots.map(b=>b.pts)),g=[voce,...bots].filter(b=>b.pts===m);p.humor(g.length>1?'piscadinha':g[0]===cl?'rindo':'surpreso',g.length>1?`Empate, com ${m}! Quer revanche?`:g[0]===voce?`Você ganhou! Pegou ${m}!`:g[0]===cl?`Ganhei! Peguei ${m}! Quer revanche?`:`O Verity ganhou! Pegou ${m}!`)}};
+  x.fim=()=>{anel.remove();ve?.removeAttribute('style');cara('');AND.x=AND.ax=AND.y=AND.ay=0;AND.prox=performance.now()+3000};
  }
+
  const PQ=parque({$,AND,p,eu,comeca,para,bip});
  // Mini Claude: só aparece quando a pessoa liga; anda atrás do irmão e pula quando tocam nele.
  let mini=null;const M={x:0,y:0,salto:0,olho:''};
