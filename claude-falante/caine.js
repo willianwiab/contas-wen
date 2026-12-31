@@ -11,6 +11,7 @@ document.head.append(E('style',{textContent:CSS.replaceAll('#v','#c').replaceAll
 const FIG=['certo','duvida','estrela','bravo'],figs=Object.fromEntries(FIG.map(k=>[k,E('img',{src:`caine/${k}.webp`,alt:'',draggable:false})]));
 const bola=E('button',{id:'cbola',type:'button'},E('span',{className:'figs'},...Object.values(figs)),E('span',{className:'nome',textContent:'Caine'}));bola.setAttribute('aria-label','Conversar com o Caine');
 const poe=k=>{for(const n in figs)figs[n].hidden=n!==k};poe('certo');
+bola.addEventListener('cara',e=>poe({rindo:'estrela',fala:'bravo'}[e.detail]||'certo'));
 const marca=t=>({c:String(t).match(/\[(certo|duvida|estrela|bravo)\]/i)?.[1].toLowerCase()||'estrela',t:String(t).replace(/\[[^\]]*\]\s*/g,'').trim()});
 const diz=E('div',{id:'cdiz'}),lista=E('div',{id:'clista'}),st=E('p',{id:'cst'}),texto=E('textarea',{rows:1,maxLength:1000,placeholder:'Fale com o Caine'}),envia=E('button',{className:'am',textContent:'Enviar'}),fecha=E('button',{type:'button',textContent:'Pronto'}),forma=E('form',{},texto,envia);
 texto.setAttribute('aria-label','Mensagem para o Caine');st.setAttribute('role','status');
@@ -43,11 +44,12 @@ forma.onsubmit=async e=>{e.preventDefault();const t=texto.value.trim();if(!t||oc
 texto.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();forma.requestSubmit()}};
 fecha.onclick=()=>caixa.close();caixa.onclick=e=>{if(e.target===caixa)caixa.close()};
 bola.onclick=()=>{caixa.showModal();desenha();texto.focus()};desenha();
-// Passeio, longe do Verity. Nos jogos ele vira o juiz: fica no canto de cima, à direita.
+// Passeio, longe do Verity. Na bola e no pega-pega quem manda é o jogo; nos outros ele vira o juiz: fica no canto de cima, à direita.
 let bx=80,by=innerHeight*.5,ax=bx,ay=by,prox=0,antes=0,rx=-999,ry=-999;const calmo=matchMedia('(prefers-reduced-motion:reduce)');
 addEventListener('pointermove',e=>{rx=e.clientX;ry=e.clientY},{passive:true});
 (function passo(t){requestAnimationFrame(passo);const dt=Math.min(.05,(t-antes)/1000||0);antes=t;
- const w=bola.offsetWidth,h=bola.offsetHeight,W=innerWidth,tx=document.querySelector('.texto')?.getBoundingClientRect(),jogo=document.body.classList.contains('pega'),x0=72,x1=Math.max(x0,W-w-10),y0=14,y1=Math.max(y0,(W<800&&tx?tx.top:innerHeight)-h-14);
+ const w=bola.offsetWidth,h=bola.offsetHeight,W=innerWidth,joga=document.body.classList.contains('pega')&&bola.style.left,tx=document.querySelector('.texto')?.getBoundingClientRect(),jogo=document.body.classList.contains('pega'),x0=72,x1=Math.max(x0,W-w-10),y0=14,y1=Math.max(y0,(W<800&&tx?tx.top:innerHeight)-h-14);
+ if(joga){bola.style.translate='';const b=bola.getBoundingClientRect();bx=b.x;by=b.y;prox=0;return}
  const quieto=!jogo&&(calmo.matches||!!diz.textContent||!!document.querySelector('dialog[open]')||Math.hypot(rx-bx-w/2,ry-by-h/2)<w*.8);
  if(jogo){ax=x1;ay=y0;prox=0}
  else if(!quieto&&t>prox){prox=t+5000+Math.random()*5000;const v=document.getElementById('vbola')?.getBoundingClientRect();for(let i=0;i<8;i++){ax=x0+Math.random()*(x1-x0);ay=y0+Math.random()*(y1-y0);if(!v||Math.hypot(ax-v.x,ay-v.y)>w*1.7)break}}

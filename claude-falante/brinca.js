@@ -1,6 +1,6 @@
 // Brincadeiras do El Claude: pega-pega com o mouse, cantar, dançar e o irmãozinho Mini Claude.
 // O index.html chama quadro(t,dt) a cada quadro e usa extra (movimento), mao (gesto) e correndo (pega-pega).
-import{parque}from'./parque.js';
+import{parque,amigos}from'./parque.js';
 const E=(t,p={},...f)=>{const e=Object.assign(document.createElement(t),p);e.append(...f);return e};
 const CSS=`#jogos{width:min(100%,640px);max-width:none;max-height:80vh;margin:auto auto 0;padding:0 16px 20px;border:0;border-radius:26px 26px 0 0;background:#fff;color:#3a1220;overflow-y:auto}
 #jogos::backdrop{background:rgba(58,18,32,.35)}#jogos h3{margin:14px 0 8px;font-size:17px}#jogos .fecha{border:0;background:#3a1220;color:#fff;min-height:44px}
@@ -79,19 +79,19 @@ export function abre(p){
  // Pega-pega: ele foge do mouse; quem é pego vira o pegador. Encostar já vale.
  const mouse={x:innerWidth/2,y:innerHeight*.9,vivo:false};
  for(const n of['pointermove','pointerdown'])addEventListener(n,e=>{mouse.x=e.clientX;mouse.y=e.clientY;mouse.vivo=true},{passive:true});
- // Pega-pega: a pessoa, o El Claude e o Verity (se estiver na tela). q = quem é o pegador; quem é pego vira o pegador.
+ // Pega-pega: a pessoa, o El Claude o Verity e o Caine (se estiverem na tela). q = quem é o pegador; quem é pego vira o pegador.
  function pega(){
   const x=comeca({}),R=52,pl=E('div',{id:'placar'}),anel=E('div',{className:'anel'});document.body.append(pl,anel);pl.setAttribute('role','status');document.body.classList.add('pega');eu.correndo=true;
   Object.assign(anel.style,{position:'fixed',left:'0',top:'0',zIndex:4,width:'128px',height:'128px',margin:'-64px',border:'6px dashed #ff3b4e',borderRadius:'50%',pointerEvents:'none'});
-  const ve=[document.getElementById('vbola')].find(e=>e?.offsetWidth),cara=k=>ve?.dispatchEvent(new CustomEvent('cara',{detail:k})),c=new DOMPoint(AND.x,AND.y).matrixTransform($('palco').getScreenCTM()),bot=(n,x,y,R)=>({n,x,y,R,vx:0,vy:0,rumo:0,troca:0,pulo:0,pts:0});
+  const am=amigos(),ve=am.length,c=new DOMPoint(AND.x,AND.y).matrixTransform($('palco').getScreenCTM()),bot=(n,x,y,R)=>({n,x,y,R,vx:0,vy:0,rumo:0,troca:0,pulo:0,pts:0});
   const voce={n:'Você',pts:0,R:0,get x(){return mouse.x},get y(){return mouse.y}},cl=bot('El Claude',c.x,c.y,R),bots=[cl];mouse.vivo=false;
-  if(ve){const b=ve.getBoundingClientRect(),r=ve.offsetWidth/2;bots.push(bot('Verity',b.x+r,b.y+r,r));Object.assign(ve.style,{left:'0',top:'0',right:'auto',animation:'none',zIndex:4})}
-  const vb=bots[1];let q=voce,alvo=null,escolhe=0,livre=performance.now()+2000,ate=performance.now()+(ve?60000:45000),visto='';
-  p.humor('careta',ve?'Você não pega a gente! Corre, Verity!':'Você não me pega!');
+  for(const a of am){const b=a.e.getBoundingClientRect();bots.push(Object.assign(bot(a.n,b.x+a.R,b.y+a.R,a.R),{am:a}));a.entra()}
+  let q=voce,alvo=null,escolhe=0,livre=performance.now()+2000,ate=performance.now()+(ve?60000:45000),visto='';
+  p.humor('careta',ve?`Você não pega a gente! Corre, ${am.at(-1).n}!`:'Você não me pega!');
   const pegou=(a,t)=>{q.pts++;const de=q;q=a;livre=t+1800;alvo=null;escolhe=0;for(const b of bots)b.vx=b.vy=0;de===voce?bip(660,440):bip(440,660,880);
-   if(de===voce)p.humor('surpreso',a===cl?'Você me pegou! Agora eu pego. Corre!':'Você pegou o Verity! Cuidado com ele!');
-   else if(de===cl)p.humor('rindo',a===voce?(ve?'Te peguei! Agora pega a gente!':'Te peguei! Agora me pega!'):'Peguei o Verity! Fuja dele!');
-   else p.humor(a===voce?'rindo':'surpreso',a===voce?'O Verity te pegou! Sua vez!':'O Verity me pegou! Agora eu pego!');cara(de===vb?'rindo':a===vb?'fala':'')};
+   if(de===voce)p.humor('surpreso',a===cl?'Você me pegou! Agora eu pego. Corre!':`Você pegou o ${a.n}! Cuidado com ele!`);
+   else if(de===cl)p.humor('rindo',a===voce?(ve?'Te peguei! Agora pega a gente!':'Te peguei! Agora me pega!'):`Peguei o ${a.n}! Fuja dele!`);
+   else p.humor(a===voce?'rindo':'surpreso',a===voce?`O ${de.n} te pegou! Sua vez!`:a===cl?`O ${de.n} me pegou! Agora eu pego!`:`O ${de.n} pegou o ${a.n}! Corre!`);for(const b of bots)b.am?.cara(b===de?'rindo':b===a?'fala':'')};
   x.quadro=(t,dt)=>{const s=Math.min(.05,dt/1000),W=innerWidth,A=innerHeight;
    if(q!==voce&&t>escolhe){escolhe=t+1600;const ps=[...(mouse.vivo?[voce]:[]),...bots].filter(b=>b!==q);alvo=ps.sort((a,b)=>Math.hypot(a.x-q.x,a.y-q.y)-Math.hypot(b.x-q.x,b.y-q.y))[0]||null}
    for(const b of bots){let ax=0,ay=0,max=430;
@@ -110,11 +110,11 @@ export function abre(p){
    if(t>livre)for(const a of[voce,...bots]){if(a===q||(a===voce||q===voce)&&!mouse.vivo)continue;if(Math.hypot(a.x-q.x,a.y-q.y)<(a===voce||q===voce?Math.max(a.R,q.R):(a.R+q.R)*.85)){pegou(a,t);break}}
    const u=$('palco').getScreenCTM().a||1,e=R/(200*u*p.cab()),z=praPalco(cl.x,cl.y);AND.x=AND.ax=z[0];AND.y=AND.ay=z[1];
    $('andante').setAttribute('transform',`translate(${z[0]} ${z[1]}) rotate(${Math.max(-18,Math.min(18,cl.vx*.03))}) scale(${e})`);
-   if(vb)ve.style.transform=`translate(${vb.x-vb.R}px,${vb.y-vb.R}px) rotate(${Math.max(-18,Math.min(18,vb.vx*.04))}deg)`;
+   for(const b of bots)if(b.am)b.am.e.style.transform=`translate(${b.x-b.R}px,${b.y-b.R}px) rotate(${Math.max(-18,Math.min(18,b.vx*.04))}deg)`;
    anel.hidden=q===voce&&!mouse.vivo;anel.style.transform=`translate(${q.x}px,${q.y}px) rotate(${t*.12}deg)`;
    const txt=[voce,...bots].map(b=>b.n+' '+b.pts).join(' · ')+` · ${q===voce?(ve?'Pegue um!':'Pegue ele!'):'Fuja: '+q.n+'!'} · ${Math.max(0,Math.ceil((ate-t)/1000))} s`;if(txt!==visto)pl.textContent=visto=txt;
-   if(t>ate){para();const m=Math.max(voce.pts,...bots.map(b=>b.pts)),g=[voce,...bots].filter(b=>b.pts===m);p.humor(g.length>1?'piscadinha':g[0]===cl?'rindo':'surpreso',g.length>1?`Empate, com ${m}! Quer revanche?`:g[0]===voce?`Você ganhou! Pegou ${m}!`:g[0]===cl?`Ganhei! Peguei ${m}! Quer revanche?`:`O Verity ganhou! Pegou ${m}!`)}};
-  x.fim=()=>{anel.remove();ve?.removeAttribute('style');cara('');AND.x=AND.ax=AND.y=AND.ay=0;AND.prox=performance.now()+3000};
+   if(t>ate){para();const m=Math.max(voce.pts,...bots.map(b=>b.pts)),g=[voce,...bots].filter(b=>b.pts===m);p.humor(g.length>1?'piscadinha':g[0]===cl?'rindo':'surpreso',g.length>1?`Empate, com ${m}! Quer revanche?`:g[0]===voce?`Você ganhou! Pegou ${m}!`:g[0]===cl?`Ganhei! Peguei ${m}! Quer revanche?`:`O ${g[0].n} ganhou! Pegou ${m}!`)}};
+  x.fim=()=>{anel.remove();am.forEach(a=>a.sai());AND.x=AND.ax=AND.y=AND.ay=0;AND.prox=performance.now()+3000};
  }
 
  const PQ=parque({$,AND,p,eu,comeca,para,bip});

@@ -1,4 +1,6 @@
 // Parquinho do El Claude: bola, pula-pula e escorregador. Tudo em pixels da tela.
+// amigos na tela (Verity e Caine) que podem jogar
+export const amigos=()=>[['vbola','Verity'],['cbola','Caine']].map(([id,n])=>({e:document.getElementById(id),n})).filter(a=>a.e?.offsetWidth).map(a=>({...a,R:a.e.offsetWidth/2,cara:k=>a.e.dispatchEvent(new CustomEvent('cara',{detail:k})),entra(){Object.assign(a.e.style,{left:'0',top:'0',right:'auto',animation:'none',zIndex:4})},sai(){a.e.removeAttribute('style');a.e.dispatchEvent(new CustomEvent('cara',{detail:''}))}}));
 const CSS=`.parq{position:fixed;left:0;top:0;z-index:3;pointer-events:none;transform-origin:50% 100%;filter:drop-shadow(0 8px 0 #2b0f1a33)}
 .parq.toca{pointer-events:auto;cursor:pointer;touch-action:manipulation;z-index:5;transform-origin:50% 50%}body.pega.dentro :is(#palco,#tres){z-index:2}body.pega.some :is(#palco,#tres){visibility:hidden}`;
 // caminho por dentro do tubo, em fração da figura
@@ -45,14 +47,16 @@ export function parque({$,AND,p,eu,comeca,para,bip}){
    else if(n<vezes){n++;s=0;fase='';pl.textContent=`Descida ${n} de ${vezes}`}
    else acaba(x,vezes>1?`Consegui! ${vezes} vezes! Estou muito tonto!`:'De novo! De novo!',depois)};
  }
- // Bola: ele corre atrás e chuta; quem toca na bola também chuta. Com o Verity na tela, os dois jogam, um de cada lado
+ // Bola: ele corre atrás e chuta; quem toca na bola também chuta. Com o Verity e o Caine na tela, cada um cuida de uma parte do campo
  function bola(depois){
   const x=monta(),D=prende(innerWidth*.13,58,92),r=D/2,f=x.fig('bola',D,1),R=Math.min(60,innerWidth*.12),E=78;f.classList.add('toca');
-  let gx=innerWidth*.35,vx=0,bx=innerWidth*.6,by=90,bvx=-60,bvy=0,g=0,n=0,livre=0,pulo=-9e9,ate=performance.now()+20000;
-  const ve=[document.getElementById('vbola')].find(e=>e?.offsetWidth),vR=ve?ve.offsetWidth/2:0,cara=k=>ve?.dispatchEvent(new CustomEvent('cara',{detail:k}));let hx=innerWidth*.8,hv=0,vn=0,vLivre=0,vPulo=-9e9,ri=0;
-  if(ve){ate+=10000;const solta=x.fim;Object.assign(ve.style,{left:'0',top:'0',right:'auto',animation:'none',zIndex:4});x.fim=()=>{ve.removeAttribute('style');cara('');solta()}}
+  let passe=0,gx=innerWidth*.35,vx=0,bx=innerWidth*.6,by=90,bvx=-60,bvy=0,g=0,n=0,livre=0,pulo=-9e9,ate=performance.now()+20000;
+  const am=amigos(),so=!am.length,nomes=am.map(a=>a.n).join(' e ');
+  // campo: El Claude à esquerda; com três, o Caine no meio; Verity à direita
+  const M=am.length>1?[.42,.7]:[.54];am.forEach(a=>{a.i=a.n==='Verity'||am.length<2?am.length:1;a.x=innerWidth*(a.i===am.length?.85:.56);a.v=0;a.k=0;a.livre=0;a.pulo=-9e9;a.ri=0;a.pe=a.e.id==='cbola'?a.R*1.05:a.e.classList.contains('calcado')?a.R*.9:0});
+  if(!so){ate+=10000;const solta=x.fim;am.forEach(a=>a.entra());x.fim=()=>{am.forEach(a=>a.sai());solta()}}
   const pl=Object.assign(document.createElement('div'),{id:'placar'});pl.setAttribute('role','status');document.body.append(pl);
-  p.humor('careta',ve?'Passa pra mim, Verity!':'Chuta pra mim! Toque na bola!');
+  p.humor('careta',so?'Chuta pra mim! Toque na bola!':`Passa pra mim, ${am.at(-1).n}!`);
   const chuta=(dir,fo)=>{bvx=dir*(180+Math.random()*230);bvy=-fo;n++;bip(300,520)};
   f.onpointerdown=e=>{e.preventDefault();const b=f.getBoundingClientRect();chuta(e.clientX<b.x+b.width/2?1:-1,760)};
   x.quadro=(t,dt)=>{const s=Math.min(.04,dt/1000),base=chao(),W=innerWidth;
@@ -60,14 +64,14 @@ export function parque({$,AND,p,eu,comeca,para,bip}){
    if(by>base-r){by=base-r;bvy=Math.abs(bvy)>90?-Math.abs(bvy)*.72:0;bvx*=.96}if(by<r&&bvy<0){by=r;bvy*=-.6}
    if(bx<E+r){bx=E+r;bvx=Math.abs(bvx)*.85}if(bx>W-r){bx=W-r;bvx=-Math.abs(bvx)*.85}
    g+=bvx*s/r*57;f.style.transform=`translate(${bx-r}px,${by-r}px) rotate(${g}deg)`;
-   const falta=(ve?Math.min(bx-r*.6,W*.56):bx)-gx;vx+=(prende(falta*5,-420,420)-vx)*Math.min(1,s*7);gx=prende(gx+vx*s,E+R,W-R);
+   const falta=(so?bx:Math.min(bx-r*.6,W*M[0]))-gx;vx+=(prende(falta*5,-420,420)-vx)*Math.min(1,s*7);gx=prende(gx+vx*s,E+R,W-R);
    const u=prende((t-pulo)/420,0,1),gy=base-R-seno(u*PI)*60-Math.abs(seno(t/90))*Math.min(10,Math.abs(vx)*.05);
-   if(t>livre&&Math.hypot(bx-gx,by-gy)<R*.85+r){livre=t+500;pulo=t;chuta(ve?1:gx>W*.62?-1:gx<W*.38?1:Math.random()<.5?-1:1,560+Math.random()*260)}
-   if(ve){const q=Math.max(bx+r*.6,W*.52)-hx;hv+=(prende(q*5,-400,400)-hv)*Math.min(1,s*7);hx=prende(hx+hv*s,E+vR,W-vR-4);const a=prende((t-vPulo)/420,0,1),hy=base-vR*(ve.classList.contains('calcado')?1.9:1)-seno(a*PI)*56-Math.abs(seno(t/100+1))*Math.min(10,Math.abs(hv)*.05);
-    if(t>vLivre&&Math.hypot(bx-hx,by-hy)<vR*.9+r){vLivre=t+500;vPulo=t;vn++;chuta(-1,560+Math.random()*260);n--;cara('rindo');ri=t+650}else if(ri&&t>ri){ri=0;cara('fala')}
-    ve.style.transform=`translate(${hx-vR}px,${hy-vR}px) rotate(${prende(hv*.06,-24,24)}deg)`}
-   x.poe(gx,gy,R,prende(vx*.05,-20,20));const txt=(ve?`El Claude ${n} × ${vn} Verity · `:`Chutes: ${n} · `)+`${Math.max(0,Math.ceil((ate-t)/1000))} s`;if(pl.textContent!==txt)pl.textContent=txt;
-   if(t>ate)acaba(x,!ve?`Gol! Foram ${n} chutes!`:n>vn?`Ganhei! ${n} a ${vn}! Boa partida, Verity!`:n<vn?`O Verity ganhou! ${vn} a ${n}! Ele joga muito!`:`Empate! ${n} a ${n}! Somos um timão!`,depois)};
+   if(t>livre&&t>passe&&Math.hypot(bx-gx,by-gy)<R*.85+r){livre=t+500;passe=t+260;pulo=t;chuta(!so?1:gx>W*.62?-1:gx<W*.38?1:Math.random()<.5?-1:1,560+Math.random()*260)}
+   for(const a of am){const ult=a.i===am.length,q=prende(ult?bx+r*.6:bx,W*M[a.i-1],ult?W:W*M[a.i])-a.x;a.v+=(prende(q*5,-400,400)-a.v)*Math.min(1,s*7);a.x=prende(a.x+a.v*s,E+a.R,W-a.R-4);const u2=prende((t-a.pulo)/420,0,1),hy=base-a.R-a.pe-seno(u2*PI)*56-Math.abs(seno(t/100+a.i))*Math.min(10,Math.abs(a.v)*.05);
+    if(t>a.livre&&t>passe&&Math.hypot(bx-a.x,by-hy)<a.R*.9+r){a.livre=t+500;passe=t+260;a.pulo=t;a.k++;chuta(ult||Math.random()<.5?-1:1,560+Math.random()*260);n--;a.cara('rindo');a.ri=t+650}else if(a.ri&&t>a.ri){a.ri=0;a.cara('fala')}
+    a.e.style.transform=`translate(${a.x-a.R}px,${hy-a.R}px) rotate(${prende(a.v*.06,-24,24)}deg)`}
+   x.poe(gx,gy,R,prende(vx*.05,-20,20));const txt=(so?`Chutes: ${n} · `:['El Claude '+n,...am.map(a=>a.n+' '+a.k)].join(' · ')+' · ')+`${Math.max(0,Math.ceil((ate-t)/1000))} s`;if(pl.textContent!==txt)pl.textContent=txt;
+   if(t>ate)acaba(x,so?`Gol! Foram ${n} chutes!`:(m=>{const g=[{n:'El Claude',k:n},...am].filter(a=>a.k===m);return g.length>1?`Empate, com ${m}! Somos um timão!`:g[0].n==='El Claude'?`Ganhei, com ${m} chutes! Boa partida, ${nomes}!`:`O ${g[0].n} ganhou, com ${m} chutes! Ele joga muito!`})(Math.max(n,...am.map(a=>a.k))),depois)};
  }
   // Piscina de bolinhas: a figura fica atrás e a parte de baixo dela na frente, com ele no meio
  function piscina(depois){
