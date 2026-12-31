@@ -8,6 +8,7 @@ const CSS=`#jogos{width:min(100%,640px);max-width:none;max-height:80vh;margin:au
 #jogos .lista button{justify-content:center;min-height:60px;border:3px solid transparent;border-radius:18px;background:#fff1c4;color:#3a1220}#jogos .lista button[aria-pressed=true]{border-color:#d8502f;background:#ffd45c}
 #jogos .reac{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}#jogos .reac button{flex-direction:column;gap:6px;padding:8px}#jogos .reac img{width:100%;height:74px;object-fit:cover;border-radius:11px}#jogos .reac img.inteira{object-fit:contain}
 #reacao{position:fixed;z-index:4;top:15vh;width:min(38vw,300px);max-height:46vh;object-fit:cover;border:5px solid #fff;outline:4px solid #2b0f1a;border-radius:22px;box-shadow:0 12px 0 #2b0f1a55;pointer-events:none;animation:pula .5s cubic-bezier(.2,1.7,.4,1)}#reacao.esq{left:76px;rotate:-6deg}#reacao.dir{right:22px;rotate:6deg}@media(min-width:800px){#reacao{top:auto;bottom:4vh;max-height:40vh}}@media(max-width:480px){#reacao{width:32vw}}#reacao.some{opacity:0;scale:.5;transition:.28s}@keyframes pula{from{scale:0;transform:translateY(60px)}}@media(prefers-reduced-motion:reduce){#reacao{animation:none}}
+.fundo.letreiro{transition:opacity .4s}body.danca .fundo.letreiro{opacity:0}#pista{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}#pista i{position:absolute;left:50%;top:-10%;width:46vmax;height:150vmax;margin-left:-23vmax;clip-path:polygon(48% 0,52% 0,100% 100%,0 100%);background:linear-gradient(#ff5fb8cc,#ff5fb800 85%);transform-origin:50% 0;animation:luz 4.6s ease-in-out infinite alternate}#pista i:nth-child(2){background:linear-gradient(#5fd8ffcc,#5fd8ff00 85%);animation-duration:5.8s;animation-delay:-3s}#pista i:nth-child(3){background:linear-gradient(#ffe45fcc,#ffe45f00 85%);animation-duration:7s;animation-delay:-5s}@keyframes luz{from{rotate:-52deg}to{rotate:52deg}}#pista b{position:absolute;left:50%;top:-14px;width:74px;height:74px;margin-left:-37px;border:4px solid #2b0f1a;border-radius:50%;background:repeating-linear-gradient(0deg,#2b0f1a40 0 2px,#0000 2px 13px),repeating-linear-gradient(90deg,#2b0f1a40 0 2px,#0000 2px 13px),radial-gradient(circle at 35% 30%,#fff,#b9c6ff 45%,#6d76d8)}@media(prefers-reduced-motion:reduce){#pista i{animation:none}#pista i:nth-child(1){rotate:-30deg}#pista i:nth-child(3){rotate:30deg}}
 #placar{position:fixed;z-index:5;left:50%;bottom:12px;translate:-50% 0;padding:10px 20px;border-radius:99px;background:#3a1220;color:#fff;font-size:clamp(14px,3.8vw,18px);font-weight:600;width:max-content;max-width:94vw;text-align:center;text-wrap:balance;pointer-events:none}
 body.pega #palco{z-index:4;pointer-events:none}body.pega #maos,body.pega #sinal{visibility:hidden}
 #mini{position:fixed;z-index:2;left:0;top:0;width:100px;height:100px;margin:-50px 0 0 -50px;padding:0;border:0;min-height:0;background:none;cursor:pointer;touch-action:manipulation}#mini svg{width:100%;height:100%;overflow:visible;display:block}`;
@@ -62,17 +63,30 @@ export function abre(p){
  }
  // Dançar: sem falar, só música. Quatro passos: ladinho, pulo, giro e rebolado.
  function danca(){
-  const x=comeca({}),b=banda(),T=.5,N=48;p.humor('descolado','Olha a minha dança!');
+  const x=comeca({}),b=banda(),T=.5,N=48;const am=amigos(),so=!am.length;p.humor('descolado',so?'Olha a minha dança!':'Todo mundo na pista!');
+  // a turma dança em fila, na frente dele; luzes de festa e noite só quando há turma
+  const chao=()=>Math.max(230,document.querySelector('.texto').getBoundingClientRect().top-14),cai=(innerWidth-84)/Math.max(1,am.length),luz=so?null:E('div',{id:'pista'},E('i'),E('i'),E('i'),E('b'));
+  am.forEach((a,i)=>{const b=a.e.getBoundingClientRect();Object.assign(a,{x0:b.x,y0:b.y,w:a.e.offsetWidth,h:a.e.offsetHeight,i});a.s=Math.min(1.15,cai*1.05/a.w);a.X=78+cai*(i+.5);a.p=-1});
+  if(luz){document.body.prepend(luz);document.body.classList.add('danca');am.forEach(a=>{a.entra();a.e.style.transformOrigin='50% 100%'});dispatchEvent(new CustomEvent('noite',{detail:true}))}
+  const fecha=()=>{if(!luz)return;luz.remove();document.body.classList.remove('danca');am.forEach(a=>a.sai());dispatchEvent(new CustomEvent('noite',{detail:false}))};x.fim=fecha;
   if(b){for(let i=0;i<N;i++){const t=b.t0+i*T,r=[0,0,5,7][(i>>3)%4],f=110*2**(r/12);b.bumbo(t);b.prato(t+T/2);if(i%2)b.prato(t,.1);b.nota(f,t+T/2,.2,.14,'sawtooth');
    [0,4,7,12].forEach((n,k)=>{if((i*4+k)%3)b.nota(f*4*2**(n/12),t+k*T/4,.1,.045,'square')})}
-   const som=p.som(()=>{b.para();if(atual===x)para()});x.fim=()=>{b.para();som.solta()}}
+   const som=p.som(()=>{b.para();if(atual===x)para()});x.fim=()=>{b.para();som.solta();fecha()}}
   const ini=performance.now()+120;
+  const turma=(t,q)=>{const ch=Math.min(1,Math.max(0,(t-ini)/700)),base=chao();for(const a of am){const f=q+a.i*.5,ps=(Math.floor(q/4)+a.i)%5,s=Math.sin(f*Math.PI),pu=Math.abs(s);let dx=0,dy=0,g=0,sx=1,sy=1;
+   if(ps===0){dx=Math.sin(f*Math.PI/2)*14;dy=-pu*14;g=s*10}
+   if(ps===1){dy=-pu*58;sy=1+(pu-.4)*.14;sx=1-(pu-.4)*.1}
+   if(ps===2){sx=Math.cos(f*Math.PI);dy=-pu*14;if(Math.abs(sx)<.08)sx=.08}
+   if(ps===3){g=s*20;sy=1-pu*.1}
+   if(ps===4){dy=-pu*34;g=(f%4)/4*360*(a.i%2?-1:1);if(a.h>a.w*1.7)g=s*24}
+   const X=a.X-a.w/2,Y=base-a.h;a.e.style.transform=`translate(${a.x0+(X-a.x0)*ch+dx}px,${a.y0+(Y-a.y0)*ch+dy}px) translateY(${ps===4?-a.h/2*a.s:0}px) rotate(${g}deg) translateY(${ps===4?a.h/2*a.s:0}px) scale(${sx*(1+(a.s-1)*ch)},${sy*(1+(a.s-1)*ch)})`;
+   const k=Math.floor(q/2)+a.i;if(k!==a.p){a.p=k;a.cara(k%3===0?'fala':k%3===1?'rindo':'')}}};
   x.quadro=t=>{const q=Math.max(0,(t-ini)/1000/T),passo=Math.floor(q/4)%4,s=Math.sin(q*Math.PI),pu=Math.abs(s);let dx=0,dy=0,g=0,sx=1,sy=1;
    if(passo===0){dx=Math.sin(q*Math.PI/2)*70;dy=-pu*22;g=s*9}
    if(passo===1){dy=-pu*75;sy=1+(pu-.4)*.16;sx=1-(pu-.4)*.12}
    if(passo===2){sx=Math.cos(q*Math.PI);dy=-pu*18;if(Math.abs(sx)<.06)sx=.06}
    if(passo===3){g=s*16;dx=s*26;sy=1-pu*.08}
-   eu.extra=` translate(${dx} ${dy}) rotate(${g}) scale(${sx} ${sy})`;x.pu=pu;
+   eu.extra=` translate(${dx} ${dy}) rotate(${g}) scale(${sx} ${sy})`;x.pu=pu;turma(t,q);
    eu.mao=(i,sd,_,c,mx,my)=>passo===0?[sd*mx+dx,my-90-sd*s*90,sd*s*25,0]:passo===1?[sd*150*c,-90*c+dy,s*20,0]:passo===2?[sd*mx*(.5+.5*Math.abs(sx)),my-60,sd*20,0]:[sd*mx+dx,-30-sd*s*70,s*24,1];
    if(q>N){para();p.humor('rindo','Ufa! Cansei!')}};
  }

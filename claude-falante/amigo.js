@@ -51,7 +51,7 @@ bola.onclick=()=>{caixa.showModal();desenha();texto.focus()};desenha();
 let bx=innerWidth*c.lugar,by=innerHeight*.5,ax=bx,ay=by,prox=0,antes=0,rx=-999,ry=-999;const calmo=matchMedia('(prefers-reduced-motion:reduce)');
 addEventListener('pointermove',e=>{rx=e.clientX;ry=e.clientY},{passive:true});
 (function passo(t){requestAnimationFrame(passo);const dt=Math.min(.05,(t-antes)/1000||0);antes=t;
- const w=bola.offsetWidth,h=bola.offsetHeight,W=innerWidth,joga=document.body.classList.contains('pega')&&bola.style.left,tx=document.querySelector('.texto')?.getBoundingClientRect(),jogo=document.body.classList.contains('pega'),x0=72,x1=Math.max(x0,W-w-10),y0=14,y1=Math.max(y0,(W<800&&tx?tx.top:innerHeight)-h-14);
+ const w=bola.offsetWidth,h=bola.offsetHeight,W=innerWidth,joga=document.body.matches('.pega,.danca')&&bola.style.left,tx=document.querySelector('.texto')?.getBoundingClientRect(),jogo=document.body.classList.contains('pega'),x0=72,x1=Math.max(x0,W-w-10),y0=14,y1=Math.max(y0,(W<800&&tx?tx.top:innerHeight)-h-14);
  if(joga){bola.style.translate='';const b=bola.getBoundingClientRect();bx=b.x;by=b.y;prox=0;return}
  const quieto=!jogo&&(calmo.matches||!!diz.textContent||!!document.querySelector('dialog[open]')||Math.hypot(rx-bx-w/2,ry-by-h/2)<w*.8);
  if(jogo){ax=Math.max(x0,x1-c.vaga*(w+8));ay=y0;prox=0}

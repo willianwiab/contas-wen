@@ -107,7 +107,7 @@ bola.onclick=()=>{caixa.showModal();desenha();texto.focus()};desenha();
 // Passeio: vai de um lugar a outro, sem cobrir o texto. Para quando fala, com o mouse perto ou com uma janela aberta. Nos jogos, quem manda é o jogo.
 let bx=innerWidth-140,by=innerHeight*.24,ax=bx,ay=by,prox=0,antes=0,rx=-999,ry=-999;const calmo=matchMedia('(prefers-reduced-motion:reduce)');
 addEventListener('pointermove',e=>{rx=e.clientX;ry=e.clientY},{passive:true});
-(function passo(t){requestAnimationFrame(passo);const dt=Math.min(.05,(t-antes)/1000||0);antes=t;if(document.body.classList.contains('pega')&&bola.style.left){bola.style.translate='';const b=bola.getBoundingClientRect();bx=b.x;by=b.y;prox=0;return}
+(function passo(t){requestAnimationFrame(passo);const dt=Math.min(.05,(t-antes)/1000||0);antes=t;if(document.body.matches('.pega,.danca')&&bola.style.left){bola.style.translate='';const b=bola.getBoundingClientRect();bx=b.x;by=b.y;prox=0;return}
  const w=bola.offsetWidth,h=bola.offsetHeight,W=innerWidth,tx=document.querySelector('.texto')?.getBoundingClientRect(),x0=72,x1=Math.max(x0,W-w-10),y0=w*.45+8,y1=Math.max(y0,(W<800&&tx?tx.top:innerHeight)-h-14);
  const quieto=!vl.anda||calmo.matches||!!diz.textContent||!!document.querySelector('dialog[open]')||Math.hypot(rx-bx-w/2,ry-by-w/2)<w*.8;
  if(!quieto&&t>prox){prox=t+4500+Math.random()*5000;ax=x0+Math.random()*(x1-x0);ay=y0+Math.random()*(y1-y0)}
