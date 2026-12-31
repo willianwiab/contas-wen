@@ -4,11 +4,12 @@ export const amigos=()=>[['vbola','Verity'],['cbola','Caine'],['jbola','Jax']].m
 const CSS=`.parq{position:fixed;left:0;top:0;z-index:3;pointer-events:none;transform-origin:50% 100%;filter:drop-shadow(0 8px 0 #2b0f1a33)}
 .parq.toca{pointer-events:auto;cursor:pointer;touch-action:manipulation;z-index:5;transform-origin:50% 50%}body.pega.dentro :is(#palco,#tres){z-index:2}body.pega.some :is(#palco,#tres){visibility:hidden}
 .cama{position:fixed;left:0;top:0;z-index:1;pointer-events:none;box-sizing:border-box}.cama *{position:absolute;box-sizing:border-box}
-.cama .cab{left:0;right:0;top:0;height:42%;border:calc(var(--w)*.025) solid #2b0f1a;border-radius:calc(var(--w)*.28) calc(var(--w)*.28) 0 0;background:#b0703c}.cama .col{left:4%;right:4%;top:14%;bottom:3%;border:calc(var(--w)*.025) solid #2b0f1a;border-radius:calc(var(--w)*.08);background:#fdf6e6}.cama .trav{left:13%;right:13%;top:18%;height:26%;border:calc(var(--w)*.022) solid #2b0f1a;border-radius:calc(var(--w)*.13);background:#fff}
-.cama.coberta{z-index:5}.cama .cob{left:1%;right:1%;bottom:0;border:calc(var(--w)*.025) solid #2b0f1a;border-radius:calc(var(--w)*.07) calc(var(--w)*.07) calc(var(--w)*.13) calc(var(--w)*.13);background:var(--c);background-image:radial-gradient(#ffffff59 18%,transparent 20%);background-size:calc(var(--w)*.16) calc(var(--w)*.16);transform-origin:50% 100%;animation:ronca 2.6s ease-in-out infinite alternate}@keyframes ronca{to{transform:scaleY(1.035)}}
-.cama .dobra{left:-1px;right:-1px;top:0;height:24%;border-bottom:calc(var(--w)*.02) solid #2b0f1a;border-radius:calc(var(--w)*.04);background:#fff}.cama .de{left:50%;bottom:16%;translate:-50% 0;padding:1px calc(var(--w)*.07);border:calc(var(--w)*.018) solid #2b0f1a;border-radius:99px;background:#fff;color:#2b0f1a;font-size:max(11px,calc(var(--w)*.105));font-weight:600;white-space:nowrap}
+.cama img{display:block;width:100%;height:100%;pointer-events:none}.cama.coberta{z-index:5}.cama .arte{bottom:0}.cama .cob{transform-origin:50% 100%;animation:ronca 2.6s ease-in-out infinite alternate}@keyframes ronca{to{transform:scaleY(1.018)}}
+.cama .quadro{border:calc(var(--w)*.035) solid #7a4a2b;border-radius:calc(var(--w)*.13);overflow:hidden;box-shadow:0 0 0 calc(var(--w)*.02) #2b0f1a}.cama .quadro img{object-fit:cover;filter:brightness(1.7)}#vbola.dorme img[src*=pantufa]{display:none}
+.cama .ovelha{width:32%;top:4%;left:0;height:auto;animation:ovelha 7s linear infinite}@keyframes ovelha{0%{transform:translate(-10%,20%);opacity:0}15%{opacity:1}50%{transform:translate(110%,-30%)}85%{opacity:1}100%{transform:translate(230%,20%);opacity:0}}
+.cama .de{left:50%;bottom:2%;translate:-50% 0;padding:1px calc(var(--w)*.07);border:calc(var(--w)*.018) solid #2b0f1a;border-radius:99px;background:#fff;color:#2b0f1a;font-size:max(11px,calc(var(--w)*.105));font-weight:600;white-space:nowrap}
 .cama .masc{width:calc(var(--w)*var(--m));height:calc(var(--w)*.15);translate:-50% -50%;border:calc(var(--w)*.018) solid #2b0f1a;border-radius:99px;background:#4b5bd6}.cama .masc::before,.cama .masc::after{content:"";position:absolute;top:18%;width:26%;height:36%;border:calc(var(--w)*.017) solid #fff;border-top:0;border-radius:0 0 99px 99px}.cama .masc::before{left:16%}.cama .masc::after{right:16%}
-.cama .z{left:74%;top:6%;color:#fff;font-size:calc(var(--w)*.17);font-weight:700;-webkit-text-stroke:calc(var(--w)*.035) #2b0f1a;paint-order:stroke fill;opacity:0;animation:zzz 3s linear infinite}@keyframes zzz{0%{opacity:0;transform:none}20%{opacity:1}100%{opacity:0;transform:translate(35%,-190%) scale(1.5) rotate(14deg)}}@media(prefers-reduced-motion:reduce){.cama .cob{animation:none}.cama .z{animation:none;opacity:1}}`;
+.cama .z{left:78%;top:22%;color:#fff;font-size:calc(var(--w)*.17);font-weight:700;-webkit-text-stroke:calc(var(--w)*.035) #2b0f1a;paint-order:stroke fill;opacity:0;animation:zzz 3s linear infinite}@keyframes zzz{0%{opacity:0;transform:none}20%{opacity:1}100%{opacity:0;transform:translate(35%,-190%) scale(1.5) rotate(14deg)}}@media(prefers-reduced-motion:reduce){.cama .cob,.cama .ovelha{animation:none}.cama .z{animation:none;opacity:1}}`;
 // caminho por dentro do tubo, em fração da figura
 const TUBO=[[.62,.13],[.25,.13],[.12,.24],[.35,.36],[.68,.46],[.55,.56],[.2,.62],[.15,.74],[.4,.86],[.72,.87]];
 export function parque({$,AND,p,eu,comeca,para,bip}){
@@ -94,23 +95,30 @@ export function parque({$,AND,p,eu,comeca,para,bip}){
     x.poe(cx+seno(v*2.1)*w*.2,agua+R*.35-Math.abs(seno(u*PI))*h*.17,R,seno(v*PI)*26);if(q>12)return acaba(x,'Achei uma bolinha no meu cabelo! Ah, eu não tenho cabelo!',depois)}
    for(let i=bs.length;i--;){const b=bs[i];b.vy+=1000*s;b.x+=b.vx*s;b.y+=b.vy*s;b.e.style.transform=`translate(${b.x}px,${b.y}px)`;if(b.y>base-w*.045&&b.vy>0){if(b.vy>120){b.y=base-w*.045;b.vy*=-.5;b.vx*=.7}else{b.e.remove();bs.splice(i,1)}}}};
  }
- // Hora de dormir: uma cama para cada um na tela. A noite cai (evento 'noite'), e um toque acorda todos
- const COLCHA={Verity:['#ffd21f',.2,.62,.37],Caine:['#e8364f',.1,.62,.52],Jax:['#9a6cf5',-.03,.76,.355]};/* cor, topo na cama, largura e altura dos olhos, em larguras do corpo */
+ // Hora de dormir: uma cama para cada um na tela, com as figuras que a pessoa mandou. A noite cai (evento 'noite'), e um toque acorda todos
+ // Medidas em larguras do lugar da cama. arte: [figura, largura, altura]; cob: a parte da figura que fica por cima; deita: [x, y do centro, largura]; pinta: a figura já traz o personagem deitado
+ const CAMA={'El Claude':{arte:['estrelas',1.06,.99],cob:'polygon(0 57%,30% 53%,60% 47%,94% 40%,100% 46%,100% 100%,0 100%)'},
+  Verity:{arte:['minecraft',1.08,1.058],cob:'polygon(31% 14%,89% 33%,100% 36%,100% 100%,0 100%,0 58%)',deita:[.69,.46,.52]},
+  Caine:{arte:['caine',1.1,.896],pinta:1,deita:[.62,.6,.4]},Jax:{arte:['jax',.86,1.09],pinta:1,deita:[.5,.75,.4]}};
  function dormir(){
-  const x=monta(),am=amigos(),n=am.length+1,base=chao(),W=innerWidth,cols=W<700&&n>2?2:n,lin=Math.ceil(n/cols),cai=(W-88)/cols,w=Math.min(cai-14,(base-16)/lin/1.36-8,230),h=w*1.32,camas=[],E=(c,...f)=>{const e=document.createElement('div');e.className=c;e.append(...f);return e};
-  const lugar=i=>{const l=i/cols|0,q=Math.min(cols,n-l*cols);return[80+(W-88)/2+(i%cols-(q-1)/2)*cai-w/2,base-(lin-l)*(h+10)+4]};
-  const faz=(i,nome,cor)=>{const[X,Y]=lugar(i),a=E('cama',E('cab'),E('col'),E('trav')),cob=E('cob',E('dobra'),E('de',nome)),b=E('cama coberta',cob);cob.style.top='53%';for(const e of[a,b]){Object.assign(e.style,{width:w+'px',height:h+'px',transform:`translate(${X}px,${Y}px)`});e.style.setProperty('--w',w+'px');e.style.setProperty('--c',cor)}document.body.append(a,b);camas.push(a,b);return{X,Y,b}};
-  const eu0=faz(0,'El Claude','#ff8a5c');document.body.classList.add('dentro');
-  am.forEach((a,i)=>{const b=a.e.getBoundingClientRect(),[cor,topo,larg,olho]=COLCHA[a.n];Object.assign(a,faz(i+1,a.n,cor),{x0:b.x,y0:b.y,topo,s:w*larg/a.e.offsetWidth,olho,nome:a.e.querySelector('.nome')})});
+  const x=monta(),am=amigos(),n=am.length+1,base=chao(),W=innerWidth,cols=W<700&&n>2?2:n,lin=Math.ceil(n/cols),cai=(W-88)/cols,w=Math.min(cai-16,(base-16)/lin/1.3-8,230),h=w*1.27,camas=[];
+  const E=(c,...f)=>{const e=document.createElement('div');e.className=c;e.append(...f);return e},I=(q,c='')=>Object.assign(new Image,{src:`cama/${q}.webp`,alt:'',className:c});
+  const lugar=i=>{const l=i/cols|0,q=Math.min(cols,n-l*cols);return[80+(W-88)/2+(i%cols-(q-1)/2)*cai-w/2,base-(lin-l)*(h+8)+4]};
+  const faz=(i,nome)=>{const c=CAMA[nome],[q,lw,lh]=c.arte,[X,Y]=lugar(i),a=E('cama'),b=E('cama coberta',E('de',nome)),peca=k=>{const e=E('arte '+k,I(q));Object.assign(e.style,{width:lw*w+'px',height:lh*w+'px',left:(1-lw)/2*w+'px'});return e};
+   for(const e of[a,b]){Object.assign(e.style,{width:w+'px',height:h+'px',transform:`translate(${X}px,${Y}px)`});e.style.setProperty('--w',w+'px')}
+   const o={X,Y,b,c};if(c.pinta){o.fig=peca(nome==='Jax'?'quadro':'');o.fig.style.opacity=0;a.append(o.fig);if(nome==='Caine')b.append(I('ovelha','ovelha'))}else{a.append(peca(''));const cob=peca('cob');cob.style.clipPath=c.cob;b.prepend(cob)}
+   document.body.append(a,b);camas.push(a,b);return o};
+  const eu0=faz(0,'El Claude');document.body.classList.add('dentro');
+  am.forEach((a,i)=>{const b=a.e.getBoundingClientRect();Object.assign(a,faz(i+1,a.n),{x0:b.x,y0:b.y,nome:a.e.querySelector('.nome')});a.s=w*a.c.deita[2]/a.e.offsetWidth});
   am.forEach(a=>{a.cara('');a.entra();a.e.style.transformOrigin='0 0'});
   const solta=x.fim;let ini=0,deitou=false,acorda=0;const toque=()=>{if(deitou&&!acorda)acorda=performance.now()};addEventListener('pointerdown',toque);
-  x.fim=()=>{removeEventListener('pointerdown',toque);camas.forEach(c=>c.remove());am.forEach(a=>{a.nome.style.visibility='';a.sai()});dispatchEvent(new CustomEvent('noite',{detail:false}));solta()};
+  x.fim=()=>{removeEventListener('pointerdown',toque);camas.forEach(c=>c.remove());am.forEach(a=>{a.nome.style.visibility='';a.e.classList.remove('dorme');a.sai()});dispatchEvent(new CustomEvent('noite',{detail:false}));solta()};
   dispatchEvent(new CustomEvent('noite',{detail:true}));p.humor('sono',am.length?'Hora de dormir! Cada um na sua cama!':'Hora de dormir! Que sono!');
   x.quadro=t=>{ini=ini||t;const q=(t-ini)/1000,u=prende(q/1.5,0,1),k=u*u*(3-2*u),pulo=seno(k*PI)*60;
-   x.poe(eu0.X+w/2,eu0.Y+w*.42-pulo*(1-k),w*.34*(1+(1-k)*.5),seno(t/1300)*3+(1-k)*200);
-   for(const a of am){const X=a.X+w/2-a.e.offsetWidth*a.s/2,Y=a.Y+w*a.topo,s=1+(a.s-1)*k;a.e.style.transform=`translate(${a.x0+(X-a.x0)*k}px,${a.y0+(Y-a.y0)*k-pulo}px) scale(${s})`}
+   x.poe(eu0.X+w/2,eu0.Y+w*.58-pulo*(1-k),w*.31*(1+(1-k)*.5),seno(t/1300)*3+(1-k)*200);
+   for(const a of am){const[dx,dy,dl]=a.c.deita,X=a.X+w*(dx-dl/2),Y=a.Y+w*(dy-dl/2),s=1+(a.s-1)*k;a.e.style.transform=`translate(${a.x0+(X-a.x0)*k}px,${a.y0+(Y-a.y0)*k-pulo}px) scale(${s})`;if(a.fig){const f=prende((u-.75)*4,0,1);a.fig.style.opacity=f;a.e.style.opacity=1-f}}
    if(u>=1&&!deitou){deitou=true;bip(523,392,330,262);p.humor('sono',`Boa noite${am.length?', turma':''}! Toque na tela para acordar.`);
-    for(const a of am){a.nome.style.visibility='hidden';const m=E('masc');m.style.setProperty('--m',a.n==='Jax'?.34:.44);m.style.left=a.n==='Caine'?'44%':'50%';m.style.top=(a.topo*w+a.e.offsetWidth*a.s*a.olho)/h*100+'%';a.b.append(m)}
+    for(const a of am){a.nome.style.visibility='hidden';a.e.classList.add('dorme');if(a.fig)continue;const[dx,dy,dl]=a.c.deita,m=E('masc');m.style.setProperty('--m',.38);m.style.left=dx*100+'%';m.style.top=(dy-dl*.12)*w/h*100+'%';a.b.append(m)}
     camas.filter((_,i)=>i%2).forEach((b,i)=>{const z=E('z','Z'),z2=E('z','z');z.style.animationDelay=i*.4+'s';z2.style.animationDelay=i*.4+1.5+'s';b.append(z,z2)})}
    if(acorda||q>60){bip(262,330,392,523);acaba(x,am.length?'Bom dia, turma! Dormi muito bem!':'Bom dia! Dormi muito bem!')}};
  }
