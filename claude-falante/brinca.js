@@ -86,7 +86,7 @@ export function abre(p){
    if(passo===1){dy=-pu*75;sy=1+(pu-.4)*.16;sx=1-(pu-.4)*.12}
    if(passo===2){sx=Math.cos(q*Math.PI);dy=-pu*18;if(Math.abs(sx)<.06)sx=.06}
    if(passo===3){g=s*16;dx=s*26;sy=1-pu*.08}
-   eu.extra=` translate(${dx} ${dy}) rotate(${g}) scale(${sx} ${sy})`;x.pu=pu;turma(t,q);
+   eu.extra=` translate(${dx} ${dy}) rotate(${g}) scale(${sx} ${sy})`;x.pu=pu;turma(t,q);if(!so){AND.ax=0;AND.ay=-30;AND.prox=t+3000}/* fica no meio, atrás da turma */
    eu.mao=(i,sd,_,c,mx,my)=>passo===0?[sd*mx+dx,my-90-sd*s*90,sd*s*25,0]:passo===1?[sd*150*c,-90*c+dy,s*20,0]:passo===2?[sd*mx*(.5+.5*Math.abs(sx)),my-60,sd*20,0]:[sd*mx+dx,-30-sd*s*70,s*24,1];
    if(q>N){para();p.humor('rindo','Ufa! Cansei!')}};
  }
