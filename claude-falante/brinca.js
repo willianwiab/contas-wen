@@ -83,7 +83,7 @@ export function abre(p){
  function pega(){
   const x=comeca({}),R=52,pl=E('div',{id:'placar'}),anel=E('div',{className:'anel'});document.body.append(pl,anel);pl.setAttribute('role','status');document.body.classList.add('pega');eu.correndo=true;
   Object.assign(anel.style,{position:'fixed',left:'0',top:'0',zIndex:4,width:'128px',height:'128px',margin:'-64px',border:'6px dashed #ff3b4e',borderRadius:'50%',pointerEvents:'none'});
-  const ve=document.getElementById('vbola'),cara=k=>ve?.dispatchEvent(new CustomEvent('cara',{detail:k})),c=new DOMPoint(AND.x,AND.y).matrixTransform($('palco').getScreenCTM()),bot=(n,x,y,R)=>({n,x,y,R,vx:0,vy:0,rumo:0,troca:0,pulo:0,pts:0});
+  const ve=[document.getElementById('vbola')].find(e=>e?.offsetWidth),cara=k=>ve?.dispatchEvent(new CustomEvent('cara',{detail:k})),c=new DOMPoint(AND.x,AND.y).matrixTransform($('palco').getScreenCTM()),bot=(n,x,y,R)=>({n,x,y,R,vx:0,vy:0,rumo:0,troca:0,pulo:0,pts:0});
   const voce={n:'Você',pts:0,R:0,get x(){return mouse.x},get y(){return mouse.y}},cl=bot('El Claude',c.x,c.y,R),bots=[cl];mouse.vivo=false;
   if(ve){const b=ve.getBoundingClientRect(),r=ve.offsetWidth/2;bots.push(bot('Verity',b.x+r,b.y+r,r));Object.assign(ve.style,{left:'0',top:'0',right:'auto',animation:'none',zIndex:4})}
   const vb=bots[1];let q=voce,alvo=null,escolhe=0,livre=performance.now()+2000,ate=performance.now()+(ve?60000:45000),visto='';

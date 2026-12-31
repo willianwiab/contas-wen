@@ -49,7 +49,7 @@ export function parque({$,AND,p,eu,comeca,para,bip}){
  function bola(depois){
   const x=monta(),D=prende(innerWidth*.13,58,92),r=D/2,f=x.fig('bola',D,1),R=Math.min(60,innerWidth*.12),E=78;f.classList.add('toca');
   let gx=innerWidth*.35,vx=0,bx=innerWidth*.6,by=90,bvx=-60,bvy=0,g=0,n=0,livre=0,pulo=-9e9,ate=performance.now()+20000;
-  const ve=document.getElementById('vbola'),vR=ve?ve.offsetWidth/2:0,cara=k=>ve?.dispatchEvent(new CustomEvent('cara',{detail:k}));let hx=innerWidth*.8,hv=0,vn=0,vLivre=0,vPulo=-9e9,ri=0;
+  const ve=[document.getElementById('vbola')].find(e=>e?.offsetWidth),vR=ve?ve.offsetWidth/2:0,cara=k=>ve?.dispatchEvent(new CustomEvent('cara',{detail:k}));let hx=innerWidth*.8,hv=0,vn=0,vLivre=0,vPulo=-9e9,ri=0;
   if(ve){ate+=10000;const solta=x.fim;Object.assign(ve.style,{left:'0',top:'0',right:'auto',animation:'none',zIndex:4});x.fim=()=>{ve.removeAttribute('style');cara('');solta()}}
   const pl=Object.assign(document.createElement('div'),{id:'placar'});pl.setAttribute('role','status');document.body.append(pl);
   p.humor('careta',ve?'Passa pra mim, Verity!':'Chuta pra mim! Toque na bola!');
