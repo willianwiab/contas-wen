@@ -120,7 +120,7 @@ forma.onsubmit=async e=>{
  e.preventDefault();const t=texto.value.trim();if(ocupado||!t)return;
  ocupado=envia.disabled=true;status.textContent='Enviando…';
  try{
-  const r={de:'voce',t,em:new Date().toISOString()};if(/\bver+[iy]+t+[iy]+/i.test(t))dispatchEvent(new CustomEvent('chamou-verity',{detail:t}));
+  const r={de:'voce',t,em:new Date().toISOString()};if(/\bver+[iy]+t+[iy]+/i.test(t))dispatchEvent(new CustomEvent('chamou-verity',{detail:t}));if(/\b[ck]ain[ey]?\b/i.test(t))dispatchEvent(new CustomEvent('chamou-caine',{detail:t}));
   const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);await itens.doc(id).set(r);
   if(!recados.some(x=>x.id===id)){recados.push({...r,id});desenha()}
   if(texto.value.trim()===t){texto.value='';texto.style.height='';guarda()}

@@ -63,11 +63,26 @@ export function parque({$,AND,p,eu,comeca,para,bip}){
    const falta=(ve?Math.min(bx-r*.6,W*.56):bx)-gx;vx+=(prende(falta*5,-420,420)-vx)*Math.min(1,s*7);gx=prende(gx+vx*s,E+R,W-R);
    const u=prende((t-pulo)/420,0,1),gy=base-R-seno(u*PI)*60-Math.abs(seno(t/90))*Math.min(10,Math.abs(vx)*.05);
    if(t>livre&&Math.hypot(bx-gx,by-gy)<R*.85+r){livre=t+500;pulo=t;chuta(ve?1:gx>W*.62?-1:gx<W*.38?1:Math.random()<.5?-1:1,560+Math.random()*260)}
-   if(ve){const q=Math.max(bx+r*.6,W*.52)-hx;hv+=(prende(q*5,-400,400)-hv)*Math.min(1,s*7);hx=prende(hx+hv*s,E+vR,W-vR-4);const a=prende((t-vPulo)/420,0,1),hy=base-vR-seno(a*PI)*56-Math.abs(seno(t/100+1))*Math.min(10,Math.abs(hv)*.05);
+   if(ve){const q=Math.max(bx+r*.6,W*.52)-hx;hv+=(prende(q*5,-400,400)-hv)*Math.min(1,s*7);hx=prende(hx+hv*s,E+vR,W-vR-4);const a=prende((t-vPulo)/420,0,1),hy=base-vR*(ve.classList.contains('calcado')?1.9:1)-seno(a*PI)*56-Math.abs(seno(t/100+1))*Math.min(10,Math.abs(hv)*.05);
     if(t>vLivre&&Math.hypot(bx-hx,by-hy)<vR*.9+r){vLivre=t+500;vPulo=t;vn++;chuta(-1,560+Math.random()*260);n--;cara('rindo');ri=t+650}else if(ri&&t>ri){ri=0;cara('fala')}
     ve.style.transform=`translate(${hx-vR}px,${hy-vR}px) rotate(${prende(hv*.06,-24,24)}deg)`}
    x.poe(gx,gy,R,prende(vx*.05,-20,20));const txt=(ve?`El Claude ${n} × ${vn} Verity · `:`Chutes: ${n} · `)+`${Math.max(0,Math.ceil((ate-t)/1000))} s`;if(pl.textContent!==txt)pl.textContent=txt;
    if(t>ate)acaba(x,!ve?`Gol! Foram ${n} chutes!`:n>vn?`Ganhei! ${n} a ${vn}! Boa partida, Verity!`:n<vn?`O Verity ganhou! ${vn} a ${n}! Ele joga muito!`:`Empate! ${n} a ${n}! Somos um timão!`,depois)};
  }
- return{bola:()=>bola(),pula:()=>pula(),escorregador:()=>desce(),'escorregador-100':()=>desce(null,100),parquinho:()=>desce(()=>pula(()=>bola()))};
+  // Piscina de bolinhas: a figura fica atrás e a parte de baixo dela na frente, com ele no meio
+ function piscina(depois){
+  const x=monta(),base0=chao(),h=Math.min(base0-20,innerWidth*.8,520),w=h*380/426,at=x.fig('piscina',w,426/380),fr=x.fig('piscina',w,426/380),R=w*.13,CORES=['#e8362d','#ffc21a','#2f74e0','#35a344','#ff7a1a'],bs=[];
+  at.style.zIndex=1;fr.style.clipPath='polygon(0 70%,46% 88%,100% 70%,100% 100%,0 100%)';document.body.classList.add('dentro');
+  const solta=x.fim;x.fim=()=>{bs.forEach(b=>b.e.remove());solta()};
+  const cx=innerWidth/2+16;let ini=0,ult=0,n=0,quer=0;const toque=()=>{quer=1},solta2=x.fim;addEventListener('pointerdown',toque);x.fim=()=>{removeEventListener('pointerdown',toque);solta2()};
+  p.humor('surpreso','Piscina de bolinhas! Toque na tela para voar bolinha!');
+  const jorra=(X,Y,q)=>{for(let i=0;i<q&&bs.length<70;i++){const e=Object.assign(document.createElement('i'),{className:'parq'}),d=w*.045;Object.assign(e.style,{width:d+'px',height:d+'px',borderRadius:'50%',background:CORES[Math.random()*5|0],boxShadow:'inset -3px -4px 0 #0003'});document.body.append(e);bs.push({e,x:X+(Math.random()-.5)*w*.3,y:Y,vx:(Math.random()-.5)*420,vy:-260-Math.random()*420})}};
+  x.quadro=(t,dt)=>{ini=ini||t;const s=Math.min(.04,dt/1000),base=chao(),Y0=base-h,agua=Y0+h*.66,q=(t-ini)/1000;
+   for(const f of[at,fr])f.style.transform=`translate(${cx-w/2}px,${Y0}px)`;
+   if(q<1){const u=q;x.poe(cx-w/2-R+(w/2+R)*u,base-R+(agua-base+R)*u-seno(u*PI)*h*.3,R*(1.5-.5*u),u*360)}
+   else{const T=1.05,v=(q-1)/T,i=v|0,u=v-i;if(i>=ult){ult=i+1;n++;const forte=quer;quer=0;jorra(cx,agua,forte?22:9);bip(520+n*40,700+n*40)}
+    x.poe(cx+seno(v*2.1)*w*.2,agua+R*.35-Math.abs(seno(u*PI))*h*.17,R,seno(v*PI)*26);if(q>12)return acaba(x,'Achei uma bolinha no meu cabelo! Ah, eu não tenho cabelo!',depois)}
+   for(let i=bs.length;i--;){const b=bs[i];b.vy+=1000*s;b.x+=b.vx*s;b.y+=b.vy*s;b.e.style.transform=`translate(${b.x}px,${b.y}px)`;if(b.y>base-w*.045&&b.vy>0){if(b.vy>120){b.y=base-w*.045;b.vy*=-.5;b.vx*=.7}else{b.e.remove();bs.splice(i,1)}}}};
+ }
+ return{piscina:()=>piscina(),bola:()=>bola(),pula:()=>pula(),escorregador:()=>desce(),'escorregador-100':()=>desce(null,100),parquinho:()=>desce(()=>pula(()=>piscina(()=>bola())))};
 }

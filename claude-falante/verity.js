@@ -1,9 +1,7 @@
 // Verity: bola amarela amiga do El Claude, com inteligência própria (sample) e chat próprio.
 // É uma versão de fã, boazinha, do personagem da série de Minecraft do ThatMob. O desenho é nosso.
 // Recados em chat/verity/itens = {de:'voce'|'verity'|'claude', t, em, sites?:[{t,u}]}. chat/verity-ia = {tem,em}: se este aparelho deixa pensar sozinho.
-export function abre({db,fala,livre=()=>true}){
-const E=(n,p={},...f)=>{const e=Object.assign(document.createElement(n),p);e.append(...f);return e};
-document.head.append(E('style',{textContent:`
+export const CSS=`
 #vbola{display:block;min-height:0;box-shadow:none;position:fixed;left:0;top:0;z-index:4;width:calc(clamp(84px,13vw,118px)*var(--t,1));padding:0;border:0;background:none;color:#2b0f1a;font:inherit;cursor:pointer;animation:vboia 3.4s ease-in-out infinite;touch-action:manipulation}
 #vbola .corpov,.vprova .corpov{display:block;position:relative;opacity:1;padding:0;background:none;translate:none}.corpov .cara{display:block;position:static;width:100%;aspect-ratio:1;padding:0;border:4px solid #2b0f1a;border-radius:50%;background:#f5d30a;overflow:hidden;box-shadow:0 7px 0 #2b0f1a33}.corpov .cara img{display:block;width:100%;height:100%}.corpov img[hidden]{display:none}.corpov .por{position:absolute;height:auto;pointer-events:none}
 .corpov.arco .cara{animation:varco 5s linear infinite}@keyframes varco{to{filter:hue-rotate(360deg)}}
@@ -23,7 +21,10 @@ document.head.append(E('style',{textContent:`
 #vlista div{max-width:86%;padding:9px 14px;border:2.5px solid #2b0f1a;border-radius:20px;background:#fff3b8;overflow-wrap:anywhere;white-space:pre-line;align-self:flex-start}
 #vlista .voce{align-self:flex-end;background:#c9f0bd}#vlista .claude{background:#ffd9c9}#vlista a{display:block;margin-top:7px;padding:8px 12px;border:2px solid #2b0f1a;border-radius:14px;background:#fff;color:#2b0f1a;font-size:15px}#vlista b{display:block;font-size:14px}
 #vcaras{display:flex;gap:10px;align-items:center;justify-content:center;padding-bottom:10px}#vpapo #vcaras button{width:54px;height:54px;padding:0;border-radius:50%;overflow:hidden}#vcaras img{display:block;width:100%;height:100%}#vpapo #vcaras [aria-pressed=true]{outline:4px solid #ff94c2;outline-offset:2px}#vpapo form{display:flex;align-items:flex-end;gap:8px;padding-top:10px}#vpapo textarea{flex:1;min-height:52px;max-height:130px;padding:12px 16px;border:3px solid #2b0f1a;border-radius:22px;background:#fff;color:inherit;font:inherit;resize:none}
-#vst{margin:0;font-size:15px}#vst:empty{display:none}`}));
+#vst{margin:0;font-size:15px}#vst:empty{display:none}`;
+export function abre({db,fala,livre=()=>true}){
+const E=(n,p={},...f)=>{const e=Object.assign(document.createElement(n),p);e.append(...f);return e};
+document.head.append(E('style',{textContent:CSS}));
 const bola=E('button',{id:'vbola',type:'button'});
 const CARAS={normal:'Feliz',fala:'Falando',rindo:'Rindo',susto:'Susto'},figs=Object.fromEntries(Object.keys(CARAS).map(k=>[k,E('img',{src:`verity/${k}.webp`,alt:'',draggable:false})]));
 const corpo=E('span',{className:'corpov'},E('span',{className:'cara'},...Object.values(figs)));
@@ -104,7 +105,7 @@ bola.onclick=()=>{caixa.showModal();desenha();texto.focus()};desenha();
 // Passeio: vai de um lugar a outro, sem cobrir o texto. Para quando fala, com o mouse perto ou com uma janela aberta. Nos jogos, quem manda é o jogo.
 let bx=innerWidth-140,by=innerHeight*.24,ax=bx,ay=by,prox=0,antes=0,rx=-999,ry=-999;const calmo=matchMedia('(prefers-reduced-motion:reduce)');
 addEventListener('pointermove',e=>{rx=e.clientX;ry=e.clientY},{passive:true});
-(function passo(t){requestAnimationFrame(passo);const dt=Math.min(.05,(t-antes)/1000||0);antes=t;if(document.body.classList.contains('pega')){bola.style.translate='';const b=bola.getBoundingClientRect();bx=b.x;by=b.y;prox=0;return}
+(function passo(t){requestAnimationFrame(passo);const dt=Math.min(.05,(t-antes)/1000||0);antes=t;if(document.body.classList.contains('pega')&&bola.style.left){bola.style.translate='';const b=bola.getBoundingClientRect();bx=b.x;by=b.y;prox=0;return}
  const w=bola.offsetWidth,h=bola.offsetHeight,W=innerWidth,tx=document.querySelector('.texto')?.getBoundingClientRect(),x0=72,x1=Math.max(x0,W-w-10),y0=w*.45+8,y1=Math.max(y0,(W<800&&tx?tx.top:innerHeight)-h-14);
  const quieto=!vl.anda||calmo.matches||!!diz.textContent||!!document.querySelector('dialog[open]')||Math.hypot(rx-bx-w/2,ry-by-w/2)<w*.8;
  if(!quieto&&t>prox){prox=t+4500+Math.random()*5000;ax=x0+Math.random()*(x1-x0);ay=y0+Math.random()*(y1-y0)}
