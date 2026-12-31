@@ -300,7 +300,9 @@ $('rep').onclick=()=>brinca?.ativo||falando||ctx?pare():prep===vez?0:repete();
 import('./brinca.js').then(m=>{brinca=m.abre({$,AND,praPalco,audio,cala,humor,cor:()=>corV,mudo:()=>mudo,tres:{liga:liga3d,ligado:()=>!!tres?.ligado()},cab:()=>ROUPAS[look.roupa].cab,olhos:()=>`roupa/olho-${OLHAR[humorAgora]||'alegres'}.webp`,
  som(para){const v=vez;ctx={close(){medidor=null;para()}};return{voz(an){medidor=an;falando=1},solta(){if(v===vez){falando=0;medidor=null;ctx=null}}}}});conta()}).catch(e=>{erroB=String(e?.stack||e).slice(0,300);conta()});
 // Botão Reiniciar: aumentar VERSAO a cada atualização. No artefato, gravar o mesmo número em chat/versao = {v}, depois de publicar.
-const VERSAO=44;$('ver').textContent='Versão '+VERSAO;
+import('./anonovo.js').then(m=>m.abre({fogos:n=>mundo?.fogos(n),bip:f=>{const a=ac;if(mudo||a?.state!=='running')return;const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.setValueAtTime(.16,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.35);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.36)},
+ fala:t=>{pare();document.querySelectorAll('dialog[open]').forEach(d=>d.close());sacode=.6;dizTrechos(separa(t))},festa:function f(){falando||ctx||vindo()?setTimeout(f,500):brinca?.faz('dancar')},erro:e=>{erroB='anonovo '+e;conta()}})).catch(e=>{erroB='anonovo '+e;conta()});
+const VERSAO=45;$('ver').textContent='Versão '+VERSAO;
 let novT=0;document.querySelectorAll('.pe button').forEach(b=>[...b.childNodes].forEach(n=>{if(n.nodeType===3&&n.data.trim()){const s=document.createElement('span');s.textContent=n.data.trim();n.replaceWith(s);if(!b.querySelector('svg'))b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>')}}));
 function dizNov(t,ms){$('novt').textContent=t;$('nov').classList.toggle('diz',t!=='Reiniciar');clearTimeout(novT);if(ms)novT=setTimeout(()=>dizNov('Reiniciar'),ms)}
 async function ultima(){
@@ -343,7 +345,7 @@ if(self.claude?.use)Promise.resolve(self.claude.use('db')).then(db=>{
  const fila=[];let rodando=0;
  // Da meia-noite às 7 a turma dorme. Se alguém acorda todos, eles voltam para a cama depois de 3 minutos sem ninguém mexer.
  let mexeuEm=0,dormiu=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{mexeuEm=Date.now()});
- setInterval(()=>{const noite=new Date().getHours()<7;if(!noite){dormiu=false;return}
+ setInterval(()=>{const h=new Date(),noite=h.getHours()<7&&!(h.getMonth()===0&&h.getDate()===1&&h.getHours()===0&&h.getMinutes()<15);/* na virada do ano a festa vai até meia-noite e quinze */if(!noite){dormiu=false;return}
   if(!brinca||brinca.ativo||falando||ctx||vindo()||fila.length||document.hidden||document.querySelector('dialog[open]')||['vdiz','cdiz','jdiz','bdiz'].some(i=>$(i)?.textContent)||performance.now()<12000||dormiu&&Date.now()-mexeuEm<180000)return;
   dormiu=true;brinca.faz('dormir-noite')},4000);limpaFila=()=>{fila.length=0};
  const anda=()=>{clearTimeout(rodando);if(!fila.length)return;if(brinca?.noite){mexeuEm=Date.now();brinca.para()}if(falando||vindo()||brinca?.ativo||marcas.length&&!mudo&&tts===undefined){rodando=setTimeout(anda,400);return}
