@@ -19,13 +19,33 @@ const PRONTAS=[
  ['caine|[bravo] Jax! Você escondeu a minha cartola?','jax|[normal] Que cartola? A que está na sua cabeça?','caine|[duvida] Ah. Ela estava aqui o tempo todo.','jax|[rindo] De nada, chefe!','claude|[rindo] Mistério resolvido!'],
  ['verity|[feliz] Claude, você sabia que eu sei tudo?','claude|[surpreso] Tudo mesmo? Então quantas pétalas eu tenho?','verity|[feliz] Hum. Muitas!','claude|[careta] Isso não é um número, Verity!','verity|[rindo] É sim! É o número muitas!'],
  ['claude|[feliz] Estou só eu na tela! Quem quer conversar comigo?','claude|[pensando] Traga os meus amigos de volta no botão Roupas!']];
-export function abre({db,fala,amigos,aviso}){
+// Debates que eles começam sozinhos, de tempos em tempos. Ficam guardados no chat da turma.
+const DEBATES=[
+ ['jax|[esperto] Orelha comprida é melhor que pétala.','claude|[careta] Pétala! Eu tenho doze!','jax|[olha] Eu só preciso de duas. Economia.','claude|[rindo] Está bem, essa foi boa!'],
+ ['claude|[curioso] Jax, bagunça ou arrumação?','jax|[festa] Bagunça! Fica tudo à mão.','claude|[pensando] E quando você perde a luva?','jax|[sentado] Aí eu voto em arrumação. Só hoje.'],
+ ['jax|[normal] Escada ou elevador?','claude|[feliz] Escada! Faz bem!','jax|[sentado] Elevador. Eu já cansei só de debater.','claude|[rindo] Mas você nem levantou!'],
+ ['claude|[feliz] Verão ou inverno?','jax|[esperto] Férias.','claude|[surpreso] Isso não é uma estação!','jax|[rindo] É a melhor de todas!'],
+ ['claude|[pensando] Debate do dia: pizza ou hambúrguer?','verity|[feliz] Pizza! Ela é redonda, como eu!','jax|[esperto] Hambúrguer. Vem com andares.','bubble|[lingua] Eu lambo os dois e decido depois!','caine|[estrela] Empate! O público pede sobremesa!'],
+ ['jax|[esperto] Dormir é melhor que brincar.','bubble|[rindo] Brincar! Brincar! Brincar!','verity|[feliz] Brincar de dormir. Ganhei!','jax|[olha] Isso nem vale.'],
+ ['caine|[estrela] Quem é a verdadeira estrela daqui?','claude|[feliz] Eu tenho formato de estrela!','caine|[bravo] Mas eu tenho a cartola!','jax|[rindo] E eu tenho o charme. Acabou o debate.'],
+ ['verity|[feliz] Gato ou cachorro?','claude|[pensando] Gato! Ele cai de pé.','bubble|[lingua] Cachorro! Ele lambe tudo, igual a mim!','verity|[rindo] Então eu voto em peixe redondo!'],
+ ['claude|[curioso] O que é melhor: praia ou piscina?','jax|[sentado] Praia. Dá para deitar.','bubble|[rindo] Piscina de bolinhas! Parecem os meus primos!','claude|[rindo] Eu fico com areia nas pétalas!'],
+ ['bubble|[feliz] Dia ou noite?','caine|[estrela] Noite! As luzes brilham mais!','verity|[feliz] Dia! O sol é amarelo e redondo. É meu parente!','bubble|[lingua] O sol tem gosto de quê?','caine|[duvida] De quente, Bubble. De muito quente.'],
+ ['jax|[esperto] Coelho corre mais que bola.','verity|[rindo] Na descida, não!','jax|[olha] E na subida?','verity|[susto] Na subida eu descanso.'],
+ ['caine|[certo] Debate: circo ou cinema?','claude|[feliz] Cinema tem pipoca!','caine|[bravo] Circo também tem pipoca!','claude|[surpreso] Então o melhor é a pipoca!'],
+ ['verity|[feliz] O frio é melhor que o calor?','jax|[normal] Frio. Aí eu não saio da cama.','bubble|[feliz] Calor! No frio eu viro bolinha de gelo!'],
+ ['claude|[pensando] Se um robô sonha, ele sonha com o quê?','bubble|[lingua] Com parafuso de morango!','jax|[esperto] Com um coelho roxo muito legal.','caine|[estrela] Com aplausos! Muitos aplausos!'],
+ ['verity|[rindo] Quem ganhou o pega-pega ontem?','jax|[festa] Eu!','bubble|[rindo] Eu!','verity|[feliz] Eu sei tudo, e fui eu!','claude|[careta] Vamos perguntar para o placar!']];
+export function abre({db,fala,amigos,aviso,livre=()=>true}){
 const E=(n,p={},...f)=>{const e=Object.assign(document.createElement(n),p);e.append(...f);return e},ids=t=>t.replace(/#v(?=papo|lista|st|pt)/g,'#t');
 // só as regras da janela interessam: as da bola ficam sem uso com outro nome
-document.head.append(E('style',{textContent:ids(CSS).replace(/#v(?=bola|diz|caras|mic|roupa)/g,'#nada-')+'#tpapo .topo{background:#2f9e6b}#tpapo .topo h2{color:#fff}#tlista div.claude{background:#ffe0cf}#tlista div.verity{background:#fff1a8}#tlista div.caine{background:#ffdfe4}#tlista div.jax{background:#e6dcff}#tlista div.bubble{background:#f7d9f5}#tlista div.voce{background:#d3f0c8}'}));
+document.head.append(E('style',{textContent:ids(CSS).replace(/#v(?=bola|diz|caras|mic|roupa)/g,'#nada-')+'#tpapo>button+button{margin-top:8px}#tpapo .topo{background:#2f9e6b}#tpapo .topo h2{color:#fff}#tlista div.claude{background:#ffe0cf}#tlista div.verity{background:#fff1a8}#tlista div.caine{background:#ffdfe4}#tlista div.jax{background:#e6dcff}#tlista div.bubble{background:#f7d9f5}#tlista div.voce{background:#d3f0c8}'}));
 const lista=E('div',{id:'tlista'}),st=E('p',{id:'tst'}),texto=E('textarea',{rows:1,maxLength:600,placeholder:'Fale com todos'}),envia=E('button',{className:'am',textContent:'Enviar'}),fecha=E('button',{type:'button',textContent:'Pronto'}),ouve=E('button',{type:'button',textContent:'Ouvir a turma conversando'}),forma=E('form',{},texto,envia);
 texto.setAttribute('aria-label','Mensagem para a turma');st.setAttribute('role','status');
-const caixa=E('dialog',{id:'tpapo'},E('div',{className:'topo'},E('h2',{id:'tpt',textContent:'Turma'}),fecha),lista,st,ouve,forma);caixa.setAttribute('aria-labelledby','tpt');document.body.append(caixa);
+let sozinhos=true;try{sozinhos=!localStorage.semDebate}catch{}
+const so=E('button',{type:'button'}),dizSo=()=>{so.textContent='Debater sozinhos: '+(sozinhos?'ligado':'desligado');so.setAttribute('aria-pressed',sozinhos)};dizSo();
+so.onclick=()=>{sozinhos=!sozinhos;dizSo();try{sozinhos?localStorage.removeItem('semDebate'):localStorage.semDebate='1'}catch{}};
+const caixa=E('dialog',{id:'tpapo'},E('div',{className:'topo'},E('h2',{id:'tpt',textContent:'Turma'}),fecha),lista,st,ouve,so,forma);caixa.setAttribute('aria-labelledby','tpt');document.body.append(caixa);
 const itens=db.collection('chat/turma/itens');let recados=[],sample=null,ocupado=false,ultima=-1;
 const sem=t=>String(t||'').replace(/\[[^\]]*\]\s*/g,'').trim();
 function desenha(){lista.replaceChildren(...recados.map(r=>{const v=r.de==='voce'||!QUEM[r.de],d=E('div',{className:v?'voce':r.de});if(!v)d.append(E('b',{textContent:QUEM[r.de][0]}));d.append(v?String(r.t||''):sem(r.t));return d}));if(!recados.length)lista.append(E('p',{textContent:'Aqui a turma conversa! Escreva um assunto ou clique para ouvir.'}));lista.scrollTop=lista.scrollHeight}
@@ -56,5 +76,12 @@ forma.onsubmit=e=>{e.preventDefault();const t=texto.value.trim();if(t)conversa(t
 texto.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();forma.requestSubmit()}};
 ouve.onclick=()=>conversa();fecha.onclick=()=>caixa.close();caixa.onclick=e=>{if(e.target===caixa)caixa.close()};
 addEventListener('turma',()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();caixa.showModal();desenha();texto.focus()});desenha();
+// debates sozinhos: o primeiro depois de 1 minuto, os outros a cada 5 a 8. Param se ninguém mexe há 1 hora
+const varias=async ls=>{for(let i=0;i<ls.length;i++)await guarda(ls[i].q,ls[i].t,i)};
+let prox=Date.now()+60000,mexeu=Date.now(),ud=-1;for(const n of['pointerdown','pointermove','keydown'])addEventListener(n,()=>{mexeu=Date.now()},{passive:true});
+setInterval(()=>{const a=Date.now();if(!sozinhos||a<prox||a-mexeu>3600000||document.hidden||ocupado||document.querySelector('dialog[open]')||!livre()||['vdiz','cdiz','jdiz','bdiz'].some(i=>document.getElementById(i)?.textContent))return;
+ const tem=aqui(),o=DEBATES.map((d,i)=>[i,d.map(l=>{const[q,t]=l.split('|');return{q,t}})]).filter(([i,d])=>i!==ud&&d.every(l=>tem.includes(l.q)));prox=a+300000+Math.random()*180000;if(!o.length)return;
+ const[i,ls]=o[Math.random()*o.length|0];ud=i;conta(ls);varias(ls).catch(()=>{})},5000);
+addEventListener('sonho',e=>{varias(e.detail).catch(()=>{})});
 return{conversa,conta};
 }
