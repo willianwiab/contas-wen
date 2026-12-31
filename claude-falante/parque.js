@@ -45,12 +45,14 @@ export function parque({$,AND,p,eu,comeca,para,bip}){
    else if(n<vezes){n++;s=0;fase='';pl.textContent=`Descida ${n} de ${vezes}`}
    else acaba(x,vezes>1?`Consegui! ${vezes} vezes! Estou muito tonto!`:'De novo! De novo!',depois)};
  }
- // Bola: ele corre atrás e chuta; quem toca na bola também chuta
+ // Bola: ele corre atrás e chuta; quem toca na bola também chuta. Com o Verity na tela, os dois jogam, um de cada lado
  function bola(depois){
   const x=monta(),D=prende(innerWidth*.13,58,92),r=D/2,f=x.fig('bola',D,1),R=Math.min(60,innerWidth*.12),E=78;f.classList.add('toca');
   let gx=innerWidth*.35,vx=0,bx=innerWidth*.6,by=90,bvx=-60,bvy=0,g=0,n=0,livre=0,pulo=-9e9,ate=performance.now()+20000;
+  const ve=document.getElementById('vbola'),vR=ve?ve.offsetWidth/2:0,cara=k=>ve?.dispatchEvent(new CustomEvent('cara',{detail:k}));let hx=innerWidth*.8,hv=0,vn=0,vLivre=0,vPulo=-9e9,ri=0;
+  if(ve){ate+=10000;const solta=x.fim;Object.assign(ve.style,{left:'0',top:'0',right:'auto',animation:'none',zIndex:4});x.fim=()=>{ve.removeAttribute('style');cara('');solta()}}
   const pl=Object.assign(document.createElement('div'),{id:'placar'});pl.setAttribute('role','status');document.body.append(pl);
-  p.humor('careta','Chuta pra mim! Toque na bola!');
+  p.humor('careta',ve?'Passa pra mim, Verity!':'Chuta pra mim! Toque na bola!');
   const chuta=(dir,fo)=>{bvx=dir*(180+Math.random()*230);bvy=-fo;n++;bip(300,520)};
   f.onpointerdown=e=>{e.preventDefault();const b=f.getBoundingClientRect();chuta(e.clientX<b.x+b.width/2?1:-1,760)};
   x.quadro=(t,dt)=>{const s=Math.min(.04,dt/1000),base=chao(),W=innerWidth;
@@ -58,11 +60,14 @@ export function parque({$,AND,p,eu,comeca,para,bip}){
    if(by>base-r){by=base-r;bvy=Math.abs(bvy)>90?-Math.abs(bvy)*.72:0;bvx*=.96}if(by<r&&bvy<0){by=r;bvy*=-.6}
    if(bx<E+r){bx=E+r;bvx=Math.abs(bvx)*.85}if(bx>W-r){bx=W-r;bvx=-Math.abs(bvx)*.85}
    g+=bvx*s/r*57;f.style.transform=`translate(${bx-r}px,${by-r}px) rotate(${g}deg)`;
-   const falta=bx-gx;vx+=(prende(falta*5,-420,420)-vx)*Math.min(1,s*7);gx=prende(gx+vx*s,E+R,W-R);
+   const falta=(ve?Math.min(bx-r*.6,W*.56):bx)-gx;vx+=(prende(falta*5,-420,420)-vx)*Math.min(1,s*7);gx=prende(gx+vx*s,E+R,W-R);
    const u=prende((t-pulo)/420,0,1),gy=base-R-seno(u*PI)*60-Math.abs(seno(t/90))*Math.min(10,Math.abs(vx)*.05);
-   if(t>livre&&Math.hypot(bx-gx,by-gy)<R*.85+r){livre=t+500;pulo=t;chuta(gx>W*.62?-1:gx<W*.38?1:Math.random()<.5?-1:1,560+Math.random()*260)}
-   x.poe(gx,gy,R,prende(vx*.05,-20,20));const txt=`Chutes: ${n} · ${Math.max(0,Math.ceil((ate-t)/1000))} s`;if(pl.textContent!==txt)pl.textContent=txt;
-   if(t>ate)acaba(x,`Gol! Foram ${n} chutes!`,depois)};
+   if(t>livre&&Math.hypot(bx-gx,by-gy)<R*.85+r){livre=t+500;pulo=t;chuta(ve?1:gx>W*.62?-1:gx<W*.38?1:Math.random()<.5?-1:1,560+Math.random()*260)}
+   if(ve){const q=Math.max(bx+r*.6,W*.52)-hx;hv+=(prende(q*5,-400,400)-hv)*Math.min(1,s*7);hx=prende(hx+hv*s,E+vR,W-vR-4);const a=prende((t-vPulo)/420,0,1),hy=base-vR-seno(a*PI)*56-Math.abs(seno(t/100+1))*Math.min(10,Math.abs(hv)*.05);
+    if(t>vLivre&&Math.hypot(bx-hx,by-hy)<vR*.9+r){vLivre=t+500;vPulo=t;vn++;chuta(-1,560+Math.random()*260);n--;cara('rindo');ri=t+650}else if(ri&&t>ri){ri=0;cara('fala')}
+    ve.style.transform=`translate(${hx-vR}px,${hy-vR}px) rotate(${prende(hv*.06,-24,24)}deg)`}
+   x.poe(gx,gy,R,prende(vx*.05,-20,20));const txt=(ve?`El Claude ${n} × ${vn} Verity · `:`Chutes: ${n} · `)+`${Math.max(0,Math.ceil((ate-t)/1000))} s`;if(pl.textContent!==txt)pl.textContent=txt;
+   if(t>ate)acaba(x,!ve?`Gol! Foram ${n} chutes!`:n>vn?`Ganhei! ${n} a ${vn}! Boa partida, Verity!`:n<vn?`O Verity ganhou! ${vn} a ${n}! Ele joga muito!`:`Empate! ${n} a ${n}! Somos um timão!`,depois)};
  }
  return{bola:()=>bola(),pula:()=>pula(),escorregador:()=>desce(),'escorregador-100':()=>desce(null,100),parquinho:()=>desce(()=>pula(()=>bola()))};
 }

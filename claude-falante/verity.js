@@ -26,6 +26,7 @@ bola.append(E('span',{className:'cara'},...Object.values(figs)),E('span',{classN
 const poe=k=>{for(const n in figs)figs[n].hidden=n!==k};
 let calma='normal';try{if(CARAS[localStorage.verityCara])calma=localStorage.verityCara}catch{}poe(calma);
 // Cada fala pode vir com a cara: [rindo] texto. Sem marca, a normal.
+bola.addEventListener('cara',e=>poe(CARAS[e.detail]?e.detail:calma));
 const semMarca=t=>{const m=String(t).match(/\[(normal|feliz|rindo|susto)\]/i);return{c:m?m[1].toLowerCase().replace('feliz','normal'):'',t:String(t).replace(/\[[^\]]*\]\s*/g,'').trim()}};
 bola.setAttribute('aria-label','Conversar com o Verity');
 const diz=E('div',{id:'vdiz'}),lista=E('div',{id:'vlista'}),st=E('p',{id:'vst'}),texto=E('textarea',{rows:1,maxLength:1000,placeholder:'Pergunte qualquer coisa'}),envia=E('button',{className:'am',textContent:'Enviar'}),
