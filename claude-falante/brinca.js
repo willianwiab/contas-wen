@@ -8,7 +8,7 @@ const CSS=`#jogos{width:min(100%,640px);max-width:none;max-height:80vh;margin:au
 #jogos .lista button{justify-content:center;min-height:60px;border:3px solid transparent;border-radius:18px;background:#fff1c4;color:#3a1220}#jogos .lista button[aria-pressed=true]{border-color:#d8502f;background:#ffd45c}
 #jogos .reac{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}#jogos .reac button{flex-direction:column;gap:6px;padding:8px}#jogos .reac img{width:100%;height:74px;object-fit:cover;border-radius:11px}#jogos .reac img.inteira{object-fit:contain}
 #reacao{position:fixed;z-index:4;top:15vh;width:min(38vw,300px);max-height:46vh;object-fit:cover;border:5px solid #fff;outline:4px solid #2b0f1a;border-radius:22px;box-shadow:0 12px 0 #2b0f1a55;pointer-events:none;animation:pula .5s cubic-bezier(.2,1.7,.4,1)}#reacao.esq{left:76px;rotate:-6deg}#reacao.dir{right:22px;rotate:6deg}@media(min-width:800px){#reacao{top:auto;bottom:4vh;max-height:40vh}}@media(max-width:480px){#reacao{width:32vw}}#reacao.some{opacity:0;scale:.5;transition:.28s}@keyframes pula{from{scale:0;transform:translateY(60px)}}@media(prefers-reduced-motion:reduce){#reacao{animation:none}}
-#placar{position:fixed;z-index:5;left:50%;bottom:12px;translate:-50% 0;padding:10px 20px;border-radius:99px;background:#3a1220;color:#fff;font-size:clamp(14px,3.8vw,18px);font-weight:600;white-space:nowrap;pointer-events:none}
+#placar{position:fixed;z-index:5;left:50%;bottom:12px;translate:-50% 0;padding:10px 20px;border-radius:99px;background:#3a1220;color:#fff;font-size:clamp(14px,3.8vw,18px);font-weight:600;width:max-content;max-width:94vw;text-align:center;text-wrap:balance;pointer-events:none}
 body.pega #palco{z-index:4;pointer-events:none}body.pega #maos,body.pega #sinal{visibility:hidden}
 #mini{position:fixed;z-index:2;left:0;top:0;width:100px;height:100px;margin:-50px 0 0 -50px;padding:0;border:0;min-height:0;background:none;cursor:pointer;touch-action:manipulation}#mini svg{width:100%;height:100%;overflow:visible;display:block}`;
 // [semitom acima do dó, tempos]; baixo: nota do acompanhamento a cada 2 tempos
@@ -79,7 +79,7 @@ export function abre(p){
  // Pega-pega: ele foge do mouse; quem é pego vira o pegador. Encostar já vale.
  const mouse={x:innerWidth/2,y:innerHeight*.9,vivo:false};
  for(const n of['pointermove','pointerdown'])addEventListener(n,e=>{mouse.x=e.clientX;mouse.y=e.clientY;mouse.vivo=true},{passive:true});
- // Pega-pega: a pessoa, o El Claude o Verity e o Caine (se estiverem na tela). q = quem é o pegador; quem é pego vira o pegador.
+ // Pega-pega: a pessoa, o El Claude o Verity, o Caine e o Jax (se estiverem na tela). q = quem é o pegador; quem é pego vira o pegador.
  function pega(){
   const x=comeca({}),R=52,pl=E('div',{id:'placar'}),anel=E('div',{className:'anel'});document.body.append(pl,anel);pl.setAttribute('role','status');document.body.classList.add('pega');eu.correndo=true;
   Object.assign(anel.style,{position:'fixed',left:'0',top:'0',zIndex:4,width:'128px',height:'128px',margin:'-64px',border:'6px dashed #ff3b4e',borderRadius:'50%',pointerEvents:'none'});

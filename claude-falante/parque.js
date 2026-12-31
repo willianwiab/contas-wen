@@ -1,6 +1,6 @@
 // Parquinho do El Claude: bola, pula-pula e escorregador. Tudo em pixels da tela.
 // amigos na tela (Verity e Caine) que podem jogar
-export const amigos=()=>[['vbola','Verity'],['cbola','Caine']].map(([id,n])=>({e:document.getElementById(id),n})).filter(a=>a.e?.offsetWidth).map(a=>({...a,R:a.e.offsetWidth/2,cara:k=>a.e.dispatchEvent(new CustomEvent('cara',{detail:k})),entra(){Object.assign(a.e.style,{left:'0',top:'0',right:'auto',animation:'none',zIndex:4})},sai(){a.e.removeAttribute('style');a.e.dispatchEvent(new CustomEvent('cara',{detail:''}))}}));
+export const amigos=()=>[['vbola','Verity'],['cbola','Caine'],['jbola','Jax']].map(([id,n])=>({e:document.getElementById(id),n})).filter(a=>a.e?.offsetWidth).map(a=>({...a,R:a.e.offsetWidth/2,cara:k=>a.e.dispatchEvent(new CustomEvent('cara',{detail:k})),entra(){Object.assign(a.e.style,{left:'0',top:'0',right:'auto',animation:'none',zIndex:4})},sai(){a.e.removeAttribute('style');a.e.dispatchEvent(new CustomEvent('cara',{detail:''}))}}));
 const CSS=`.parq{position:fixed;left:0;top:0;z-index:3;pointer-events:none;transform-origin:50% 100%;filter:drop-shadow(0 8px 0 #2b0f1a33)}
 .parq.toca{pointer-events:auto;cursor:pointer;touch-action:manipulation;z-index:5;transform-origin:50% 50%}body.pega.dentro :is(#palco,#tres){z-index:2}body.pega.some :is(#palco,#tres){visibility:hidden}`;
 // caminho por dentro do tubo, em fração da figura
@@ -47,13 +47,13 @@ export function parque({$,AND,p,eu,comeca,para,bip}){
    else if(n<vezes){n++;s=0;fase='';pl.textContent=`Descida ${n} de ${vezes}`}
    else acaba(x,vezes>1?`Consegui! ${vezes} vezes! Estou muito tonto!`:'De novo! De novo!',depois)};
  }
- // Bola: ele corre atrás e chuta; quem toca na bola também chuta. Com o Verity e o Caine na tela, cada um cuida de uma parte do campo
+ // Bola: ele corre atrás e chuta; quem toca na bola também chuta. Com o Verity, o Caine e o Jax na tela, cada um cuida de uma parte do campo
  function bola(depois){
   const x=monta(),D=prende(innerWidth*.13,58,92),r=D/2,f=x.fig('bola',D,1),R=Math.min(60,innerWidth*.12),E=78;f.classList.add('toca');
   let passe=0,gx=innerWidth*.35,vx=0,bx=innerWidth*.6,by=90,bvx=-60,bvy=0,g=0,n=0,livre=0,pulo=-9e9,ate=performance.now()+20000;
   const am=amigos(),so=!am.length,nomes=am.map(a=>a.n).join(' e ');
-  // campo: El Claude à esquerda; com três, o Caine no meio; Verity à direita
-  const M=am.length>1?[.42,.7]:[.54];am.forEach(a=>{a.i=a.n==='Verity'||am.length<2?am.length:1;a.x=innerWidth*(a.i===am.length?.85:.56);a.v=0;a.k=0;a.livre=0;a.pulo=-9e9;a.ri=0;a.pe=a.e.id==='cbola'?a.R*1.05:a.e.classList.contains('calcado')?a.R*.9:0});
+  // campo: El Claude à esquerda; os outros no meio; Verity à direita
+  const M=[[.54],[.54],[.42,.7],[.34,.56,.78]][am.length];am.push(...am.splice(0,am.findIndex(a=>a.n==='Verity')+1));/* o Verity é o último, à direita */am.forEach((a,i)=>{a.i=i+1;a.x=innerWidth*(M[i]+(M[i+1]||1))/2;a.v=0;a.k=0;a.livre=0;a.pulo=-9e9;a.ri=0;a.pe=a.e.id==='cbola'?a.R*1.05:a.e.id==='jbola'?a.R*1.75:a.e.classList.contains('calcado')?a.R*.9:0});
   if(!so){ate+=10000;const solta=x.fim;am.forEach(a=>a.entra());x.fim=()=>{am.forEach(a=>a.sai());solta()}}
   const pl=Object.assign(document.createElement('div'),{id:'placar'});pl.setAttribute('role','status');document.body.append(pl);
   p.humor('careta',so?'Chuta pra mim! Toque na bola!':`Passa pra mim, ${am.at(-1).n}!`);
