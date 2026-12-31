@@ -223,6 +223,15 @@
     return secao('💬', 'Comentários', htmlComentarios());
   }
 
+  /* "2026-03-18" vira "18 de março de 2026" (sem passar por fuso horário) */
+  function nascimento(data) {
+    const [ano, mes, dia] = String(data || '').split('-').map(Number);
+    if (!dia) return '';
+    const meses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho',
+      'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+    return `${dia} de ${meses[mes - 1]} de ${ano}`;
+  }
+
   function fichaTecnica(j) {
     const linhas = [
       ['🎯 Objetivo', j.objetivo],
@@ -230,6 +239,7 @@
       ['🧩 Mecânicas', (j.mecanicas || []).join('\u0001')],
       ['💻 Plataforma', j.plataforma],
       ['📅 Ano de criação', String(j.ano)],
+      ['🎂 Nasceu em', nascimento(j.nasceuEm)],
       ['🚦 Estado', j.status],
       ['🔥 Dificuldade', j.dificuldade],
       ['🗺️ Fases', j.fases ? String(j.fases) : null],

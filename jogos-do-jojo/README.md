@@ -65,6 +65,7 @@ Basta editar **um único arquivo**: [`data/games.json`](data/games.json). Adicio
   "categoria": "Arcade",                 // usada no filtro por categoria
   "plataforma": "Navegador (PC e celular)",
   "ano": 2026,
+  "nasceuEm": "2026-03-18",              // opcional, dia em que o jogo nasceu
   "status": "Em desenvolvimento",        // "Finalizado" | "Em desenvolvimento" | "Atualizações futuras"
   "dificuldade": "Média",
   "fases": 10,                           // opcional — use null se não houver
