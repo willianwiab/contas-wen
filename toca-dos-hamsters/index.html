@@ -74,6 +74,7 @@ footer{padding:8px 0 6px;border-top:4px solid var(--madeira-escura);display:flex
 .tool canvas{width:42px;height:42px;display:block}
 .tool[aria-pressed="true"]{background:linear-gradient(#8fd989,var(--folha));color:#fff;border-color:#fff;transform:translateY(-4px) scale(1.05);box-shadow:0 7px 0 var(--madeira-escura)}
 #dica{margin:0;padding:0 16px;font-size:.8rem;text-align:center;color:#fff;text-shadow:0 1px 0 var(--madeira-escura),0 0 6px rgba(91,58,32,.8)}
+@media (max-height:480px){#dica{display:none}footer{padding:4px 0 2px;flex-direction:row;align-items:center}#abas{flex-direction:column;gap:4px;padding:0 0 0 10px}.aba{min-height:28px;font-size:.75rem;padding:0 10px}#tools{flex:1;min-width:0;padding:4px 10px 6px}.tool{width:58px;height:56px;font-size:.62rem}.tool canvas{width:30px;height:30px}header{padding:4px 12px}#goal{min-height:36px;padding:2px 12px;font-size:.9rem}}
 </style>
 </head>
 <body>
@@ -377,7 +378,7 @@ document.getElementById('btnInfo').addEventListener('click',function(){sfx.cliqu
 
 /* ---------- cama, banheirinho e sujeira ---------- */
 function camas(){return W<500?[{x:160,y:FLOOR+62}]:W<760?[{x:170,y:FLOOR+62},{x:130,y:FLOOR+150}]:[{x:W/2-95,y:FLOOR+62},{x:W/2+95,y:FLOOR+62}]}
-function banheiro(){return {x:W-78,y:H-36}}
+function banheiro(){return {x:W<524?W-78:W-270,y:H-36}} // longe da roda, que fica no canto direito
 function camaLivre(){var c=camas();for(var i=0;i<c.length;i++)if(!S.hams.some(function(h){return (h.st==='tobed'||h.st==='sleep')&&h.cama===i}))return i;return -1}
 function vaiDormir(h){var i=camaLivre(),c=camas()[i];if(h.food)h.food.dono=null;h.food=null;h.toy=null;h.cama=i;h.st='tobed';h.tx=c?c.x:h.x;h.ty=c?c.y:h.y}
 function precisa(h){ // banheiro primeiro, depois sono
@@ -425,7 +426,8 @@ function resize(){
   var r=cv.parentNode.getBoundingClientRect();if(!r.width||!r.height)return;
   dpr=Math.min(2,window.devicePixelRatio||1);
   H=600;W=Math.max(380,Math.min(1100,H*r.width/r.height));
-  H=W*r.height/r.width; // W tem limites: a altura acompanha para nada ficar fora da tela
+  H=W*r.height/r.width;if(H<430){H=430;W=H*r.width/r.height} // tela baixinha: afasta a câmera para caber tudo
+  // W tem limites: a altura acompanha para nada ficar fora da tela
   scale=r.width/W;FLOOR=Math.max(160,H*0.3);
   cv.width=bg.width=Math.round(r.width*dpr);cv.height=bg.height=Math.round(r.height*dpr);
   ctx.setTransform(scale*dpr,0,0,scale*dpr,0,0);
