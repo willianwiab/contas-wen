@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Os roedores</title>
-<meta name="claude:search" content="Os roedores é um jogo de cuidar de hamsters em português. Você escolhe quantos hamsters moram na toca, muda os nomes, dá onze comidas diferentes (semente, cenoura, queijo, morango, cookie e outras), solta brinquedos que fazem som (bolinha, patinho, sino, ursinho e cubo), enche a garrafa de água, faz carinho, joga bolinha e põe na roda. Um presente guarda o objetivo surpresa, que dá estrelas, hamsters novos e enfeites. Bichinho virtual, pet game, desenho fofo em canvas com texturas de serragem e madeira e efeitos sonoros.">
+<meta name="claude:search" content="Os roedores é um jogo de cuidar de hamsters em português. Você escolhe quantos hamsters moram na toca, muda os nomes, dá onze comidas diferentes (semente, cenoura, queijo, morango, cookie e outras), solta brinquedos que fazem som (bolinha, patinho, sino, ursinho e cubo), enche a garrafa de água, faz carinho, joga bolinha e põe na roda. No modo ADM os hamsters voam e falam. Um presente guarda o objetivo surpresa, que dá estrelas, hamsters novos e enfeites. Bichinho virtual, pet game, desenho fofo em canvas com texturas de serragem e madeira e efeitos sonoros.">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -30,6 +30,7 @@ h1{font-family:var(--f-display);font-weight:800;font-size:1.6rem;margin:0;line-h
 #stars{font-family:var(--f-display);font-size:1.1rem;background:var(--madeira-escura);color:var(--sol);border-radius:999px;padding:2px 14px;font-variant-numeric:tabular-nums;box-shadow:inset 0 2px 0 rgba(0,0,0,.3)}
 .hb{margin-left:auto;display:flex;gap:8px}
 .mini{min-height:40px;border:3px solid var(--madeira-escura);border-radius:12px;background:var(--papel);color:var(--madeira-escura);font:800 .9rem var(--f-body);padding:4px 12px;cursor:pointer;box-shadow:0 3px 0 var(--madeira-escura)}
+.mini[aria-pressed="true"]{background:var(--sol);border-color:#fff}
 .mini:active{transform:translateY(2px);box-shadow:0 1px 0 var(--madeira-escura)}
 #goal{flex:1 1 100%;order:5;min-height:46px;border:3px dashed var(--madeira-escura);border-radius:16px;background:var(--papel);color:var(--madeira-escura);font:800 1rem var(--f-body);padding:6px 14px;cursor:pointer;text-align:left;display:flex;align-items:center;gap:10px;box-shadow:0 3px 0 var(--madeira-escura)}
 #goal.closed{background:linear-gradient(#f78ba1,var(--rosa));color:#fff;border:3px solid #fff;animation:pula 1s infinite;justify-content:center;font-size:1.05rem}
@@ -77,6 +78,7 @@ footer{padding:8px 0 6px;border-top:4px solid var(--madeira-escura);display:flex
   <span id="stars" aria-label="Estrelas">★ 0</span>
   <button id="goal" class="closed" type="button"></button>
   <div class="hb">
+    <button class="mini" type="button" id="btnAdm" aria-pressed="false">👑 ADM</button>
     <button class="mini" type="button" id="btnHams">🐹 Hamsters</button>
     <button class="mini" type="button" id="btnSom">🔊</button>
   </div>
@@ -240,8 +242,39 @@ var sfx={
 };
 var btSom=document.getElementById('btnSom');
 function pintaSom(){btSom.textContent=mudo?'🔇':'🔊';btSom.setAttribute('aria-label',mudo?'Ligar o som':'Desligar o som')}
-btSom.addEventListener('click',function(){mudo=!mudo;try{localStorage.setItem('toca-hamsters-som',mudo?'0':'1')}catch(e){}pintaSom();sfx.presente()});
+btSom.addEventListener('click',function(){mudo=!mudo;try{localStorage.setItem('toca-hamsters-som',mudo?'0':'1')}catch(e){}pintaSom();if(mudo)calaVoz();sfx.presente()});
 pintaSom();
+
+/* ---------- modo ADM: voam e gritam ---------- */
+var adm=false,proxGrito=0,cantando=0,btAdm=document.getElementById('btnAdm');
+var GRITO='OOOOOOOOOOOOOOO! NÓS SOMOS OS HAMSTERZ! DE DE DE D D D D D D!';
+function voz(txt,tomVoz){
+  if(mudo)return;
+  try{var u=new SpeechSynthesisUtterance(txt);u.lang='pt-BR';u.pitch=tomVoz;u.rate=1;
+    var v=speechSynthesis.getVoices().filter(function(x){return /^pt/i.test(x.lang)});
+    var br=v.filter(function(x){return /br/i.test(x.lang)});if(v.length)u.voice=br[0]||v[0];
+    speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+}
+function calaVoz(){try{speechSynthesis.cancel()}catch(e){}}
+function grito(){
+  cantando=6;proxGrito=14;fala(GRITO);
+  [392,494,587].forEach(function(f,i){tom(f,f*1.12,1.5,'triangle',.05,i*.03)}); // coral do OOOOO
+  voz('Ôôôôôôôô! Nós somos os rámsters! Dê, dê, dê, dê, dê, dê!',1.9);
+}
+function ligaAdm(on){
+  adm=on;btAdm.setAttribute('aria-pressed',String(on));
+  if(on)grito();else{cantando=0;calaVoz();fala('Modo ADM desligado. Os hamsters pousaram.')}
+}
+btAdm.addEventListener('click',function(){sfx.clique();ligaAdm(!adm)});
+document.addEventListener('visibilitychange',function(){if(document.hidden)calaVoz()});
+function voa(h,dt){ // altura do voo; desce para comer, beber, brincar e correr
+  var a=0;
+  if(adm){var perto=/^to/.test(h.st)?Math.min(1,Math.hypot(h.tx-h.x,h.ty-h.y)/150):1;
+    if(h.st!=='eat'&&h.st!=='drink'&&h.st!=='wheel')a=Math.min(h.y-100,130+(h.n%4)*28+Math.sin(h.ph*2.4)*22)*perto;
+    h.fome=Math.max(40,h.fome);h.sede=Math.max(40,h.sede);h.alegria=Math.max(50,h.alegria);
+    if(h.st==='idle')h.tm=Math.min(h.tm,.4)}
+  h.alt=(h.alt||0)+(a-(h.alt||0))*Math.min(1,dt*4);if(h.alt<.5)h.alt=0;
+}
 
 /* ---------- painel dos hamsters ---------- */
 var painel=document.getElementById('painel'),lista=document.getElementById('lista');
@@ -288,7 +321,7 @@ function resize(){
   var r=cv.parentNode.getBoundingClientRect();if(!r.width||!r.height)return;
   dpr=Math.min(2,window.devicePixelRatio||1);
   H=600;W=Math.max(380,Math.min(1100,H*r.width/r.height));
-  if(W===380){H=380*r.height/r.width}
+  H=W*r.height/r.width; // W tem limites: a altura acompanha para nada ficar fora da tela
   scale=r.width/W;FLOOR=Math.max(160,H*0.3);
   cv.width=bg.width=Math.round(r.width*dpr);cv.height=bg.height=Math.round(r.height*dpr);
   ctx.setTransform(scale*dpr,0,0,scale*dpr,0,0);
@@ -304,7 +337,7 @@ cv.addEventListener('pointerdown',function(e){
   for(i=0;i<S.hams.length;i++){h=S.hams[i];var p=pos(h),d=Math.hypot(x-p.x,y-(p.y-24));if(d<bd){bd=d;best=h}}
   if(best){best.alegria=Math.min(100,best.alegria+8);best.pet=.5;
     for(i=0;i<3;i++)parts.push({k:'h',x:pos(best).x+(Math.random()-.5)*30,y:pos(best).y-50,vx:(Math.random()-.5)*30,vy:-60-Math.random()*40,l:1});
-    sfx.carinho();ev('car',best);return}
+    sfx.carinho();if(adm&&!cantando)voz('Eu sou '+nome(best)+'!',1.5+(best.n%4)*.16);ev('car',best);return}
   var g=garrafa();
   if(Math.abs(x-g.x)<50&&y>FLOOR-120&&y<g.y+30){
     if(S.water<.98){S.water=1;sfx.encher();for(i=0;i<10;i++)parts.push({k:'a',x:g.x+(Math.random()-.5)*24,y:FLOOR-70,vx:0,vy:60+Math.random()*60,l:.7});fala('Garrafa cheia de água fresquinha!')}
@@ -324,7 +357,7 @@ cv.addEventListener('pointerdown',function(e){
 function chuta(b,h){var a=Math.random()*6.283;b.vx=Math.cos(a)*300;b.vy=Math.sin(a)*220;b.q=.2;sfx[b.t]();
   if(h){h.alegria=Math.min(100,h.alegria+7);if(Math.random()<.5)canta(h);ev('bola',h)}}
 function canta(h){sfx.voz(h);parts.push({k:'n',x:pos(h).x+14,y:pos(h).y-70,vx:12,vy:-40,l:1.1})}
-function pos(h){if(h.st==='wheel'){var w=roda();return {x:w.x,y:w.y+w.r-8}}return {x:h.x,y:h.y}}
+function pos(h){if(h.st==='wheel'){var w=roda();return {x:w.x,y:w.y+w.r-8}}return {x:h.x,y:h.y-(h.alt||0)}}
 
 function update(dt){
   wheelSpin*=Math.pow(.2,dt);wheelAng+=wheelSpin*dt;
@@ -333,10 +366,11 @@ function update(dt){
     var vel=Math.hypot(b.vx,b.vy);
     if(b.x<30||b.x>W-30){if(vel>70)(b.t==='sino'?sfx.sino:sfx.quica)();b.vx*=-1;b.x=clx(b.x)}
     if(b.y<FLOOR+24||b.y>H-12){if(vel>70)(b.t==='sino'?sfx.sino:sfx.quica)();b.vy*=-1;b.y=Math.max(FLOOR+24,Math.min(H-12,b.y))}});
+  cantando=Math.max(0,cantando-dt);if(adm&&painel.hidden){proxGrito-=dt;if(proxGrito<=0)grito()}
   var g=garrafa(),w=roda();
   S.hams.forEach(function(h){
     h.fome=Math.max(0,h.fome-dt*1.1);h.sede=Math.max(0,h.sede-dt*1.3);h.alegria=Math.max(0,h.alegria-dt*.7);
-    h.ph+=dt;h.pet=Math.max(0,h.pet-dt);
+    h.ph+=dt;h.pet=Math.max(0,h.pet-dt);voa(h,dt);
     h.vz=(h.vz===undefined?3+Math.random()*9:h.vz)-dt;if(h.vz<=0){h.vz=5+Math.random()*10;if(h.st==='idle'||h.st==='walk')canta(h)}
     if(h.st==='eat'){h.sx=(h.sx||0)-dt;if(h.sx<=0){sfx.nhac();h.sx=.22;parts.push({k:'m',x:h.x+h.dir*8,y:h.y-16,vx:(Math.random()-.5)*60,vy:-30,l:.5})}h.tm-=dt;if(h.tm<=0){h.st='idle';h.tm=.5;h.comendo=null}return}
     if(h.st==='drink'){h.sx=(h.sx||0)-dt;if(h.sx<=0){sfx.glub();h.sx=.4}h.tm-=dt;if(h.tm<=0){h.sede=Math.min(100,h.sede+45);S.water=Math.max(0,S.water-.14);h.st='idle';h.tm=.5;ev('beb',h)}return}
@@ -354,7 +388,7 @@ function update(dt){
     if(h.st==='totoy'){if(toys.indexOf(h.toy)<0){h.st='idle';h.tm=.5;h.toy=null;return}h.tx=h.toy.x;h.ty=h.toy.y;
       if(Math.hypot(h.tx-h.x,h.ty-h.y)<28){chuta(h.toy,h);h.toy=null;h.st='idle';h.tm=.5+Math.random()*1.5;return}}
     if(h.st==='idle')return;
-    var dx=h.tx-h.x,dy=h.ty-h.y,d=Math.hypot(dx,dy),v=(h.st==='walk'?55:120)*dt;
+    var dx=h.tx-h.x,dy=h.ty-h.y,d=Math.hypot(dx,dy),v=(h.st==='walk'?(adm?150:55):120)*dt;
     if(Math.abs(dx)>2)h.dir=dx>0?1:-1;
     if(d>v+3){h.x+=dx/d*v;h.y+=dy/d*v;return}
     h.x=h.tx;h.y=h.ty;
@@ -516,8 +550,14 @@ function desenhaHam(h){
   var corre=h.st==='wheel',bob=anda?Math.abs(Math.sin(h.ph*(corre?22:10)))*3:Math.sin(h.ph*2)*1.2;
   var d=corre?1:h.dir,sq=h.pet>0?1+h.pet*.2:1,o=d*5;
   ctx.save();ctx.translate(p.x,p.y);
-  el(0,2,32,8,'rgba(91,58,32,.25)');
-  ctx.translate(0,-bob);ctx.scale(sq,1/sq);
+  var alt=h.alt||0,vo=Math.min(1,alt/60),ss=1-Math.min(.5,alt/400);
+  el(0,2+alt,32*ss,8*ss,'rgba(91,58,32,.25)');
+  ctx.translate(0,-bob);
+  if(vo>0){ctx.rotate(d*.16*vo);ctx.globalAlpha=vo;
+    var b1=Math.sin(h.ph*13)*9;ctx.fillStyle='#e8334a';ctx.beginPath();ctx.moveTo(-d*8,-42);ctx.quadraticCurveTo(-d*40,-46+b1*.5,-d*66,-26+b1);ctx.quadraticCurveTo(-d*50,-16,-d*62,-4-b1);ctx.quadraticCurveTo(-d*34,-6,-d*12,-12);ctx.fill();
+    var at=Math.sin(h.ph*20)*.6;[-1,1].forEach(function(q){ctx.save();ctx.translate(q*26,-34);ctx.rotate(q*(-.45+at));el(q*18,-4,20,9,'#fff');el(q*14,2,14,6,'#dff1fa');ctx.restore()});
+    ctx.globalAlpha=1}
+  ctx.scale(sq,1/sq);
   el(-d*31,-13,6,5,T.sombra);
   var fp=anda?Math.sin(h.ph*(corre?22:10))*6:0;
   el(-14+fp,-2,8,5,'#f7b9a5');el(14-fp,-2,8,5,'#f7b9a5');
@@ -537,6 +577,7 @@ function desenhaHam(h){
   else{el(-9.5+ex,-32,4.4,5.2,'#2a1a10');el(9.5+ex,-32,4.4,5.2,'#2a1a10');el(-8.3+ex,-34.2,1.6,1.6,'#fff');el(10.7+ex,-34.2,1.6,1.6,'#fff');el(-10.6+ex,-30,.8,.8,'#fff');el(8.4+ex,-30,.8,.8,'#fff')}
   el(ex,-25,3.4,2.5,'#d9607a');
   ctx.strokeStyle='rgba(91,58,32,.6)';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(ex-2.6,-22.4,2.6,.1,3);ctx.stroke();ctx.beginPath();ctx.arc(ex+2.6,-22.4,2.6,.1,3);ctx.stroke();
+  if(cantando>0&&h.st!=='eat'){var bo=4+Math.abs(Math.sin(h.ph*9))*4;el(ex,-16,5,bo,'#5b1f1f');el(ex,-16+bo*.45,3,bo*.4,'#f2778f')}
   if(h.st==='eat'&&h.comendo){desenhaComida(h.comendo,ex,-11,.62);el(ex-9,-10,4.5,3.8,'#f7b9a5');el(ex+9,-10,4.5,3.8,'#f7b9a5')}
   var c=h.chapeu,hx=d*4;
   if(c===1){ctx.fillStyle='#f2778f';ctx.beginPath();ctx.moveTo(hx,-52);ctx.lineTo(hx-15,-61);ctx.lineTo(hx-15,-43);ctx.fill();ctx.beginPath();ctx.moveTo(hx,-52);ctx.lineTo(hx+15,-61);ctx.lineTo(hx+15,-43);ctx.fill();el(hx,-52,4.5,4.5,'#d9607a')}
