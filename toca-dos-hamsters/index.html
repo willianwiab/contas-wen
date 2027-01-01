@@ -112,6 +112,7 @@ footer{padding:8px 0 6px;border-top:4px solid var(--madeira-escura);display:flex
       <h2 id="painelT">Hamsters da toca</h2>
       <div class="qtd"><span>Quantos hamsters?</span><button type="button" id="menos" aria-label="Menos um hamster">−</button><b id="qtdN">2</b><button type="button" id="mais" aria-label="Mais um hamster">+</button></div>
       <button class="mini" type="button" id="btnFilhote" style="width:100%;margin-bottom:10px">💕 Ter um filhote</button>
+      <button class="mini" type="button" id="btnSo2" style="width:100%;margin-bottom:10px"></button>
       <div id="lista"></div>
       <div id="foram"></div>
       <button class="ok" type="button" id="painelOk">Pronto</button>
@@ -424,7 +425,18 @@ cv.addEventListener('pointerdown',function(){if(festa&&!gritou){gritou=true;grit
 
 /* ---------- painel dos hamsters ---------- */
 var painel=document.getElementById('painel'),lista=document.getElementById('lista');
+// tirar muitos de uma vez: fica com os dois primeiros; pede um segundo toque e dá para desfazer
+var so2=0,tirados=null;
+function pintaSo2(){var b=document.getElementById('btnSo2'),n=S.hams.length-2;b.hidden=!tirados&&n<1;
+  b.textContent=tirados?'↩️ Desfazer: trazer '+tirados.length+' de volta':so2?'⚠️ Toque de novo para tirar '+n:'🧹 Deixar só 2 hamsters'}
+document.getElementById('btnSo2').addEventListener('click',function(){
+  if(tirados){S.hams=S.hams.concat(tirados);fala('Todo mundo voltou!');tirados=null;so2=0}
+  else if(!so2){so2=1;sfx.clique();pintaSo2();return}
+  else{var fica=S.hams.slice().sort(function(a,b){return a.n-b.n}).slice(0,2);S.hams.forEach(function(h){h.par=null;larga(h);h.mv=null;h.chora=false;h.st='idle';h.tm=1});foods.forEach(function(f){f.dono=null});
+    tirados=S.hams.filter(function(h){return fica.indexOf(h)<0});S.hams=fica;so2=0;sfx.plop();fala('Pronto! Ficaram '+fica.map(nome).join(' e ')+'.')}
+  montaLista();ui();save()});
 function montaLista(){
+  pintaSo2();
   lista.textContent='';document.getElementById('qtdN').textContent=S.hams.length;
   document.getElementById('menos').disabled=S.hams.length<=1;
   var fo=document.getElementById('foram');fo.textContent='';
@@ -448,7 +460,7 @@ function montaLista(){
 document.getElementById('btnHams').addEventListener('click',function(){sfx.clique();montaLista();painel.hidden=false});
 document.getElementById('mais').addEventListener('click',function(){chega();sfx.carinho();montaLista();ui()});
 document.getElementById('menos').addEventListener('click',function(){if(S.hams.length>1)tira(S.hams[S.hams.length-1])});
-function fecha(){painel.hidden=true;sfx.clique();save()}
+function fecha(){painel.hidden=true;so2=0;tirados=null;sfx.clique();save()}
 document.getElementById('painelOk').addEventListener('click',fecha);
 painel.addEventListener('click',function(e){if(e.target===painel)fecha()});
 
@@ -599,7 +611,7 @@ function fechaCurio(){curio.hidden=true;calaVoz();sfx.clique()}
 document.getElementById('curioOk').addEventListener('click',fechaCurio);curio.addEventListener('click',function(e){if(e.target===curio)fechaCurio()});
 
 /* ---------- atualização: compara com versao.json, que sobe junto com o jogo ---------- */
-var VERSAO=7,NOVIDADES='idade, aniversário, menina ou menino, e os filhotes viram adultos!',temNova=false,btAtu=document.getElementById('btnAtu');
+var VERSAO=8,NOVIDADES='idades, menina ou menino, e um botão para deixar só 2 hamsters!',temNova=false,btAtu=document.getElementById('btnAtu');
 function olhaAtualizacao(pediu){
   if(temNova){if(pediu){save();fala('Atualizando...');location.replace(location.pathname+'?v='+Date.now())}return}
   if(pediu){sfx.clique();fala('Procurando atualização...')}
