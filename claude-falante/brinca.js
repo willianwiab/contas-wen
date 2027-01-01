@@ -37,7 +37,7 @@ export function abre(p){
    para(){nos.forEach(n=>{try{n.stop()}catch{}});sai.disconnect()}};
  }
  const bip=(...fs)=>{const b=banda();if(!b)return;fs.forEach((f,i)=>b.nota(f,b.t0-.1+i*.08,.1,.14,'square'));setTimeout(()=>b.para(),900)};
- function para(){const x=atual;if(!x)return;atual=null;clearTimeout(x.tm);x.fim?.();eu.extra='';eu.mao=null;eu.ativo=eu.correndo=false;document.body.classList.remove('pega');$('placar')?.remove()}
+ function para(){const x=atual;if(!x)return;atual=null;clearTimeout(x.tm);x.fim?.();eu.extra='';eu.mao=null;eu.ativo=eu.correndo=eu.baile=false;document.body.classList.remove('pega');$('placar')?.remove()}
  function comeca(x){para();p.cala();atual=x;eu.ativo=true;return x}
  // Cantar: voz/la.wav é um "lá" dito pela própria voz; cada nota é esse "lá" afinado, com o meio repetido para durar.
  const LA={laco:[0.07029478458049887,0.15356009070294785],f0:132.11};let la=null;
@@ -63,9 +63,11 @@ export function abre(p){
   eu1.tm=setTimeout(()=>{if(atual===eu1){para();p.humor('rindo','Obrigado, obrigado! Gostou?')}},(t-b.t0)*1000+300);
  }
  // Dançar: sem falar, só música. Quatro passos: ladinho, pulo, giro e rebolado.
+ const vesp=()=>{const d=new Date;return d.getMonth()===11&&d.getDate()===31},BAILE=['Vou dançar até meia-noite!','Esta é a última dança do ano… ou não!','Ninguém para! Só meia-noite!','Mais uma! Mais uma!','Meus pés nem doem. Eu não tenho pés!','Adeus, ano velho! Vem dançar!'];
  // mil: o desafio do six seven, que conta até 1000 enquanto a turma dança
- function danca(mil=false){
-  const x=comeca({}),b=banda(),T=.5,N=mil?120:48;const am=amigos(),so=!am.length;const conta=mil&&E('div',{id:'mil'},E('b'),E('span'),E('i'));if(conta)document.body.append(conta);p.humor(mil?'cantando':'descolado',mil?'Six seven, mil vezes! Lá vai!':so?'Olha a minha dança!':'Todo mundo na pista!');
+ // baile: danças compridas, uma atrás da outra, até a meia-noite do dia 31 (quem recomeça é o index.html)
+ function danca(mil=false,baile=false){
+  const x=comeca({});eu.baile=baile;const b=banda(),T=.5,N=baile?240:mil?120:48;const am=amigos(),so=!am.length;const conta=mil&&E('div',{id:'mil'},E('b'),E('span'),E('i'));if(conta)document.body.append(conta);p.humor(mil?'cantando':'descolado',baile?BAILE[(baile++-1)%BAILE.length]:mil?'Six seven, mil vezes! Lá vai!':so?'Olha a minha dança!':'Todo mundo na pista!');
   // a turma dança em fila, na frente dele; luzes de festa e noite só quando há turma
   const chao=()=>Math.max(230,document.querySelector('.texto').getBoundingClientRect().top-14),cai=(innerWidth-84)/Math.max(1,am.length),luz=so?null:E('div',{id:'pista'},E('i'),E('i'),E('i'),E('b'));
   am.forEach((a,i)=>{const b=a.e.getBoundingClientRect();Object.assign(a,{x0:b.x,y0:b.y,w:a.e.offsetWidth,h:a.e.offsetHeight,i});a.s=Math.min(1.15,cai*1.05/a.w);a.X=78+cai*(i+.5);a.p=-1});
@@ -91,6 +93,7 @@ export function abre(p){
    eu.extra=` translate(${dx} ${dy}) rotate(${g}) scale(${sx} ${sy})`;x.pu=pu;turma(t,q);
    if(conta){const n=Math.min(1000,Math.floor(1000*Math.pow(q/(N-4),1.5))),i=Math.floor(q);if(n!==x.n){x.n=n;conta.children[0].textContent=n}if(i!==x.i){x.i=i;const w=conta.children[1];w.textContent=i%2?'SEVEN!':'SIX';w.className=i%2?'sete':'seis';w.getAnimations?.().forEach(a=>{a.cancel();a.play()});const f=[100,300,500,700,900,1000].filter(k=>n>=k).at(-1);if(f&&f!==x.f){x.f=f;bip(523,784,1047);p.humor({100:'rindo',300:'surpreso',500:'careta',700:'enjoado',900:'tonto',1000:'maravilhado'}[f],f===1000?'MIL! Consegui!':f===500?'Metade! Já foram 500!':`Já foram ${f}!`)}}conta.children[2].style.scale=`${n/1000} 1`}if(!so||mil){AND.ax=0;AND.ay=mil?64:-30;AND.prox=t+3000}/* fica no meio, atrás da turma */
    eu.mao=(i,sd,_,c,mx,my)=>passo===0?[sd*mx+dx,my-90-sd*s*90,sd*s*25,0]:passo===1?[sd*150*c,-90*c+dy,s*20,0]:passo===2?[sd*mx*(.5+.5*Math.abs(sx)),my-60,sd*20,0]:[sd*mx+dx,-30-sd*s*70,s*24,1];
+   if(q>N&&baile)return vesp()?danca(false,baile):para();
    if(q>N){para();p.humor(mil?'tonto':'rindo',mil?'Six seven, mil vezes! Você duvidou, e eu consegui!':'Ufa! Cansei!')}};
  }
  // Pega-pega: ele foge do mouse; quem é pego vira o pegador. Encostar já vale.
@@ -168,13 +171,13 @@ export function abre(p){
  // tocar na logo às vezes solta uma reação
  $('logo').addEventListener('click',()=>{if(!atual&&Math.random()<.4){const l=Object.keys(REACOES);reage(l[Math.random()*l.length|0])}});
  const bot=(t,f)=>{const b=E('button',{type:'button',textContent:t});b.onclick=()=>f(b);return b},cx=E('dialog',{id:'jogos'}),vai=f=>()=>{cx.close();f()};
- cx.setAttribute('aria-labelledby','jogt');const b3=bot('3D',async()=>{await p.tres.liga(!p.tres.ligado());marca()}),bm=bot('Mini Claude',()=>{liga(!mini);marca()}),marca=()=>{const s=p.tres.ligado();b3.setAttribute('aria-pressed',s);b3.textContent=s?'3D: ligado':'3D: desligado';bm.setAttribute('aria-pressed',!!mini);bm.textContent=mini?'Mini Claude: ligado':'Mini Claude: desligado'};
+ cx.setAttribute('aria-labelledby','jogt');const b3=bot('3D',async()=>{await p.tres.liga(!p.tres.ligado());marca()}),bm=bot('Mini Claude',()=>{liga(!mini);marca()}),bb=bot('Dançar até meia-noite',vai(()=>dispatchEvent(new CustomEvent('baile')))),marca=()=>{bb.hidden=!vesp();const s=p.tres.ligado();b3.setAttribute('aria-pressed',s);b3.textContent=s?'3D: ligado':'3D: desligado';bm.setAttribute('aria-pressed',!!mini);bm.textContent=mini?'Mini Claude: ligado':'Mini Claude: desligado'};
  cx.append(E('div',{className:'topo'},E('h2',{id:'jogt',textContent:'Brincar'}),Object.assign(bot('Pronto',()=>cx.close()),{className:'fecha'})),
-  E('div',{className:'lista'},bot('Pega-pega',vai(pega)),bot('Dançar',vai(()=>danca())),bot('Six seven até 1000',vai(()=>danca(true))),bot('Hora de dormir',vai(PQ.dormir)),bot('Conversa da turma',vai(()=>dispatchEvent(new CustomEvent('turma')))),bm,b3),E('h3',{textContent:'Parquinho'}),E('div',{className:'lista reac'},...[['parquinho','Tudo','tubo'],['onda','A onda e a cadeira','onda'],['bola','Bola','bola'],['pula','Pula-pula','pula'],['piscina','Piscina de bolinhas','piscina'],['escorregador','Escorregador','tubo'],['escorregador-100','100 descidas','tubo']].map(([k,n,i])=>{const b=bot(n,vai(PQ[k]));b.prepend(E('img',{src:`parque/${i}.webp`,alt:'',className:'inteira'}));return b})),E('h3',{textContent:'Reações'}),E('div',{className:'lista reac'},...Object.entries(REACOES).map(([k,[n]])=>{const b=bot(n,vai(()=>reage(k)));b.prepend(E('img',{src:`reacao/${k}.webp`,alt:'',loading:'lazy'}));return b})),E('h3',{textContent:'Cantar'}),E('div',{className:'lista'},...Object.entries(MUSICAS).map(([k,m])=>bot(m.n,vai(()=>canta(k))))));
+  E('div',{className:'lista'},bot('Pega-pega',vai(pega)),bot('Dançar',vai(()=>danca())),bb,bot('Six seven até 1000',vai(()=>danca(true))),bot('Hora de dormir',vai(PQ.dormir)),bot('Conversa da turma',vai(()=>dispatchEvent(new CustomEvent('turma')))),bm,b3),E('h3',{textContent:'Parquinho'}),E('div',{className:'lista reac'},...[['parquinho','Tudo','tubo'],['onda','A onda e a cadeira','onda'],['bola','Bola','bola'],['pula','Pula-pula','pula'],['piscina','Piscina de bolinhas','piscina'],['escorregador','Escorregador','tubo'],['escorregador-100','100 descidas','tubo']].map(([k,n,i])=>{const b=bot(n,vai(PQ[k]));b.prepend(E('img',{src:`parque/${i}.webp`,alt:'',className:'inteira'}));return b})),E('h3',{textContent:'Reações'}),E('div',{className:'lista reac'},...Object.entries(REACOES).map(([k,[n]])=>{const b=bot(n,vai(()=>reage(k)));b.prepend(E('img',{src:`reacao/${k}.webp`,alt:'',loading:'lazy'}));return b})),E('h3',{textContent:'Cantar'}),E('div',{className:'lista'},...Object.entries(MUSICAS).map(([k,m])=>bot(m.n,vai(()=>canta(k))))));
  cx.onclick=e=>{if(e.target===cx)cx.close()};document.body.append(cx);
  $('brincar').hidden=false;$('brincar').onclick=()=>{marca();cx.showModal()};
  addEventListener('keydown',e=>{if(e.key==='Escape'&&atual)para()});
  try{if(localStorage.getItem('mini'))liga(true)}catch{}
- return Object.assign(eu,{para(...a){calaR();return para(...a)},faz(n){if(typeof n==='string'&&n.startsWith('reacao-'))return reage(n.slice(7));({...PQ,pega,dancar:()=>danca(),mil:()=>danca(true),cantar:()=>canta('brilha'),natal:()=>canta('sinos'),mini:()=>liga(true),'mini-nao':()=>liga(false)})[n]?.()},
+ return Object.assign(eu,{para(...a){calaR();return para(...a)},faz(n){if(typeof n==='string'&&n.startsWith('reacao-'))return reage(n.slice(7));({...PQ,pega,dancar:()=>danca(),mil:()=>danca(true),'baile-ja':()=>danca(false,1),baile:()=>dispatchEvent(new CustomEvent('baile')),cantar:()=>canta('brilha'),natal:()=>canta('sinos'),mini:()=>liga(true),'mini-nao':()=>liga(false)})[n]?.()},
   quadro(t,dt){if(lugar!=null&&!eu.correndo){AND.ax=lugar;AND.ay=0;AND.prox=t+800}atual?.quadro?.(t,dt);if(mini)mexeMini(t,dt)}});
 }
